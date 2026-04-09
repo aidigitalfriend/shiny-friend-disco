@@ -17,7 +17,7 @@ interface ArticlePopupProps {
 function ArticlePopup({ article, onClose }: ArticlePopupProps) {
   return (
     <div className="fixed inset-0 bg-slate-400 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
-      <div className="glass-card max-w-3xl w-full max-h-[85vh] flex flex-col">
+      <div className="bg-white/40 backdrop-blur-lg rounded-2xl max-w-3xl border border-white/60 shadow-lg w-full max-h-[85vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-white/80 bg-transparent">
           <h3 className="text-xl font-bold text-slate-800">{article.title}</h3>
@@ -129,20 +129,26 @@ Many services allow users to opt out of arbitration within a specified period (t
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Terms of Service</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto">
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute top-0 left-[8%] w-24 h-full bg-gradient-to-b from-white/30 via-purple-200/20 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[25%] w-16 h-full bg-gradient-to-b from-white/25 via-indigo-200/15 to-transparent rounded-full blur-sm transform skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[20%] w-20 h-full bg-gradient-to-b from-white/30 via-purple-100/20 to-transparent rounded-full blur-sm transform -skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[8%] w-14 h-full bg-gradient-to-b from-white/20 via-indigo-100/15 to-transparent rounded-full blur-sm transform skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[50%] w-12 h-full bg-gradient-to-b from-white/15 via-purple-200/10 to-transparent rounded-full blur-sm pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Terms of Service</h1>
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto">
             Last updated: February 18, 2026 • Effective Date: February 18, 2026
           </p>
         </div>
       </section>
 
       {/* Content */}
-      <div className="container-custom section-padding max-w-5xl">
+      <div className="container mx-auto px-4 py-12 md:py-16 max-w-5xl">
         <div className="space-y-12">
           {/* Acceptance */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               1. Acceptance of Terms
             </h2>
@@ -201,7 +207,7 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Service Description */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               2. Service Description
             </h2>
@@ -407,12 +413,12 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Pricing & Trial */}
-          <section className="neu-info p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               3. Pricing and $1 Daily Trial
             </h2>
 
-            <div className="glass-card p-6 mb-6 border border-blue-200">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 mb-6 border border-blue-200 shadow-lg">
               <h3 className="text-2xl font-bold text-slate-800 mb-3">
                 💵 $1 Daily Trial
               </h3>
@@ -493,7 +499,7 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Account Responsibilities */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               4. Account Responsibilities
             </h2>
@@ -564,7 +570,7 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Acceptable Use */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               5. Acceptable Use Policy
             </h2>
@@ -653,7 +659,7 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Intellectual Property */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               6. Intellectual Property Rights
             </h2>
@@ -768,12 +774,12 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* AI-Specific Data Terms */}
-          <section className="neu-info p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
               6.5 AI Data Processing Terms
             </h2>
 
-            <div className="glass-card p-6 mb-6 border border-green-200">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 mb-6 border border-green-200 shadow-lg">
               <h3 className="text-xl font-bold text-slate-800 mb-3">
                 🛡️ What We Send to AI Providers
               </h3>
@@ -794,7 +800,7 @@ Many services allow users to opt out of arbitration within a specified period (t
               </ul>
             </div>
 
-            <div className="glass-card p-6 mb-6 border border-green-200">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 mb-6 border border-green-200 shadow-lg">
               <h3 className="text-xl font-bold text-slate-800 mb-3">
                 🔒 AI Training &amp; Data Usage Disclosure
               </h3>
@@ -827,7 +833,7 @@ Many services allow users to opt out of arbitration within a specified period (t
               </p>
             </div>
 
-            <div className="glass-card p-6 border border-green-200">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-green-200 shadow-lg">
               <h3 className="text-xl font-bold text-slate-800 mb-3">
                 ⚡ Agent Memory System
               </h3>
@@ -843,7 +849,7 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Disclaimers */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               7. Disclaimers and Limitations
             </h2>
@@ -926,7 +932,7 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Dispute Resolution */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               8. Dispute Resolution
             </h2>
@@ -1009,7 +1015,7 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Changes to Terms */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               9. Changes to Terms
             </h2>
@@ -1029,13 +1035,17 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Contact */}
-          <section className="neu-cta rounded-2xl p-8">
-            <h2 className="text-3xl font-bold mb-6 text-white">
+          <section className="relative overflow-hidden rounded-2xl p-8" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+            <div className="absolute top-0 left-[15%] w-16 h-full bg-gradient-to-b from-white/30 via-purple-200/20 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
+            <div className="absolute top-0 right-[15%] w-14 h-full bg-gradient-to-b from-white/25 via-indigo-200/15 to-transparent rounded-full blur-sm transform skew-x-2 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+            <div className="relative z-10">
+            <h2 className="text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-6">
               10. Contact Information
             </h2>
-            <div className="space-y-3 text-slate-500">
+            <div className="space-y-3 text-slate-600">
               <p>
-                <strong className="text-white">
+                <strong className="text-slate-800">
                   One Last AI Legal Department
                 </strong>
               </p>
@@ -1043,7 +1053,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                 Legal:{' '}
                 <a
                   href="mailto:legal@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-purple-600 hover:text-purple-800 underline"
                 >
                   legal@onelastai.co
                 </a>
@@ -1052,7 +1062,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                 Privacy:{' '}
                 <a
                   href="mailto:privacy@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-purple-600 hover:text-purple-800 underline"
                 >
                   privacy@onelastai.co
                 </a>
@@ -1061,7 +1071,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                 Data Protection Officer:{' '}
                 <a
                   href="mailto:dpo@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-purple-600 hover:text-purple-800 underline"
                 >
                   dpo@onelastai.co
                 </a>
@@ -1070,7 +1080,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                 Support:{' '}
                 <a
                   href="mailto:support@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-purple-600 hover:text-purple-800 underline"
                 >
                   support@onelastai.co
                 </a>
@@ -1079,7 +1089,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                 DMCA:{' '}
                 <a
                   href="mailto:dmca@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-purple-600 hover:text-purple-800 underline"
                 >
                   dmca@onelastai.co
                 </a>
@@ -1088,33 +1098,34 @@ Many services allow users to opt out of arbitration within a specified period (t
                 Websites:{' '}
                 <a
                   href="https://onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-purple-600 hover:text-purple-800 underline"
                 >
                   onelastai.co
                 </a>
                 {' '}•{' '}
                 <a
                   href="https://maula.dev"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-purple-600 hover:text-purple-800 underline"
                 >
                   maula.dev
                 </a>
               </p>
 
-              <div className="mt-6 pt-6 border-t border-white/20 space-y-3">
+              <div className="mt-6 pt-6 border-t border-white/40 space-y-3">
                 <p className="text-sm text-slate-500">
-                  <strong className="text-white">Thailand PDPA:</strong>{' '}
-                  <a href="mailto:pdpa-th@onelastai.co" className="text-white underline">pdpa-th@onelastai.co</a>
+                  <strong className="text-slate-800">Thailand PDPA:</strong>{' '}
+                  <a href="mailto:pdpa-th@onelastai.co" className="text-purple-600 underline">pdpa-th@onelastai.co</a>
                 </p>
                 <p className="text-sm text-slate-500">
-                  <strong className="text-white">Singapore PDPA:</strong>{' '}
-                  <a href="mailto:pdpa-sg@onelastai.co" className="text-white underline">pdpa-sg@onelastai.co</a>
+                  <strong className="text-slate-800">Singapore PDPA:</strong>{' '}
+                  <a href="mailto:pdpa-sg@onelastai.co" className="text-purple-600 underline">pdpa-sg@onelastai.co</a>
                 </p>
                 <p className="text-sm text-slate-500">
-                  <strong className="text-white">UAE PDPL:</strong>{' '}
-                  <a href="mailto:pdpl-uae@onelastai.co" className="text-white underline">pdpl-uae@onelastai.co</a>
+                  <strong className="text-slate-800">UAE PDPL:</strong>{' '}
+                  <a href="mailto:pdpl-uae@onelastai.co" className="text-purple-600 underline">pdpl-uae@onelastai.co</a>
                 </p>
               </div>
+            </div>
             </div>
           </section>
 

@@ -7,20 +7,26 @@ export default function PaymentsRefundsPage() {
   return (
     <div className="min-h-screen text-slate-800">
       {/* Hero Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Payments & Refunds Policy</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto">
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute top-0 left-[8%] w-24 h-full bg-gradient-to-b from-white/30 via-purple-200/20 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[25%] w-16 h-full bg-gradient-to-b from-white/25 via-indigo-200/15 to-transparent rounded-full blur-sm transform skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[20%] w-20 h-full bg-gradient-to-b from-white/30 via-purple-100/20 to-transparent rounded-full blur-sm transform -skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[8%] w-14 h-full bg-gradient-to-b from-white/20 via-indigo-100/15 to-transparent rounded-full blur-sm transform skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[50%] w-12 h-full bg-gradient-to-b from-white/15 via-purple-200/10 to-transparent rounded-full blur-sm pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Payments & Refunds Policy</h1>
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto">
             Last updated: November 6, 2025 • Effective Date: November 6, 2025
           </p>
         </div>
       </section>
 
       {/* Content */}
-      <div className="container-custom section-padding max-w-5xl">
+      <div className="container mx-auto px-4 py-12 md:py-16 max-w-5xl">
         <div className="space-y-12">
           {/* Introduction */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               1. Overview
             </h2>
@@ -51,13 +57,13 @@ export default function PaymentsRefundsPage() {
           </section>
 
           {/* Pricing Structure */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               2. Pricing Structure
             </h2>
 
             <div className="space-y-6">
-              <div className="neu-info p-6">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg">
                 <h3 className="text-2xl font-bold mb-4 text-slate-800 flex items-center gap-2">
                   <DollarSign className="text-blue-600" />
                   Simple Per-Agent Pricing
@@ -188,7 +194,7 @@ export default function PaymentsRefundsPage() {
           </section>
 
           {/* Payment Methods */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               3. Payment Methods
             </h2>
@@ -275,7 +281,7 @@ export default function PaymentsRefundsPage() {
           </section>
 
           {/* Billing Terms */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               4. Payment Terms
             </h2>
@@ -387,7 +393,7 @@ export default function PaymentsRefundsPage() {
             </div>
 
             <div className="space-y-6">
-              <div className="glass-card p-6 border border-red-200">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-red-200 shadow-lg">
                 <h3 className="text-xl font-bold mb-3 text-slate-800">
                   5.1 Policy Statement
                 </h3>
@@ -414,7 +420,7 @@ export default function PaymentsRefundsPage() {
                 </ul>
               </div>
 
-              <div className="glass-card p-6 border border-amber-200">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-amber-200 shadow-lg">
                 <h3 className="text-xl font-bold mb-3 text-slate-800">
                   5.2 Rationale for No Refund Policy
                 </h3>
@@ -500,7 +506,7 @@ export default function PaymentsRefundsPage() {
                 </div>
               </div>
 
-              <div className="glass-card p-6 border border-red-200">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-red-200 shadow-lg">
                 <h3 className="text-xl font-bold mb-3 text-slate-800">
                   5.3 No Exceptions
                 </h3>
@@ -574,7 +580,7 @@ export default function PaymentsRefundsPage() {
           </section>
 
           {/* Cancellation */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               6. Cancellation & Access Management
             </h2>
@@ -687,7 +693,7 @@ export default function PaymentsRefundsPage() {
           </section>
 
           {/* Chargebacks */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               7. Chargebacks and Disputes
             </h2>
@@ -748,7 +754,7 @@ export default function PaymentsRefundsPage() {
           </section>
 
           {/* Price Changes */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               8. Price Changes
             </h2>
@@ -776,19 +782,23 @@ export default function PaymentsRefundsPage() {
           </section>
 
           {/* Contact */}
-          <section className="neu-cta rounded-2xl p-8">
-            <h2 className="text-3xl font-bold mb-6 text-white">
+          <section className="relative overflow-hidden rounded-2xl p-8" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+            <div className="absolute top-0 left-[15%] w-16 h-full bg-gradient-to-b from-white/30 via-purple-200/20 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
+            <div className="absolute top-0 right-[15%] w-14 h-full bg-gradient-to-b from-white/25 via-indigo-200/15 to-transparent rounded-full blur-sm transform skew-x-2 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+            <div className="relative z-10">
+            <h2 className="text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-6">
               9. Contact Billing Support
             </h2>
-            <div className="space-y-3 text-slate-500">
+            <div className="space-y-3 text-slate-600">
               <p>
-                <strong className="text-white">Billing Questions:</strong>
+                <strong className="text-slate-800">Billing Questions:</strong>
               </p>
               <p>
                 Email:{' '}
                 <a
                   href="mailto:billing@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-purple-600 hover:text-purple-800 underline"
                 >
                   billing@onelastai.co
                 </a>
@@ -797,7 +807,7 @@ export default function PaymentsRefundsPage() {
                 Support:{' '}
                 <a
                   href="mailto:support@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-purple-600 hover:text-purple-800 underline"
                 >
                   support@onelastai.co
                 </a>
@@ -806,19 +816,20 @@ export default function PaymentsRefundsPage() {
                 Website:{' '}
                 <a
                   href="https://onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-purple-600 hover:text-purple-800 underline"
                 >
                   https://onelastai.co
                 </a>
               </p>
 
-              <div className="mt-6 pt-6 border-t border-blue-400/30">
-                <p className="text-sm text-blue-200">
-                  <strong className="text-white">Response Time:</strong> We
+              <div className="mt-6 pt-6 border-t border-white/40">
+                <p className="text-sm text-slate-600">
+                  <strong className="text-slate-800">Response Time:</strong> We
                   respond to all billing inquiries within 24-48 hours
                   (Monday-Friday, excluding holidays).
                 </p>
               </div>
+            </div>
             </div>
           </section>
         </div>

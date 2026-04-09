@@ -18,7 +18,7 @@ interface ArticlePopupProps {
 function ArticlePopup({ article, onClose }: ArticlePopupProps) {
   return (
     <div className="fixed inset-0 bg-slate-400 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
-      <div className="glass-card max-w-3xl w-full max-h-[85vh] flex flex-col">
+      <div className="bg-white/40 backdrop-blur-lg rounded-2xl max-w-3xl border border-white/60 shadow-lg w-full max-h-[85vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-white/80 bg-transparent">
           <h3 className="text-xl font-bold text-slate-800">{article.title}</h3>
@@ -109,20 +109,26 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Cookie Policy</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto">
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute top-0 left-[8%] w-24 h-full bg-gradient-to-b from-white/30 via-purple-200/20 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[25%] w-16 h-full bg-gradient-to-b from-white/25 via-indigo-200/15 to-transparent rounded-full blur-sm transform skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[20%] w-20 h-full bg-gradient-to-b from-white/30 via-purple-100/20 to-transparent rounded-full blur-sm transform -skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[8%] w-14 h-full bg-gradient-to-b from-white/20 via-indigo-100/15 to-transparent rounded-full blur-sm transform skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[50%] w-12 h-full bg-gradient-to-b from-white/15 via-purple-200/10 to-transparent rounded-full blur-sm pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Cookie Policy</h1>
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto">
             Last updated: February 18, 2026 • Effective Date: February 18, 2026
           </p>
         </div>
       </section>
 
       {/* Content */}
-      <div className="container-custom section-padding max-w-5xl">
+      <div className="container mx-auto px-4 py-12 md:py-16 max-w-5xl">
         <div className="space-y-12">
           {/* Introduction */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <div className="flex items-start gap-4 mb-4">
               <Cookie className="text-blue-600 flex-shrink-0 mt-1" size={36} />
               <div>
@@ -187,7 +193,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           </section>
 
           {/* What Are Cookies */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               2. What Are Cookies?
             </h2>
@@ -287,7 +293,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           </section>
 
           {/* Cookies We Use */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               3. Cookies We Use
             </h2>
@@ -537,7 +543,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           </section>
 
           {/* Third-Party Services */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               4. Third-Party Services
             </h2>
@@ -628,7 +634,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           </section>
 
           {/* localStorage & Client-Side Storage */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               5. Local Storage &amp; Client-Side Data
             </h2>
@@ -715,7 +721,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           </section>
 
           {/* Regional Cookie Compliance */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">
               6. Regional Cookie Compliance
             </h2>
@@ -779,7 +785,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           </section>
 
           {/* Managing Cookies */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               7. Managing Your Cookie Preferences
             </h2>
@@ -891,7 +897,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           </section>
 
           {/* Updates */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               8. Updates to This Policy
             </h2>
@@ -904,19 +910,23 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           </section>
 
           {/* Contact */}
-          <section className="neu-cta rounded-2xl p-8">
-            <h2 className="text-3xl font-bold mb-6 text-white">
+          <section className="relative overflow-hidden rounded-2xl p-8" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+            <div className="absolute top-0 left-[15%] w-16 h-full bg-gradient-to-b from-white/30 via-purple-200/20 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
+            <div className="absolute top-0 right-[15%] w-14 h-full bg-gradient-to-b from-white/25 via-indigo-200/15 to-transparent rounded-full blur-sm transform skew-x-2 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+            <div className="relative z-10">
+            <h2 className="text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-6">
               9. Contact Us About Cookies
             </h2>
-            <div className="space-y-3 text-slate-500">
+            <div className="space-y-3 text-slate-600">
               <p>
-                <strong className="text-white">Cookie Questions:</strong>
+                <strong className="text-slate-800">Cookie Questions:</strong>
               </p>
               <p>
                 Privacy:{' '}
                 <a
                   href="mailto:privacy@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-purple-600 hover:text-purple-800 underline"
                 >
                   privacy@onelastai.co
                 </a>
@@ -925,7 +935,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
                 Data Protection Officer:{' '}
                 <a
                   href="mailto:dpo@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-purple-600 hover:text-purple-800 underline"
                 >
                   dpo@onelastai.co
                 </a>
@@ -934,7 +944,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
                 Support:{' '}
                 <a
                   href="mailto:support@onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-purple-600 hover:text-purple-800 underline"
                 >
                   support@onelastai.co
                 </a>
@@ -943,18 +953,19 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
                 Websites:{' '}
                 <a
                   href="https://onelastai.co"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-purple-600 hover:text-purple-800 underline"
                 >
                   onelastai.co
                 </a>
                 {' '}•{' '}
                 <a
                   href="https://maula.dev"
-                  className="text-white hover:text-blue-200 underline"
+                  className="text-purple-600 hover:text-purple-800 underline"
                 >
                   maula.dev
                 </a>
               </p>
+            </div>
             </div>
           </section>
         </div>

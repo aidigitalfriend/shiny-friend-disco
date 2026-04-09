@@ -77,27 +77,36 @@ export default function Legal() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Legal Information</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto">
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        {/* Glass Pillars */}
+        <div className="absolute top-0 left-[8%] w-24 h-full bg-gradient-to-b from-white/30 via-purple-200/20 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[25%] w-16 h-full bg-gradient-to-b from-white/25 via-indigo-200/15 to-transparent rounded-full blur-sm transform skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[20%] w-20 h-full bg-gradient-to-b from-white/30 via-purple-100/20 to-transparent rounded-full blur-sm transform -skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[8%] w-14 h-full bg-gradient-to-b from-white/20 via-indigo-100/15 to-transparent rounded-full blur-sm transform skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[50%] w-12 h-full bg-gradient-to-b from-white/15 via-purple-200/10 to-transparent rounded-full blur-sm pointer-events-none" />
+        {/* Chrome Shine */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Legal Information</h1>
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto">
             Important legal documents and policies governing your use of our AI
             agent platform.
           </p>
         </div>
       </section>
 
-      <div className="container-custom section-padding">
+      <div className="container mx-auto px-4 py-12 md:py-16">
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
           {legalDocuments.map((document, index) => (
             <Link
               key={index}
               href={document.href}
-              className="group glass-card p-8 hover:-translate-y-1 transition-all duration-300"
+              className="group bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg hover:-translate-y-1 hover:shadow-xl transition-all duration-300"
             >
               <div className="text-4xl mb-4">{document.icon}</div>
-              <h3 className="text-xl font-bold text-slate-700 mb-3 group-hover:text-blue-600 transition-colors">
+              <h3 className="text-xl font-bold text-slate-700 mb-3 group-hover:text-purple-700 transition-colors">
                 {document.title}
               </h3>
               <p className="text-slate-500 mb-4 leading-relaxed">
@@ -112,7 +121,7 @@ export default function Legal() {
                     key={sectionIndex}
                     className="text-sm text-slate-400 flex items-center"
                   >
-                    <span className="w-1.5 h-1.5 bg-blue-400 rounded-full mr-3"></span>
+                    <span className="w-1.5 h-1.5 bg-purple-400 rounded-full mr-3"></span>
                     {section}
                   </li>
                 ))}
@@ -122,7 +131,7 @@ export default function Legal() {
         </div>
 
         {/* Compliance Information */}
-        <div className="glass-card p-8 mb-8">
+        <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg mb-8">
           <h2 className="text-2xl font-bold text-slate-700 mb-6 text-center">
             Compliance & Standards
           </h2>
@@ -152,18 +161,26 @@ export default function Legal() {
         </div>
 
         {/* Contact Information */}
-        <div className="neu-hero rounded-2xl p-8 text-center">
-          <h2 className="text-3xl font-bold mb-4">Legal Questions?</h2>
-          <p className="text-lg mb-6 opacity-90">
-            If you have questions about our legal policies or need clarification
-            on any terms.
-          </p>
-          <Link
-            href="/support/contact-us"
-            className="inline-flex items-center px-6 py-3 bg-white text-blue-600 font-semibold rounded-lg hover:bg-transparent transition-colors"
-          >
-            Contact Legal Team
-          </Link>
+        <div className="relative overflow-hidden rounded-2xl p-8 text-center" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+          {/* Glass Pillars */}
+          <div className="absolute top-0 left-[15%] w-16 h-full bg-gradient-to-b from-white/30 via-purple-200/20 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
+          <div className="absolute top-0 right-[15%] w-14 h-full bg-gradient-to-b from-white/25 via-indigo-200/15 to-transparent rounded-full blur-sm transform skew-x-2 pointer-events-none" />
+          {/* Chrome Shine */}
+          <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+
+          <div className="relative z-10">
+            <h2 className="text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Legal Questions?</h2>
+            <p className="text-lg text-slate-600 mb-6">
+              If you have questions about our legal policies or need clarification
+              on any terms.
+            </p>
+            <Link
+              href="/support/contact-us"
+              className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-xl hover:shadow-lg transition-all"
+            >
+              Contact Legal Team
+            </Link>
+          </div>
         </div>
       </div>
     </div>

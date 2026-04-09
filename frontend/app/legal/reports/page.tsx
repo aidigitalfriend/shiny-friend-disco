@@ -167,20 +167,26 @@ export default function ReportsPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Report Inappropriate Activity</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto">
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute top-0 left-[8%] w-24 h-full bg-gradient-to-b from-white/30 via-purple-200/20 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[25%] w-16 h-full bg-gradient-to-b from-white/25 via-indigo-200/15 to-transparent rounded-full blur-sm transform skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[20%] w-20 h-full bg-gradient-to-b from-white/30 via-purple-100/20 to-transparent rounded-full blur-sm transform -skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[8%] w-14 h-full bg-gradient-to-b from-white/20 via-indigo-100/15 to-transparent rounded-full blur-sm transform skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[50%] w-12 h-full bg-gradient-to-b from-white/15 via-purple-200/10 to-transparent rounded-full blur-sm pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Report Inappropriate Activity</h1>
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto">
             Help us maintain a safe and trustworthy platform. Report any misuse, inappropriate content, or violations of our policies.
           </p>
         </div>
       </section>
 
       {/* Overview Section */}
-      <section className="section-padding">
-        <div className="container-custom max-w-4xl">
+      <section className="py-12 md:py-16">
+        <div className="container mx-auto px-4 max-w-4xl">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-            <div className="bg-white border border-white/80 rounded-lg p-6 hover:border-red-400 transition-all shadow-lg">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg hover:border-red-400 transition-all">
               <Shield className="w-8 h-8 text-red-500 mb-3" />
               <h3 className="text-lg font-bold text-slate-800 mb-2">Your Safety Matters</h3>
               <p className="text-slate-500">
@@ -188,7 +194,7 @@ export default function ReportsPage() {
               </p>
             </div>
 
-            <div className="bg-white border border-white/80 rounded-lg p-6 hover:border-orange-400 transition-all shadow-lg">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg hover:border-orange-400 transition-all">
               <FileText className="w-8 h-8 text-orange-500 mb-3" />
               <h3 className="text-lg font-bold text-slate-800 mb-2">Detailed Documentation</h3>
               <p className="text-slate-500">
@@ -196,7 +202,7 @@ export default function ReportsPage() {
               </p>
             </div>
 
-            <div className="bg-white border border-white/80 rounded-lg p-6 hover:border-yellow-400 transition-all shadow-lg">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg hover:border-yellow-400 transition-all">
               <Mail className="w-8 h-8 text-yellow-500 mb-3" />
               <h3 className="text-lg font-bold text-slate-800 mb-2">Confidential Handling</h3>
               <p className="text-slate-500">
@@ -208,9 +214,9 @@ export default function ReportsPage() {
       </section>
 
       {/* Report Form Section */}
-      <section className="section-padding">
-        <div className="container-custom max-w-3xl">
-          <div className="bg-white border border-white/80 rounded-lg p-8 shadow-lg">
+      <section className="py-12 md:py-16">
+        <div className="container mx-auto px-4 max-w-3xl">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             {submitted && (
               <div className="mb-8 p-6 bg-green-50 border border-green-200 rounded-lg flex gap-4">
                 <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-1" />
@@ -516,12 +522,12 @@ export default function ReportsPage() {
       </section>
 
       {/* FAQ Section */}
-      <section className="section-padding">
-        <div className="container-custom max-w-3xl">
+      <section className="py-12 md:py-16">
+        <div className="container mx-auto px-4 max-w-3xl">
           <h2 className="text-3xl font-bold text-slate-800 mb-8 text-center">Frequently Asked Questions</h2>
 
           <div className="space-y-4">
-            <details className="bg-white border border-white/80 rounded-lg p-6 open:border-red-400 cursor-pointer shadow-sm">
+            <details className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 open:border-red-400 cursor-pointer shadow-sm">
               <summary className="flex items-center gap-3 font-semibold text-slate-800 cursor-pointer">
                 <span className="text-red-500 text-lg">+</span>
                 <span>Will my identity be kept confidential?</span>
@@ -531,7 +537,7 @@ export default function ReportsPage() {
               </p>
             </details>
 
-            <details className="bg-white border border-white/80 rounded-lg p-6 open:border-red-400 cursor-pointer shadow-sm">
+            <details className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 open:border-red-400 cursor-pointer shadow-sm">
               <summary className="flex items-center gap-3 font-semibold text-slate-800 cursor-pointer">
                 <span className="text-red-500 text-lg">+</span>
                 <span>What happens after I submit a report?</span>
@@ -541,7 +547,7 @@ export default function ReportsPage() {
               </p>
             </details>
 
-            <details className="bg-white border border-white/80 rounded-lg p-6 open:border-red-400 cursor-pointer shadow-sm">
+            <details className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 open:border-red-400 cursor-pointer shadow-sm">
               <summary className="flex items-center gap-3 font-semibold text-slate-800 cursor-pointer">
                 <span className="text-red-500 text-lg">+</span>
                 <span>Can I report anonymously?</span>
@@ -551,7 +557,7 @@ export default function ReportsPage() {
               </p>
             </details>
 
-            <details className="bg-white border border-white/80 rounded-lg p-6 open:border-red-400 cursor-pointer shadow-sm">
+            <details className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 open:border-red-400 cursor-pointer shadow-sm">
               <summary className="flex items-center gap-3 font-semibold text-slate-800 cursor-pointer">
                 <span className="text-red-500 text-lg">+</span>
                 <span>What types of issues can I report?</span>
@@ -561,7 +567,7 @@ export default function ReportsPage() {
               </p>
             </details>
 
-            <details className="bg-white border border-white/80 rounded-lg p-6 open:border-red-400 cursor-pointer shadow-sm">
+            <details className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 open:border-red-400 cursor-pointer shadow-sm">
               <summary className="flex items-center gap-3 font-semibold text-slate-800 cursor-pointer">
                 <span className="text-red-500 text-lg">+</span>
                 <span>What if I file a false report?</span>
@@ -571,7 +577,7 @@ export default function ReportsPage() {
               </p>
             </details>
 
-            <details className="bg-white border border-white/80 rounded-lg p-6 open:border-red-400 cursor-pointer shadow-sm">
+            <details className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 open:border-red-400 cursor-pointer shadow-sm">
               <summary className="flex items-center gap-3 font-semibold text-slate-800 cursor-pointer">
                 <span className="text-red-500 text-lg">+</span>
                 <span>How will you use my report information?</span>
@@ -585,22 +591,25 @@ export default function ReportsPage() {
       </section>
 
       {/* Contact Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom max-w-3xl text-center">
-          <h2 className="text-3xl font-bold text-white mb-4">Need Additional Help?</h2>
-          <p className="text-slate-500 mb-8">
+      <section className="relative overflow-hidden rounded-2xl mx-4 mb-8 p-8" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute top-0 left-[15%] w-16 h-full bg-gradient-to-b from-white/30 via-purple-200/20 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 right-[15%] w-14 h-full bg-gradient-to-b from-white/25 via-indigo-200/15 to-transparent rounded-full blur-sm transform skew-x-2 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+        <div className="container mx-auto px-4 max-w-3xl text-center relative z-10">
+          <h2 className="text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Need Additional Help?</h2>
+          <p className="text-slate-600 mb-8">
             If you prefer to contact our trust and safety team directly, please reach out to us.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <a
               href="/support/contact-us"
-              className="px-8 py-3 bg-white hover:bg-white/40 text-blue-600 font-semibold rounded-lg transition-all transform hover:scale-105"
+              className="px-8 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-semibold rounded-xl transition-all transform hover:scale-105"
             >
               Contact Us
             </a>
             <a
               href="/legal/privacy-policy"
-              className="px-8 py-3 bg-slate-200 hover:bg-white/20 text-white font-semibold rounded-lg transition-all transform hover:scale-105 border border-white/30"
+              className="px-8 py-3 bg-white/60 hover:bg-white/80 text-slate-800 font-semibold rounded-xl transition-all transform hover:scale-105 border border-white/60"
             >
               Privacy Policy
             </a>

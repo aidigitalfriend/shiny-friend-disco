@@ -17,7 +17,7 @@ interface ArticlePopupProps {
 function ArticlePopup({ article, onClose }: ArticlePopupProps) {
   return (
     <div className="fixed inset-0 bg-slate-400 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
-      <div className="glass-card max-w-3xl w-full max-h-[85vh] flex flex-col">
+      <div className="bg-white/40 backdrop-blur-lg rounded-2xl max-w-3xl border border-white/60 shadow-lg w-full max-h-[85vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between p-6 border-b border-white/80 bg-transparent">
           <h3 className="text-xl font-bold text-slate-800">{article.title}</h3>
@@ -363,10 +363,16 @@ Enforcement & Penalties:
   return (
     <div className="min-h-screen">
       {/* ═══════════════════════ Hero Section ═══════════════════════ */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Privacy Policy</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto mb-6">
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute top-0 left-[8%] w-24 h-full bg-gradient-to-b from-white/30 via-purple-200/20 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[25%] w-16 h-full bg-gradient-to-b from-white/25 via-indigo-200/15 to-transparent rounded-full blur-sm transform skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[20%] w-20 h-full bg-gradient-to-b from-white/30 via-purple-100/20 to-transparent rounded-full blur-sm transform -skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[8%] w-14 h-full bg-gradient-to-b from-white/20 via-indigo-100/15 to-transparent rounded-full blur-sm transform skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[50%] w-12 h-full bg-gradient-to-b from-white/15 via-purple-200/10 to-transparent rounded-full blur-sm pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+        <div className="container mx-auto px-4 text-center relative z-10">
+          <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Privacy Policy</h1>
+          <p className="text-xl text-slate-600 max-w-3xl mx-auto mb-6">
             Last updated: February 18, 2026 • Effective Date: February 18, 2026
           </p>
           <div className="flex flex-wrap justify-center gap-3">
@@ -382,11 +388,11 @@ Enforcement & Penalties:
       </section>
 
       {/* ═══════════════════════ Content ═══════════════════════ */}
-      <div className="container-custom section-padding max-w-5xl">
+      <div className="container mx-auto px-4 py-12 md:py-16 max-w-5xl">
         <div className="space-y-12">
 
           {/* ───────────────── 1. Introduction ───────────────── */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               1. Introduction
             </h2>
@@ -501,7 +507,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 2. Information We Collect ───────────────── */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               2. Information We Collect
             </h2>
@@ -662,7 +668,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 3. How We Use Your Information ───────────────── */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               3. How We Use Your Information
             </h2>
@@ -735,7 +741,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 4. Data Sharing and Disclosure ───────────────── */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               4. Data Sharing and Disclosure
             </h2>
@@ -900,7 +906,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 5. Data Retention ───────────────── */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               5. Data Retention
             </h2>
@@ -961,7 +967,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 6. Your Privacy Rights (General) ───────────────── */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               6. Your Privacy Rights
             </h2>
@@ -1026,7 +1032,7 @@ Enforcement & Penalties:
           {/* ═══════════════════════════════════════════════════════════ */}
           {/* ───────────────── 7. GDPR COMPLIANCE ───────────────── */}
           {/* ═══════════════════════════════════════════════════════════ */}
-          <section className="glass-card p-8 border-2 border-green-200">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border-2 border-green-200">
             <div className="flex items-center gap-3 mb-6">
               <ComplianceBadge icon={Shield} label="GDPR" color="bg-green-100 text-green-800" />
               <h2 className="text-3xl font-bold bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
@@ -1251,7 +1257,7 @@ Enforcement & Penalties:
           {/* ═══════════════════════════════════════════════════════════ */}
           {/* ───────────────── 8. CCPA + CPRA COMPLIANCE ───────────────── */}
           {/* ═══════════════════════════════════════════════════════════ */}
-          <section className="glass-card p-8 border-2 border-blue-200">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border-2 border-blue-200">
             <div className="flex items-center gap-3 mb-6">
               <ComplianceBadge icon={Scale} label="CCPA/CPRA" color="bg-blue-100 text-blue-800" />
               <h2 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-cyan-600 bg-clip-text text-transparent">
@@ -1483,7 +1489,7 @@ Enforcement & Penalties:
           {/* ═══════════════════════════════════════════════════════════ */}
           {/* ───────────────── 9. CalOPPA COMPLIANCE ───────────────── */}
           {/* ═══════════════════════════════════════════════════════════ */}
-          <section className="glass-card p-8 border-2 border-amber-200">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border-2 border-amber-200">
             <div className="flex items-center gap-3 mb-6">
               <ComplianceBadge icon={Globe} label="CalOPPA" color="bg-amber-100 text-amber-800" />
               <h2 className="text-3xl font-bold bg-gradient-to-r from-amber-600 to-orange-600 bg-clip-text text-transparent">
@@ -1578,7 +1584,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 10. PDPA Thailand Compliance ───────────────── */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">
               10. PDPA Thailand Compliance (Personal Data Protection Act B.E. 2562)
             </h2>
@@ -1695,7 +1701,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 11. PDPA Singapore Compliance ───────────────── */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-teal-600 to-emerald-600 bg-clip-text text-transparent">
               11. PDPA Singapore Compliance (Personal Data Protection Act 2012)
             </h2>
@@ -1789,7 +1795,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 12. UAE PDPL Compliance ───────────────── */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
               12. UAE PDPL Compliance (Federal Decree-Law No. 45 of 2021)
             </h2>
@@ -1905,7 +1911,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 13. AI-Specific Data Processing ───────────────── */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               13. AI-Specific Data Processing &amp; Training Disclosure
             </h2>
@@ -1998,7 +2004,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 14. Data Security ───────────────── */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               14. Data Security
             </h2>
@@ -2059,7 +2065,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 15. International Data Transfers ───────────────── */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               15. International Data Transfers
             </h2>
@@ -2082,7 +2088,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 16. Children's Privacy ───────────────── */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               16. Children&apos;s Privacy
             </h2>
@@ -2113,7 +2119,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 17. Cookies and Tracking ───────────────── */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               17. Cookies and Tracking Technologies
             </h2>
@@ -2176,7 +2182,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 18. Changes to This Policy ───────────────── */}
-          <section className="glass-card p-8">
+          <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               18. Changes to This Policy
             </h2>
@@ -2199,86 +2205,91 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 19. Contact Us ───────────────── */}
-          <section className="neu-cta rounded-2xl p-8">
-            <h2 className="text-3xl font-bold mb-6 text-white">19. Contact Us</h2>
-            <div className="space-y-4 text-slate-500">
+          <section className="relative overflow-hidden rounded-2xl p-8" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+            <div className="absolute top-0 left-[15%] w-16 h-full bg-gradient-to-b from-white/30 via-purple-200/20 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
+            <div className="absolute top-0 right-[15%] w-14 h-full bg-gradient-to-b from-white/25 via-indigo-200/15 to-transparent rounded-full blur-sm transform skew-x-2 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+            <div className="relative z-10">
+            <h2 className="text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-6">19. Contact Us</h2>
+            <div className="space-y-4 text-slate-600">
               <div>
-                <p className="text-white font-semibold mb-1">Data Controller / Business:</p>
+                <p className="text-slate-800 font-semibold mb-1">Data Controller / Business:</p>
                 <p>One Last AI</p>
               </div>
               <div>
-                <p className="text-white font-semibold mb-1">Data Protection Officer (GDPR):</p>
+                <p className="text-slate-800 font-semibold mb-1">Data Protection Officer (GDPR):</p>
                 <p>
                   Email:{' '}
-                  <a href="mailto:dpo@onelastai.co" className="text-white hover:text-blue-200 underline">
+                  <a href="mailto:dpo@onelastai.co" className="text-purple-600 hover:text-purple-800 underline">
                     dpo@onelastai.co
                   </a>
                 </p>
               </div>
               <div>
-                <p className="text-white font-semibold mb-1">Privacy Team (General / CCPA Requests):</p>
+                <p className="text-slate-800 font-semibold mb-1">Privacy Team (General / CCPA Requests):</p>
                 <p>
                   Email:{' '}
-                  <a href="mailto:privacy@onelastai.co" className="text-white hover:text-blue-200 underline">
+                  <a href="mailto:privacy@onelastai.co" className="text-purple-600 hover:text-purple-800 underline">
                     privacy@onelastai.co
                   </a>
                 </p>
               </div>
               <div>
-                <p className="text-white font-semibold mb-1">General Support:</p>
+                <p className="text-slate-800 font-semibold mb-1">General Support:</p>
                 <p>
                   Email:{' '}
-                  <a href="mailto:support@onelastai.co" className="text-white hover:text-blue-200 underline">
+                  <a href="mailto:support@onelastai.co" className="text-purple-600 hover:text-purple-800 underline">
                     support@onelastai.co
                   </a>
                 </p>
               </div>
               <div>
-                <p className="text-white font-semibold mb-1">Website:</p>
+                <p className="text-slate-800 font-semibold mb-1">Website:</p>
                 <p>
-                  <a href="https://onelastai.co" className="text-white hover:text-blue-200 underline">
+                  <a href="https://onelastai.co" className="text-purple-600 hover:text-purple-800 underline">
                     https://onelastai.co
                   </a>
                 </p>
               </div>
 
-              <div className="mt-6 pt-6 border-t border-white/20 space-y-3">
-                <p className="text-sm text-slate-500">
-                  <strong className="text-white">EU/EEA Representative (GDPR Art. 27):</strong>{' '}
+              <div className="mt-6 pt-6 border-t border-white/40 space-y-3">
+                <p className="text-sm text-slate-600">
+                  <strong className="text-slate-800">EU/EEA Representative (GDPR Art. 27):</strong>{' '}
                   For users in the European Union / EEA, you may contact our EU
                   representative regarding data protection matters at{' '}
-                  <a href="mailto:eu-rep@onelastai.co" className="text-white underline">eu-rep@onelastai.co</a>.
+                  <a href="mailto:eu-rep@onelastai.co" className="text-purple-600 underline">eu-rep@onelastai.co</a>.
                 </p>
-                <p className="text-sm text-slate-500">
-                  <strong className="text-white">UK Representative (UK GDPR):</strong>{' '}
+                <p className="text-sm text-slate-600">
+                  <strong className="text-slate-800">UK Representative (UK GDPR):</strong>{' '}
                   For users in the United Kingdom, please contact{' '}
-                  <a href="mailto:uk-rep@onelastai.co" className="text-white underline">uk-rep@onelastai.co</a>.
+                  <a href="mailto:uk-rep@onelastai.co" className="text-purple-600 underline">uk-rep@onelastai.co</a>.
                 </p>
-                <p className="text-sm text-slate-500">
-                  <strong className="text-white">California Residents:</strong>{' '}
+                <p className="text-sm text-slate-600">
+                  <strong className="text-slate-800">California Residents:</strong>{' '}
                   To exercise CCPA/CPRA rights, email{' '}
-                  <a href="mailto:privacy@onelastai.co" className="text-white underline">privacy@onelastai.co</a>{' '}
+                  <a href="mailto:privacy@onelastai.co" className="text-purple-600 underline">privacy@onelastai.co</a>{' '}
                   with subject &quot;CCPA Request&quot; or use in-app Privacy Controls.
                 </p>
-                <p className="text-sm text-slate-500">
-                  <strong className="text-white">Thailand PDPA Representative:</strong>{' '}
+                <p className="text-sm text-slate-600">
+                  <strong className="text-slate-800">Thailand PDPA Representative:</strong>{' '}
                   For users in Thailand, please contact our PDPA representative at{' '}
-                  <a href="mailto:pdpa-th@onelastai.co" className="text-white underline">pdpa-th@onelastai.co</a>{' '}
+                  <a href="mailto:pdpa-th@onelastai.co" className="text-purple-600 underline">pdpa-th@onelastai.co</a>{' '}
                   with subject &quot;PDPA Thailand Request&quot;.
                 </p>
-                <p className="text-sm text-slate-500">
-                  <strong className="text-white">Singapore PDPA Representative:</strong>{' '}
+                <p className="text-sm text-slate-600">
+                  <strong className="text-slate-800">Singapore PDPA Representative:</strong>{' '}
                   For users in Singapore, please contact our Data Protection Officer at{' '}
-                  <a href="mailto:pdpa-sg@onelastai.co" className="text-white underline">pdpa-sg@onelastai.co</a>{' '}
+                  <a href="mailto:pdpa-sg@onelastai.co" className="text-purple-600 underline">pdpa-sg@onelastai.co</a>{' '}
                   with subject &quot;PDPA Singapore Request&quot;.
                 </p>
-                <p className="text-sm text-slate-500">
-                  <strong className="text-white">UAE PDPL Representative:</strong>{' '}
+                <p className="text-sm text-slate-600">
+                  <strong className="text-slate-800">UAE PDPL Representative:</strong>{' '}
                   For users in the United Arab Emirates, please contact our UAE data protection representative at{' '}
-                  <a href="mailto:pdpl-uae@onelastai.co" className="text-white underline">pdpl-uae@onelastai.co</a>{' '}
+                  <a href="mailto:pdpl-uae@onelastai.co" className="text-purple-600 underline">pdpl-uae@onelastai.co</a>{' '}
                   with subject &quot;UAE PDPL Request&quot;.
                 </p>
               </div>
+            </div>
             </div>
           </section>
 
