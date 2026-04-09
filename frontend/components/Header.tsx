@@ -172,13 +172,16 @@ export default function Header() {
 
           {/* Title — ASCII Art style, centered */}
           <div className="flex flex-col items-center w-full mb-1 mt-1">
-            <pre className="text-[10px] leading-[1.15] font-mono text-slate-700 tracking-tight select-none" aria-label="One Last AI">{`
-  ___              _               _      _    ___ 
- / _ \\ _ __   ___ | |    __ _ ___ | |_   / \\  |_ _|
-| | | | '_ \\ / _ \\| |   / _\` / __|| __| / _ \\  | | 
-| |_| | | | |  __/| |__| (_| \\__ \\| |_ / ___ \\ | | 
- \\___/|_| |_|\\___||_____\\__,_|___/ \\__/_/   \\_\\___|
-            `.trim()}</pre>
+            <pre className="text-[7px] sm:text-[8px] leading-[1.2] font-mono text-slate-700 tracking-tighter select-none whitespace-pre" aria-label="One Last AI">{
+` $$$$$$\\                  $$\\                        $$\\      $$$$$$\\ $$$$$$\\
+$$  __$$\\                 $$ |                       $$ |    $$  __$$\\\\_$$  _|
+$$ /  $$ |$$$$$$$\\  $$$$$$\\$$ |     $$$$$$\\  $$$$$$$\\$$$$$$\\  $$ /  $$ | $$ |
+$$ |  $$ |$$  __$$\\$$  __$$\\$$ |     \\____$$\\$$  _____\\_$$  _| $$$$$$$$ | $$ |
+$$ |  $$ |$$ |  $$ |$$$$$$$$ |$$ |     $$$$$$$ |\\$$$$$$\\  $$ |   $$  __$$ | $$ |
+$$ |  $$ |$$ |  $$ |$$   ____|$$ |    $$  __$$ | \\____$$\\ $$ |$$\\$$ |  $$ | $$ |
+ $$$$$$  |$$ |  $$ |\\$$$$$$$\\$$$$$$$$\\$$$$$$$ |$$$$$$$  | \\$$$$  $$ |  $$|$$$$$$\\
+ \\______/ \\__|  \\__| \\_______|\\________|\\_______ |\\_______/   \\____/\\__|  \\__|\\______|`
+            }</pre>
             <p className="text-slate-400 text-[10px] font-semibold tracking-[0.25em] uppercase mt-2">Intelligence Platform</p>
           </div>
 
