@@ -152,7 +152,7 @@ export default function Footer() {
   ]
 
   return (
-    <footer ref={footerRef} className="relative neu-page-bg border-t border-slate-300 w-full overflow-hidden">
+    <footer ref={footerRef} className="relative bg-[#e8edf5] border-t border-slate-300 w-full overflow-hidden">
       {/* Background gradient orbs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-blue-100/30 rounded-full blur-3xl"></div>
