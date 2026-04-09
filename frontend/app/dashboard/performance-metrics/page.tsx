@@ -92,11 +92,11 @@ export default function PerformanceMetricsPage() {
   return (
     <div className="min-h-screen neu-page-bg">
       {/* Header */}
-      <section className="py-12 px-4 border-b border-white/80">
+      <section className="py-12 px-4 border-b border-white/40">
         <div className="container-custom">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl md:text-4xl font-bold text-slate-800 mb-2">
+              <h1 className="text-3xl md:text-4xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-2">
                 Agent Performance Metrics
               </h1>
               <p className="text-slate-500">
@@ -106,7 +106,7 @@ export default function PerformanceMetricsPage() {
             <button
               onClick={fetchMetrics}
               disabled={loading}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors text-sm"
+              className="px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] disabled:opacity-50 transition-colors text-sm"
             >
               {loading ? 'Loading...' : 'Refresh'}
             </button>
@@ -132,7 +132,7 @@ export default function PerformanceMetricsPage() {
           <div className="animate-pulse">
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="p-6 bg-white rounded-lg border border-white/80">
+                <div key={i} className="p-6 bg-white/30 backdrop-blur-xl border border-white/50 rounded-lg shadow-[0_4px_20px_rgba(139,92,246,0.08)]">
                   <div className="h-4 bg-slate-200 rounded w-1/2 mb-3" />
                   <div className="h-8 bg-slate-200 rounded w-2/3 mb-2" />
                   <div className="h-5 bg-white/40 rounded w-1/3" />
@@ -160,7 +160,7 @@ export default function PerformanceMetricsPage() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1 }}
-                  className="p-6 bg-white rounded-lg border border-white/80"
+                  className="p-6 bg-white/30 backdrop-blur-xl border border-white/50 rounded-lg shadow-[0_4px_20px_rgba(139,92,246,0.08)]"
                 >
                   <p className="text-slate-500 text-sm mb-2">{metric.label}</p>
                   <h3 className="text-2xl font-bold text-slate-800 mb-2">
@@ -183,11 +183,11 @@ export default function PerformanceMetricsPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
-                className="bg-white rounded-lg border border-white/80 overflow-hidden"
+                className="bg-white/30 backdrop-blur-xl border border-white/50 rounded-lg shadow-[0_4px_20px_rgba(139,92,246,0.08)] overflow-hidden"
               >
                 <div className="overflow-x-auto">
                   <table className="w-full">
-                    <thead className="bg-transparent border-b border-white/80">
+                    <thead className="bg-transparent border-b border-white/40">
                       <tr>
                         <th className="px-6 py-4 text-left text-sm font-semibold text-slate-800">Agent</th>
                         <th className="px-6 py-4 text-left text-sm font-semibold text-slate-800">Conversations</th>
@@ -225,7 +225,7 @@ export default function PerformanceMetricsPage() {
                 </div>
               </motion.div>
             ) : (
-              <div className="bg-white rounded-lg border border-white/80 p-12 text-center">
+              <div className="bg-white/30 backdrop-blur-xl border border-white/50 rounded-lg shadow-[0_4px_20px_rgba(139,92,246,0.08)] p-12 text-center">
                 <p className="text-slate-500 mb-2">No agent conversations yet</p>
                 <p className="text-slate-400 text-sm">Start chatting with agents to see performance data here</p>
               </div>

@@ -451,18 +451,22 @@ export default function AppsDashboardPage() {
           </div>
         )}
         {/* Hero */}
-        <section className="neu-hero">
-          <div className="max-w-6xl mx-auto px-6 py-12">
+        <section className="relative overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+          <div className="absolute -left-20 top-1/4 w-72 h-[500px] rounded-[100px] rotate-12 bg-gradient-to-br from-white/40 via-purple-200/30 to-transparent backdrop-blur-sm border border-white/50" />
+          <div className="absolute -right-16 -top-20 w-80 h-[600px] rounded-[100px] -rotate-12 bg-gradient-to-bl from-white/30 via-indigo-200/20 to-transparent backdrop-blur-sm border border-white/40" />
+          <div className="absolute left-1/3 -bottom-32 w-64 h-[400px] rounded-[80px] rotate-45 bg-gradient-to-tr from-purple-200/25 via-white/30 to-transparent backdrop-blur-sm border border-white/30" />
+          <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+          <div className="max-w-6xl mx-auto px-6 py-12 relative z-10">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
               <div>
-                <div className="flex items-center gap-3 text-sm text-white/80 mb-3">
+                <div className="flex items-center gap-3 text-sm text-slate-500 mb-3">
                   <BadgeCheck className="h-4 w-4" />
                   <span>GenCraft — AI App Builder &amp; Hosting</span>
                 </div>
-                <h1 className="text-3xl md:text-4xl font-semibold leading-tight">
+                <h1 className="text-3xl md:text-4xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent leading-tight">
                   App Hosting Dashboard
                 </h1>
-                <p className="text-white/80 mt-2 max-w-lg">
+                <p className="text-slate-600 mt-2 max-w-lg">
                   Build, deploy, and manage your apps. Monitor usage
                   and hosting — all in one place.
                 </p>
@@ -470,7 +474,7 @@ export default function AppsDashboardPage() {
               <div className="flex flex-wrap gap-3">
                 <Link
                   href="https://studio.onelastai.co/"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-blue-700 font-semibold rounded-xl shadow-lg shadow-blue-900/20 hover:bg-slate-100 transition text-sm"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition text-sm"
                 >
                   <Sparkles className="h-4 w-4" />
                   Open AI Builder
@@ -478,7 +482,7 @@ export default function AppsDashboardPage() {
                 <button
                   onClick={handleRefresh}
                   disabled={refreshing}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-200 border border-white/30 text-white font-medium rounded-xl hover:bg-white/20 disabled:opacity-50 transition text-sm"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-white/40 border border-white/60 text-slate-700 font-medium rounded-xl hover:bg-white/50 disabled:opacity-50 transition text-sm"
                 >
                   <RefreshCw
                     className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`}

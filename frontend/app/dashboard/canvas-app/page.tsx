@@ -199,21 +199,25 @@ export default function CanvasAppDashboard() {
     <ProtectedRoute>
       <div className="min-h-screen bg-slate-50">
         {/* Hero */}
-        <section className="neu-hero">
-          <div className="max-w-6xl mx-auto px-6 py-10">
+        <section className="relative overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+          <div className="absolute -left-20 top-1/4 w-72 h-[500px] rounded-[100px] rotate-12 bg-gradient-to-br from-white/40 via-purple-200/30 to-transparent backdrop-blur-sm border border-white/50" />
+          <div className="absolute -right-16 -top-20 w-80 h-[600px] rounded-[100px] -rotate-12 bg-gradient-to-bl from-white/30 via-indigo-200/20 to-transparent backdrop-blur-sm border border-white/40" />
+          <div className="absolute left-1/3 -bottom-32 w-64 h-[400px] rounded-[80px] rotate-45 bg-gradient-to-tr from-purple-200/25 via-white/30 to-transparent backdrop-blur-sm border border-white/30" />
+          <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+          <div className="max-w-6xl mx-auto px-6 py-10 relative z-10">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
               <div>
-                <Link href="/dashboard" className="inline-flex items-center gap-2 text-white/70 hover:text-slate-900 mb-3 text-sm transition-colors">
+                <Link href="/dashboard" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-700 mb-3 text-sm transition-colors">
                   <ArrowLeft className="w-4 h-4" />
                   Back to Dashboard
                 </Link>
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
-                    <Palette className="w-5 h-5" />
+                  <div className="w-10 h-10 bg-white/40 backdrop-blur-sm rounded-xl flex items-center justify-center border border-white/60">
+                    <Palette className="w-5 h-5 text-purple-600" />
                   </div>
-                  <h1 className="text-2xl md:text-3xl font-bold">Canvas App Dashboard</h1>
+                  <h1 className="text-2xl md:text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Canvas App Dashboard</h1>
                 </div>
-                <p className="text-white/80 text-sm max-w-lg">
+                <p className="text-slate-600 text-sm max-w-lg">
                   AI-powered code builder — track your projects, hosting plan, and usage in one place.
                 </p>
               </div>
@@ -222,7 +226,7 @@ export default function CanvasAppDashboard() {
                   href="https://build.onelastai.co"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-white text-teal-700 font-semibold rounded-xl hover:bg-slate-100 transition text-sm shadow-lg"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold rounded-xl hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition text-sm shadow-lg"
                 >
                   <Palette className="h-4 w-4" />
                   Open Builder
@@ -230,7 +234,7 @@ export default function CanvasAppDashboard() {
                 <button
                   onClick={handleRefresh}
                   disabled={refreshing}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-slate-200 border border-white/30 text-white font-medium rounded-xl hover:bg-white/20 disabled:opacity-50 transition text-sm"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-white/40 border border-white/60 text-slate-700 font-medium rounded-xl hover:bg-white/50 disabled:opacity-50 transition text-sm"
                 >
                   <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
                   Refresh

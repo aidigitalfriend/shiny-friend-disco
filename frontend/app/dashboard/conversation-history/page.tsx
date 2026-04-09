@@ -221,66 +221,66 @@ export default function ConversationHistoryPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="relative py-20 md:py-28 neu-hero overflow-hidden">
-        {/* Decorative Pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-            <defs>
-              <pattern id="conversation-grid" width="10" height="10" patternUnits="userSpaceOnUse">
-                <circle cx="1" cy="1" r="1" fill="currentColor"/>
-              </pattern>
-            </defs>
-            <rect width="100" height="100" fill="url(#conversation-grid)"/>
-          </svg>
-        </div>
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute -left-20 top-1/4 w-72 h-[500px] rounded-[100px] rotate-12 bg-gradient-to-br from-white/40 via-purple-200/30 to-transparent backdrop-blur-sm border border-white/50" />
+        <div className="absolute -right-16 -top-20 w-80 h-[600px] rounded-[100px] -rotate-12 bg-gradient-to-bl from-white/30 via-indigo-200/20 to-transparent backdrop-blur-sm border border-white/40" />
+        <div className="absolute left-1/3 -bottom-32 w-64 h-[400px] rounded-[80px] rotate-45 bg-gradient-to-tr from-purple-200/25 via-white/30 to-transparent backdrop-blur-sm border border-white/30" />
+        <div className="absolute right-1/4 top-10 w-48 h-[350px] rounded-[60px] -rotate-6 bg-gradient-to-b from-white/35 via-slate-200/20 to-transparent backdrop-blur-sm border border-white/45" />
+        <div className="absolute -left-10 -bottom-10 w-56 h-[300px] rounded-[70px] rotate-[30deg] bg-gradient-to-tl from-indigo-100/30 via-white/25 to-transparent backdrop-blur-sm border border-white/35" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 neu-hero-icon mb-6">
-            <ChatBubbleLeftRightIcon className="w-10 h-10" />
-          </div>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">Conversation History</h1>
-          <p className="text-xl text-white/90 max-w-2xl mx-auto mb-4">
-            Review and manage your past interactions
-            {pagination.total > 0 && (
-              <span className="block mt-2 text-white/80">
-                ({pagination.total} conversations)
-              </span>
-            )}
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            {pagination.total > 0 && (
-              <>
-                <button
-                  onClick={() => handleExport('json')}
-                  disabled={exporting}
-                  className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm text-white rounded-lg hover:bg-white/30 disabled:opacity-50 transition-colors"
-                  title="Export as JSON"
-                >
-                  <DocumentTextIcon className="w-4 h-4" />
-                  <span>JSON</span>
-                </button>
-                <button
-                  onClick={() => handleExport('csv')}
-                  disabled={exporting}
-                  className="flex items-center gap-2 px-4 py-2 bg-white/20 backdrop-blur-sm text-white rounded-lg hover:bg-white/30 disabled:opacity-50 transition-colors"
-                  title="Export as CSV"
-                >
-                  <TableCellsIcon className="w-4 h-4" />
-                  <span>CSV</span>
-                </button>
-              </>
-            )}
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center bg-white text-blue-600 px-6 py-2 rounded-lg font-semibold hover:bg-gray-50 transition-all shadow-lg"
-            >
-              Back to Dashboard
-            </Link>
+          <div className="max-w-3xl mx-auto bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl p-8 md:p-12 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
+            <div className="inline-flex items-center gap-2 bg-purple-500/10 border border-purple-300/40 rounded-full px-4 py-1.5 mb-6">
+              <span className="text-purple-700 text-xs font-bold uppercase tracking-wider">History</span>
+            </div>
+            <div className="inline-flex items-center justify-center p-2.5 bg-white/40 border border-white/60 rounded-2xl shadow-lg mb-6">
+              <ChatBubbleLeftRightIcon className="w-10 h-10 text-purple-600" />
+            </div>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-6">Conversation History</h1>
+            <p className="text-xl text-slate-600 max-w-2xl mx-auto mb-4">
+              Review and manage your past interactions
+              {pagination.total > 0 && (
+                <span className="block mt-2 text-slate-500">
+                  ({pagination.total} conversations)
+                </span>
+              )}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {pagination.total > 0 && (
+                <>
+                  <button
+                    onClick={() => handleExport('json')}
+                    disabled={exporting}
+                    className="flex items-center gap-2 px-4 py-2 bg-white/40 backdrop-blur-sm text-slate-700 rounded-lg hover:bg-white/50 border border-white/60 disabled:opacity-50 transition-colors"
+                    title="Export as JSON"
+                  >
+                    <DocumentTextIcon className="w-4 h-4" />
+                    <span>JSON</span>
+                  </button>
+                  <button
+                    onClick={() => handleExport('csv')}
+                    disabled={exporting}
+                    className="flex items-center gap-2 px-4 py-2 bg-white/40 backdrop-blur-sm text-slate-700 rounded-lg hover:bg-white/50 border border-white/60 disabled:opacity-50 transition-colors"
+                    title="Export as CSV"
+                  >
+                    <TableCellsIcon className="w-4 h-4" />
+                    <span>CSV</span>
+                  </button>
+                </>
+              )}
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-6 py-2 rounded-lg font-semibold hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all shadow-lg"
+              >
+                Back to Dashboard
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
       {/* Search Section */}
-      <section className="py-8 px-4 bg-white border-b border-gray-200">
+      <section className="py-8 px-4 bg-transparent border-b border-white/40">
         <div className="container-custom">
           <form onSubmit={handleSearch} className="max-w-md mx-auto">
             <div className="relative">

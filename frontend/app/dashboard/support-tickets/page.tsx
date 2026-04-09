@@ -322,21 +322,21 @@ export default function SupportTicketsPage() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
           <div>
-            <h1 className="text-3xl font-bold mb-2">Support Tickets</h1>
+            <h1 className="text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-2">Support Tickets</h1>
             <p className="text-slate-500">View and manage your support requests</p>
           </div>
           <div className="flex items-center gap-3">
             <button
               onClick={() => fetchTickets(true)}
               disabled={isRefreshing}
-              className="btn-secondary flex items-center gap-2"
+              className="flex items-center gap-2 bg-white/40 backdrop-blur-sm text-slate-700 border border-white/60 px-4 py-2 rounded-xl font-semibold hover:bg-white/50 transition-all"
             >
               <ArrowPathIcon className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`} />
               Refresh
             </button>
             <Link
               href="/support/live-support"
-              className="btn-primary flex items-center gap-2"
+              className="flex items-center gap-2 bg-gradient-to-r from-purple-600 to-indigo-600 text-white px-4 py-2 rounded-xl font-semibold hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all shadow-lg"
             >
               <PlusIcon className="w-5 h-5" />
               New Support Chat
