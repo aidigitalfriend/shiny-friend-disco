@@ -227,18 +227,15 @@ export default function AILabPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <div className="neu-hero relative overflow-hidden">
-        {/* Pattern Overlay */}
-        <div className="absolute inset-0 opacity-10">
-          <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <pattern id="lab-grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" strokeWidth="1"/>
-              </pattern>
-            </defs>
-            <rect width="100%" height="100%" fill="url(#lab-grid)" />
-          </svg>
-        </div>
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        {/* Glass Pillars */}
+        <div className="absolute top-0 left-[8%] w-24 h-full bg-gradient-to-b from-white/30 via-purple-200/20 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[25%] w-16 h-full bg-gradient-to-b from-white/25 via-indigo-200/15 to-transparent rounded-full blur-sm transform skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[20%] w-20 h-full bg-gradient-to-b from-white/30 via-purple-100/20 to-transparent rounded-full blur-sm transform -skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[8%] w-14 h-full bg-gradient-to-b from-white/20 via-indigo-100/15 to-transparent rounded-full blur-sm transform skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[50%] w-12 h-full bg-gradient-to-b from-white/15 via-purple-200/10 to-transparent rounded-full blur-sm pointer-events-none" />
+        {/* Chrome Shine */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
 
         <div className="container mx-auto px-4 py-16 relative z-10">
           <motion.div
@@ -248,15 +245,15 @@ export default function AILabPage() {
             className="text-center mb-16"
           >
             <div className="inline-flex items-center gap-3 mb-6">
-              <div className="w-20 h-20 neu-hero-icon flex items-center justify-center">
-                <Beaker className="w-12 h-12 text-white" />
+              <div className="w-20 h-20 p-2.5 bg-white/40 border border-white/60 rounded-2xl shadow-lg flex items-center justify-center">
+                <Beaker className="w-12 h-12 text-purple-600" />
               </div>
-              <h1 className="text-6xl font-bold text-white">
+              <h1 className="text-6xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">
                 AI Lab
               </h1>
             </div>
 
-            <p className="text-xl text-slate-500 mb-8 max-w-3xl mx-auto">
+            <p className="text-xl text-slate-600 mb-8 max-w-3xl mx-auto">
             Explore cutting-edge AI experiments, play with experimental
             features, and push the boundaries of artificial intelligence. All
             experiments are free to use and designed for entertainment and
@@ -267,10 +264,10 @@ export default function AILabPage() {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 max-w-4xl mx-auto mb-12">
             <motion.div
               whileHover={{ scale: 1.05 }}
-              className="bg-white/20 backdrop-blur-lg rounded-2xl p-6 border border-white/30"
+              className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg"
             >
-              <Zap className="w-8 h-8 text-yellow-300 mx-auto mb-2" />
-              <div className="text-3xl font-bold text-white">
+              <Zap className="w-8 h-8 text-yellow-500 mx-auto mb-2" />
+              <div className="text-3xl font-bold text-slate-800">
                 {experiments.length}
               </div>
               <div className="text-sm text-slate-500">Experiments</div>
@@ -278,14 +275,14 @@ export default function AILabPage() {
 
             <motion.div
               whileHover={{ scale: 1.05 }}
-              className="bg-white/20 backdrop-blur-lg rounded-2xl p-6 border border-white/30"
+              className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg"
             >
-              <Users className="w-8 h-8 text-green-300 mx-auto mb-2" />
+              <Users className="w-8 h-8 text-green-500 mx-auto mb-2" />
               <motion.div 
                 key={labStats.totalTestsAllTime}
                 initial={{ scale: 1.1 }}
                 animate={{ scale: 1 }}
-                className="text-3xl font-bold text-white"
+                className="text-3xl font-bold text-slate-800"
               >
                 {labStats.totalTestsAllTime.toLocaleString()}
               </motion.div>
@@ -294,14 +291,14 @@ export default function AILabPage() {
 
             <motion.div
               whileHover={{ scale: 1.05 }}
-              className="bg-white/20 backdrop-blur-lg rounded-2xl p-6 border border-white/30"
+              className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg"
             >
-              <Sparkles className="w-8 h-8 text-cyan-300 mx-auto mb-2" />
+              <Sparkles className="w-8 h-8 text-cyan-500 mx-auto mb-2" />
               <motion.div
                 key={labStats.labActiveUsers}
                 initial={{ scale: 1.1 }}
                 animate={{ scale: 1 }}
-                className="text-3xl font-bold text-white"
+                className="text-3xl font-bold text-slate-800"
               >
                 {labStats.labActiveUsers}
               </motion.div>
@@ -311,17 +308,17 @@ export default function AILabPage() {
             <Link href="/lab/analytics">
               <motion.div
                 whileHover={{ scale: 1.05 }}
-                className="bg-white/30 backdrop-blur-lg rounded-2xl p-6 border border-white/40 cursor-pointer"
+                className="bg-white/50 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg cursor-pointer"
               >
-                <BarChart3 className="w-8 h-8 text-white mx-auto mb-2" />
-                <div className="text-3xl font-bold text-white">Live</div>
-                <div className="text-sm text-white">Analytics →</div>
+                <BarChart3 className="w-8 h-8 text-purple-600 mx-auto mb-2" />
+                <div className="text-3xl font-bold text-slate-800">Live</div>
+                <div className="text-sm text-purple-600 font-medium">Analytics →</div>
               </motion.div>
             </Link>
           </div>
         </motion.div>
         </div>
-      </div>
+      </section>
 
       {/* Experiments Grid */}
       <div className="container mx-auto px-4 py-16">
@@ -340,7 +337,7 @@ export default function AILabPage() {
                 <Link href={experiment.href}>
                   <motion.div
                     whileHover={{ scale: 1.03, y: -5 }}
-                    className="glass-card p-8 hover:shadow-xl hover:border-white/60 transition-all cursor-pointer h-full relative overflow-hidden group"
+                    className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg hover:shadow-xl transition-all cursor-pointer h-full relative overflow-hidden group"
                   >
                     {/* Background Gradient Effect */}
                     <div
@@ -409,26 +406,33 @@ export default function AILabPage() {
           transition={{ duration: 0.6, delay: 1 }}
           className="text-center mt-16"
         >
-          <div className="neu-cta rounded-2xl p-8 max-w-2xl mx-auto shadow-xl">
-            <div className="w-16 h-16 neu-hero-icon flex items-center justify-center mx-auto mb-4">
-              <Beaker className="w-10 h-10 text-white" />
+          <div className="relative overflow-hidden rounded-2xl p-8 max-w-2xl mx-auto shadow-xl" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+            {/* Glass Pillars */}
+            <div className="absolute top-0 left-[15%] w-16 h-full bg-gradient-to-b from-white/25 via-purple-200/15 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
+            <div className="absolute top-0 right-[15%] w-14 h-full bg-gradient-to-b from-white/20 via-indigo-100/15 to-transparent rounded-full blur-sm transform skew-x-3 pointer-events-none" />
+            {/* Chrome Shine */}
+            <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+            <div className="relative z-10">
+              <div className="w-16 h-16 p-2.5 bg-white/40 border border-white/60 rounded-2xl shadow-lg flex items-center justify-center mx-auto mb-4">
+                <Beaker className="w-10 h-10 text-purple-600" />
+              </div>
+              <h2 className="text-2xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-3">
+                More Experiments Coming Soon
+              </h2>
+              <p className="text-slate-600 mb-6">
+                We're constantly developing new AI experiments and features. Check
+                back regularly to discover the latest innovations!
+              </p>
+              <Link href="/lab/analytics">
+                <motion.button
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className="px-8 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all"
+                >
+                  View Real-time Analytics
+                </motion.button>
+              </Link>
             </div>
-            <h2 className="text-2xl font-bold mb-3 text-white">
-              More Experiments Coming Soon
-            </h2>
-            <p className="text-slate-500 mb-6">
-              We're constantly developing new AI experiments and features. Check
-              back regularly to discover the latest innovations!
-            </p>
-            <Link href="/lab/analytics">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="px-8 py-3 bg-white text-indigo-700 rounded-full font-semibold hover:shadow-lg hover:shadow-white/30 transition-all"
-              >
-                View Real-time Analytics
-              </motion.button>
-            </Link>
           </div>
         </motion.div>
       </div>

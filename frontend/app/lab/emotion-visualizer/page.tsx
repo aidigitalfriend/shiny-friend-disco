@@ -134,28 +134,37 @@ export default function EmotionVisualizerPage() {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <div className="relative neu-hero overflow-hidden">
-        <div className="container mx-auto px-4 py-12 relative">
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        {/* Glass Pillars */}
+        <div className="absolute top-0 left-[8%] w-24 h-full bg-gradient-to-b from-white/30 via-purple-200/20 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[25%] w-16 h-full bg-gradient-to-b from-white/25 via-indigo-200/15 to-transparent rounded-full blur-sm transform skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[20%] w-20 h-full bg-gradient-to-b from-white/30 via-purple-100/20 to-transparent rounded-full blur-sm transform -skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[8%] w-14 h-full bg-gradient-to-b from-white/20 via-indigo-100/15 to-transparent rounded-full blur-sm transform skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[50%] w-12 h-full bg-gradient-to-b from-white/15 via-purple-200/10 to-transparent rounded-full blur-sm pointer-events-none" />
+        {/* Chrome Shine */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+
+        <div className="container mx-auto px-4 py-12 relative z-10">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <Link href="/lab" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-4"><span>←</span> Back to AI Lab</Link>
+            <Link href="/lab" className="inline-flex items-center gap-2 text-slate-500 hover:text-purple-700 mb-4"><span>←</span> Back to AI Lab</Link>
             <div className="flex items-center gap-4 mb-4">
-              <div className="p-3 rounded-2xl bg-gradient-to-br from-red-500 to-pink-500 shadow-lg"><Heart className="w-10 h-10 text-white" /></div>
+              <div className="p-3 rounded-2xl bg-white/40 border border-white/60 shadow-lg"><Heart className="w-10 h-10 text-purple-600" /></div>
               <div>
-                <h1 className="text-4xl font-bold text-white">Emotion Visualizer</h1>
-                <p className="text-slate-500 mt-1">AI-powered emotion analysis &amp; visualization</p>
+                <h1 className="text-4xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Emotion Visualizer</h1>
+                <p className="text-slate-600 mt-1">AI-powered emotion analysis &amp; visualization</p>
               </div>
             </div>
-            <div className="flex items-center gap-4 text-sm text-slate-500">
-              <span className="flex items-center gap-1.5"><span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />{stats.activeUsers} active</span>
+            <div className="flex items-center gap-4 text-sm text-slate-600">
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />{stats.activeUsers} active</span>
               <span>&middot;</span>
               <span>{stats.totalAnalyzed.toLocaleString()} analyzed</span>
             </div>
           </motion.div>
         </div>
-      </div>
+      </section>
 
       {/* Tab bar */}
-      <div className="border-b border-gray-200 bg-white sticky top-0 z-10">
+      <div className="border-b border-white/30 bg-white/40 backdrop-blur-sm sticky top-0 z-10">
         <div className="container mx-auto px-4 flex gap-1 overflow-x-auto">
           {tabs.map(t => (
             <button key={t.id} onClick={() => setTab(t.id)}
@@ -178,17 +187,17 @@ export default function EmotionVisualizerPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Input panel */}
             <div className="space-y-4">
-              <div className="glass-card p-5">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
                 <label className="font-bold mb-3 flex items-center gap-2 text-gray-900"><Heart className="w-5 h-5 text-pink-500" />Text Analysis</label>
                 <textarea value={text} onChange={e => setText(e.target.value)} placeholder="Paste text, a social media post, email, or your thoughts..." className="w-full h-48 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-pink-500 resize-none" />
                 <button onClick={handleAnalyze} disabled={!text.trim() || isAnalyzing}
-                  className="w-full mt-3 py-3 neu-icon rounded-xl font-semibold text-slate-700 disabled:opacity-50 flex items-center justify-center gap-2">
+                  className="w-full mt-3 py-3 bg-white/40 border border-white/60 rounded-xl shadow-lg font-semibold text-slate-700 disabled:opacity-50 flex items-center justify-center gap-2">
                   {isAnalyzing ? <><RefreshCw className="w-4 h-4 animate-spin" />Analyzing...</> : <><Heart className="w-4 h-4" />Analyze Emotions</>}
                 </button>
               </div>
 
               {/* Voice recording */}
-              <div className="glass-card p-5">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
                 <label className="font-bold mb-3 flex items-center gap-2 text-gray-900"><Mic className="w-5 h-5 text-blue-500" />Voice Analysis</label>
                 <p className="text-sm text-gray-500 mb-3">Record your voice to analyze emotional tone</p>
                 <button onClick={toggleVoiceRecording}
@@ -199,7 +208,7 @@ export default function EmotionVisualizerPage() {
             </div>
 
             {/* Results panel */}
-            <div className="glass-card p-5">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
               <h2 className="text-lg font-bold mb-4 text-gray-900">Emotion Analysis</h2>
 
               {isAnalyzing ? (
@@ -285,12 +294,12 @@ export default function EmotionVisualizerPage() {
         {tab === 'insights' && (
           <div className="space-y-6">
             {!insights ? (
-              <div className="glass-card p-8 text-center">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg text-center">
                 <Brain className="w-12 h-12 mx-auto text-purple-400 mb-3" />
                 <h3 className="font-bold text-gray-900 mb-2">Generate Emotional Insights</h3>
                 <p className="text-gray-500 text-sm mb-4">Analyze your emotion history to discover patterns, triggers, and get personalized recommendations.</p>
                 <button onClick={generateInsights} disabled={isLoadingInsights}
-                  className="px-6 py-3 neu-icon rounded-xl font-semibold text-slate-700 disabled:opacity-50 flex items-center gap-2 mx-auto">
+                  className="px-6 py-3 bg-white/40 border border-white/60 rounded-xl shadow-lg font-semibold text-slate-700 disabled:opacity-50 flex items-center gap-2 mx-auto">
                   {isLoadingInsights ? <><RefreshCw className="w-4 h-4 animate-spin" />Generating...</> : <><Lightbulb className="w-4 h-4" />Generate Insights</>}
                 </button>
               </div>
@@ -298,7 +307,7 @@ export default function EmotionVisualizerPage() {
               <>
                 {/* Wellness + EI scores */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="glass-card p-5 text-center">
+                  <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg text-center">
                     <div className="text-4xl font-bold text-green-600">{insights.wellnessScore ?? '—'}</div>
                     <div className="text-sm text-gray-500 mt-1">Wellness Score</div>
                     <div className="mt-2 h-2 bg-gray-100 rounded-full overflow-hidden">
@@ -306,7 +315,7 @@ export default function EmotionVisualizerPage() {
                     </div>
                   </div>
                   {insights.emotionalIntelligence && (
-                    <div className="glass-card p-5">
+                    <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
                       <div className="text-center mb-3">
                         <div className="text-4xl font-bold text-purple-600">{insights.emotionalIntelligence.overall ?? '—'}</div>
                         <div className="text-sm text-gray-500">EI Score</div>
@@ -325,7 +334,7 @@ export default function EmotionVisualizerPage() {
 
                 {/* Patterns */}
                 {insights.patterns && insights.patterns.length > 0 && (
-                  <div className="glass-card p-5">
+                  <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
                     <h3 className="font-bold text-gray-900 mb-3 flex items-center gap-2"><BarChart3 className="w-4 h-4 text-blue-500" />Patterns</h3>
                     <div className="space-y-3">
                       {insights.patterns.map((p, i) => (
@@ -340,7 +349,7 @@ export default function EmotionVisualizerPage() {
 
                 {/* Recommendations */}
                 {insights.recommendations && insights.recommendations.length > 0 && (
-                  <div className="glass-card p-5">
+                  <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
                     <h3 className="font-bold text-gray-900 mb-3 flex items-center gap-2"><Lightbulb className="w-4 h-4 text-yellow-500" />Recommendations</h3>
                     <div className="space-y-3">
                       {insights.recommendations.map((r, i) => (
@@ -356,7 +365,7 @@ export default function EmotionVisualizerPage() {
 
                 {/* Triggers */}
                 {insights.triggers && insights.triggers.length > 0 && (
-                  <div className="glass-card p-5">
+                  <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
                     <h3 className="font-bold text-gray-900 mb-3">Emotional Triggers</h3>
                     <div className="flex flex-wrap gap-2">
                       {insights.triggers.map((t, i) => (
@@ -386,7 +395,7 @@ export default function EmotionVisualizerPage() {
                 <button onClick={() => setTab('analyze')} className="mt-4 px-4 py-2 text-sm font-medium text-pink-600 bg-pink-50 rounded-lg hover:bg-pink-100">Analyze Your First Text</button>
               </div>
             ) : history.map((item, i) => (
-              <div key={i} className="glass-card p-4">
+              <div key={i} className="bg-white/40 backdrop-blur-lg rounded-2xl p-4 border border-white/60 shadow-lg">
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex-1">
                     <p className="text-sm text-gray-700 line-clamp-2">{item.text || 'Analysis'}</p>
@@ -419,7 +428,7 @@ export default function EmotionVisualizerPage() {
                 <p className="text-sm mt-1">Sessions are created automatically as you analyze emotions</p>
               </div>
             ) : sessions.map((s, i) => (
-              <div key={i} className="glass-card p-4">
+              <div key={i} className="bg-white/40 backdrop-blur-lg rounded-2xl p-4 border border-white/60 shadow-lg">
                 <div className="flex items-center justify-between mb-2">
                   <div className="font-medium text-gray-900">{s.name || `Session ${i + 1}`}</div>
                   <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${s.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>{s.status || 'completed'}</span>

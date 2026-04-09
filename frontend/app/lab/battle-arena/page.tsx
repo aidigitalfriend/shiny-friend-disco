@@ -109,15 +109,24 @@ export default function BattleArenaPage() {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <div className="relative neu-hero overflow-hidden">
-        <div className="container mx-auto px-4 py-12 relative">
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        {/* Glass Pillars */}
+        <div className="absolute top-0 left-[8%] w-24 h-full bg-gradient-to-b from-white/30 via-purple-200/20 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[25%] w-16 h-full bg-gradient-to-b from-white/25 via-indigo-200/15 to-transparent rounded-full blur-sm transform skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[20%] w-20 h-full bg-gradient-to-b from-white/30 via-purple-100/20 to-transparent rounded-full blur-sm transform -skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[8%] w-14 h-full bg-gradient-to-b from-white/20 via-indigo-100/15 to-transparent rounded-full blur-sm transform skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[50%] w-12 h-full bg-gradient-to-b from-white/15 via-purple-200/10 to-transparent rounded-full blur-sm pointer-events-none" />
+        {/* Chrome Shine */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+
+        <div className="container mx-auto px-4 py-12 relative z-10">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <Link href="/lab" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-4"><span>←</span> Back to AI Lab</Link>
+            <Link href="/lab" className="inline-flex items-center gap-2 text-slate-500 hover:text-purple-700 mb-4"><span>←</span> Back to AI Lab</Link>
             <div className="flex items-center gap-4 mb-4">
-              <div className="p-3 rounded-2xl bg-gradient-to-br from-red-500 to-orange-500 shadow-lg"><Swords className="w-10 h-10 text-white" /></div>
+              <div className="p-3 rounded-2xl bg-white/40 border border-white/60 shadow-lg"><Swords className="w-10 h-10 text-purple-600" /></div>
               <div>
-                <h1 className="text-4xl font-bold text-white">AI Battle Arena</h1>
-                <p className="text-slate-500 mt-1">Pit the world&apos;s best AI models against each other</p>
+                <h1 className="text-4xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">AI Battle Arena</h1>
+                <p className="text-slate-600 mt-1">Pit the world&apos;s best AI models against each other</p>
               </div>
             </div>
 
@@ -130,19 +139,19 @@ export default function BattleArenaPage() {
                   { label: 'Streak', value: `${userStats.currentStreak} 🔥` },
                   { label: 'Ranking', value: userStats.ranking || '—' },
                 ].map((s, i) => (
-                  <div key={i} className="text-center">
-                    <div className="text-xl font-bold text-white">{s.value}</div>
-                    <div className="text-xs text-blue-200">{s.label}</div>
+                  <div key={i} className="text-center bg-white/40 backdrop-blur-sm rounded-xl px-4 py-2 border border-white/60">
+                    <div className="text-xl font-bold text-slate-800">{s.value}</div>
+                    <div className="text-xs text-slate-500">{s.label}</div>
                   </div>
                 ))}
               </div>
             )}
           </motion.div>
         </div>
-      </div>
+      </section>
 
       {/* Tab bar */}
-      <div className="border-b border-gray-200 bg-white sticky top-0 z-10">
+      <div className="border-b border-white/30 bg-white/40 backdrop-blur-sm sticky top-0 z-10">
         <div className="container mx-auto px-4 flex gap-1 overflow-x-auto">
           {tabs.map(t => (
             <button key={t.id} onClick={() => setTab(t.id)}
@@ -177,7 +186,7 @@ export default function BattleArenaPage() {
                     const setter = pi === 0 ? setModel1 : setModel2
                     const accent = pi === 0 ? 'green' : 'blue'
                     return (
-                      <div key={label} className="glass-card p-5">
+                      <div key={label} className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
                         <h3 className="text-lg font-bold mb-3 flex items-center gap-2 text-gray-900"><Trophy className={`w-5 h-5 text-${accent}-500`} />{label}</h3>
                         <div className="grid grid-cols-2 gap-2">
                           {models.map(m => (
@@ -194,11 +203,11 @@ export default function BattleArenaPage() {
                   })}
                 </div>
 
-                <div className="glass-card p-5 mb-6">
+                <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg mb-6">
                   <label className="flex items-center gap-2 font-semibold mb-3 text-gray-900"><MessageSquare className="w-4 h-4 text-purple-500" />Battle Prompt (Round {currentRound})</label>
-                  <textarea value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="Enter your challenge..." className="w-full h-28 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-purple-500 resize-none" />
+                  <textarea value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="Enter your challenge..." className="w-full h-28 bg-white/60 border border-white/60 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-purple-500 resize-none" />
                   <button onClick={handleStartBattle} disabled={!prompt || !model1 || !model2 || isLoading}
-                    className="w-full mt-3 py-3 neu-icon rounded-xl font-semibold text-slate-700 disabled:opacity-50 flex items-center justify-center gap-2">
+                    className="w-full mt-3 py-3 bg-white/40 border border-white/60 rounded-xl shadow-lg font-semibold text-slate-700 disabled:opacity-50 flex items-center justify-center gap-2">
                     {isLoading ? <><Zap className="w-4 h-4 animate-spin" />Battle in Progress...</> : <><Swords className="w-4 h-4" />Start Battle Round {currentRound}!</>}
                   </button>
                 </div>
@@ -233,7 +242,7 @@ export default function BattleArenaPage() {
 
             {/* round history */}
             {roundResults.length > 0 && (
-              <div className="mt-8 glass-card p-5">
+              <div className="mt-8 bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
                 <h3 className="text-lg font-bold mb-3 text-gray-900">Round Results</h3>
                 <div className="space-y-2">
                   {roundResults.map((r, i) => (
@@ -252,7 +261,7 @@ export default function BattleArenaPage() {
         {tab === 'agents' && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {agents.map((agent) => (
-              <motion.div key={agent.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="glass-card p-5 hover:shadow-md transition-shadow">
+              <motion.div key={agent.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg hover:shadow-xl transition-shadow">
                 <div className="flex items-center gap-3 mb-4">
                   <span className="text-4xl">{agent.avatar}</span>
                   <div>
@@ -278,7 +287,7 @@ export default function BattleArenaPage() {
 
         {/* ═══ LEADERBOARD TAB ═══ */}
         {tab === 'leaderboard' && (
-          <div className="glass-card overflow-hidden">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg overflow-hidden">
             <div className="px-5 py-4 border-b border-gray-100"><h3 className="font-bold text-gray-900 flex items-center gap-2"><BarChart3 className="w-5 h-5 text-yellow-500" />Global Leaderboard</h3></div>
             {leaderboard.length === 0 ? (
               <p className="text-gray-400 text-center py-12">No battles yet — be the first!</p>
@@ -309,7 +318,7 @@ export default function BattleArenaPage() {
                 <button onClick={() => setTab('battle')} className="mt-4 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100">Go to Battle</button>
               </div>
             ) : pastBattles.map((battle, i) => (
-              <div key={i} className="glass-card p-4 flex items-center gap-4">
+              <div key={i} className="bg-white/40 backdrop-blur-lg rounded-2xl p-4 border border-white/60 shadow-lg flex items-center gap-4">
                 <div className={`w-2 h-10 rounded-full`} style={{ backgroundColor: battleArenaUtils.getResultColor(battle.result) }} />
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
@@ -333,9 +342,9 @@ export default function BattleArenaPage() {
             {tournaments.length === 0 ? (
               <p className="text-gray-400 text-center py-12">No tournaments available right now</p>
             ) : tournaments.map((t) => (
-              <div key={t.id} className="glass-card p-5">
+              <div key={t.id} className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
                 <div className="flex items-start gap-4">
-                  <div className="p-3 neu-icon"><Award className="w-6 h-6" /></div>
+                  <div className="p-3 bg-white/40 border border-white/60 rounded-2xl shadow-lg"><Award className="w-6 h-6 text-purple-600" /></div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <h3 className="font-bold text-gray-900">{t.name}</h3>

@@ -163,28 +163,37 @@ export default function StoryWeaverPage() {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <div className="relative neu-hero overflow-hidden">
-        <div className="container mx-auto px-4 py-12 relative">
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        {/* Glass Pillars */}
+        <div className="absolute top-0 left-[8%] w-24 h-full bg-gradient-to-b from-white/30 via-purple-200/20 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[25%] w-16 h-full bg-gradient-to-b from-white/25 via-indigo-200/15 to-transparent rounded-full blur-sm transform skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[20%] w-20 h-full bg-gradient-to-b from-white/30 via-purple-100/20 to-transparent rounded-full blur-sm transform -skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[8%] w-14 h-full bg-gradient-to-b from-white/20 via-indigo-100/15 to-transparent rounded-full blur-sm transform skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[50%] w-12 h-full bg-gradient-to-b from-white/15 via-purple-200/10 to-transparent rounded-full blur-sm pointer-events-none" />
+        {/* Chrome Shine */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+
+        <div className="container mx-auto px-4 py-12 relative z-10">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <Link href="/lab" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-4"><span>←</span> Back to AI Lab</Link>
+            <Link href="/lab" className="inline-flex items-center gap-2 text-slate-500 hover:text-purple-700 mb-4"><span>←</span> Back to AI Lab</Link>
             <div className="flex items-center gap-4 mb-4">
-              <div className="p-3 rounded-2xl bg-gradient-to-br from-green-500 to-emerald-500 shadow-lg"><BookOpen className="w-10 h-10 text-white" /></div>
+              <div className="p-3 bg-white/40 border border-white/60 rounded-2xl shadow-lg"><BookOpen className="w-10 h-10 text-purple-600" /></div>
               <div>
-                <h1 className="text-4xl font-bold text-white">AI Story Weaver</h1>
-                <p className="text-slate-500 mt-1">Collaborate with AI to write compelling stories</p>
+                <h1 className="text-4xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">AI Story Weaver</h1>
+                <p className="text-slate-600 mt-1">Collaborate with AI to write compelling stories</p>
               </div>
             </div>
-            <div className="flex items-center gap-4 text-sm text-slate-500">
-              <span className="flex items-center gap-1.5"><span className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />{stats.activeUsers} active</span>
+            <div className="flex items-center gap-4 text-sm text-slate-600">
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />{stats.activeUsers} active</span>
               <span>&middot;</span>
               <span>{stats.totalCreated.toLocaleString()} stories created</span>
             </div>
           </motion.div>
         </div>
-      </div>
+      </section>
 
       {/* Tab bar */}
-      <div className="border-b border-gray-200 bg-white sticky top-0 z-10">
+      <div className="border-b border-white/30 bg-white/40 backdrop-blur-sm sticky top-0 z-10">
         <div className="container mx-auto px-4 flex gap-1 overflow-x-auto">
           {tabList.map(t => (
             <button key={t.id} onClick={() => setTab(t.id)}
@@ -201,7 +210,7 @@ export default function StoryWeaverPage() {
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
             {/* Sidebar */}
             <div className="lg:col-span-1 space-y-4">
-              <div className="glass-card p-5">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
                 <h3 className="font-semibold mb-3 text-gray-900">Genre</h3>
                 <div className="space-y-1.5">
                   {genreOptions.map(g => (
@@ -213,7 +222,7 @@ export default function StoryWeaverPage() {
                 </div>
               </div>
 
-              <div className="glass-card p-5">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
                 <h3 className="font-semibold mb-3 text-gray-900">Story Starters</h3>
                 <div className="space-y-1.5">
                   {starters.map((s, i) => (
@@ -226,7 +235,7 @@ export default function StoryWeaverPage() {
               </div>
 
               {/* AI Generation type */}
-              <div className="glass-card p-5">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
                 <h3 className="font-semibold mb-3 text-gray-900 flex items-center gap-2"><Wand2 className="w-4 h-4 text-purple-500" />AI Generate</h3>
                 <div className="space-y-1.5 mb-3">
                   {(['chapter', 'character', 'setting', 'plot', 'dialogue'] as const).map(t => (
@@ -237,7 +246,7 @@ export default function StoryWeaverPage() {
                   ))}
                 </div>
                 <button onClick={handleGenerate} disabled={isGenerating}
-                  className="w-full py-2 neu-icon rounded-lg text-sm font-medium text-slate-700 disabled:opacity-50 flex items-center justify-center gap-1.5">
+                  className="w-full py-2 bg-white/40 border border-white/60 rounded-lg text-sm font-medium text-slate-700 disabled:opacity-50 flex items-center justify-center gap-1.5 shadow-lg">
                   {isGenerating ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
                   Generate {generationType}
                 </button>
@@ -246,15 +255,15 @@ export default function StoryWeaverPage() {
 
             {/* Editor */}
             <div className="lg:col-span-3 space-y-4">
-              <div className="glass-card p-5">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
                 <div className="flex items-center justify-between mb-3">
                   <label className="font-bold flex items-center gap-2 text-gray-900"><Pen className="w-5 h-5 text-emerald-500" />Your Story</label>
                   <span className="text-sm text-gray-500">{storyWeaverUtils.formatWordCount(storyMetrics.words)} words</span>
                 </div>
-                <textarea value={story} onChange={e => setStory(e.target.value)} placeholder="Start typing your story or choose a story starter..." className="w-full h-80 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-emerald-500 resize-none font-serif text-lg leading-relaxed" />
+                <textarea value={story} onChange={e => setStory(e.target.value)} placeholder="Start typing your story or choose a story starter..." className="w-full h-80 bg-white/60 border border-white/60 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-emerald-500 resize-none font-serif text-lg leading-relaxed" />
                 <div className="flex gap-3 mt-4">
                   <button onClick={handleContinue} disabled={!story.trim() || isGenerating}
-                    className="flex-1 py-3 neu-icon rounded-xl font-semibold text-slate-700 disabled:opacity-50 flex items-center justify-center gap-2">
+                    className="flex-1 py-3 bg-white/40 border border-white/60 rounded-xl font-semibold text-slate-700 disabled:opacity-50 flex items-center justify-center gap-2 shadow-lg">
                     {isGenerating ? <><RefreshCw className="w-4 h-4 animate-spin" />AI Writing...</> : <><Sparkles className="w-4 h-4" />Continue with AI</>}
                   </button>
                   <button onClick={handleSaveServer} disabled={!story.trim() || saveStatus === 'saving'}
@@ -276,7 +285,7 @@ export default function StoryWeaverPage() {
                   { label: 'Characters', value: storyMetrics.characters, color: 'text-cyan-500' },
                   { label: 'Read Time', value: storyMetrics.readTime, color: 'text-purple-500' },
                 ].map((m, i) => (
-                  <div key={i} className="glass-card p-3 text-center">
+                  <div key={i} className="bg-white/40 backdrop-blur-lg rounded-2xl p-3 border border-white/60 shadow-lg text-center">
                     <div className={`text-xl font-bold ${m.color}`}>{m.value}</div>
                     <div className="text-xs text-gray-500">{m.label}</div>
                   </div>
@@ -296,7 +305,7 @@ export default function StoryWeaverPage() {
                 <button onClick={() => setTab('write')} className="mt-4 px-4 py-2 text-sm font-medium text-emerald-600 bg-emerald-50 rounded-lg hover:bg-emerald-100">Start Writing</button>
               </div>
             ) : userStories.map((s) => (
-              <div key={s.id} className="glass-card p-4">
+              <div key={s.id} className="bg-white/40 backdrop-blur-lg rounded-2xl p-4 border border-white/60 shadow-lg">
                 <div className="flex items-start justify-between mb-2">
                   <div>
                     <h3 className="font-bold text-gray-900">{s.title}</h3>
@@ -322,7 +331,7 @@ export default function StoryWeaverPage() {
         {tab === 'characters' && (
           <div className="space-y-6">
             {/* Create character */}
-            <div className="glass-card p-5">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
               <h3 className="font-bold text-gray-900 mb-3 flex items-center gap-2"><Plus className="w-4 h-4 text-emerald-500" />Create Character</h3>
               <div className="flex gap-3">
                 <input value={newCharName} onChange={e => setNewCharName(e.target.value)} placeholder="Character name..." className="flex-1 px-3 py-2 border border-gray-200 rounded-lg text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:border-emerald-500" />
@@ -345,7 +354,7 @@ export default function StoryWeaverPage() {
             {/* Character list */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {characters.map(c => (
-                <div key={c.id} className="glass-card p-4">
+                <div key={c.id} className="bg-white/40 backdrop-blur-lg rounded-2xl p-4 border border-white/60 shadow-lg">
                   <div className="flex items-center gap-3 mb-2">
                     <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-400 to-cyan-400 flex items-center justify-center text-white font-bold text-lg">{c.name[0]}</div>
                     <div>
@@ -372,7 +381,7 @@ export default function StoryWeaverPage() {
         {tab === 'templates' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {templates.map(t => (
-              <div key={t.id} className="glass-card p-5 hover:shadow-md transition-shadow">
+              <div key={t.id} className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg hover:shadow-md transition-shadow">
                 <div className="flex items-start justify-between mb-2">
                   <h3 className="font-bold text-gray-900">{t.name}</h3>
                   <span className={`text-xs px-2 py-0.5 rounded-full capitalize ${t.difficulty === 'beginner' ? 'bg-green-100 text-green-700' : t.difficulty === 'intermediate' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'}`}>{t.difficulty}</span>
@@ -406,7 +415,7 @@ export default function StoryWeaverPage() {
         {tab === 'genres' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {genres.map(g => (
-              <div key={g.id} className="glass-card p-5">
+              <div key={g.id} className="bg-white/40 backdrop-blur-lg rounded-2xl p-5 border border-white/60 shadow-lg">
                 <h3 className="font-bold text-gray-900 mb-1">{g.name}</h3>
                 <p className="text-sm text-gray-600 mb-3">{g.description}</p>
                 {g.subgenres && g.subgenres.length > 0 && (
@@ -447,7 +456,7 @@ export default function StoryWeaverPage() {
                 <p className="text-sm mt-1">Invite others to co-write stories with you</p>
               </div>
             ) : collaborations.map(c => (
-              <div key={c.id} className="glass-card p-4">
+              <div key={c.id} className="bg-white/40 backdrop-blur-lg rounded-2xl p-4 border border-white/60 shadow-lg">
                 <div className="flex items-center justify-between mb-2">
                   <div>
                     <h3 className="font-bold text-gray-900">{c.storyTitle}</h3>

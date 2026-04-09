@@ -145,46 +145,54 @@ export default function AnalyticsPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <div className="relative neu-hero overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute inset-0" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.4"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")' }} />
-        </div>
-        <div className="container mx-auto px-4 py-16 relative">
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        {/* Glass Pillars */}
+        <div className="absolute top-0 left-[8%] w-24 h-full bg-gradient-to-b from-white/30 via-purple-200/20 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[25%] w-16 h-full bg-gradient-to-b from-white/25 via-indigo-200/15 to-transparent rounded-full blur-sm transform skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[20%] w-20 h-full bg-gradient-to-b from-white/30 via-purple-100/20 to-transparent rounded-full blur-sm transform -skew-x-2 pointer-events-none" />
+        <div className="absolute top-0 right-[8%] w-14 h-full bg-gradient-to-b from-white/20 via-indigo-100/15 to-transparent rounded-full blur-sm transform skew-x-3 pointer-events-none" />
+        <div className="absolute top-0 left-[50%] w-12 h-full bg-gradient-to-b from-white/15 via-purple-200/10 to-transparent rounded-full blur-sm pointer-events-none" />
+        {/* Chrome Shine */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+
+        <div className="container mx-auto px-4 py-16 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <Link href="/lab" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-6">
+            <Link href="/lab" className="inline-flex items-center gap-2 text-slate-500 hover:text-purple-700 mb-6">
               <span>←</span> Back to AI Lab
             </Link>
             
             <div className="flex items-center gap-4 mb-4">
-              <BarChart3 className="w-12 h-12 text-white" />
-              <h1 className="text-5xl font-bold text-white">
+              <div className="p-2.5 bg-white/40 border border-white/60 rounded-2xl shadow-lg">
+                <BarChart3 className="w-10 h-10 text-purple-600" />
+              </div>
+              <h1 className="text-5xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">
                 Real-time Analytics
               </h1>
             </div>
-            <p className="text-xl text-slate-500">
+            <p className="text-xl text-slate-600">
               Live statistics and usage data for all AI Lab experiments
             </p>
             
             {/* Live Indicator */}
             <div className="flex items-center gap-4 mt-4">
-              <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/20 rounded-full border border-white/30">
-                <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-                <span className="text-green-300 text-sm font-semibold">LIVE</span>
+              <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/40 rounded-full border border-white/60 shadow-lg">
+                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+                <span className="text-green-600 text-sm font-semibold">LIVE</span>
                 <span className="text-slate-500 text-sm">Updates every 3 seconds</span>
               </div>
               {lastUpdated && (
-                <span className="text-xs text-blue-200">
+                <span className="text-xs text-slate-500">
                   Last updated: {lastUpdated.toLocaleTimeString()}
                 </span>
               )}
             </div>
           </motion.div>
         </div>
-      </div>
+      </section>
 
       <div className="container mx-auto px-4 py-12">
 
@@ -212,7 +220,7 @@ export default function AnalyticsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="glass-card p-6"
+            className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg"
           >
             <div className="flex items-center justify-between mb-4">
               <Users className="w-8 h-8 text-cyan-500" />
@@ -241,7 +249,7 @@ export default function AnalyticsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="glass-card p-6"
+            className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg"
           >
             <div className="flex items-center justify-between mb-4">
               <Zap className="w-8 h-8 text-yellow-500" />
@@ -265,7 +273,7 @@ export default function AnalyticsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
-            className="glass-card p-6"
+            className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg"
           >
             <div className="flex items-center justify-between mb-4">
               <Activity className="w-8 h-8 text-purple-500" />
@@ -279,7 +287,7 @@ export default function AnalyticsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
-            className="glass-card p-6"
+            className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg"
           >
             <div className="flex items-center justify-between mb-4">
               <Clock className="w-8 h-8 text-pink-500" />
@@ -306,7 +314,7 @@ export default function AnalyticsPage() {
             {loading && experimentStats.length === 0 ? (
               // Loading skeleton
               [...Array(5)].map((_, i) => (
-                <div key={i} className="glass-card p-6 animate-pulse">
+                <div key={i} className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg animate-pulse">
                   <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-full bg-gray-200" />
                     <div className="flex-1">
@@ -317,7 +325,7 @@ export default function AnalyticsPage() {
                 </div>
               ))
             ) : experimentStats.length === 0 ? (
-              <div className="text-center text-gray-500 py-12 glass-card">
+              <div className="text-center text-gray-500 py-12 bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg">
                 <Sparkles className="w-12 h-12 mx-auto mb-4 opacity-50" />
                 <p className="text-lg">No experiments tracked yet</p>
                 <p className="text-sm mt-2">Run some AI Lab experiments to see analytics here!</p>
@@ -329,7 +337,7 @@ export default function AnalyticsPage() {
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ duration: 0.6, delay: 0.6 + index * 0.05 }}
-                className="glass-card p-6 hover:border-gray-300 transition-all"
+                className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg hover:shadow-xl transition-all"
               >
                 <div className="flex items-center justify-between flex-wrap gap-4">
                   {/* Rank & Name */}
@@ -406,7 +414,7 @@ export default function AnalyticsPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 1 }}
-          className="glass-card p-8"
+          className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg"
         >
           <div className="flex items-center gap-3 mb-6">
             <Activity className="w-6 h-6 text-green-500" />
