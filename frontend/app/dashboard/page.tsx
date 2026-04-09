@@ -1035,7 +1035,7 @@ function DashboardContent() {
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <NeuralLinkCard variant="full" />
-              <div className="bg-gradient-to-br from-slate-50 to-white rounded-2xl p-6 border border-white/80">
+              <div className="neu-info p-6">
                 <h3 className="font-bold text-slate-700 mb-4">What is Neural Link?</h3>
                 <ul className="space-y-3 text-sm text-slate-500">
                   <li className="flex items-start gap-2">

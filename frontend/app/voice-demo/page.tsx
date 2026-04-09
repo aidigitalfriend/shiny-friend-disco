@@ -24,7 +24,7 @@ export default function VoiceInputDemo() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
+    <div className="min-h-screen neu-page-bg">
       <div className="container mx-auto px-4 py-12">
         <div className="max-w-4xl mx-auto">
           {/* Header */}
@@ -105,7 +105,7 @@ export default function VoiceInputDemo() {
           </div>
 
           {/* Feature Highlights */}
-          <div className="mt-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-2xl p-8 text-white">
+          <div className="mt-12 neu-cta rounded-2xl p-8">
             <h3 className="text-2xl font-bold mb-6 text-center">🚀 Enhanced Features</h3>
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
               <div className="text-center">

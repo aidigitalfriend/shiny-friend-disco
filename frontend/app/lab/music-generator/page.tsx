@@ -69,7 +69,7 @@ export default function MusicGeneratorPage() {
             </Link>
             
             <div className="flex items-center gap-4 mb-4">
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-500 shadow-lg shadow-blue-500/25">
+              <div className="p-4 neu-icon">
                 <Music className="w-12 h-12 text-white" />
               </div>
               <div>
@@ -201,7 +201,7 @@ export default function MusicGeneratorPage() {
 
             {generatedMusic && !isGenerating ? (
               <div className="space-y-6">
-                <div className="aspect-square rounded-xl bg-gradient-to-br from-cyan-500 via-blue-500 to-purple-500 flex items-center justify-center">
+                <div className="aspect-square rounded-xl neu-icon">
                   <Music className="w-24 h-24 opacity-80 text-white" />
                 </div>
 

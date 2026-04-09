@@ -237,7 +237,7 @@ export default function StoryWeaverPage() {
                   ))}
                 </div>
                 <button onClick={handleGenerate} disabled={isGenerating}
-                  className="w-full py-2 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg text-sm font-medium disabled:opacity-50 flex items-center justify-center gap-1.5">
+                  className="w-full py-2 neu-icon rounded-lg text-sm font-medium text-slate-700 disabled:opacity-50 flex items-center justify-center gap-1.5">
                   {isGenerating ? <RefreshCw className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
                   Generate {generationType}
                 </button>
@@ -254,7 +254,7 @@ export default function StoryWeaverPage() {
                 <textarea value={story} onChange={e => setStory(e.target.value)} placeholder="Start typing your story or choose a story starter..." className="w-full h-80 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-emerald-500 resize-none font-serif text-lg leading-relaxed" />
                 <div className="flex gap-3 mt-4">
                   <button onClick={handleContinue} disabled={!story.trim() || isGenerating}
-                    className="flex-1 py-3 bg-gradient-to-r from-green-600 to-emerald-600 rounded-xl font-semibold text-white shadow-lg shadow-green-500/25 disabled:opacity-50 flex items-center justify-center gap-2">
+                    className="flex-1 py-3 neu-icon rounded-xl font-semibold text-slate-700 disabled:opacity-50 flex items-center justify-center gap-2">
                     {isGenerating ? <><RefreshCw className="w-4 h-4 animate-spin" />AI Writing...</> : <><Sparkles className="w-4 h-4" />Continue with AI</>}
                   </button>
                   <button onClick={handleSaveServer} disabled={!story.trim() || saveStatus === 'saving'}

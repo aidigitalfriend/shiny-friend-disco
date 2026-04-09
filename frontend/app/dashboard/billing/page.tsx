@@ -305,7 +305,7 @@ export default function BillingPage() {
 
         {/* Pricing Reminder */}
         <div className="max-w-4xl mx-auto mb-8">
-          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-6">
+          <div className="neu-info p-6">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm">
                 <span className="text-2xl">💡</span>

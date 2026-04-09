@@ -87,7 +87,7 @@ export default function CommunityStats({ stats = defaultStats }: CommunityStatsP
   return (
     <section className="relative py-20 overflow-hidden">
       {/* Enhanced Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-neutral-950 via-slate-900 to-neutral-950 -z-10" />
+      <div className="absolute inset-0 neu-page-bg -z-10" />
 
       {/* Animated background elements */}
       <div className="absolute inset-0 -z-5">
@@ -132,7 +132,7 @@ export default function CommunityStats({ stats = defaultStats }: CommunityStatsP
               <div className={`absolute inset-0 bg-gradient-to-br ${stat.color} opacity-0 group-hover:opacity-20 rounded-2xl blur-xl transition-opacity duration-300 -z-1`} />
 
               {/* Main Card */}
-              <div className={`relative bg-gradient-to-br from-slate-800/50 via-slate-800/30 to-slate-900/50 backdrop-blur-xl rounded-2xl p-8 border border-slate-700/30 group-hover:border-blue-500/50 transition-all duration-300 shadow-xl hover:shadow-2xl h-full`}>
+              <div className={`neu-card rounded-2xl p-8 border border-slate-300 group-hover:border-blue-300 transition-all duration-300 h-full`}>
                 
                 {/* Icon */}
                 <motion.div

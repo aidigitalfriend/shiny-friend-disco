@@ -110,7 +110,7 @@ export default function VoiceCloningPage() {
             </Link>
 
             <div className="flex items-center gap-4 mb-4">
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-purple-500 to-indigo-500 shadow-lg shadow-purple-500/25">
+              <div className="p-4 neu-icon">
                 <Mic className="w-12 h-12 text-white" />
               </div>
               <div>
@@ -159,7 +159,7 @@ export default function VoiceCloningPage() {
                   <Mic className="w-16 h-16 text-white" />
                 </motion.div>
               ) : (
-                <div className="w-32 h-32 mx-auto rounded-full bg-gradient-to-br from-purple-500 to-indigo-500 flex items-center justify-center mb-6">
+                <div className="w-32 h-32 mx-auto rounded-full neu-icon mb-6">
                   <Mic className="w-16 h-16 text-white" />
                 </div>
               )}

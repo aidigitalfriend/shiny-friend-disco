@@ -17,7 +17,7 @@ export default function AuthPage() {
           {/* Header */}
           <div className="mb-12">
             <div className="flex justify-center mb-6">
-              <div className="p-4 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70">
+              <div className="p-4 neu-icon rounded-full">
                 <SparklesIcon className="w-12 h-12 text-white" />
               </div>
             </div>
@@ -36,7 +36,7 @@ export default function AuthPage() {
             {/* Sign Up Card */}
             <div className="relative glass-card p-8 hover:shadow-[0_12px_50px_rgba(0,0,0,0.12)] transition-all duration-300 hover:-translate-y-1">
               <div className="flex justify-center mb-6">
-                <div className="p-3 bg-gradient-to-r from-green-400 to-blue-500 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70">
+                <div className="p-3 neu-icon rounded-full">
                   <UserIcon className="w-8 h-8 text-white" />
                 </div>
               </div>
@@ -62,7 +62,7 @@ export default function AuthPage() {
             {/* Login Card */}
             <div className="relative glass-card p-8 hover:shadow-[0_12px_50px_rgba(0,0,0,0.12)] transition-all duration-300 hover:-translate-y-1">
               <div className="flex justify-center mb-6">
-                <div className="p-3 bg-gradient-to-r from-purple-400 to-pink-500 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70">
+                <div className="p-3 neu-icon rounded-full">
                   <LockClosedIcon className="w-8 h-8 text-white" />
                 </div>
               </div>

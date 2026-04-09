@@ -230,7 +230,7 @@ export default function AgentCardsMarquee() {
   }, []);
 
   return (
-    <section className="py-16 md:py-24 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 overflow-hidden relative">
+    <section className="py-16 md:py-24 neu-page-bg overflow-hidden relative">
       {/* Background Effects */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-blue-500/10 rounded-full filter blur-[100px]"></div>
@@ -240,7 +240,7 @@ export default function AgentCardsMarquee() {
       {/* Header */}
       <div className="container-custom relative z-10 mb-12">
         <div className="text-center max-w-3xl mx-auto">
-          <span className="inline-flex items-center gap-2 px-4 py-2 bg-blue-500/20 rounded-full text-blue-300 text-sm font-medium mb-4 border border-blue-500/30">
+          <span className="inline-flex items-center gap-2 px-4 py-2 bg-blue-100 rounded-full text-blue-600 text-sm font-medium mb-4 border border-blue-200">
             <span className="text-lg">🤖</span>
             Meet Our AI Agents
           </span>
@@ -248,7 +248,7 @@ export default function AgentCardsMarquee() {
             18+ Unique AI
             <span className="bg-gradient-to-r from-blue-400 via-indigo-400 to-blue-500 bg-clip-text text-transparent"> Personalities</span>
           </h2>
-          <p className="text-lg text-slate-400">
+          <p className="text-lg text-slate-500">
             Each agent brings specialized expertise and a unique personality. Find your perfect AI companion.
           </p>
         </div>
@@ -303,10 +303,10 @@ export default function AgentCardsMarquee() {
 
               {/* Content */}
               <div className="p-5 md:p-6">
-                <h3 className="text-xl md:text-2xl font-bold text-slate-900 mb-2 group-hover:text-blue-300 transition-colors">
+                <h3 className="text-xl md:text-2xl font-bold text-slate-900 mb-2 group-hover:text-blue-600 transition-colors">
                   {agent.name}
                 </h3>
-                <p className="text-sm text-slate-400 mb-4 line-clamp-2 group-hover:text-slate-300 transition-colors">
+                <p className="text-sm text-slate-500 mb-4 line-clamp-2 group-hover:text-slate-600 transition-colors">
                   {agent.description}
                 </p>
                 

@@ -100,7 +100,7 @@ export default function MACLookupPage() {
         {/* Results */}
         {data && (
           <div className="max-w-5xl mx-auto space-y-6">
-            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 border border-blue-200 shadow-lg">
+            <div className="neu-info p-6">
               <div className="flex items-center gap-3 mb-2">
                 <Cpu className="w-5 h-5 text-blue-600" />
                 <h2 className="text-xl font-bold text-gray-900">Vendor Information</h2>

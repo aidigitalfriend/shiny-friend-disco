@@ -54,7 +54,7 @@ export default function WebinarRegisterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 text-white">
+    <div className="min-h-screen neu-page-bg">
       {/* Header */}
       <section className="section-padding neu-hero">
         <div className="container-custom text-center">

@@ -276,7 +276,7 @@ export default function AdminSupportPage() {
         <div className="max-w-screen-2xl mx-auto px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <div className="p-3 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70">
+              <div className="p-3 neu-icon">
                 <TicketIcon className="w-6 h-6 text-white" />
               </div>
               <div>

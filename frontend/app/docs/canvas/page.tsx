@@ -80,7 +80,7 @@ export default function CanvasDocsPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <div className="relative bg-gradient-to-br from-purple-600 via-fuchsia-600 to-pink-600 overflow-hidden">
+      <div className="relative neu-hero overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -267,7 +267,7 @@ export default function CanvasDocsPage() {
 
         {/* Bottom CTA */}
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-r from-purple-600 to-fuchsia-500 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="neu-cta rounded-2xl p-8 md:p-12 text-center">
             <h2 className="text-3xl font-bold mb-4">Start Building Now</h2>
             <p className="text-lg opacity-90 mb-8">
               Transform your ideas into working applications in minutes.

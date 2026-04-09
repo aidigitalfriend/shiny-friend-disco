@@ -9,7 +9,7 @@ function CancelContent() {
   const agentName = searchParams.get('agent') || 'AI Agent';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-red-50 via-orange-50 to-yellow-50">
+    <div className="min-h-screen neu-page-bg">
       <div className="container-custom section-padding-lg">
         <div className="max-w-2xl mx-auto text-center">
           {/* Cancel Icon */}

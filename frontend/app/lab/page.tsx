@@ -409,7 +409,7 @@ export default function AILabPage() {
           transition={{ duration: 0.6, delay: 1 }}
           className="text-center mt-16"
         >
-          <div className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-8 max-w-2xl mx-auto shadow-xl shadow-blue-500/20">
+          <div className="neu-cta rounded-2xl p-8 max-w-2xl mx-auto shadow-xl">
             <div className="w-16 h-16 neu-hero-icon flex items-center justify-center mx-auto mb-4">
               <Beaker className="w-10 h-10 text-white" />
             </div>

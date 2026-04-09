@@ -216,7 +216,7 @@ export default function AppsPage() {
   return (
     <div className="bg-gray-50 min-h-screen">
       {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 py-16 md:py-24">
+      <section className="relative overflow-hidden neu-hero py-16 md:py-24">
         {/* Background decoration */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute -top-40 -right-40 w-80 h-80 bg-slate-100 rounded-full blur-3xl" />
@@ -385,7 +385,7 @@ export default function AppsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
-            className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-8 md:p-12 text-center shadow-xl"
+            className="neu-cta rounded-2xl p-8 md:p-12 text-center shadow-xl"
           >
             <h3 className="text-2xl md:text-3xl font-bold text-white mb-3">
               Native Apps Coming Soon

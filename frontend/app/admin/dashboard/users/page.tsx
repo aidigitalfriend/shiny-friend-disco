@@ -337,7 +337,7 @@ export default function UsersPage() {
                               className="w-7 h-7 rounded-full object-cover"
                             />
                           ) : (
-                            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center text-[10px] font-bold text-white">
+                            <div className="w-7 h-7 rounded-full neu-icon text-[10px] font-bold">
                               {(u.name || u.email)?.[0]?.toUpperCase() || '?'}
                             </div>
                           )}

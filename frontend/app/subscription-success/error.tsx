@@ -10,7 +10,7 @@ export default function SubscriptionSuccessError({
   reset: () => void;
 }) {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-red-50 via-white to-red-50">
+    <div className="min-h-screen neu-page-bg">
       <div className="container-custom section-padding-lg flex flex-col items-center text-center">
         <div className="w-20 h-20 rounded-full bg-red-100 flex items-center justify-center text-4xl mb-6">
           ⚠️

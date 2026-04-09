@@ -72,10 +72,10 @@ function AgentSubscriptionGuardInner({
   // Show loading spinner while checking
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center">
+      <div className="min-h-screen neu-page-bg flex items-center justify-center">
         <div className="text-center">
-          <Loader2 className="w-12 h-12 text-blue-400 animate-spin mx-auto mb-4" />
-          <p className="text-slate-300">Checking access to {agentName}...</p>
+          <Loader2 className="w-12 h-12 text-blue-500 animate-spin mx-auto mb-4" />
+          <p className="text-slate-500">Checking access to {agentName}...</p>
         </div>
       </div>
     );
@@ -84,39 +84,39 @@ function AgentSubscriptionGuardInner({
   // Not logged in - show login prompt
   if (!authState.isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-slate-800/50 rounded-2xl p-8 border border-slate-700 text-center">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-full mb-6">
-            <Lock className="w-10 h-10 text-slate-900" />
+      <div className="min-h-screen neu-page-bg flex items-center justify-center p-4">
+        <div className="max-w-md w-full neu-card p-8 border border-slate-300 text-center">
+          <div className="inline-flex items-center justify-center w-20 h-20 neu-icon rounded-full mb-6">
+            <Lock className="w-10 h-10 text-blue-500" />
           </div>
 
           <h1 className="text-2xl font-bold text-slate-900 mb-4">Login Required</h1>
 
-          <p className="text-slate-300 mb-8">
+          <p className="text-slate-600 mb-8">
             Please log in to chat with {agentName}.
           </p>
 
           <div className="flex flex-col gap-3">
             <Link
               href={`/auth/login?redirect=https://chat.onelastai.co/agents/${agentId}`}
-              className="w-full px-6 py-3 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-xl font-semibold text-slate-900 hover:shadow-lg hover:shadow-blue-500/50 transition-all transform hover:scale-105"
+              className="w-full px-6 py-3 neu-card rounded-xl font-semibold text-slate-800 hover:shadow-lg hover:shadow-blue-500/50 transition-all transform hover:scale-105"
             >
               Log In
             </Link>
 
             <Link
               href="/auth/signup"
-              className="w-full px-6 py-3 border border-slate-500 rounded-xl font-semibold text-slate-300 hover:bg-slate-700 transition-all"
+              className="w-full px-6 py-3 border border-slate-400 rounded-xl font-semibold text-slate-600 hover:bg-slate-200 transition-all"
             >
               Create Account
             </Link>
           </div>
 
-          <p className="text-slate-400 text-sm mt-6">
+          <p className="text-slate-500 text-sm mt-6">
             Don't have a subscription?{' '}
             <Link
               href={`/subscribe?agent=${encodeURIComponent(agentName)}&slug=${agentId}`}
-              className="text-blue-400 hover:text-blue-300"
+              className="text-blue-600 hover:text-blue-500"
             >
               Subscribe to {agentName}
             </Link>
@@ -129,39 +129,39 @@ function AgentSubscriptionGuardInner({
   // Logged in but no subscription for this agent - show subscribe prompt
   if (!hasActiveSubscription(agentId)) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center p-4">
-        <div className="max-w-md w-full bg-slate-800/50 rounded-2xl p-8 border border-slate-700 text-center">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full mb-6">
-            <Crown className="w-10 h-10 text-slate-900" />
+      <div className="min-h-screen neu-page-bg flex items-center justify-center p-4">
+        <div className="max-w-md w-full neu-card p-8 border border-slate-300 text-center">
+          <div className="inline-flex items-center justify-center w-20 h-20 neu-icon rounded-full mb-6">
+            <Crown className="w-10 h-10 text-amber-500" />
           </div>
 
           <h1 className="text-2xl font-bold text-slate-900 mb-4">
             Subscribe to {agentName}
           </h1>
 
-          <p className="text-slate-300 mb-8">
+          <p className="text-slate-600 mb-8">
             You need an active subscription to chat with {agentName}. Choose a
             plan that works for you.
           </p>
 
-          <div className="bg-slate-900/50 rounded-xl p-4 mb-6">
-            <h3 className="text-sm font-semibold text-slate-400 mb-2">
+          <div className="neu-info rounded-xl p-4 mb-6">
+            <h3 className="text-sm font-semibold text-slate-600 mb-2">
               Subscription includes:
             </h3>
-            <ul className="text-left text-sm text-slate-300 space-y-2">
+            <ul className="text-left text-sm text-slate-600 space-y-2">
               <li className="flex items-center gap-2">
-                <span className="text-green-400">✓</span> Unlimited chat with{' '}
+                <span className="text-green-600">✓</span> Unlimited chat with{' '}
                 {agentName}
               </li>
               <li className="flex items-center gap-2">
-                <span className="text-green-400">✓</span> Voice chat
+                <span className="text-green-600">✓</span> Voice chat
                 capabilities
               </li>
               <li className="flex items-center gap-2">
-                <span className="text-green-400">✓</span> File & image uploads
+                <span className="text-green-600">✓</span> File & image uploads
               </li>
               <li className="flex items-center gap-2">
-                <span className="text-green-400">✓</span> Chat history saved
+                <span className="text-green-600">✓</span> Chat history saved
               </li>
             </ul>
           </div>
@@ -169,15 +169,15 @@ function AgentSubscriptionGuardInner({
           <div className="flex flex-col gap-3">
             <Link
               href={`/subscribe?agent=${encodeURIComponent(agentName)}&slug=${agentId}`}
-              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-xl font-semibold text-black hover:shadow-lg hover:shadow-yellow-500/50 transition-all transform hover:scale-105"
+              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 neu-card rounded-xl font-semibold text-slate-800 hover:shadow-lg hover:shadow-yellow-500/50 transition-all transform hover:scale-105"
             >
-              <Crown className="w-5 h-5" />
+              <Crown className="w-5 h-5 text-amber-600" />
               Subscribe Now
             </Link>
 
             <Link
               href="https://onelastai.co/agents"
-              className="w-full px-6 py-3 border border-slate-500 rounded-xl font-semibold text-slate-300 hover:bg-slate-700 transition-all"
+              className="w-full px-6 py-3 border border-slate-400 rounded-xl font-semibold text-slate-600 hover:bg-slate-200 transition-all"
             >
               Browse Other Agents
             </Link>
@@ -196,10 +196,10 @@ export function AgentSubscriptionGuard(props: AgentSubscriptionGuardProps) {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center">
+        <div className="min-h-screen neu-page-bg flex items-center justify-center">
           <div className="text-center">
-            <Loader2 className="w-12 h-12 text-blue-400 animate-spin mx-auto mb-4" />
-            <p className="text-slate-300">Loading...</p>
+            <Loader2 className="w-12 h-12 text-blue-500 animate-spin mx-auto mb-4" />
+            <p className="text-slate-500">Loading...</p>
           </div>
         </div>
       }

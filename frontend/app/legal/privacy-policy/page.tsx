@@ -2199,7 +2199,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 19. Contact Us ───────────────── */}
-          <section className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-8">
+          <section className="neu-cta rounded-2xl p-8">
             <h2 className="text-3xl font-bold mb-6 text-white">19. Contact Us</h2>
             <div className="space-y-4 text-slate-500">
               <div>

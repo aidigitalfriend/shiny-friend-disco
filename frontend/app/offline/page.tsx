@@ -2,7 +2,7 @@
 
 export default function OfflinePage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white px-4">
+    <div className="min-h-screen flex items-center justify-center neu-page-bg px-4">
       <div className="max-w-md w-full text-center space-y-8">
         {/* Offline icon */}
         <div className="relative mx-auto w-24 h-24">

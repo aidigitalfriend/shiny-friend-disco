@@ -198,7 +198,7 @@ export default function BattleArenaPage() {
                   <label className="flex items-center gap-2 font-semibold mb-3 text-gray-900"><MessageSquare className="w-4 h-4 text-purple-500" />Battle Prompt (Round {currentRound})</label>
                   <textarea value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="Enter your challenge..." className="w-full h-28 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-purple-500 resize-none" />
                   <button onClick={handleStartBattle} disabled={!prompt || !model1 || !model2 || isLoading}
-                    className="w-full mt-3 py-3 bg-gradient-to-r from-red-600 via-orange-600 to-yellow-600 rounded-xl font-semibold text-white shadow-lg shadow-orange-500/25 disabled:opacity-50 flex items-center justify-center gap-2">
+                    className="w-full mt-3 py-3 neu-icon rounded-xl font-semibold text-slate-700 disabled:opacity-50 flex items-center justify-center gap-2">
                     {isLoading ? <><Zap className="w-4 h-4 animate-spin" />Battle in Progress...</> : <><Swords className="w-4 h-4" />Start Battle Round {currentRound}!</>}
                   </button>
                 </div>
@@ -335,7 +335,7 @@ export default function BattleArenaPage() {
             ) : tournaments.map((t) => (
               <div key={t.id} className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
                 <div className="flex items-start gap-4">
-                  <div className="p-3 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 text-white"><Award className="w-6 h-6" /></div>
+                  <div className="p-3 neu-icon"><Award className="w-6 h-6" /></div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <h3 className="font-bold text-gray-900">{t.name}</h3>

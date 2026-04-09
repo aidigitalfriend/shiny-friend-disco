@@ -208,7 +208,7 @@ export default function ChatSessionSidebar({
 
         {/* Agent initials */}
         <div
-          className="mx-auto w-8 h-8 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 flex items-center justify-center"
+          className="mx-auto w-8 h-8 rounded-lg neu-icon flex items-center justify-center"
           title={agentName}
         >
           <span className="text-[10px] font-bold text-white">
@@ -322,20 +322,20 @@ export default function ChatSessionSidebar({
       {/* ── Agent Header ────────────────────────────────── */}
       <div className="flex-shrink-0 p-3 space-y-3">
         {/* Agent info card with action icons */}
-        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-3 shadow-sm">
+        <div className="neu-cta rounded-2xl p-3">
           <div className="flex items-center space-x-2">
             <span className="text-lg">{agentIcon}</span>
             <div className="flex-1 min-w-0">
-              <h3 className="text-sm font-bold text-white truncate">
+              <h3 className="text-sm font-bold text-slate-800 truncate">
                 {agentName}
               </h3>
-              <p className="text-xs text-white/70">
+              <p className="text-xs text-slate-500">
                 {sessions.length} conversation{sessions.length !== 1 ? 's' : ''}
               </p>
             </div>
           </div>
           {/* Action icons row under agent name */}
-          <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-white/15">
+          <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-300">
             <div className="flex items-center space-x-1">
               <button
                 onClick={() => {
@@ -346,7 +346,7 @@ export default function ChatSessionSidebar({
                     setSearchQuery('');
                   }
                 }}
-                className={`p-1.5 rounded-lg transition-all ${isSearchOpen ? 'bg-white/30 text-white' : 'bg-white/15 text-white/80 hover:bg-white/25 hover:text-white'}`}
+                className={`p-1.5 rounded-lg transition-all ${isSearchOpen ? 'neu-icon text-slate-700' : 'bg-slate-200 text-slate-500 hover:bg-slate-300 hover:text-slate-700'}`}
                 title="Search conversations"
               >
                 <MagnifyingGlassIcon className="w-3.5 h-3.5" />
@@ -360,7 +360,7 @@ export default function ChatSessionSidebar({
               </button>
               <button
                 onClick={() => setShowArchived(!showArchived)}
-                className={`p-1.5 rounded-lg transition-all ${showArchived ? 'bg-white/30 text-white' : 'bg-white/15 text-white/80 hover:bg-white/25 hover:text-white'}`}
+                className={`p-1.5 rounded-lg transition-all ${showArchived ? 'neu-icon text-slate-700' : 'bg-slate-200 text-slate-500 hover:bg-slate-300 hover:text-slate-700'}`}
                 title={showArchived ? 'Hide archived' : 'Show archived'}
               >
                 {showArchived ? (
@@ -371,7 +371,7 @@ export default function ChatSessionSidebar({
               </button>
               <button
                 onClick={() => setShowPinnedOnly(!showPinnedOnly)}
-                className={`p-1.5 rounded-lg transition-all ${showPinnedOnly ? 'bg-white/30 text-white' : 'bg-white/15 text-white/80 hover:bg-white/25 hover:text-white'}`}
+                className={`p-1.5 rounded-lg transition-all ${showPinnedOnly ? 'neu-icon text-slate-700' : 'bg-slate-200 text-slate-500 hover:bg-slate-300 hover:text-slate-700'}`}
                 title={showPinnedOnly ? 'Show all' : 'Show pinned only'}
               >
                 {showPinnedOnly ? (

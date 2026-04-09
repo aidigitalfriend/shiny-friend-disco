@@ -36,7 +36,7 @@ export default function HeroSection({
   children
 }: HeroSectionProps) {
   return (
-    <section className={`relative overflow-hidden ${backgroundGradient ? 'bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100' : ''}`}>
+    <section className={`relative overflow-hidden ${backgroundGradient ? 'neu-page-bg' : ''}`}>
       {/* Background Pattern */}
       {backgroundGradient && (
         <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>

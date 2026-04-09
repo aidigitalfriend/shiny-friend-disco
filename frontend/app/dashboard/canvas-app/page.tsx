@@ -199,7 +199,7 @@ export default function CanvasAppDashboard() {
     <ProtectedRoute>
       <div className="min-h-screen bg-slate-50">
         {/* Hero */}
-        <section className="bg-gradient-to-br from-cyan-600 via-teal-600 to-emerald-700 text-white">
+        <section className="neu-hero">
           <div className="max-w-6xl mx-auto px-6 py-10">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
               <div>

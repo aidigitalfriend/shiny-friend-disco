@@ -211,6 +211,76 @@
     -8px -8px 20px rgba(255, 255, 255, 0.8);
 }
 
+/* Neumorphic Card */
+.neu-card {
+  background: #e8edf5;
+  border-radius: 1.25rem;
+  box-shadow:
+    6px 6px 16px rgba(163, 177, 198, 0.5),
+    -6px -6px 16px rgba(255, 255, 255, 0.8);
+  position: relative;
+}
+.neu-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.06) 0%, rgba(99, 102, 241, 0.04) 50%, transparent 100%);
+  pointer-events: none;
+}
+
+/* Neumorphic CTA (replaces gradient CTAs) */
+.neu-cta {
+  background: #e8edf5;
+  border-radius: 1.25rem;
+  box-shadow:
+    8px 8px 20px rgba(163, 177, 198, 0.6),
+    -8px -8px 20px rgba(255, 255, 255, 0.8);
+  position: relative;
+  overflow: hidden;
+}
+.neu-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.1) 0%, rgba(99, 102, 241, 0.08) 50%, rgba(16, 185, 129, 0.05) 100%);
+  pointer-events: none;
+}
+.neu-cta h2,
+.neu-cta h3 { color: #1e293b; }
+.neu-cta p { color: #64748b; }
+
+/* Neumorphic Icon Badge */
+.neu-icon {
+  border-radius: 1rem;
+  background: #e8edf5;
+  box-shadow:
+    4px 4px 10px rgba(163, 177, 198, 0.45),
+    -4px -4px 10px rgba(255, 255, 255, 0.8),
+    inset 0 1px 2px rgba(255, 255, 255, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.neu-icon svg { color: #3b82f6; }
+
+/* Neumorphic Info Box */
+.neu-info {
+  background: #e8edf5;
+  border-radius: 1rem;
+  box-shadow:
+    4px 4px 12px rgba(163, 177, 198, 0.4),
+    -4px -4px 12px rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+/* Neumorphic Page BG */
+.neu-page-bg {
+  background: #e8edf5;
+  min-height: 100vh;
+}
+
 /* Status Pill */
 .status-pill {
   background: linear-gradient(90deg, #0ea5e9, #2dd4bf);

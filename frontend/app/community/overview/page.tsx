@@ -207,7 +207,7 @@ export default function CommunityOverviewPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-16 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700">
+      <section className="py-16 neu-hero">
         <div className="container-custom text-center">
           <div className="inline-flex items-center justify-center w-16 h-16 neu-hero-icon mb-6">
             <Heart className="w-8 h-8 text-white" />

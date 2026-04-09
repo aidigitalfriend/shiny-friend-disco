@@ -162,7 +162,7 @@ export default function ToolsDocsPage() {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <div className="relative bg-gradient-to-br from-amber-600 via-orange-600 to-red-600 overflow-hidden">
+      <div className="relative neu-hero overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -316,7 +316,7 @@ export default function ToolsDocsPage() {
 
         {/* Bottom CTA */}
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-r from-amber-600 to-orange-500 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="neu-cta rounded-2xl p-8 md:p-12 text-center">
             <h2 className="text-3xl font-bold mb-4">Try the Tools</h2>
             <p className="text-lg opacity-90 mb-8">
               Start a chat with any agent or open Canvas Studio to access all 389 tools.

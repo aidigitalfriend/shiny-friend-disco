@@ -96,7 +96,7 @@ export default function PersonalityMirrorPage() {
             </Link>
             
             <div className="flex items-center gap-4 mb-4">
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-teal-500 to-cyan-500 shadow-lg shadow-teal-500/25">
+              <div className="p-4 neu-icon">
                 <User className="w-12 h-12 text-white" />
               </div>
               <div>

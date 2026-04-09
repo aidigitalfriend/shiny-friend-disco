@@ -49,7 +49,7 @@ export default function RewardsCenterPage() {
   // Show loading state
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white flex items-center justify-center">
+      <div className="min-h-screen neu-page-bg flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
           <p className="text-slate-500">Loading your rewards...</p>
@@ -110,7 +110,7 @@ export default function RewardsCenterPage() {
         <div className="container-custom max-w-6xl">
           {/* Stats Overview */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-            <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl p-6 text-white">
+            <div className="neu-cta rounded-2xl p-6">
               <div className="flex items-center justify-between mb-4">
                 <TrophyIcon className="w-8 h-8" />
                 <span className="text-2xl font-bold">Lv.{currentLevel}</span>

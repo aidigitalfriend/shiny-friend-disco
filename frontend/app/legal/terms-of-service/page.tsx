@@ -407,7 +407,7 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Pricing & Trial */}
-          <section className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8 border border-blue-200">
+          <section className="neu-info p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               3. Pricing and $1 Daily Trial
             </h2>
@@ -768,7 +768,7 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* AI-Specific Data Terms */}
-          <section className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-2xl p-8 border border-green-200">
+          <section className="neu-info p-8">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">
               6.5 AI Data Processing Terms
             </h2>
@@ -1029,7 +1029,7 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Contact */}
-          <section className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-8">
+          <section className="neu-cta rounded-2xl p-8">
             <h2 className="text-3xl font-bold mb-6 text-white">
               10. Contact Information
             </h2>

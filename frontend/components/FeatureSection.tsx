@@ -27,7 +27,7 @@ export default function FeatureSection({
   const backgroundClasses = {
     white: 'bg-white',
     gray: 'bg-slate-50',
-    gradient: 'bg-gradient-to-br from-white via-blue-50 to-indigo-50'
+    gradient: 'neu-page-bg'
   }
 
   const gridClasses = {

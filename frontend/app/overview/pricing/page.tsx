@@ -459,7 +459,7 @@ function PricingContent() {
 
         {/* All Plans Include Banner */}
         <div className="max-w-5xl mx-auto mb-16">
-          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-2xl p-6 text-center">
+          <div className="neu-info p-6 text-center">
             <p className="text-blue-700 font-semibold text-lg mb-1">
               All plans include identical features
             </p>

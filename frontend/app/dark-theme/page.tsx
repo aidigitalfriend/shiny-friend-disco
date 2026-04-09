@@ -67,7 +67,7 @@ export default function DarkThemeShowcase() {
       </section>
 
       {/* Stats Section */}
-      <section className="section-padding bg-gradient-to-br from-slate-50/50 to-blue-50/30">
+      <section className="section-padding neu-page-bg">
         <div className="container-custom">
           <div className="grid-4-col">
             {stats.map((stat, index) => {
@@ -118,7 +118,7 @@ export default function DarkThemeShowcase() {
       </section>
 
       {/* Interactive Demo Section */}
-      <section className="section-padding bg-gradient-to-r from-neutral-50 to-blue-50">
+      <section className="section-padding neu-page-bg">
         <div className="container-custom">
           <div className="card card-padding text-center max-w-4xl mx-auto">
             <div className="mb-8">
@@ -163,7 +163,7 @@ export default function DarkThemeShowcase() {
       </section>
 
       {/* Call to Action */}
-      <section className="section-padding-lg bg-gradient-to-br from-blue-600 via-indigo-500 to-blue-700 text-white">
+      <section className="section-padding-lg neu-hero">
         <div className="container-custom text-center">
           <h2 className="text-white mb-4">Ready to Experience Dark Mode?</h2>
           <p className="text-xl mb-8 text-slate-500">

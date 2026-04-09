@@ -141,7 +141,7 @@ export default function UserAgentPage() {
               </div>
 
               {/* Device Summary Card */}
-              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-200 p-6">
+              <div className="neu-info p-6">
                 <div className="flex items-center gap-4">
                   <div className="w-14 h-14 bg-white rounded-xl flex items-center justify-center shadow-sm border border-blue-200">
                     <DeviceIcon className="w-7 h-7 text-blue-600" />

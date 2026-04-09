@@ -104,7 +104,7 @@ export default function AIShowcaseSection() {
   const currentSrc = imageSources[currentIndex];
 
   return (
-    <section className="section-padding bg-gradient-to-br from-slate-900 via-purple-900 to-slate-800 text-slate-900 overflow-hidden relative">
+    <section className="section-padding neu-cta text-slate-900 overflow-hidden relative">
       {/* Background Effects */}
       <div className="absolute inset-0 opacity-20">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-purple-500 rounded-full filter blur-3xl animate-pulse"></div>
@@ -135,15 +135,15 @@ export default function AIShowcaseSection() {
           {/* Left - Animated Image Showcase */}
           <div className="relative">
             {/* Main Image Container */}
-            <div className="relative rounded-2xl shadow-2xl border border-slate-300 overflow-hidden bg-slate-800/50 backdrop-blur-sm">
+            <div className="relative rounded-2xl shadow-2xl border border-slate-300 overflow-hidden neu-card backdrop-blur-sm">
               {/* Browser Chrome */}
-              <div className="flex items-center gap-2 px-4 py-3 bg-slate-900/80 border-b border-slate-200">
+              <div className="flex items-center gap-2 px-4 py-3 neu-card border-b border-slate-300">
                 <div className="flex gap-1.5">
                   <div className="w-3 h-3 rounded-full bg-red-400"></div>
                   <div className="w-3 h-3 rounded-full bg-yellow-400"></div>
                   <div className="w-3 h-3 rounded-full bg-green-400"></div>
                 </div>
-                <span className="text-xs text-gray-400 ml-2">onelastai.co</span>
+                <span className="text-xs text-slate-500 ml-2">onelastai.co</span>
               </div>
               
               {/* Image Container with Animation */}
@@ -165,13 +165,13 @@ export default function AIShowcaseSection() {
                 </div>
                 
                 {/* Image Info Overlay */}
-                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-slate-900 via-slate-900/80 to-transparent p-6">
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-white via-white/80 to-transparent p-6">
                   <h3 className={`text-xl font-bold text-slate-900 mb-1 transition-all duration-500 ${
                     isAnimating ? 'opacity-0 translate-y-4' : 'opacity-100 translate-y-0'
                   }`}>
                     {currentImage.title}
                   </h3>
-                  <p className={`text-sm text-slate-300 transition-all duration-500 delay-100 ${
+                  <p className={`text-sm text-slate-500 transition-all duration-500 delay-100 ${
                     isAnimating ? 'opacity-0 translate-y-4' : 'opacity-100 translate-y-0'
                   }`}>
                     {currentImage.description}
@@ -195,7 +195,7 @@ export default function AIShowcaseSection() {
                   className={`transition-all duration-300 ${
                     idx === currentIndex
                       ? 'w-8 h-2 bg-purple-500 rounded-full'
-                      : 'w-2 h-2 bg-white/30 rounded-full hover:bg-white/50'
+                      : 'w-2 h-2 bg-slate-300 rounded-full hover:bg-slate-400'
                   }`}
                   aria-label={`View image ${idx + 1}`}
                 />
@@ -203,9 +203,9 @@ export default function AIShowcaseSection() {
             </div>
 
             {/* Floating Badge */}
-            <div className="absolute -top-4 -right-4 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl px-4 py-3 shadow-xl shadow-purple-500/30 hidden lg:block">
-              <div className="text-2xl font-bold text-slate-900">AI</div>
-              <div className="text-xs text-slate-900">Powered</div>
+            <div className="absolute -top-4 -right-4 neu-icon rounded-2xl px-4 py-3 hidden lg:block">
+              <div className="text-2xl font-bold text-blue-600">AI</div>
+              <div className="text-xs text-slate-500">Powered</div>
             </div>
           </div>
 

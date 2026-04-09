@@ -192,7 +192,7 @@ export default function SuggestionsPage() {
           {submitted ? (
             <div className="glass-card overflow-hidden">
               {/* Success Header */}
-              <div className="bg-gradient-to-r from-green-500 to-emerald-600 p-8 text-white text-center">
+              <div className="neu-cta p-8 text-center">
                 <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
                   <CheckCircle className="w-12 h-12" />
                 </div>
@@ -230,25 +230,25 @@ export default function SuggestionsPage() {
                 </div>
 
                 {/* What Happens Next */}
-                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl border border-blue-100 p-6 mb-6">
+                <div className="neu-info p-6 mb-6">
                   <h3 className="text-xl font-bold text-slate-800 mb-4">What Happens Next?</h3>
                   <div className="space-y-4">
                     <div className="flex items-start gap-4">
-                      <div className="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold shadow-lg">1</div>
+                      <div className="flex-shrink-0 w-8 h-8 neu-icon rounded-full text-sm font-bold">1</div>
                       <div>
                         <p className="font-semibold text-slate-800">Review & Assessment</p>
                         <p className="text-slate-500 text-sm">Our team evaluates your suggestion for feasibility and alignment with our roadmap.</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-4">
-                      <div className="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold shadow-lg">2</div>
+                      <div className="flex-shrink-0 w-8 h-8 neu-icon rounded-full text-sm font-bold">2</div>
                       <div>
                         <p className="font-semibold text-slate-800">Community Voting</p>
                         <p className="text-slate-500 text-sm">The idea appears in our community board where members can vote and discuss it.</p>
                       </div>
                     </div>
                     <div className="flex items-start gap-4">
-                      <div className="flex-shrink-0 w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold shadow-lg">3</div>
+                      <div className="flex-shrink-0 w-8 h-8 neu-icon rounded-full text-sm font-bold">3</div>
                       <div>
                         <p className="font-semibold text-slate-800">Roadmap Integration</p>
                         <p className="text-slate-500 text-sm">Popular ideas get added to our product roadmap and you receive updates on progress.</p>
@@ -474,7 +474,7 @@ export default function SuggestionsPage() {
                 </div>
 
                 {/* Suggestion Guidelines */}
-                <div className="bg-gradient-to-br from-amber-50 to-yellow-50 p-5 rounded-xl border border-amber-200">
+                <div className="neu-info p-5">
                   <p className="text-sm text-slate-600 mb-2 font-semibold flex items-center gap-2">
                     <span>💡</span> Pro Tips:
                   </p>
@@ -531,21 +531,21 @@ export default function SuggestionsPage() {
               <div className="mt-10 pt-8 border-t border-white/80">
                 <h3 className="text-xl font-bold text-slate-800 mb-6 text-center">What Happens with Your Suggestion?</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-5 rounded-xl border border-blue-100 text-center">
+                  <div className="neu-info p-5 text-center">
                     <div className="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
                       <span className="text-2xl">📋</span>
                     </div>
                     <p className="font-semibold text-slate-800">Review</p>
                     <p className="text-sm text-slate-500 mt-2">Our team reviews and evaluates your suggestion</p>
                   </div>
-                  <div className="bg-gradient-to-br from-purple-50 to-pink-50 p-5 rounded-xl border border-purple-100 text-center">
+                  <div className="neu-info p-5 text-center">
                     <div className="w-14 h-14 bg-purple-100 rounded-full flex items-center justify-center mx-auto mb-3">
                       <span className="text-2xl">🗳️</span>
                     </div>
                     <p className="font-semibold text-slate-800">Vote</p>
                     <p className="text-sm text-slate-500 mt-2">Community members can vote on ideas</p>
                   </div>
-                  <div className="bg-gradient-to-br from-green-50 to-emerald-50 p-5 rounded-xl border border-green-100 text-center">
+                  <div className="neu-info p-5 text-center">
                     <div className="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
                       <span className="text-2xl">🚀</span>
                     </div>

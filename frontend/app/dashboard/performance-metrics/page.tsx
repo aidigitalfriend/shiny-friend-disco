@@ -76,7 +76,7 @@ export default function PerformanceMetricsPage() {
 
   if (!state.isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white flex items-center justify-center">
+      <div className="min-h-screen neu-page-bg flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-bold text-slate-800 mb-4">
             Please log in to view metrics
@@ -90,7 +90,7 @@ export default function PerformanceMetricsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white">
+    <div className="min-h-screen neu-page-bg">
       {/* Header */}
       <section className="py-12 px-4 border-b border-white/80">
         <div className="container-custom">

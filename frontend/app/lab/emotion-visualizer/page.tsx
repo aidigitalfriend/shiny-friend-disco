@@ -182,7 +182,7 @@ export default function EmotionVisualizerPage() {
                 <label className="font-bold mb-3 flex items-center gap-2 text-gray-900"><Heart className="w-5 h-5 text-pink-500" />Text Analysis</label>
                 <textarea value={text} onChange={e => setText(e.target.value)} placeholder="Paste text, a social media post, email, or your thoughts..." className="w-full h-48 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-pink-500 resize-none" />
                 <button onClick={handleAnalyze} disabled={!text.trim() || isAnalyzing}
-                  className="w-full mt-3 py-3 bg-gradient-to-r from-pink-600 to-purple-600 rounded-xl font-semibold text-white shadow-lg shadow-pink-500/25 disabled:opacity-50 flex items-center justify-center gap-2">
+                  className="w-full mt-3 py-3 neu-icon rounded-xl font-semibold text-slate-700 disabled:opacity-50 flex items-center justify-center gap-2">
                   {isAnalyzing ? <><RefreshCw className="w-4 h-4 animate-spin" />Analyzing...</> : <><Heart className="w-4 h-4" />Analyze Emotions</>}
                 </button>
               </div>
@@ -212,7 +212,7 @@ export default function EmotionVisualizerPage() {
                 <AnimatePresence mode="wait">
                   <motion.div key="results" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-5">
                     {/* Sentiment overview */}
-                    <div className="p-4 bg-gradient-to-r from-pink-50 to-purple-50 border border-pink-100 rounded-xl text-center">
+                    <div className="neu-info p-4 text-center">
                       {getSentimentIcon()}
                       <div className="text-xl font-bold mt-2 text-gray-900 capitalize">{analysis.sentiment?.label || 'Analyzed'}</div>
                       <div className="text-sm text-gray-600">
@@ -290,7 +290,7 @@ export default function EmotionVisualizerPage() {
                 <h3 className="font-bold text-gray-900 mb-2">Generate Emotional Insights</h3>
                 <p className="text-gray-500 text-sm mb-4">Analyze your emotion history to discover patterns, triggers, and get personalized recommendations.</p>
                 <button onClick={generateInsights} disabled={isLoadingInsights}
-                  className="px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-semibold disabled:opacity-50 flex items-center gap-2 mx-auto">
+                  className="px-6 py-3 neu-icon rounded-xl font-semibold text-slate-700 disabled:opacity-50 flex items-center gap-2 mx-auto">
                   {isLoadingInsights ? <><RefreshCw className="w-4 h-4 animate-spin" />Generating...</> : <><Lightbulb className="w-4 h-4" />Generate Insights</>}
                 </button>
               </div>

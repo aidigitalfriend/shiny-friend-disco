@@ -240,7 +240,7 @@ function CanvasPricingContent() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-orange-600 to-amber-600 text-white">
+      <section className="section-padding neu-hero">
         <div className="container-custom text-center">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
             <Hammer className="w-8 h-8 text-white" />
@@ -453,7 +453,7 @@ function CanvasPricingContent() {
 
         {/* All Plans Include Banner */}
         <div className="max-w-5xl mx-auto mb-16">
-          <div className="bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-100 rounded-2xl p-6 text-center">
+          <div className="neu-info p-6 text-center">
             <p className="text-orange-700 font-semibold text-lg mb-1">
               All plans are one-time purchases — no renewal, no upgrade, no downgrade
             </p>
@@ -682,7 +682,7 @@ function CanvasPricingContent() {
 
         {/* CTA Section */}
         <div className="max-w-4xl mx-auto mt-16">
-          <div className="bg-gradient-to-r from-orange-600 to-amber-500 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="neu-cta rounded-2xl p-8 md:p-12 text-center">
             <h2 className="text-3xl font-bold mb-4">
               Explore Other Products
             </h2>

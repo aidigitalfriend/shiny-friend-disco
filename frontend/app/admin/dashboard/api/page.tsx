@@ -98,20 +98,20 @@ export default function ApiMonitorPage() {
           {/* Summary Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="relative glass-card p-5">
-              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Zap className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Total Calls</span></div>
+              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 neu-icon"><Zap className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Total Calls</span></div>
               <p className="text-2xl font-bold text-slate-800">{data.summary.totalCalls.toLocaleString()}</p>
             </div>
             <div className="relative glass-card p-5">
-              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-red-500 to-pink-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><XCircle className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Errors</span></div>
+              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 neu-icon"><XCircle className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Errors</span></div>
               <p className="text-2xl font-bold text-red-600">{data.summary.errorCount.toLocaleString()}</p>
               <p className="text-[10px] text-slate-400 mt-0.5">{data.summary.errorRate}% error rate</p>
             </div>
             <div className="relative glass-card p-5">
-              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Clock className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Avg Response</span></div>
+              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 neu-icon"><Clock className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Avg Response</span></div>
               <p className="text-2xl font-bold text-slate-800">{data.summary.avgResponseTime}ms</p>
             </div>
             <div className="relative glass-card p-5">
-              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><CheckCircle className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Success Rate</span></div>
+              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 neu-icon"><CheckCircle className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Success Rate</span></div>
               <p className="text-2xl font-bold text-green-600">{(100 - parseFloat(data.summary.errorRate)).toFixed(1)}%</p>
             </div>
           </div>

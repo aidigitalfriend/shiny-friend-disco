@@ -10,7 +10,7 @@ function SuccessContent() {
   const agentName = searchParams.get('agent') || 'AI Agent';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-indigo-50">
+    <div className="min-h-screen neu-page-bg">
       <div className="container-custom section-padding-lg">
         <div className="max-w-2xl mx-auto text-center">
           {/* Success Icon */}

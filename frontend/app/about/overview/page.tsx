@@ -48,19 +48,19 @@ export default function AboutOverviewPage() {
                   <p className="text-slate-500 mb-2 font-semibold">His dedication includes:</p>
                   <ul className="space-y-2 text-slate-500 ml-4">
                     <li className="flex items-center gap-2">
-                      <span className="w-5 h-5 bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-full flex items-center justify-center text-xs font-bold">✓</span>
+                      <span className="w-5 h-5 neu-icon rounded-full text-xs font-bold">✓</span>
                       Significant improvements to our core services and platform architecture
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="w-5 h-5 bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-full flex items-center justify-center text-xs font-bold">✓</span>
+                      <span className="w-5 h-5 neu-icon rounded-full text-xs font-bold">✓</span>
                       Development and provision of essential tools that accelerate innovation
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="w-5 h-5 bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-full flex items-center justify-center text-xs font-bold">✓</span>
+                      <span className="w-5 h-5 neu-icon rounded-full text-xs font-bold">✓</span>
                       Financial support that enabled critical growth and expansion
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="w-5 h-5 bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-full flex items-center justify-center text-xs font-bold">✓</span>
+                      <span className="w-5 h-5 neu-icon rounded-full text-xs font-bold">✓</span>
                       Unwavering overall support across all aspects of our mission
                     </li>
                   </ul>
@@ -338,7 +338,7 @@ export default function AboutOverviewPage() {
             <div className="h-1.5 bg-gradient-to-r from-blue-500 to-indigo-600 opacity-80" />
             <div className="absolute inset-0 bg-gradient-to-br from-white/80 via-white/10 to-transparent pointer-events-none" />
             <div className="relative p-10 md:p-12 text-center">
-              <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-6 text-3xl shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70">👥</div>
+              <div className="w-20 h-20 neu-icon rounded-2xl mx-auto mb-6 text-3xl">👥</div>
               <h2 className="text-3xl md:text-4xl font-bold mb-4 text-slate-800">Join Our Growing Team</h2>
               <p className="text-lg text-slate-500 mb-8 max-w-xl mx-auto">
                 We&apos;re hiring talented people who share our passion for AI innovation and human-centric technology.

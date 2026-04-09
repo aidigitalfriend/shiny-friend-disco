@@ -334,7 +334,7 @@ export default function AdminDashboardLayout({
       >
         {/* Logo */}
         <div className="flex items-center gap-3 px-4 h-16 border-b border-sky-500/10 shrink-0">
-          <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-cyan-400 flex items-center justify-center text-sm font-bold shrink-0">
+          <div className="w-8 h-8 neu-icon text-sm font-bold shrink-0">
             OL
           </div>
           {!collapsed && (
@@ -435,7 +435,7 @@ export default function AdminDashboardLayout({
             >
               ← Back to Site
             </Link>
-            <div className="w-7 h-7 rounded-full bg-gradient-to-br from-sky-500 to-cyan-400 flex items-center justify-center text-[10px] font-bold">
+            <div className="w-7 h-7 rounded-full neu-icon text-[10px] font-bold">
               A
             </div>
           </div>

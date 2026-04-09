@@ -451,7 +451,7 @@ export default function AppsDashboardPage() {
           </div>
         )}
         {/* Hero */}
-        <section className="bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-700 text-white">
+        <section className="neu-hero">
           <div className="max-w-6xl mx-auto px-6 py-12">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
               <div>

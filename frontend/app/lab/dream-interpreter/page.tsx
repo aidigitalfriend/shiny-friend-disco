@@ -81,7 +81,7 @@ export default function DreamInterpreterPage() {
             </Link>
             
             <div className="flex items-center gap-4 mb-4">
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-500 shadow-lg shadow-violet-500/25">
+              <div className="p-4 neu-icon">
                 <Brain className="w-12 h-12 text-white" />
               </div>
               <div>
@@ -172,7 +172,7 @@ export default function DreamInterpreterPage() {
                 animate={{ opacity: 1, y: 0 }}
                 className="space-y-6"
               >
-                <div className="p-4 bg-gradient-to-r from-violet-100 to-purple-100 border border-violet-200 rounded-xl">
+                <div className="neu-info p-4">
                   <div className="text-sm text-violet-600 mb-1">Main Theme</div>
                   <div className="text-xl font-bold text-gray-900">{analysis.mainTheme}</div>
                 </div>

@@ -72,7 +72,7 @@ export default function NewsletterSection() {
   }
 
   return (
-    <section className="section-padding bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-600 text-slate-900 overflow-hidden relative">
+    <section className="section-padding neu-cta text-slate-900 overflow-hidden relative">
       <div className="absolute inset-0 opacity-10">
         <div className="absolute top-0 right-0 w-96 h-96 bg-blue-400 rounded-full filter blur-3xl animate-pulse"></div>
         <div className="absolute bottom-0 left-0 w-96 h-96 bg-indigo-400 rounded-full filter blur-3xl"></div>

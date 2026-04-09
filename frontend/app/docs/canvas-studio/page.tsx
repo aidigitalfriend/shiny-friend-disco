@@ -126,7 +126,7 @@ export default function CanvasStudioDocsPage() {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <div className="relative bg-gradient-to-br from-violet-600 via-purple-700 to-fuchsia-600 overflow-hidden">
+      <div className="relative neu-hero overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -320,7 +320,7 @@ export default function CanvasStudioDocsPage() {
 
         {/* Bottom CTA */}
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-r from-violet-600 to-fuchsia-500 rounded-2xl p-8 md:p-12 text-center text-white">
+          <div className="neu-cta rounded-2xl p-8 md:p-12 text-center">
             <h2 className="text-3xl font-bold mb-4">Start Building Now</h2>
             <p className="text-lg opacity-90 mb-8">
               Create full-stack applications with AI assistance in your browser.

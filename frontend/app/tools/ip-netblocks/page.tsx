@@ -167,7 +167,7 @@ export default function IPNetblocksPage() {
         {data && (
           <div className="max-w-5xl mx-auto space-y-6">
             {/* Main Netblock Info */}
-            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 border border-blue-200 shadow-lg">
+            <div className="neu-info p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                 <Network className="w-5 h-5 text-blue-600" />
                 Netblock Information

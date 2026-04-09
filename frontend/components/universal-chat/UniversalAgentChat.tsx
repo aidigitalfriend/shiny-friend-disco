@@ -4080,7 +4080,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                               0;
                             return (
                               <li className="flex items-start gap-3" {...props}>
-                                <span className="flex-shrink-0 w-7 h-7 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-lg">
+                                <span className="flex-shrink-0 w-7 h-7 rounded-full neu-icon text-blue-600 font-bold text-sm flex items-center justify-center">
                                   {num}
                                 </span>
                                 <div className="flex-1 pt-0.5">{children}</div>

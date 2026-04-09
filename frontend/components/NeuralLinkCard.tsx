@@ -41,7 +41,7 @@ export default function NeuralLinkCard({ variant = 'full', className = '' }: Neu
       <button
         onClick={handleLaunch}
         disabled={isLoading}
-        className={`flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-500 to-purple-600 
+        className={`flex items-center gap-2 px-4 py-2 neu-card 
                    text-slate-900 rounded-lg hover:from-cyan-600 hover:to-purple-700 
                    transition-all disabled:opacity-50 ${className}`}
       >
@@ -58,11 +58,11 @@ export default function NeuralLinkCard({ variant = 'full', className = '' }: Neu
 
   if (variant === 'compact') {
     return (
-      <div className={`bg-gradient-to-br from-gray-900 via-purple-900/20 to-gray-900 
+      <div className={`neu-card 
                        rounded-xl p-4 border border-purple-500/30 ${className}`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-gradient-to-br from-cyan-500 to-purple-600">
+            <div className="p-2 rounded-lg neu-icon">
               <Brain className="w-5 h-5 text-slate-900" />
             </div>
             <div>
@@ -86,7 +86,7 @@ export default function NeuralLinkCard({ variant = 'full', className = '' }: Neu
 
   // Full variant
   return (
-    <div className={`relative overflow-hidden bg-gradient-to-br from-gray-900 via-purple-900/30 to-gray-900 
+    <div className={`relative overflow-hidden neu-card 
                      rounded-2xl border border-purple-500/30 shadow-xl ${className}`}>
       {/* Animated background effect */}
       <div className="absolute inset-0 opacity-20">
@@ -102,7 +102,7 @@ export default function NeuralLinkCard({ variant = 'full', className = '' }: Neu
         {/* Header */}
         <div className="flex items-start justify-between mb-4">
           <div className="flex items-center gap-3">
-            <div className="p-3 rounded-xl bg-gradient-to-br from-cyan-500 to-purple-600 shadow-lg shadow-purple-500/25">
+            <div className="p-3 rounded-xl neu-icon">
               <Brain className="w-8 h-8 text-slate-900" />
             </div>
             <div>
@@ -143,7 +143,7 @@ export default function NeuralLinkCard({ variant = 'full', className = '' }: Neu
         <button
           onClick={handleLaunch}
           disabled={isLoading}
-          className="w-full py-3 px-4 bg-gradient-to-r from-cyan-500 to-purple-600 
+          className="w-full py-3 px-4 neu-card 
                      hover:from-cyan-600 hover:to-purple-700
                      text-slate-900 font-semibold rounded-xl 
                      transition-all duration-200 transform hover:scale-[1.02]

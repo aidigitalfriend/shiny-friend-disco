@@ -689,7 +689,7 @@ export default function IPInfoPage() {
               {/* Google Maps Location Visualization */}
               {ipData.location.coordinates && (
                 <div className="mb-8 card overflow-hidden">
-                  <div className="p-4 border-b border-gray-200 bg-gradient-to-r from-blue-50 to-indigo-50">
+                  <div className="p-4 border-b border-gray-200 neu-info">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <Navigation className="w-5 h-5 text-contrast-high" />

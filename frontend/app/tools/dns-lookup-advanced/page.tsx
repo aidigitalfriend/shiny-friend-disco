@@ -208,7 +208,7 @@ export default function DNSLookupAdvancedPage() {
         {data && (
           <div className="space-y-6">
             {/* Domain Header */}
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-6 shadow-lg">
+            <div className="neu-info p-6">
               <h2 className="text-2xl font-bold text-gray-900 mb-2">DNS Records for {data.domain}</h2>
               <p className="text-gray-600">Complete DNS configuration and nameserver records</p>
             </div>

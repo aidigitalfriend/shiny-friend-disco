@@ -57,7 +57,7 @@ export default function PaymentsRefundsPage() {
             </h2>
 
             <div className="space-y-6">
-              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-200">
+              <div className="neu-info p-6">
                 <h3 className="text-2xl font-bold mb-4 text-slate-800 flex items-center gap-2">
                   <DollarSign className="text-blue-600" />
                   Simple Per-Agent Pricing
@@ -776,7 +776,7 @@ export default function PaymentsRefundsPage() {
           </section>
 
           {/* Contact */}
-          <section className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-8">
+          <section className="neu-cta rounded-2xl p-8">
             <h2 className="text-3xl font-bold mb-6 text-white">
               9. Contact Billing Support
             </h2>

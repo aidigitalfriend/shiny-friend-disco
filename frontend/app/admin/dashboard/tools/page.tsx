@@ -85,19 +85,19 @@ export default function ToolsPage() {
         <>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="relative glass-card p-5">
-              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Zap className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-400">Total Uses</span></div>
+              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 neu-icon"><Zap className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-400">Total Uses</span></div>
               <p className="text-2xl font-bold text-slate-700">{data.summary.totalUsage.toLocaleString()}</p>
             </div>
             <div className="relative glass-card p-5">
-              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Clock className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-400">Avg Latency</span></div>
+              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 neu-icon"><Clock className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-400">Avg Latency</span></div>
               <p className="text-2xl font-bold text-slate-700">{data.summary.avgLatency}ms</p>
             </div>
             <div className="relative glass-card p-5">
-              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Zap className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-400">Tokens In</span></div>
+              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 neu-icon"><Zap className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-400">Tokens In</span></div>
               <p className="text-2xl font-bold text-slate-700">{data.summary.totalTokensInput.toLocaleString()}</p>
             </div>
             <div className="relative glass-card p-5">
-              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Zap className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-400">Tokens Out</span></div>
+              <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 neu-icon"><Zap className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-400">Tokens Out</span></div>
               <p className="text-2xl font-bold text-slate-700">{data.summary.totalTokensOutput.toLocaleString()}</p>
             </div>
           </div>

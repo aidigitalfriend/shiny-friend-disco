@@ -88,7 +88,7 @@ export default function DocumentationPage() {
             </ul>
           </div>
 
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-5 rounded-xl border border-blue-100">
+          <div className="neu-info p-5">
             <p className="text-slate-600 text-sm">
               💡 <strong>Tip:</strong> Start with the &quot;Integration Guide&quot; section to learn how to connect One Last AI to your platform.
             </p>
@@ -235,7 +235,7 @@ export default function DocumentationPage() {
             <p className="text-slate-500">Similar to Slack, you can integrate One Last AI with Discord to make your agents available as bots in your servers.</p>
           </div>
 
-          <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-5 rounded-xl border border-blue-100">
+          <div className="neu-info p-5">
             <p className="text-slate-600 text-sm">
               💡 <strong>Tip:</strong> Use webhooks to trigger custom actions when agents respond.
             </p>
@@ -312,7 +312,7 @@ export default function DocumentationPage() {
             </p>
           </div>
 
-          <div className="bg-gradient-to-r from-purple-500 to-fuchsia-600 p-6 rounded-xl text-white">
+          <div className="neu-cta p-6 rounded-xl">
             <div className="flex items-center gap-4">
               <span className="text-5xl">🎨</span>
               <div>
@@ -396,7 +396,7 @@ export default function DocumentationPage() {
             </p>
           </div>
 
-          <div className="bg-gradient-to-r from-violet-500 to-purple-600 p-6 rounded-xl text-white">
+          <div className="neu-cta p-6 rounded-xl">
             <div className="flex items-center gap-4">
               <span className="text-5xl">🖥️</span>
               <div>

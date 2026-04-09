@@ -209,7 +209,7 @@ export default function DebateArenaPage() {
             </Link>
             
             <div className="flex items-center gap-4 mb-4">
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-yellow-500 to-orange-500 shadow-lg shadow-yellow-500/25">
+              <div className="p-4 neu-icon">
                 <MessageSquare className="w-12 h-12 text-white" />
               </div>
               <div>

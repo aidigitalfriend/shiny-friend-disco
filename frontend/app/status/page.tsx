@@ -779,7 +779,7 @@ export default function StatusPage() {
           <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md transition-shadow mb-12">
             <h3 className="text-xl font-bold mb-6">📊 Real-time Analytics</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-5 border border-blue-200">
+              <div className="neu-info p-5">
                 <div className="flex items-center gap-3 mb-3">
                   <Activity className="w-6 h-6 text-blue-600" />
                   <h4 className="font-semibold text-blue-900">Sessions Today</h4>
@@ -787,7 +787,7 @@ export default function StatusPage() {
                 <div className="text-4xl font-bold text-blue-700">{data.analytics.sessionsToday}</div>
                 <p className="text-sm text-blue-600 mt-1">User sessions started today</p>
               </div>
-              <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-5 border border-green-200">
+              <div className="neu-info p-5">
                 <div className="flex items-center gap-3 mb-3">
                   <TrendingUp className="w-6 h-6 text-green-600" />
                   <h4 className="font-semibold text-green-900">Page Views Today</h4>

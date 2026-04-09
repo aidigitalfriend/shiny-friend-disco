@@ -114,7 +114,7 @@ const { data } = await response.json();
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <div className="relative bg-gradient-to-br from-blue-600 via-indigo-600 to-violet-600 overflow-hidden">
+      <div className="relative neu-hero overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
             <defs><pattern id="dg-grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="white" strokeWidth="1" /></pattern></defs>
@@ -286,7 +286,7 @@ const { data } = await response.json();
 
         {/* Try It CTA */}
         <div className="max-w-4xl mx-auto mb-16">
-          <div className="bg-gradient-to-br from-blue-600 to-indigo-600 rounded-2xl p-8 text-center text-white relative overflow-hidden">
+          <div className="neu-cta rounded-2xl p-8 text-center relative overflow-hidden">
             <div className="absolute top-0 right-0 w-64 h-64 bg-slate-200 rounded-full blur-3xl"></div>
             <div className="relative z-10">
               <h2 className="text-2xl font-bold mb-4">Try It Now</h2>

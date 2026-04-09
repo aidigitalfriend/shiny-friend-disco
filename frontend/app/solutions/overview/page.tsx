@@ -65,7 +65,7 @@ export default function SolutionsOverview() {
               className="bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-white/80 hover:border-blue-200 group"
             >
               <div className="flex items-start gap-6">
-                <div className="text-4xl bg-gradient-to-r from-blue-100 to-indigo-100 p-4 rounded-xl">
+                <div className="text-4xl neu-icon p-4 rounded-xl">
                   {solution.icon}
                 </div>
                 <div className="flex-1">

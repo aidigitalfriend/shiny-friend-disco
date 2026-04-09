@@ -135,21 +135,21 @@ export default function RevenuePage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="relative glass-card p-5">
               <div className="flex items-center gap-2 mb-2">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><DollarSign className="w-4 h-4 text-white" /></div>
+                <div className="w-8 h-8 neu-icon"><DollarSign className="w-4 h-4 text-white" /></div>
                 <span className="text-xs text-slate-400">Total Revenue</span>
               </div>
               <p className="text-3xl font-bold text-green-600">${(data.summary.totalRevenue / 100).toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
             </div>
             <div className="relative glass-card p-5">
               <div className="flex items-center gap-2 mb-2">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><CreditCard className="w-4 h-4 text-white" /></div>
+                <div className="w-8 h-8 neu-icon"><CreditCard className="w-4 h-4 text-white" /></div>
                 <span className="text-xs text-slate-400">Transactions</span>
               </div>
               <p className="text-3xl font-bold text-slate-700">{data.summary.transactionCount}</p>
             </div>
             <div className="relative glass-card p-5">
               <div className="flex items-center gap-2 mb-2">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><TrendingUp className="w-4 h-4 text-white" /></div>
+                <div className="w-8 h-8 neu-icon"><TrendingUp className="w-4 h-4 text-white" /></div>
                 <span className="text-xs text-slate-400">Avg Amount</span>
               </div>
               <p className="text-3xl font-bold text-slate-700">${(data.summary.avgAmount / 100).toFixed(2)}</p>

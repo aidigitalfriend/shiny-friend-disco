@@ -115,7 +115,7 @@ export default function FuturePredictorPage() {
             </Link>
             
             <div className="flex items-center gap-4 mb-4">
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-500 shadow-lg shadow-indigo-500/25">
+              <div className="p-4 neu-icon">
                 <TrendingUp className="w-12 h-12 text-white" />
               </div>
               <div>

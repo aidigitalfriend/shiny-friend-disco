@@ -107,7 +107,7 @@ export default function WebsiteCategorizationPage() {
         {/* Results */}
         {data && (
           <div className="max-w-5xl mx-auto space-y-6">
-            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-6 border border-blue-200 shadow-lg">
+            <div className="neu-info p-6">
               <div className="flex items-center gap-3 mb-2">
                 <Globe className="w-5 h-5 text-blue-600" />
                 <h2 className="text-xl font-bold text-gray-900">Domain</h2>
@@ -122,7 +122,7 @@ export default function WebsiteCategorizationPage() {
                   <CheckCircle className="w-5 h-5 text-green-500" />
                   Primary Category
                 </h3>
-                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4">
+                <div className="neu-info p-4">
                   <div className="text-2xl font-bold text-gray-900">{data.tier1}</div>
                 </div>
               </div>

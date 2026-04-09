@@ -62,7 +62,7 @@ export default function HomePage() {
                   className="object-cover"
                 />
               </div>
-              <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-2xl flex items-center justify-center shadow-xl">
+              <div className="absolute -bottom-4 -left-4 w-24 h-24 neu-icon shadow-xl">
                 <span className="text-4xl">📊</span>
               </div>
               <div className="absolute -top-4 -right-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
@@ -163,7 +163,7 @@ export default function HomePage() {
                   className="object-cover"
                 />
               </div>
-              <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-gradient-to-br from-slate-500 to-zinc-600 rounded-2xl flex items-center justify-center shadow-xl">
+              <div className="absolute -bottom-4 -right-4 w-24 h-24 neu-icon shadow-xl">
                 <span className="text-4xl">🔒</span>
               </div>
               <div className="absolute -top-4 -left-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
@@ -194,7 +194,7 @@ export default function HomePage() {
                   className="object-cover"
                 />
               </div>
-              <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-gradient-to-br from-orange-500 to-amber-600 rounded-2xl flex items-center justify-center shadow-xl">
+              <div className="absolute -bottom-4 -left-4 w-24 h-24 neu-icon shadow-xl">
                 <span className="text-4xl">⚙️</span>
               </div>
               <div className="absolute -top-4 -right-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
@@ -385,7 +385,7 @@ export default function HomePage() {
                   </div>
                 </div>
               </div>
-              <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-xl">
+              <div className="absolute -bottom-4 -right-4 w-24 h-24 neu-icon shadow-xl">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   className="h-10 w-10 text-white"
@@ -426,7 +426,7 @@ export default function HomePage() {
                     className="w-full object-cover"
                   />
                 </div>
-                <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl flex items-center justify-center shadow-xl">
+                <div className="absolute -bottom-4 -right-4 w-24 h-24 neu-icon shadow-xl">
                   <svg xmlns="http://www.w3.org/2000/svg" className="h-10 w-10 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
                   </svg>
@@ -507,7 +507,7 @@ export default function HomePage() {
                   className="object-cover"
                 />
               </div>
-              <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-gradient-to-br from-violet-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-xl">
+              <div className="absolute -bottom-4 -left-4 w-24 h-24 neu-icon shadow-xl">
                 <span className="text-4xl">❓</span>
               </div>
               {/* Floating badge */}
@@ -618,7 +618,7 @@ export default function HomePage() {
                   className="object-cover"
                 />
               </div>
-              <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl flex items-center justify-center shadow-xl">
+              <div className="absolute -bottom-4 -right-4 w-24 h-24 neu-icon shadow-xl">
                 <span className="text-4xl">📢</span>
               </div>
               <div className="absolute -top-4 -left-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
@@ -647,7 +647,7 @@ export default function HomePage() {
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="rounded-2xl shadow-2xl border border-white/10 object-cover"
               />
-              <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-gradient-to-br from-cyan-500 to-teal-600 rounded-2xl flex items-center justify-center shadow-xl">
+              <div className="absolute -bottom-4 -left-4 w-24 h-24 neu-icon shadow-xl">
                 <span className="text-4xl">🔗</span>
               </div>
               <div className="absolute -top-4 -right-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
@@ -759,7 +759,7 @@ export default function HomePage() {
                   className="object-cover"
                 />
               </div>
-              <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-gradient-to-br from-rose-500 to-pink-600 rounded-2xl flex items-center justify-center shadow-xl">
+              <div className="absolute -bottom-4 -right-4 w-24 h-24 neu-icon shadow-xl">
                 <span className="text-4xl">🚀</span>
               </div>
               <div className="absolute -top-4 -left-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
@@ -788,7 +788,7 @@ export default function HomePage() {
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="rounded-2xl shadow-2xl border border-white/10 object-cover"
               />
-              <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-gradient-to-br from-slate-500 to-gray-600 rounded-2xl flex items-center justify-center shadow-xl">
+              <div className="absolute -bottom-4 -left-4 w-24 h-24 neu-icon shadow-xl">
                 <span className="text-4xl">🛡️</span>
               </div>
               <div className="absolute -top-4 -right-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
@@ -857,7 +857,7 @@ export default function HomePage() {
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="rounded-2xl shadow-2xl border border-white/10 object-cover"
               />
-              <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-xl">
+              <div className="absolute -bottom-4 -left-4 w-24 h-24 neu-icon shadow-xl">
                 <span className="text-4xl">💎</span>
               </div>
               <div className="absolute -top-4 -right-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
@@ -978,7 +978,7 @@ export default function HomePage() {
                   className="object-cover"
                 />
               </div>
-              <div className="absolute -bottom-4 -right-4 w-24 h-24 bg-gradient-to-br from-fuchsia-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-xl">
+              <div className="absolute -bottom-4 -right-4 w-24 h-24 neu-icon shadow-xl">
                 <span className="text-4xl">⭐</span>
               </div>
               <div className="absolute -top-4 -left-4 bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/20 hidden lg:block">
@@ -1007,7 +1007,7 @@ export default function HomePage() {
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="rounded-2xl shadow-2xl border border-white/10 object-cover"
               />
-              <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-xl">
+              <div className="absolute -bottom-4 -left-4 w-24 h-24 neu-icon shadow-xl">
                 <span className="text-4xl">✨</span>
               </div>
             </div>

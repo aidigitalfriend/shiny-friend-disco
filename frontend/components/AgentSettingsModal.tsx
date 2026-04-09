@@ -181,9 +181,9 @@ export default function AgentSettingsModal({
       <div className="flex min-h-full items-center justify-center p-4">
         <div className="modal-content relative w-full max-w-5xl transform overflow-hidden rounded-2xl bg-white shadow-2xl transition-all duration-300 scale-100">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-gray-200 bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4">
+          <div className="flex items-center justify-between border-b border-slate-300 neu-card px-6 py-4">
             <div className="flex items-center space-x-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-purple-600 text-slate-900">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full neu-icon text-blue-500">
                 <Cog6ToothIcon className="h-5 w-5" />
               </div>
               <div>

@@ -5,7 +5,7 @@ import { motion } from 'framer-motion'
 
 export default function ManufacturingPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white">
+    <div className="min-h-screen neu-page-bg">
       {/* Header */}
       <section className="py-12 px-4">
         <div className="container-custom">

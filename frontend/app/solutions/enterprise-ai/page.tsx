@@ -94,7 +94,7 @@ export default function EnterpriseAI() {
                 ))}
               </ul>
             </div>
-            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl p-8">
+            <div className="neu-info p-8">
               <h3 className="text-2xl font-bold text-slate-700 mb-6">Ready to Get Started?</h3>
               <div className="space-y-4">
                 <Link href="/support/book-consultation" className="block w-full btn-primary text-center">

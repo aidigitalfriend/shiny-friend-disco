@@ -147,24 +147,24 @@ export default function HealthPage() {
           {/* Key Metrics */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="relative glass-card p-5">
-              <div className="flex items-center gap-2 mb-3"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Clock className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Uptime</span></div>
+              <div className="flex items-center gap-2 mb-3"><div className="w-8 h-8 neu-icon"><Clock className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Uptime</span></div>
               <p className="text-xl font-bold text-slate-800">{formatUptime(data.uptime)}</p>
             </div>
             <div className="relative glass-card p-5">
               <div className="flex items-center gap-2 mb-3">
-                {(() => { const s = dbLatencyStatus(data.database.latency); return <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><s.icon className="w-4 h-4 text-white" /></div>; })()}
+                {(() => { const s = dbLatencyStatus(data.database.latency); return <div className="w-8 h-8 neu-icon"><s.icon className="w-4 h-4 text-white" /></div>; })()}
                 <span className="text-xs text-slate-500">DB Latency</span>
               </div>
               <p className={`text-xl font-bold ${data.database.latency < 50 ? 'text-green-600' : data.database.latency < 200 ? 'text-yellow-600' : 'text-red-600'}`}>{data.database.latency}ms</p>
               <p className="text-[10px] text-slate-400 mt-0.5">{dbLatencyStatus(data.database.latency).label}</p>
             </div>
             <div className="relative glass-card p-5">
-              <div className="flex items-center gap-2 mb-3"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Cpu className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Node.js</span></div>
+              <div className="flex items-center gap-2 mb-3"><div className="w-8 h-8 neu-icon"><Cpu className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Node.js</span></div>
               <p className="text-xl font-bold text-slate-800">{data.nodeVersion}</p>
               <p className="text-[10px] text-slate-400 mt-0.5">{data.platform}</p>
             </div>
             <div className="relative glass-card p-5">
-              <div className="flex items-center gap-2 mb-3"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Activity className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Heap Usage</span></div>
+              <div className="flex items-center gap-2 mb-3"><div className="w-8 h-8 neu-icon"><Activity className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Heap Usage</span></div>
               <p className="text-xl font-bold text-slate-800">{((data.memory.heapUsed / data.memory.heapTotal) * 100).toFixed(1)}%</p>
               <p className="text-[10px] text-slate-400 mt-0.5">{data.memory.heapUsed} MB / {data.memory.heapTotal} MB</p>
             </div>

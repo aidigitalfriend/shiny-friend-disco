@@ -37,7 +37,7 @@ export default function PWAInstallBanner() {
       {/* Main Install Banner */}
       <div className="fixed bottom-0 inset-x-0 z-[9999] safe-area-pb animate-in slide-in-from-bottom duration-500">
         <div className="mx-auto max-w-lg px-4 pb-4">
-          <div className="relative rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 p-4 shadow-2xl shadow-indigo-500/30 border border-indigo-400/20">
+          <div className="relative rounded-2xl neu-cta p-4">
             {/* Dismiss button */}
             <button
               onClick={dismissBanner}

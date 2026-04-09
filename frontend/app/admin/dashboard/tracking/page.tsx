@@ -291,7 +291,7 @@ export default function TrackingAdminPage() {
       {/* Header */}
       <div className="flex-shrink-0 px-6 py-4 border-b border-slate-100 bg-white/60 backdrop-blur-2xl shadow-sm flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><MapPin className="w-4 h-4 text-white" /></div>
+          <div className="w-8 h-8 neu-icon"><MapPin className="w-4 h-4 text-white" /></div>
           <h1 className="text-lg font-bold tracking-tight text-slate-700">SecureTrace — Device Tracker</h1>
           <span className="text-xs text-slate-400 font-mono">{devices.length} devices</span>
         </div>

@@ -407,7 +407,7 @@ export default function PerAgentPricingPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="mt-16 p-10 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl text-center text-white shadow-2xl"
+            className="mt-16 p-10 neu-cta rounded-2xl text-center shadow-2xl"
           >
             <h2 className="text-3xl font-bold mb-4">Ready to get started?</h2>
             <p className="mb-8 text-slate-500 text-lg max-w-xl mx-auto">

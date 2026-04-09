@@ -904,7 +904,7 @@ The California Privacy Protection Agency (CPPA) can impose fines of up to $7,500
           </section>
 
           {/* Contact */}
-          <section className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-8">
+          <section className="neu-cta rounded-2xl p-8">
             <h2 className="text-3xl font-bold mb-6 text-white">
               9. Contact Us About Cookies
             </h2>

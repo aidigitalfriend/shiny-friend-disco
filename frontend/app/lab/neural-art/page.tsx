@@ -127,7 +127,7 @@ export default function NeuralArtPage() {
             </Link>
             
             <div className="flex items-center gap-4 mb-4">
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-orange-500 to-amber-500 shadow-lg shadow-orange-500/25">
+              <div className="p-4 neu-icon">
                 <Palette className="w-12 h-12 text-white" />
               </div>
               <div>

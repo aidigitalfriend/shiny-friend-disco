@@ -386,7 +386,7 @@ export default function CommunityPage() {
               {/* Category Navigation */}
               <div className="glass-card p-6">
                 <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                  <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-lg flex items-center justify-center">
+                  <div className="w-8 h-8 neu-icon">
                     <Filter size={16} className="text-white" />
                   </div>
                   Categories
@@ -412,7 +412,7 @@ export default function CommunityPage() {
               {/* Top Members */}
               <div className="glass-card p-6">
                 <h3 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-                  <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center">
+                  <div className="w-8 h-8 neu-icon">
                     <Users size={16} className="text-white" />
                   </div>
                   Top Members

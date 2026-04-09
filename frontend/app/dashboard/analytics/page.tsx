@@ -217,7 +217,7 @@ export default function DashboardAnalyticsPage() {
   if (loading) {
     return (
       <ProtectedRoute>
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white flex items-center justify-center">
+        <div className="min-h-screen neu-page-bg flex items-center justify-center">
           <div className="text-center">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
             <p className="text-slate-500">Loading analytics...</p>
@@ -230,7 +230,7 @@ export default function DashboardAnalyticsPage() {
   if (!analyticsData) {
     return (
       <ProtectedRoute>
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white flex items-center justify-center px-4">
+        <div className="min-h-screen neu-page-bg flex items-center justify-center px-4">
           <div className="max-w-lg text-center">
             <h2 className="text-2xl font-semibold text-slate-800 mb-3">
               {error || 'We could not load your analytics.'}

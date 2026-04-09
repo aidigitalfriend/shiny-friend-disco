@@ -65,7 +65,7 @@ export default function TestimonialSection() {
   return (
     <section className="relative py-20 overflow-hidden">
       {/* Enhanced Background with multiple layers */}
-      <div className="absolute inset-0 bg-gradient-to-br from-neutral-950 via-slate-900 to-neutral-950 -z-10" />
+      <div className="absolute inset-0 neu-page-bg -z-10" />
       
       {/* Animated background elements */}
       <div className="absolute inset-0 -z-5">
@@ -110,7 +110,7 @@ export default function TestimonialSection() {
               <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-purple-500/5 to-cyan-500/10 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-1" />
               
               {/* Main Card */}
-              <div className="relative bg-gradient-to-br from-slate-800/40 via-slate-800/20 to-slate-900/40 backdrop-blur-xl rounded-2xl p-8 border border-slate-700/30 hover:border-blue-500/50 transition-all duration-300 shadow-xl hover:shadow-2xl hover:shadow-blue-500/10 h-full">
+              <div className="neu-card rounded-2xl p-8 border border-slate-300 hover:border-blue-300 transition-all duration-300 h-full">
                 
                 {/* Star Rating */}
                 <div className="flex gap-2 mb-6">
@@ -174,8 +174,8 @@ export default function TestimonialSection() {
               href="/community"
               className="relative px-8 py-3 bg-slate-900 rounded-lg leading-none flex items-center divide-x divide-slate-600 hover:divide-blue-500 transition-all hover:shadow-xl hover:shadow-blue-500/30"
             >
-              <span className="text-slate-100 group-hover:text-blue-300 pr-4">Join Community</span>
-              <span className="pl-4 text-slate-600 group-hover:text-blue-300">→</span>
+              <span className="text-slate-700 group-hover:text-blue-600 pr-4">Join Community</span>
+              <span className="pl-4 text-slate-500 group-hover:text-blue-600">→</span>
             </a>
           </button>
         </motion.div>

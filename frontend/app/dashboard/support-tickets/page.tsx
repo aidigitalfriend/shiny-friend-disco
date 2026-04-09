@@ -303,7 +303,7 @@ export default function SupportTicketsPage() {
 
   if (!authState.isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">
+      <div className="min-h-screen neu-page-bg flex items-center justify-center p-4">
         <div className="bg-slate-800 rounded-2xl p-8 border border-slate-200 text-center max-w-md">
           <TicketIcon className="w-16 h-16 mx-auto mb-4 text-blue-400" />
           <h1 className="text-2xl font-bold text-white mb-4">Support Tickets</h1>
@@ -317,7 +317,7 @@ export default function SupportTicketsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white">
+    <div className="min-h-screen neu-page-bg">
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">

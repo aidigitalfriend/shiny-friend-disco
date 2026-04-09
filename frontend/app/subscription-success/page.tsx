@@ -170,7 +170,7 @@ function SubscriptionSuccessContent() {
   if (verificationStatus === 'error') {
     return (
       <div className="min-h-screen">
-        <section className="section-padding bg-gradient-to-r from-red-600 to-orange-600 text-white">
+        <section className="section-padding neu-hero">
           <div className="container-custom text-center">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
               <AlertTriangle className="w-8 h-8 text-white" />

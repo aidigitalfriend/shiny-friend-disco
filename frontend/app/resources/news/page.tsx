@@ -225,15 +225,15 @@ export default function NewsPage() {
             One Last AI offers a diverse collection of AI agents designed to help you with virtually anything. From scientific experts to lifestyle coaches, our agents are ready to assist you. Explore our current agents and stay tuned for exciting new additions coming soon!
           </p>
           <div className="grid grid-cols-3 gap-4 max-w-2xl mx-auto text-center">
-            <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 border border-blue-100">
+            <div className="neu-info p-4">
               <p className="text-3xl font-bold text-blue-600">{agentSlugs.length}</p>
               <p className="text-sm text-slate-500">Available Agents</p>
             </div>
-            <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-4 border border-purple-100">
+            <div className="neu-info p-4">
               <p className="text-3xl font-bold text-purple-600">{comingSoonAgents.length}</p>
               <p className="text-sm text-slate-500">Coming Soon</p>
             </div>
-            <div className="bg-gradient-to-br from-amber-50 to-orange-50 rounded-xl p-4 border border-amber-100">
+            <div className="neu-info p-4">
               <p className="text-3xl font-bold text-amber-600">{agentSlugs.length + comingSoonAgents.length}</p>
               <p className="text-sm text-slate-500">Total Agents</p>
             </div>
@@ -582,7 +582,7 @@ export default function NewsPage() {
       )}
 
       {/* Newsletter Section */}
-      <section className="py-12 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700">
+      <section className="py-12 neu-hero">
         <div className="container-custom max-w-2xl mx-auto text-center">
           <div className="inline-flex items-center justify-center w-14 h-14 neu-hero-icon mb-4">
             <span className="text-2xl">📧</span>

@@ -163,20 +163,20 @@ export default function HeroSectionGSAP() {
       className="relative min-h-screen overflow-hidden bg-slate-950"
     >
       {/* Base gradient background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950" />
+      <div className="absolute inset-0 neu-page-bg" />
 
       {/* Animated gradient orbs */}
       <div 
         ref={orb1Ref}
-        className="absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full bg-gradient-to-br from-blue-500/20 via-indigo-500/10 to-transparent blur-3xl"
+        className="absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full bg-blue-200/30 blur-3xl"
       />
       <div 
         ref={orb2Ref}
-        className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full bg-gradient-to-br from-purple-500/15 via-indigo-500/10 to-transparent blur-3xl"
+        className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full bg-purple-200/30 blur-3xl"
       />
       <div 
         ref={orb3Ref}
-        className="absolute top-1/2 right-1/3 w-[400px] h-[400px] rounded-full bg-gradient-to-br from-cyan-500/15 via-blue-500/10 to-transparent blur-3xl"
+        className="absolute top-1/2 right-1/3 w-[400px] h-[400px] rounded-full bg-cyan-200/30 blur-3xl"
       />
 
       {/* Subtle grid pattern */}
@@ -199,7 +199,7 @@ export default function HeroSectionGSAP() {
       />
 
       {/* Gradient overlay for depth */}
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-slate-950/50" />
+      <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-white/50" />
 
       {/* Content container */}
       <div className="relative z-10 flex items-center justify-center min-h-screen px-4">

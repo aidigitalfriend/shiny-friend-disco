@@ -249,7 +249,7 @@ export default function EmailTrackingPage() {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-slate-700 flex items-center gap-3">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Mail className="w-4 h-4 text-white" /></div>
+            <div className="w-8 h-8 neu-icon"><Mail className="w-4 h-4 text-white" /></div>
             Email Tracking
           </h1>
           <p className="text-slate-400 mt-1 text-sm">

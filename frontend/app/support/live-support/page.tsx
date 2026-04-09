@@ -453,7 +453,7 @@ export default function LiveSupportPage() {
   // LOGIN PROMPT
   if (!auth.state.isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-violet-50 flex items-center justify-center p-4">
+      <div className="min-h-screen neu-page-bg flex items-center justify-center p-4">
         <div className="max-w-sm w-full">
           <div className="bg-white rounded-2xl p-8 shadow-xl border border-gray-100 text-center">
             <div className="flex justify-center mb-5">
@@ -674,9 +674,9 @@ export default function LiveSupportPage() {
           {/* User Card — compact, fixed at top */}
           {userProfile && (
             <div className="flex-shrink-0 px-4 pt-3 pb-2">
-              <div className="bg-gradient-to-br from-violet-50 to-fuchsia-50 rounded-xl p-3 border border-violet-100">
+              <div className="neu-info p-3">
                 <div className="flex items-center gap-2.5 mb-2">
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-white font-bold text-xs flex-shrink-0">
+                  <div className="w-8 h-8 rounded-full neu-icon font-bold text-xs flex-shrink-0">
                     {(userProfile.name || 'U').charAt(0).toUpperCase()}
                   </div>
                   <div className="min-w-0">

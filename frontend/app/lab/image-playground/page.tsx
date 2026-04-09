@@ -188,7 +188,7 @@ export default function ImagePlaygroundPage() {
             </Link>
             
             <div className="flex items-center gap-4 mb-4">
-              <div className="p-4 rounded-2xl bg-gradient-to-br from-pink-500 to-rose-500 shadow-lg shadow-pink-500/25">
+              <div className="p-4 neu-icon">
                 <Sparkles className="w-12 h-12 text-white" />
               </div>
               <div>

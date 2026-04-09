@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Hero Banner */}
-      <section className="bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 py-10 md:py-14">
+      <section className="neu-hero py-10 md:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-slate-300 mb-3">
             <span className="text-3xl">🔍</span>
