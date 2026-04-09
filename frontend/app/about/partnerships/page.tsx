@@ -114,12 +114,14 @@ export default function PartnershipsPage() {
 
   return (
     <div className="min-h-screen">
-      {/* Hero Section - Silver/Purple Glassmorphism */}
+      {/* Hero Section - Glass Pillar Glassmorphism */}
       <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
-        <div className="absolute top-[-30%] right-[-5%] w-[400px] h-[400px] bg-amber-500/25 rounded-full blur-[100px]" />
-        <div className="absolute bottom-[-30%] left-[-5%] w-[450px] h-[450px] bg-orange-400/20 rounded-full blur-[100px]" />
-        <div className="absolute top-[20%] left-[15%] w-[250px] h-[250px] bg-purple-400/20 rounded-full blur-[80px]" />
-        <div className="absolute bottom-[10%] right-[20%] w-[200px] h-[200px] bg-rose-400/15 rounded-full blur-[80px]" />
+        {/* Glass pillar/ribbon decorations */}
+        <div className="absolute -top-20 -left-10 w-[200px] h-[600px] rotate-[20deg] rounded-[100px] bg-gradient-to-b from-white/60 via-amber-300/25 to-transparent backdrop-blur-sm border border-white/40" />
+        <div className="absolute -top-32 right-[8%] w-[180px] h-[700px] rotate-[-22deg] rounded-[100px] bg-gradient-to-b from-transparent via-orange-300/20 to-white/50 backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-40 left-[25%] w-[160px] h-[500px] rotate-[35deg] rounded-[100px] bg-gradient-to-t from-white/50 via-purple-300/20 to-transparent backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-20 -right-10 w-[220px] h-[550px] rotate-[-28deg] rounded-[100px] bg-gradient-to-t from-transparent via-rose-300/20 to-white/60 backdrop-blur-sm border border-white/40" />
+        <div className="absolute top-[10%] left-[50%] w-[120px] h-[400px] rotate-[12deg] rounded-[80px] bg-gradient-to-b from-white/40 via-amber-200/15 to-white/30 backdrop-blur-sm border border-white/25" />
         <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
         <div className="container-custom relative z-10 text-center">
           <div className="max-w-3xl mx-auto bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl p-8 md:p-12 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
@@ -262,10 +264,13 @@ export default function PartnershipsPage() {
         </div>
       </section>
 
-      {/* CTA - Silver/Purple Glassmorphism */}
+      {/* CTA - Glass Pillar Glassmorphism */}
       <section className="relative py-14 overflow-hidden rounded-[2rem] mx-4 mb-8" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
-        <div className="absolute top-[-30%] right-[5%] w-[350px] h-[350px] bg-amber-500/25 rounded-full blur-[100px]" />
-        <div className="absolute bottom-[-30%] left-[5%] w-[350px] h-[350px] bg-orange-400/20 rounded-full blur-[100px]" />
+        {/* Glass pillar/ribbon decorations */}
+        <div className="absolute -top-24 -right-8 w-[160px] h-[500px] rotate-[-30deg] rounded-[80px] bg-gradient-to-b from-white/50 via-amber-300/20 to-transparent backdrop-blur-sm border border-white/35" />
+        <div className="absolute -top-16 left-[8%] w-[140px] h-[450px] rotate-[22deg] rounded-[80px] bg-gradient-to-b from-transparent via-orange-300/15 to-white/40 backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-32 left-[45%] w-[180px] h-[500px] rotate-[18deg] rounded-[90px] bg-gradient-to-t from-white/45 via-purple-300/15 to-transparent backdrop-blur-sm border border-white/25" />
+        <div className="absolute -bottom-20 -left-6 w-[150px] h-[400px] rotate-[32deg] rounded-[80px] bg-gradient-to-t from-transparent via-rose-300/15 to-white/50 backdrop-blur-sm border border-white/35" />
         <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
         <div className="container-custom max-w-3xl text-center relative z-10">
           <div className="bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl p-8 md:p-12 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">

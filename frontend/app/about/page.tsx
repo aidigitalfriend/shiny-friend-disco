@@ -37,32 +37,33 @@ export default function About() {
 
   return (
     <div className="min-h-screen">
-      {/* Hero Section - Dark Glassmorphism */}
-      <section className="relative py-24 md:py-32 overflow-hidden bg-[#0a0a1a] rounded-b-[2rem]">
-        {/* Animated gradient orbs */}
-        <div className="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-blue-600/20 rounded-full blur-[120px] animate-pulse" />
-        <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-indigo-600/15 rounded-full blur-[120px] animate-pulse" style={{ animationDelay: '1s' }} />
-        <div className="absolute top-[30%] right-[20%] w-[300px] h-[300px] bg-cyan-500/10 rounded-full blur-[100px] animate-pulse" style={{ animationDelay: '2s' }} />
-        {/* Grid overlay */}
-        <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)', backgroundSize: '60px 60px' }} />
+      {/* Hero Section - Glass Pillar Glassmorphism */}
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        {/* Glass pillar/ribbon decorations */}
+        <div className="absolute -top-20 -left-10 w-[200px] h-[600px] rotate-[25deg] rounded-[100px] bg-gradient-to-b from-white/60 via-purple-300/30 to-transparent backdrop-blur-sm border border-white/40" />
+        <div className="absolute -top-32 right-[10%] w-[180px] h-[700px] rotate-[-20deg] rounded-[100px] bg-gradient-to-b from-transparent via-violet-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-40 left-[30%] w-[160px] h-[500px] rotate-[35deg] rounded-[100px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-20 -right-10 w-[220px] h-[550px] rotate-[-30deg] rounded-[100px] bg-gradient-to-t from-transparent via-indigo-300/25 to-white/60 backdrop-blur-sm border border-white/40" />
+        <div className="absolute top-[10%] left-[45%] w-[120px] h-[400px] rotate-[15deg] rounded-[80px] bg-gradient-to-b from-white/40 via-purple-200/20 to-white/30 backdrop-blur-sm border border-white/25" />
+        {/* Chrome shine sweep */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
         <div className="container-custom relative z-10 text-center">
-          {/* Glass panel */}
-          <div className="max-w-3xl mx-auto bg-white/[0.06] backdrop-blur-xl border border-white/[0.12] rounded-3xl p-10 md:p-14 shadow-[0_8px_60px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/[0.08] border border-white/[0.15] rounded-full text-cyan-300 text-xs font-bold uppercase tracking-wider mb-6">
-              <span className="w-2 h-2 bg-cyan-400 rounded-full animate-pulse" />
+          <div className="max-w-3xl mx-auto bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl p-8 md:p-12 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-purple-500/10 border border-purple-300/40 rounded-full text-purple-700 text-xs font-bold uppercase tracking-wider mb-5">
+              <span className="w-2 h-2 bg-purple-500 rounded-full animate-pulse" />
               About One Last AI
             </div>
-            <h1 className="text-4xl md:text-6xl font-black mb-5 bg-gradient-to-r from-white via-blue-100 to-cyan-200 bg-clip-text text-transparent leading-tight">
+            <h1 className="text-4xl md:text-5xl font-black mb-4 bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent leading-tight">
               About Us
             </h1>
-            <p className="text-lg md:text-xl text-white/60 max-w-2xl mx-auto mb-10 leading-relaxed">
+            <p className="text-base md:text-lg text-slate-600 max-w-2xl mx-auto mb-8 leading-relaxed">
               We&apos;re building the future of AI agents, empowering businesses to automate and scale with intelligent conversational AI.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/about/overview" className="px-8 py-3.5 bg-gradient-to-r from-blue-500 to-cyan-500 text-white font-bold rounded-xl hover:shadow-[0_0_30px_rgba(59,130,246,0.4)] transition-all duration-300 hover:scale-105">
+            <div className="flex flex-col sm:flex-row gap-3 justify-center">
+              <Link href="/about/overview" className="px-7 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold rounded-xl hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300 hover:scale-105">
                 Our Story
               </Link>
-              <Link href="/about/team" className="px-8 py-3.5 bg-white/[0.08] border border-white/[0.2] text-white font-bold rounded-xl hover:bg-white/[0.15] hover:border-white/[0.3] transition-all duration-300 backdrop-blur-sm">
+              <Link href="/about/team" className="px-7 py-3 bg-white/50 border border-white/60 text-slate-700 font-bold rounded-xl hover:bg-white/70 transition-all duration-300 backdrop-blur-sm">
                 Meet the Team
               </Link>
             </div>
@@ -170,28 +171,28 @@ export default function About() {
         </div>
       </section>
 
-      {/* Core Values CTA - Dark Glassmorphism */}
-      <section className="relative py-20 overflow-hidden bg-[#0a0a1a] rounded-[2rem] mx-4 mb-8">
-        {/* Glow orbs */}
-        <div className="absolute top-[-30%] left-[10%] w-[400px] h-[400px] bg-blue-600/20 rounded-full blur-[120px]" />
-        <div className="absolute bottom-[-30%] right-[10%] w-[400px] h-[400px] bg-indigo-500/15 rounded-full blur-[120px]" />
-        <div className="absolute top-[50%] left-[50%] -translate-x-1/2 -translate-y-1/2 w-[300px] h-[300px] bg-cyan-500/10 rounded-full blur-[100px]" />
-        {/* Grid */}
-        <div className="absolute inset-0 opacity-[0.03]" style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)', backgroundSize: '60px 60px' }} />
+      {/* Core Values CTA - Glass Pillar Glassmorphism */}
+      <section className="relative py-14 overflow-hidden rounded-[2rem] mx-4 mb-8" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        {/* Glass pillar/ribbon decorations */}
+        <div className="absolute -top-24 -left-8 w-[160px] h-[500px] rotate-[30deg] rounded-[80px] bg-gradient-to-b from-white/50 via-purple-300/25 to-transparent backdrop-blur-sm border border-white/35" />
+        <div className="absolute -top-16 right-[5%] w-[140px] h-[450px] rotate-[-25deg] rounded-[80px] bg-gradient-to-b from-transparent via-violet-300/20 to-white/40 backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-32 left-[40%] w-[180px] h-[500px] rotate-[20deg] rounded-[90px] bg-gradient-to-t from-white/45 via-fuchsia-300/15 to-transparent backdrop-blur-sm border border-white/25" />
+        <div className="absolute -bottom-20 -right-6 w-[150px] h-[400px] rotate-[-35deg] rounded-[80px] bg-gradient-to-t from-transparent via-indigo-300/20 to-white/50 backdrop-blur-sm border border-white/35" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
         <div className="container-custom max-w-4xl relative z-10">
-          <h2 className="text-3xl md:text-4xl font-black mb-10 text-center bg-gradient-to-r from-white via-blue-100 to-cyan-200 bg-clip-text text-transparent">Our Core Values</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <h2 className="text-3xl md:text-4xl font-black mb-8 text-center bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Our Core Values</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {[
               { icon: "🎯", title: "Innovation", desc: "Continuously pushing the boundaries of what's possible with AI technology.", color: "from-blue-500 to-cyan-500" },
               { icon: "🛡️", title: "Trust", desc: "Building secure, reliable, and transparent AI solutions you can depend on.", color: "from-indigo-500 to-purple-500" },
               { icon: "🚀", title: "Excellence", desc: "Delivering exceptional experiences that exceed expectations every time.", color: "from-cyan-500 to-emerald-500" }
             ].map((v, i) => (
-              <div key={i} className="group bg-white/[0.06] backdrop-blur-xl border border-white/[0.12] rounded-2xl p-8 text-center hover:bg-white/[0.1] hover:border-white/[0.2] hover:-translate-y-2 transition-all duration-500 shadow-[0_4px_30px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.08)]">
-                <div className={`w-16 h-16 mx-auto mb-5 bg-gradient-to-br ${v.color} rounded-2xl flex items-center justify-center text-3xl shadow-[0_4px_20px_rgba(0,0,0,0.3)] group-hover:shadow-[0_4px_30px_rgba(59,130,246,0.3)] transition-shadow duration-500`}>
+              <div key={i} className="group bg-white/30 backdrop-blur-2xl border border-white/50 rounded-2xl p-7 text-center hover:bg-white/45 hover:border-white/60 hover:-translate-y-2 transition-all duration-500 shadow-[0_4px_30px_rgba(139,92,246,0.1),inset_0_1px_0_rgba(255,255,255,0.6)]">
+                <div className={`w-14 h-14 mx-auto mb-4 bg-gradient-to-br ${v.color} rounded-2xl flex items-center justify-center text-2xl shadow-[0_4px_15px_rgba(139,92,246,0.2)] group-hover:shadow-[0_4px_25px_rgba(139,92,246,0.3)] transition-shadow duration-500`}>
                   {v.icon}
                 </div>
-                <h3 className="text-xl font-bold text-white mb-3">{v.title}</h3>
-                <p className="text-white/60 leading-relaxed">{v.desc}</p>
+                <h3 className="text-lg font-bold text-slate-800 mb-2">{v.title}</h3>
+                <p className="text-slate-500 text-sm leading-relaxed">{v.desc}</p>
               </div>
             ))}
           </div>
