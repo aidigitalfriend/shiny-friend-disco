@@ -265,16 +265,16 @@ export default function SpacesPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   return (
-    <div className="min-h-screen bg-neural-50">
+    <div className="min-h-screen bg-transparent">
       {/* Hero */}
-      <section className="py-20 bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-slate-900 dark:text-white relative overflow-hidden">
+      <section className="py-20 bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white relative overflow-hidden">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSA2MCAwIEwgMCAwIDAgNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjA1KSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-30" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-200 dark:bg-white/10 rounded-full text-sm font-medium mb-6 backdrop-blur-sm border border-white/20">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-200 rounded-full text-sm font-medium mb-6 backdrop-blur-sm border border-white/20">
               <Globe className="w-4 h-4" />
               4 AI Apps &mdash; maula.onelastai.co
             </div>
@@ -295,16 +295,16 @@ export default function SpacesPage() {
               has its own credit balance.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4 text-sm">
-              <span className="flex items-center gap-2 bg-slate-200 dark:bg-white/10 rounded-full px-4 py-2">
+              <span className="flex items-center gap-2 bg-slate-200 rounded-full px-4 py-2">
                 <Layers className="w-4 h-4" /> 4 Apps
               </span>
-              <span className="flex items-center gap-2 bg-slate-200 dark:bg-white/10 rounded-full px-4 py-2">
+              <span className="flex items-center gap-2 bg-slate-200 rounded-full px-4 py-2">
                 <Wrench className="w-4 h-4" /> 268 AI Tools
               </span>
-              <span className="flex items-center gap-2 bg-slate-200 dark:bg-white/10 rounded-full px-4 py-2">
+              <span className="flex items-center gap-2 bg-slate-200 rounded-full px-4 py-2">
                 <CreditCard className="w-4 h-4" /> Credit System
               </span>
-              <span className="flex items-center gap-2 bg-slate-200 dark:bg-white/10 rounded-full px-4 py-2">
+              <span className="flex items-center gap-2 bg-slate-200 rounded-full px-4 py-2">
                 <Shield className="w-4 h-4" /> No Subscriptions
               </span>
             </div>
@@ -320,10 +320,10 @@ export default function SpacesPage() {
               <Bot className="w-4 h-4" />
               4 AI Applications
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-neural-800 mb-4">
+            <h2 className="text-3xl md:text-4xl font-bold text-slate-700 mb-4">
               Choose Your App
             </h2>
-            <p className="text-lg text-neural-600 max-w-2xl mx-auto">
+            <p className="text-lg text-slate-500 max-w-2xl mx-auto">
               Each app is built for a specific workflow. Credits are purchased
               per app — use what you need, when you need it.
             </p>
@@ -345,13 +345,13 @@ export default function SpacesPage() {
                       <div
                         className={`w-12 h-12 rounded-xl bg-gradient-to-br ${app.color} flex items-center justify-center flex-shrink-0`}
                       >
-                        <Icon className="w-6 h-6 text-slate-900 dark:text-white" />
+                        <Icon className="w-6 h-6 text-white" />
                       </div>
                       <div>
-                        <h3 className="text-xl font-bold text-neural-800">
+                        <h3 className="text-xl font-bold text-slate-700">
                           {app.name}
                         </h3>
-                        <p className="text-sm text-neural-500">
+                        <p className="text-sm text-slate-400">
                           {app.tagline}
                         </p>
                       </div>
@@ -363,7 +363,7 @@ export default function SpacesPage() {
                           <CheckCircle2
                             className={`w-4 h-4 mt-0.5 flex-shrink-0 ${app.textColor}`}
                           />
-                          <span className="text-sm text-neural-600">
+                          <span className="text-sm text-slate-500">
                             {feat}
                           </span>
                         </div>
@@ -374,7 +374,7 @@ export default function SpacesPage() {
                       className={`flex items-center gap-3 p-3 rounded-lg ${app.bgLight} mb-6`}
                     >
                       <CreditCard className={`w-4 h-4 ${app.textColor}`} />
-                      <span className="text-sm text-neural-700 font-medium">
+                      <span className="text-sm text-slate-600 font-medium">
                         Separate credit balance — credits for this app only
                       </span>
                     </div>
@@ -383,7 +383,7 @@ export default function SpacesPage() {
                       href={app.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className={`w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-slate-900 dark:text-white bg-gradient-to-r ${app.color} hover:opacity-90 transition`}
+                      className={`w-full flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-white bg-gradient-to-r ${app.color} hover:opacity-90 transition`}
                     >
                       Open {app.name}
                       <ExternalLink className="w-4 h-4" />
@@ -400,10 +400,10 @@ export default function SpacesPage() {
       <section className="py-16 px-4 bg-white">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-neural-800 mb-3">
+            <h2 className="text-3xl font-bold text-slate-700 mb-3">
               How Credits Work
             </h2>
-            <p className="text-neural-600 max-w-2xl mx-auto">
+            <p className="text-slate-500 max-w-2xl mx-auto">
               Simple pay-as-you-go. No subscriptions, no monthly fees. Buy
               credits for the app you want to use.
             </p>
@@ -436,15 +436,15 @@ export default function SpacesPage() {
               return (
                 <div
                   key={i}
-                  className="text-center p-6 bg-neural-50 rounded-xl border border-neural-100"
+                  className="text-center p-6 bg-transparent rounded-xl border border-white/80"
                 >
                   <div className="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center mx-auto mb-4">
                     <ItemIcon className="w-6 h-6 text-emerald-600" />
                   </div>
-                  <p className="font-semibold text-neural-800 mb-1">
+                  <p className="font-semibold text-slate-700 mb-1">
                     {item.title}
                   </p>
-                  <p className="text-sm text-neural-600">{item.desc}</p>
+                  <p className="text-sm text-slate-500">{item.desc}</p>
                 </div>
               );
             })}
@@ -460,10 +460,10 @@ export default function SpacesPage() {
               <CreditCard className="w-4 h-4" />
               Credit Packs
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-neural-800 mb-4">
+            <h2 className="text-3xl md:text-4xl font-bold text-slate-700 mb-4">
               Buy Credits for Any App
             </h2>
-            <p className="text-lg text-neural-600 max-w-2xl mx-auto">
+            <p className="text-lg text-slate-500 max-w-2xl mx-auto">
               Purchase credits inside each app. 1 credit = $0.10 value. Credits
               are loaded into the specific app you buy them from.
             </p>
@@ -479,59 +479,59 @@ export default function SpacesPage() {
                 className={`relative bg-white rounded-2xl border-2 ${
                   pack.popular
                     ? 'border-emerald-500 shadow-xl shadow-emerald-100'
-                    : 'border-neural-100 shadow-sm'
+                    : 'border-white/80 shadow-sm'
                 } overflow-hidden`}
               >
                 {pack.popular && (
-                  <div className="absolute top-0 left-0 right-0 bg-emerald-500 text-slate-900 dark:text-white text-xs font-bold text-center py-1.5">
+                  <div className="absolute top-0 left-0 right-0 bg-emerald-500 text-white text-xs font-bold text-center py-1.5">
                     BEST VALUE
                   </div>
                 )}
                 <div className={`p-6 ${pack.popular ? 'pt-9' : ''}`}>
-                  <h3 className="text-lg font-bold text-neural-800 mb-1">
+                  <h3 className="text-lg font-bold text-slate-700 mb-1">
                     {pack.name}
                   </h3>
-                  <p className="text-sm text-neural-500 mb-5">
+                  <p className="text-sm text-slate-400 mb-5">
                     {pack.description}
                   </p>
                   <div className="mb-5">
-                    <span className="text-3xl font-bold text-neural-900">
+                    <span className="text-3xl font-bold text-slate-800">
                       ${pack.price}
                     </span>
-                    <span className="text-neural-500 ml-2 text-sm">
+                    <span className="text-slate-400 ml-2 text-sm">
                       one-time
                     </span>
                   </div>
                   <div className="space-y-2.5 mb-6">
                     <div className="flex items-center gap-2.5 text-sm">
                       <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                      <span className="text-neural-700">
+                      <span className="text-slate-600">
                         <strong>{pack.credits}</strong> credits
                       </span>
                     </div>
                     {pack.bonus > 0 && (
                       <div className="flex items-center gap-2.5 text-sm">
                         <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                        <span className="text-neural-700">
+                        <span className="text-slate-600">
                           <strong>+{pack.bonus}</strong> bonus credits
                         </span>
                       </div>
                     )}
                     <div className="flex items-center gap-2.5 text-sm">
                       <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                      <span className="text-neural-700">
+                      <span className="text-slate-600">
                         <strong>{pack.total}</strong> total credits
                       </span>
                     </div>
                     <div className="flex items-center gap-2.5 text-sm">
                       <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                      <span className="text-neural-700">
+                      <span className="text-slate-600">
                         Credits never expire
                       </span>
                     </div>
                     <div className="flex items-center gap-2.5 text-sm">
                       <CheckCircle2 className="w-4 h-4 text-emerald-500 flex-shrink-0" />
-                      <span className="text-neural-700">No auto-renewal</span>
+                      <span className="text-slate-600">No auto-renewal</span>
                     </div>
                   </div>
                   <a
@@ -540,8 +540,8 @@ export default function SpacesPage() {
                     rel="noopener noreferrer"
                     className={`w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-semibold text-sm transition ${
                       pack.popular
-                        ? 'bg-emerald-600 text-slate-900 dark:text-white hover:bg-emerald-700'
-                        : 'bg-neural-100 text-neural-700 hover:bg-neural-200'
+                        ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                        : 'bg-white/40 text-slate-600 hover:bg-slate-200'
                     }`}
                   >
                     Buy in App
@@ -554,7 +554,7 @@ export default function SpacesPage() {
 
           <div className="max-w-5xl mx-auto mt-8">
             <div className="bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-100 rounded-xl p-5 text-center">
-              <p className="text-neural-700 font-medium text-sm">
+              <p className="text-slate-600 font-medium text-sm">
                 Credits are purchased inside each app. Minimum $5, maximum $500
                 per transaction. Each app maintains its own separate balance.
               </p>
@@ -567,23 +567,23 @@ export default function SpacesPage() {
       <section className="py-16 px-4 bg-white">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-neural-800 mb-3">
+            <h2 className="text-3xl font-bold text-slate-700 mb-3">
               Credit Costs Per Action
             </h2>
-            <p className="text-neural-600">
+            <p className="text-slate-500">
               How many credits each type of action uses. Costs vary by
               complexity and length.
             </p>
           </div>
-          <div className="bg-white rounded-2xl border border-neural-200 shadow-lg overflow-hidden">
+          <div className="glass-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-neural-50 border-b border-neural-200">
+                <thead className="bg-transparent border-b border-white/80">
                   <tr>
-                    <th className="px-6 py-4 text-left font-semibold text-neural-800">
+                    <th className="px-6 py-4 text-left font-semibold text-slate-700">
                       Action
                     </th>
-                    <th className="px-6 py-4 text-right font-semibold text-neural-800">
+                    <th className="px-6 py-4 text-right font-semibold text-slate-700">
                       Credit Cost
                     </th>
                   </tr>
@@ -592,14 +592,14 @@ export default function SpacesPage() {
                   {creditCosts.map((row, i) => (
                     <tr
                       key={i}
-                      className={`border-b border-neural-100 ${
-                        i % 2 === 0 ? 'bg-white' : 'bg-neural-50/50'
+                      className={`border-b border-white/80 ${
+                        i % 2 === 0 ? 'bg-white' : 'bg-transparent/50'
                       }`}
                     >
-                      <td className="px-6 py-3.5 font-medium text-neural-800">
+                      <td className="px-6 py-3.5 font-medium text-slate-700">
                         {row.action}
                       </td>
-                      <td className="px-6 py-3.5 text-right text-neural-600 font-medium">
+                      <td className="px-6 py-3.5 text-right text-slate-500 font-medium">
                         {row.cost}
                       </td>
                     </tr>
@@ -607,8 +607,8 @@ export default function SpacesPage() {
                 </tbody>
               </table>
             </div>
-            <div className="p-4 bg-neural-50 border-t border-neural-200">
-              <p className="text-xs text-neural-500 text-center">
+            <div className="p-4 bg-transparent border-t border-white/80">
+              <p className="text-xs text-slate-400 text-center">
                 1 credit = $0.10 USD value. Minimum charge per request is 0.01
                 credits. Costs depend on message length and action complexity.
               </p>
@@ -621,19 +621,19 @@ export default function SpacesPage() {
       <section className="py-16 px-4">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-neural-800 mb-3">
+            <h2 className="text-3xl font-bold text-slate-700 mb-3">
               App Feature Comparison
             </h2>
-            <p className="text-neural-600">
+            <p className="text-slate-500">
               See which features each app includes
             </p>
           </div>
-          <div className="bg-white rounded-2xl border border-neural-200 shadow-lg overflow-hidden">
+          <div className="glass-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-neural-50 border-b-2 border-neural-200">
+                <thead className="bg-transparent border-b-2 border-white/80">
                   <tr>
-                    <th className="px-5 py-4 text-left font-semibold text-neural-800">
+                    <th className="px-5 py-4 text-left font-semibold text-slate-700">
                       Feature
                     </th>
                     <th className="px-5 py-4 text-center font-semibold text-violet-600">
@@ -654,11 +654,11 @@ export default function SpacesPage() {
                   {features.map((row, i) => (
                     <tr
                       key={i}
-                      className={`border-b border-neural-100 ${
-                        i % 2 === 0 ? 'bg-white' : 'bg-neural-50/50'
+                      className={`border-b border-white/80 ${
+                        i % 2 === 0 ? 'bg-white' : 'bg-transparent/50'
                       }`}
                     >
-                      <td className="px-5 py-3.5 font-medium text-neural-800">
+                      <td className="px-5 py-3.5 font-medium text-slate-700">
                         {row.feature}
                       </td>
                       {(
@@ -680,7 +680,7 @@ export default function SpacesPage() {
                               />
                             </svg>
                           ) : (
-                            <span className="text-neural-300">&mdash;</span>
+                            <span className="text-slate-300">&mdash;</span>
                           )}
                         </td>
                       ))}
@@ -701,10 +701,10 @@ export default function SpacesPage() {
               <Sparkles className="w-4 h-4" />
               268 Tools &middot; 39 Categories
             </div>
-            <h2 className="text-3xl font-bold text-neural-800 mb-3">
+            <h2 className="text-3xl font-bold text-slate-700 mb-3">
               AI Tool Categories
             </h2>
-            <p className="text-neural-600">
+            <p className="text-slate-500">
               Available across all 4 apps
             </p>
           </div>
@@ -715,7 +715,7 @@ export default function SpacesPage() {
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ delay: i * 0.02 }}
-                className="inline-flex items-center px-4 py-2 rounded-full bg-neural-50 border border-neural-200 text-sm font-semibold text-[#1e293b] hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-800 transition"
+                className="inline-flex items-center px-4 py-2 rounded-full bg-transparent border border-white/80 text-sm font-semibold text-[#1e293b] hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-800 transition"
               >
                 {cat}
               </motion.span>
@@ -728,10 +728,10 @@ export default function SpacesPage() {
       <section className="py-16 px-4">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold text-neural-800 mb-3">
+            <h2 className="text-3xl font-bold text-slate-700 mb-3">
               Enterprise-Grade Security
             </h2>
-            <p className="text-neural-600">
+            <p className="text-slate-500">
               Your code and data are protected at every layer
             </p>
           </div>
@@ -772,16 +772,16 @@ export default function SpacesPage() {
               return (
                 <div
                   key={i}
-                  className="flex items-start gap-4 p-5 bg-white rounded-xl border border-neural-100 shadow-sm"
+                  className="flex items-start gap-4 p-5 bg-white rounded-xl border border-white/80 shadow-sm"
                 >
                   <div className="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center flex-shrink-0">
                     <ItemIcon className="w-5 h-5 text-emerald-600" />
                   </div>
                   <div>
-                    <p className="font-semibold text-neural-800">
+                    <p className="font-semibold text-slate-700">
                       {item.title}
                     </p>
-                    <p className="text-sm text-neural-500">{item.desc}</p>
+                    <p className="text-sm text-slate-400">{item.desc}</p>
                   </div>
                 </div>
               );
@@ -798,7 +798,7 @@ export default function SpacesPage() {
               <HelpCircle className="w-4 h-4" />
               Common Questions
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold text-neural-800 mb-3">
+            <h2 className="text-3xl md:text-4xl font-bold text-slate-700 mb-3">
               Frequently Asked Questions
             </h2>
           </div>
@@ -810,17 +810,17 @@ export default function SpacesPage() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.05 }}
-                className="bg-neural-50 rounded-xl border border-neural-200 overflow-hidden"
+                className="bg-transparent rounded-xl border border-white/80 overflow-hidden"
               >
                 <button
                   onClick={() => setOpenFaq(openFaq === i ? null : i)}
-                  className="w-full flex items-center justify-between p-5 text-left hover:bg-neural-100 transition-colors"
+                  className="w-full flex items-center justify-between p-5 text-left hover:bg-white/40 transition-colors"
                 >
                   <span className="font-bold text-[#1e293b] pr-4">
                     {faq.q}
                   </span>
                   <ChevronDown
-                    className={`w-5 h-5 text-neural-400 flex-shrink-0 transition-transform duration-200 ${
+                    className={`w-5 h-5 text-slate-400 flex-shrink-0 transition-transform duration-200 ${
                       openFaq === i ? 'rotate-180' : ''
                     }`}
                   />
@@ -841,7 +841,7 @@ export default function SpacesPage() {
       {/* CTA */}
       <section className="py-16 px-4">
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 rounded-2xl p-10 text-center text-slate-900 dark:text-white shadow-2xl">
+          <div className="bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 rounded-2xl p-10 text-center text-white shadow-2xl">
             <h2 className="text-3xl font-bold mb-4">
               Start Using AI Apps Today
             </h2>
@@ -854,7 +854,7 @@ export default function SpacesPage() {
                 href="https://maula.onelastai.co"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white text-emerald-600 font-semibold rounded-xl hover:bg-neural-50 transition shadow-lg"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-white text-emerald-600 font-semibold rounded-xl hover:bg-transparent transition shadow-lg"
               >
                 <Globe className="w-5 h-5" />
                 Visit maula.onelastai.co
@@ -862,7 +862,7 @@ export default function SpacesPage() {
               </a>
               <Link
                 href="/overview"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-slate-200 dark:bg-white/10 text-slate-900 dark:text-white font-semibold rounded-xl hover:bg-white/20 transition border border-white/20 backdrop-blur-sm"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-slate-200 text-white font-semibold rounded-xl hover:bg-white/20 transition border border-white/20 backdrop-blur-sm"
               >
                 All Plans
                 <ArrowRight className="w-5 h-5" />

@@ -66,13 +66,13 @@ export default function WebsiteToIpPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
           <div className="text-center">
-            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><Globe className="w-10 h-10 text-slate-900 dark:text-white" /></div></div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Website to <span className="text-blue-100">IP Address</span></h1>
+            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><Globe className="w-10 h-10 text-white" /></div></div>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Website to <span className="text-blue-100">IP Address</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Resolve domain names to their IP addresses</p>
           </div>
         </div>
@@ -84,29 +84,29 @@ export default function WebsiteToIpPage() {
           <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
             <div className="flex items-center gap-2 bg-gray-100 rounded-lg p-1 w-fit mb-4">
               {(['single', 'batch'] as const).map(m => (
-                <button key={m} onClick={() => setMode(m)} className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors capitalize ${mode === m ? 'bg-white text-brand-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>{m}</button>
+                <button key={m} onClick={() => setMode(m)} className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors capitalize ${mode === m ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>{m}</button>
               ))}
             </div>
 
             {mode === 'single' ? (
               <>
                 <div className="flex gap-3">
-                  <input type="text" value={domain} onChange={(e) => setDomain(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && resolve()} placeholder="example.com" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono focus:ring-2 focus:ring-brand-500 focus:border-transparent" />
-                  <button onClick={() => resolve()} disabled={loading || !domain.trim()} className="px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white rounded-lg font-semibold hover:opacity-90 disabled:opacity-50 flex items-center gap-2">
+                  <input type="text" value={domain} onChange={(e) => setDomain(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && resolve()} placeholder="example.com" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+                  <button onClick={() => resolve()} disabled={loading || !domain.trim()} className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:opacity-90 disabled:opacity-50 flex items-center gap-2">
                     {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Globe className="w-4 h-4" />}Resolve
                   </button>
                 </div>
                 <div className="flex items-center gap-2 mt-3 flex-wrap">
                   <span className="text-xs text-gray-400">Try:</span>
                   {SAMPLE_DOMAINS.map(s => (
-                    <button key={s} onClick={() => resolve(s)} className="text-xs px-2 py-1 bg-gray-100 hover:bg-brand-50 text-gray-600 hover:text-brand-600 rounded transition-colors font-mono">{s}</button>
+                    <button key={s} onClick={() => resolve(s)} className="text-xs px-2 py-1 bg-gray-100 hover:bg-blue-50 text-gray-600 hover:text-blue-600 rounded transition-colors font-mono">{s}</button>
                   ))}
                 </div>
               </>
             ) : (
               <>
-                <textarea value={batchInput} onChange={(e) => setBatchInput(e.target.value)} rows={5} placeholder="Enter up to 10 domains, one per line..." className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono text-sm focus:ring-2 focus:ring-brand-500 focus:border-transparent resize-none" />
-                <button onClick={resolveBatch} disabled={loading || !batchInput.trim()} className="mt-3 px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white rounded-lg font-semibold hover:opacity-90 disabled:opacity-50 flex items-center gap-2">
+                <textarea value={batchInput} onChange={(e) => setBatchInput(e.target.value)} rows={5} placeholder="Enter up to 10 domains, one per line..." className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none" />
+                <button onClick={resolveBatch} disabled={loading || !batchInput.trim()} className="mt-3 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:opacity-90 disabled:opacity-50 flex items-center gap-2">
                   {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Globe className="w-4 h-4" />}Resolve All
                 </button>
               </>
@@ -119,7 +119,7 @@ export default function WebsiteToIpPage() {
             <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-gray-900">{data.domain}</h3>
-                <button onClick={exportResults} className="p-2 text-gray-400 hover:text-brand-600 transition-colors"><Download className="w-4 h-4" /></button>
+                <button onClick={exportResults} className="p-2 text-gray-400 hover:text-blue-600 transition-colors"><Download className="w-4 h-4" /></button>
               </div>
               {data.ipv4?.length > 0 && (
                 <div>
@@ -128,7 +128,7 @@ export default function WebsiteToIpPage() {
                     {data.ipv4.map((ip: string, i: number) => (
                       <div key={i} className="bg-blue-50 rounded-lg px-4 py-3 border border-blue-100 flex items-center justify-between group">
                         <span className="font-mono text-lg text-gray-900">{ip}</span>
-                        <button onClick={() => copy(ip, `v4-${i}`)} className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-brand-600 transition-opacity">
+                        <button onClick={() => copy(ip, `v4-${i}`)} className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-blue-600 transition-opacity">
                           {copied === `v4-${i}` ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
                         </button>
                       </div>
@@ -143,7 +143,7 @@ export default function WebsiteToIpPage() {
                     {data.ipv6.map((ip: string, i: number) => (
                       <div key={i} className="bg-purple-50 rounded-lg px-4 py-3 border border-purple-100 flex items-center justify-between group">
                         <span className="font-mono text-sm text-gray-900 break-all">{ip}</span>
-                        <button onClick={() => copy(ip, `v6-${i}`)} className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-brand-600 transition-opacity ml-2">
+                        <button onClick={() => copy(ip, `v6-${i}`)} className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-blue-600 transition-opacity ml-2">
                           {copied === `v6-${i}` ? <Check className="w-4 h-4 text-green-500" /> : <Copy className="w-4 h-4" />}
                         </button>
                       </div>
@@ -162,7 +162,7 @@ export default function WebsiteToIpPage() {
             <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-gray-900">Batch Results ({batchResults.length})</h3>
-                <button onClick={exportResults} className="p-2 text-gray-400 hover:text-brand-600 transition-colors"><Download className="w-4 h-4" /></button>
+                <button onClick={exportResults} className="p-2 text-gray-400 hover:text-blue-600 transition-colors"><Download className="w-4 h-4" /></button>
               </div>
               {batchResults.map((r, i) => (
                 <div key={i} className={`rounded-lg p-4 border ${r.error ? 'bg-red-50 border-red-100' : 'bg-gray-50 border-gray-200'}`}>
@@ -172,7 +172,7 @@ export default function WebsiteToIpPage() {
                   ) : (
                     <div className="flex flex-wrap gap-1.5">
                       {[...(r.ipv4 || []), ...(r.ipv6 || [])].map((ip: string, j: number) => (
-                        <button key={j} onClick={() => copy(ip, `batch-${i}-${j}`)} className="text-xs font-mono px-2 py-1 bg-white rounded border border-gray-200 text-gray-700 hover:border-brand-300 hover:text-brand-600 transition-colors">
+                        <button key={j} onClick={() => copy(ip, `batch-${i}-${j}`)} className="text-xs font-mono px-2 py-1 bg-white rounded border border-gray-200 text-gray-700 hover:border-blue-300 hover:text-blue-600 transition-colors">
                           {copied === `batch-${i}-${j}` ? '✓' : ip}
                         </button>
                       ))}
@@ -204,7 +204,7 @@ export default function WebsiteToIpPage() {
           {/* Info */}
           <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
             <button onClick={() => setShowInfo(!showInfo)} className="flex items-center gap-2 w-full text-left">
-              <Info className="w-4 h-4 text-brand-600" />
+              <Info className="w-4 h-4 text-blue-600" />
               <h3 className="font-semibold text-gray-900">About DNS Resolution</h3>
               <span className="ml-auto text-gray-400 text-sm">{showInfo ? '−' : '+'}</span>
             </button>

@@ -80,7 +80,7 @@ const GENCRAFT_PLANS = [
     ],
     highlight: true,
     badge: '50% OFF · Most Popular',
-    color: 'from-brand-500 to-accent-500',
+    color: 'from-blue-500 to-indigo-500',
   },
   {
     id: 'yearly',
@@ -244,12 +244,12 @@ function PricingContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-300 dark:bg-white/20 mb-6">
-            <Paintbrush className="w-8 h-8 text-slate-900 dark:text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
+            <Paintbrush className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             GenCraft Pro
@@ -277,25 +277,25 @@ function PricingContent() {
       <div className="container-custom section-padding">
         {/* Quick Stats */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100">
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div className="text-center p-4 bg-brand-50 rounded-lg">
-                <div className="text-2xl font-bold text-brand-600">3</div>
-                <div className="text-xs text-neural-600">Flexible Plans</div>
+              <div className="text-center p-4 bg-blue-50 rounded-lg">
+                <div className="text-2xl font-bold text-blue-600">3</div>
+                <div className="text-xs text-slate-500">Flexible Plans</div>
               </div>
-              <div className="text-center p-4 bg-accent-50 rounded-lg">
-                <div className="text-2xl font-bold text-accent-600">
-                  <span className="text-sm line-through text-neural-400">$20/mo</span>{' '}$10/mo
+              <div className="text-center p-4 bg-indigo-50 rounded-lg">
+                <div className="text-2xl font-bold text-indigo-600">
+                  <span className="text-sm line-through text-slate-400">$20/mo</span>{' '}$10/mo
                 </div>
-                <div className="text-xs text-neural-600">Starting From</div>
+                <div className="text-xs text-slate-500">Starting From</div>
               </div>
               <div className="text-center p-4 bg-green-50 rounded-lg">
                 <div className="text-2xl font-bold text-green-600">50%</div>
-                <div className="text-xs text-neural-600">Welcome Discount</div>
+                <div className="text-xs text-slate-500">Welcome Discount</div>
               </div>
               <div className="text-center p-4 bg-blue-50 rounded-lg">
                 <div className="text-2xl font-bold text-blue-600">9+</div>
-                <div className="text-xs text-neural-600">AI Providers</div>
+                <div className="text-xs text-slate-500">AI Providers</div>
               </div>
             </div>
           </div>
@@ -315,8 +315,8 @@ function PricingContent() {
               key={plan.id}
               className={`relative group bg-white rounded-2xl shadow-sm border transition-all duration-300 hover:shadow-lg ${
                 plan.highlight
-                  ? 'border-brand-300 shadow-md ring-2 ring-brand-100'
-                  : 'border-neural-100 hover:border-brand-200'
+                  ? 'border-blue-300 shadow-md ring-2 ring-blue-100'
+                  : 'border-white/80 hover:border-blue-200'
               }`}
             >
               {plan.badge && (
@@ -324,10 +324,10 @@ function PricingContent() {
                   <span
                     className={`px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wide shadow-sm ${
                       plan.badge.includes('50% OFF')
-                        ? 'bg-gradient-to-r from-emerald-500 to-green-600 text-slate-900 dark:text-white animate-pulse'
+                        ? 'bg-gradient-to-r from-emerald-500 to-green-600 text-white animate-pulse'
                         : plan.highlight
-                          ? 'bg-gradient-to-r from-brand-500 to-accent-500 text-slate-900 dark:text-white'
-                          : 'bg-gradient-to-r from-emerald-500 to-green-500 text-slate-900 dark:text-white'
+                          ? 'bg-gradient-to-r from-blue-500 to-indigo-500 text-white'
+                          : 'bg-gradient-to-r from-emerald-500 to-green-500 text-white'
                     }`}
                   >
                     {plan.badge}
@@ -341,33 +341,33 @@ function PricingContent() {
                     className={`w-10 h-10 rounded-xl bg-gradient-to-br ${plan.color} flex items-center justify-center group-hover:scale-110 transition-transform`}
                   >
                     {plan.highlight ? (
-                      <Crown className="w-5 h-5 text-slate-900 dark:text-white" />
+                      <Crown className="w-5 h-5 text-white" />
                     ) : plan.id === 'yearly' ? (
-                      <Sparkles className="w-5 h-5 text-slate-900 dark:text-white" />
+                      <Sparkles className="w-5 h-5 text-white" />
                     ) : (
-                      <Zap className="w-5 h-5 text-slate-900 dark:text-white" />
+                      <Zap className="w-5 h-5 text-white" />
                     )}
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-neural-800">
+                    <h3 className="text-xl font-bold text-slate-700">
                       {plan.name}
                     </h3>
                   </div>
                 </div>
-                <p className="text-sm text-neural-500 mb-6">
+                <p className="text-sm text-slate-400 mb-6">
                   {plan.description}
                 </p>
 
                 {plan.originalPrice && (
                   <div className="mb-1">
-                    <span className="text-lg text-neural-400 line-through">${plan.originalPrice}</span>
+                    <span className="text-lg text-slate-400 line-through">${plan.originalPrice}</span>
                   </div>
                 )}
                 <div className="flex items-baseline gap-1 mb-2">
-                  <span className="text-4xl lg:text-5xl font-extrabold text-neural-900">
+                  <span className="text-4xl lg:text-5xl font-extrabold text-slate-800">
                     ${plan.price}
                   </span>
-                  <span className="text-neural-400 text-lg">{plan.period}</span>
+                  <span className="text-slate-400 text-lg">{plan.period}</span>
                 </div>
                 {plan.originalPrice && (
                   <span className="inline-block bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full mb-2">
@@ -396,13 +396,13 @@ function PricingContent() {
                       <div
                         className={`w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 ${
                           plan.highlight
-                            ? 'bg-brand-100 text-brand-600'
+                            ? 'bg-blue-100 text-blue-600'
                             : 'bg-green-100 text-green-600'
                         }`}
                       >
                         <Check className="w-3 h-3" />
                       </div>
-                      <span className="text-sm text-neural-600">{feature}</span>
+                      <span className="text-sm text-slate-500">{feature}</span>
                     </div>
                   ))}
                 </div>
@@ -420,8 +420,8 @@ function PricingContent() {
                     disabled={!!loading}
                     className={`w-full py-3 rounded-xl font-semibold text-sm transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                       plan.highlight
-                        ? 'bg-gradient-to-r from-brand-500 to-accent-500 hover:from-brand-600 hover:to-accent-600 text-slate-900 dark:text-white shadow-lg shadow-brand-500/25'
-                        : 'bg-neural-800 hover:bg-neural-900 text-slate-900 dark:text-white'
+                        ? 'bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 text-white shadow-lg shadow-blue-500/25'
+                        : 'bg-slate-800 hover:bg-slate-900 text-white'
                     }`}
                   >
                     {loading === plan.id ? (
@@ -459,11 +459,11 @@ function PricingContent() {
 
         {/* All Plans Include Banner */}
         <div className="max-w-5xl mx-auto mb-16">
-          <div className="bg-gradient-to-r from-brand-50 to-accent-50 border border-brand-100 rounded-2xl p-6 text-center">
-            <p className="text-brand-700 font-semibold text-lg mb-1">
+          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-2xl p-6 text-center">
+            <p className="text-blue-700 font-semibold text-lg mb-1">
               All plans include identical features
             </p>
-            <p className="text-neural-600 text-sm">
+            <p className="text-slate-500 text-sm">
               The only difference is billing cycle and savings. Every plan gives full access to all GenCraft Pro capabilities below.
             </p>
           </div>
@@ -472,10 +472,10 @@ function PricingContent() {
         {/* What You Can Do With GenCraft Pro */}
         <div className="max-w-6xl mx-auto mb-16">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-neural-800 mb-3">
+            <h2 className="text-3xl font-bold text-slate-700 mb-3">
               What You Can Build with GenCraft Pro
             </h2>
-            <p className="text-neural-600 max-w-2xl mx-auto">
+            <p className="text-slate-500 max-w-2xl mx-auto">
               A browser-based AI IDE that generates full-stack applications from
               natural language descriptions. Here&apos;s everything included in every plan.
             </p>
@@ -487,15 +487,15 @@ function PricingContent() {
               return (
                 <div
                   key={i}
-                  className="bg-white rounded-xl border border-neural-100 p-6 shadow-sm hover:shadow-md transition-shadow"
+                  className="bg-white rounded-xl border border-white/80 p-6 shadow-sm hover:shadow-md transition-shadow"
                 >
-                  <div className="w-11 h-11 bg-brand-50 rounded-xl flex items-center justify-center mb-4">
-                    <Icon className="w-5 h-5 text-brand-600" />
+                  <div className="w-11 h-11 bg-blue-50 rounded-xl flex items-center justify-center mb-4">
+                    <Icon className="w-5 h-5 text-blue-600" />
                   </div>
-                  <h3 className="font-semibold text-neural-800 mb-2">
+                  <h3 className="font-semibold text-slate-700 mb-2">
                     {cap.title}
                   </h3>
-                  <p className="text-sm text-neural-600 leading-relaxed">
+                  <p className="text-sm text-slate-500 leading-relaxed">
                     {cap.description}
                   </p>
                 </div>
@@ -506,30 +506,30 @@ function PricingContent() {
 
         {/* Feature Comparison Table */}
         <div className="max-w-5xl mx-auto mb-16">
-          <div className="bg-white rounded-2xl border border-neural-200 shadow-lg overflow-hidden">
-            <div className="p-6 border-b border-neural-200 bg-gradient-to-r from-neural-50 to-white">
-              <h2 className="text-2xl font-bold text-neural-800">
+          <div className="glass-card overflow-hidden">
+            <div className="p-6 border-b border-white/80 bg-gradient-to-r from-slate-50 to-white">
+              <h2 className="text-2xl font-bold text-slate-700">
                 Plan Comparison
               </h2>
-              <p className="text-neural-600 mt-1">
+              <p className="text-slate-500 mt-1">
                 Every plan includes all features — you only choose your billing cycle
               </p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-neural-50 border-b border-neural-200">
+                <thead className="bg-transparent border-b border-white/80">
                   <tr>
-                    <th className="px-6 py-4 text-left font-semibold text-neural-800">
+                    <th className="px-6 py-4 text-left font-semibold text-slate-700">
                       Feature
                     </th>
                     <th className="px-6 py-4 text-center font-semibold text-blue-600">
-                      Weekly (<span className="line-through text-neural-400">$14</span> $7)
+                      Weekly (<span className="line-through text-slate-400">$14</span> $7)
                     </th>
-                    <th className="px-6 py-4 text-center font-semibold text-brand-600 bg-brand-50/50">
-                      Monthly (<span className="line-through text-neural-400">$38</span> $19)
+                    <th className="px-6 py-4 text-center font-semibold text-blue-600 bg-blue-50/50">
+                      Monthly (<span className="line-through text-slate-400">$38</span> $19)
                     </th>
                     <th className="px-6 py-4 text-center font-semibold text-emerald-600">
-                      Yearly (<span className="line-through text-neural-400">$240</span> $120)
+                      Yearly (<span className="line-through text-slate-400">$240</span> $120)
                     </th>
                   </tr>
                 </thead>
@@ -555,18 +555,18 @@ function PricingContent() {
                   ].map((row, i) => (
                     <tr
                       key={i}
-                      className={`border-b border-neural-100 ${
-                        i % 2 === 0 ? 'bg-white' : 'bg-neural-50/50'
+                      className={`border-b border-white/80 ${
+                        i % 2 === 0 ? 'bg-white' : 'bg-transparent/50'
                       }`}
                     >
-                      <td className="px-6 py-3.5 font-medium text-neural-800">
+                      <td className="px-6 py-3.5 font-medium text-slate-700">
                         {row.feature}
                       </td>
                       {(['w', 'm', 'y'] as const).map((key) => (
                         <td
                           key={key}
                           className={`px-6 py-3.5 text-center ${
-                            key === 'm' ? 'bg-brand-50/30' : ''
+                            key === 'm' ? 'bg-blue-50/30' : ''
                           }`}
                         >
                           {typeof row[key] === 'boolean' ? (
@@ -588,7 +588,7 @@ function PricingContent() {
                           ) : (
                             <span
                               className={`font-medium ${
-                                key === 'm' ? 'text-brand-600' : 'text-neural-600'
+                                key === 'm' ? 'text-blue-600' : 'text-slate-500'
                               }`}
                             >
                               {row[key]}
@@ -606,28 +606,28 @@ function PricingContent() {
 
         {/* Trust Badges */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100">
-            <div className="flex flex-wrap items-center justify-center gap-8 text-sm text-neural-500">
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="flex flex-wrap items-center justify-center gap-8 text-sm text-slate-400">
               <span className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-neural-100 flex items-center justify-center">
-                  <Lock className="w-4 h-4 text-neural-600" />
+                <div className="w-8 h-8 rounded-lg bg-white/40 flex items-center justify-center">
+                  <Lock className="w-4 h-4 text-slate-500" />
                 </div>
                 Secure payment via Stripe
               </span>
               <span className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-neural-100 flex items-center justify-center">
-                  <Shield className="w-4 h-4 text-neural-600" />
+                <div className="w-8 h-8 rounded-lg bg-white/40 flex items-center justify-center">
+                  <Shield className="w-4 h-4 text-slate-500" />
                 </div>
                 No auto-renewal
               </span>
               <span className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-neural-100 flex items-center justify-center">
-                  <Zap className="w-4 h-4 text-neural-600" />
+                <div className="w-8 h-8 rounded-lg bg-white/40 flex items-center justify-center">
+                  <Zap className="w-4 h-4 text-slate-500" />
                 </div>
                 Instant access
               </span>
             </div>
-            <p className="text-center text-sm text-neural-500 mt-4">
+            <p className="text-center text-sm text-slate-400 mt-4">
               All plans are one-time purchases. No recurring charges. Access
               expires at the end of your plan period.
             </p>
@@ -637,11 +637,11 @@ function PricingContent() {
         {/* FAQs */}
         <div className="max-w-3xl mx-auto mb-16">
           <div className="text-center mb-10">
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-brand-50 rounded-full text-sm font-medium text-brand-600 mb-4">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-50 rounded-full text-sm font-medium text-blue-600 mb-4">
               <HelpCircle className="w-4 h-4" />
               Common Questions
             </div>
-            <h2 className="text-3xl font-bold text-neural-800 mb-3">
+            <h2 className="text-3xl font-bold text-slate-700 mb-3">
               Frequently Asked Questions
             </h2>
           </div>
@@ -679,7 +679,7 @@ function PricingContent() {
 
         {/* CTA Section */}
         <div className="max-w-4xl mx-auto mt-16">
-          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
+          <div className="bg-gradient-to-r from-blue-600 to-indigo-500 rounded-2xl p-8 md:p-12 text-center text-white">
             <h2 className="text-3xl font-bold mb-4">
               Want AI Agent Subscriptions?
             </h2>
@@ -690,14 +690,14 @@ function PricingContent() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/overview"
-                className="btn-primary bg-white text-brand-600 hover:bg-neural-50 inline-flex items-center gap-2"
+                className="btn-primary bg-white text-blue-600 hover:bg-transparent inline-flex items-center gap-2"
               >
                 View Agent Pricing
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="https://onelastai.co/agents"
-                className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-brand-600 inline-flex items-center gap-2"
+                className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-blue-600 inline-flex items-center gap-2"
               >
                 Explore AI Agents
                 <ArrowRight className="w-4 h-4" />
@@ -713,21 +713,21 @@ function PricingContent() {
 function FaqItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="bg-white rounded-xl border border-neural-200 shadow-sm overflow-hidden">
+    <div className="bg-white rounded-xl border border-white/80 shadow-sm overflow-hidden">
       <button
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between p-5 text-left hover:bg-neural-50 transition-colors"
+        className="w-full flex items-center justify-between p-5 text-left hover:bg-transparent transition-colors"
       >
-        <span className="font-semibold text-neural-800 pr-4">{q}</span>
+        <span className="font-semibold text-slate-700 pr-4">{q}</span>
         <ChevronDown
-          className={`w-5 h-5 text-neural-400 flex-shrink-0 transition-transform duration-200 ${
+          className={`w-5 h-5 text-slate-400 flex-shrink-0 transition-transform duration-200 ${
             open ? 'rotate-180' : ''
           }`}
         />
       </button>
       {open && (
         <div className="px-5 pb-5">
-          <p className="text-neural-600 text-sm leading-relaxed">{a}</p>
+          <p className="text-slate-500 text-sm leading-relaxed">{a}</p>
         </div>
       )}
     </div>

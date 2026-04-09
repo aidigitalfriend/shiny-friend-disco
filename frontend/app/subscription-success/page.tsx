@@ -152,15 +152,15 @@ function SubscriptionSuccessContent() {
   // Loading state
   if (verificationStatus === 'loading') {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-brand-500/20">
-            <Loader2 className="w-8 h-8 text-slate-900 dark:text-white animate-spin" />
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-blue-500/20">
+            <Loader2 className="w-8 h-8 text-white animate-spin" />
           </div>
-          <h2 className="text-xl font-bold text-neural-800 mb-2">
+          <h2 className="text-xl font-bold text-slate-700 mb-2">
             Verifying your subscription...
           </h2>
-          <p className="text-neural-500">This may take a few moments</p>
+          <p className="text-slate-400">This may take a few moments</p>
         </div>
       </div>
     );
@@ -169,11 +169,11 @@ function SubscriptionSuccessContent() {
   // Error state
   if (verificationStatus === 'error') {
     return (
-      <div className="min-h-screen bg-gray-50">
-        <section className="section-padding bg-gradient-to-r from-red-600 to-orange-600 text-slate-900 dark:text-white">
+      <div className="min-h-screen">
+        <section className="section-padding bg-gradient-to-r from-red-600 to-orange-600 text-white">
           <div className="container-custom text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-300 dark:bg-white/20 mb-6">
-              <AlertTriangle className="w-8 h-8 text-slate-900 dark:text-white" />
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
+              <AlertTriangle className="w-8 h-8 text-white" />
             </div>
             <h1 className="text-4xl md:text-5xl font-bold mb-4">
               Verification Failed
@@ -190,13 +190,13 @@ function SubscriptionSuccessContent() {
             <div className="flex flex-col sm:flex-row gap-4">
               <Link
                 href={dashboardHref}
-                className="flex-1 py-3 px-6 rounded-xl font-semibold text-slate-900 dark:text-white bg-gradient-to-r from-brand-600 to-accent-500 hover:from-brand-700 hover:to-accent-600 transition-all text-center shadow-lg shadow-brand-500/20"
+                className="flex-1 py-3 px-6 rounded-xl font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-500 hover:from-blue-700 hover:to-indigo-600 transition-all text-center shadow-lg shadow-blue-500/20"
               >
                 Go to Dashboard
               </Link>
               <Link
                 href="/support/contact-us"
-                className="flex-1 py-3 px-6 rounded-xl font-semibold border-2 border-neural-200 text-neural-700 hover:border-brand-300 hover:text-brand-600 transition-all text-center"
+                className="flex-1 py-3 px-6 rounded-xl font-semibold border-2 border-white/80 text-slate-600 hover:border-blue-300 hover:text-blue-600 transition-all text-center"
               >
                 Contact Support
               </Link>
@@ -209,19 +209,19 @@ function SubscriptionSuccessContent() {
 
   // Success state
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-slate-300 dark:bg-white/20 mb-6 shadow-lg">
-            <CheckCircle className="w-10 h-10 text-slate-900 dark:text-white" />
+          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white/20 mb-6 shadow-lg">
+            <CheckCircle className="w-10 h-10 text-white" />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             Subscription Confirmed!
           </h1>
           <p className="text-xl opacity-90 max-w-2xl mx-auto">
             You now have full access to{' '}
-            <span className="font-bold text-slate-900 dark:text-white">{agentName}</span>
+            <span className="font-bold text-white">{agentName}</span>
           </p>
         </div>
       </section>
@@ -230,12 +230,12 @@ function SubscriptionSuccessContent() {
         {/* Subscription Details Card */}
         {subscriptionData?.subscription && (
           <div className="max-w-2xl mx-auto mb-10">
-            <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-6">
+            <div className="glass-card p-6">
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center">
-                  <CreditCard className="w-5 h-5 text-slate-900 dark:text-white" />
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center">
+                  <CreditCard className="w-5 h-5 text-white" />
                 </div>
-                <h3 className="text-lg font-bold text-neural-800">
+                <h3 className="text-lg font-bold text-slate-700">
                   Subscription Details
                 </h3>
                 <span className="ml-auto px-3 py-1 bg-green-100 text-green-700 text-sm font-medium rounded-full capitalize">
@@ -243,31 +243,31 @@ function SubscriptionSuccessContent() {
                 </span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                <div className="text-center p-4 bg-brand-50 rounded-xl">
-                  <Zap className="w-5 h-5 text-brand-600 mx-auto mb-1" />
-                  <div className="text-sm text-neural-500">Plan</div>
-                  <div className="font-bold text-neural-800 capitalize">
+                <div className="text-center p-4 bg-blue-50 rounded-xl">
+                  <Zap className="w-5 h-5 text-blue-600 mx-auto mb-1" />
+                  <div className="text-sm text-slate-400">Plan</div>
+                  <div className="font-bold text-slate-700 capitalize">
                     {subscriptionData.subscription.plan}
                   </div>
                 </div>
-                <div className="text-center p-4 bg-accent-50 rounded-xl">
-                  <CreditCard className="w-5 h-5 text-accent-600 mx-auto mb-1" />
-                  <div className="text-sm text-neural-500">Price</div>
-                  <div className="font-bold text-neural-800">
+                <div className="text-center p-4 bg-indigo-50 rounded-xl">
+                  <CreditCard className="w-5 h-5 text-indigo-600 mx-auto mb-1" />
+                  <div className="text-sm text-slate-400">Price</div>
+                  <div className="font-bold text-slate-700">
                     ${subscriptionData.subscription.price}
                   </div>
                 </div>
                 <div className="text-center p-4 bg-green-50 rounded-xl">
                   <CheckCircle className="w-5 h-5 text-green-600 mx-auto mb-1" />
-                  <div className="text-sm text-neural-500">Status</div>
+                  <div className="text-sm text-slate-400">Status</div>
                   <div className="font-bold text-green-600 capitalize">
                     {subscriptionData.subscription.status}
                   </div>
                 </div>
                 <div className="text-center p-4 bg-purple-50 rounded-xl">
                   <CalendarClock className="w-5 h-5 text-purple-600 mx-auto mb-1" />
-                  <div className="text-sm text-neural-500">Renews</div>
-                  <div className="font-bold text-neural-800">
+                  <div className="text-sm text-slate-400">Renews</div>
+                  <div className="font-bold text-slate-700">
                     {subscriptionData.subscription.daysRemaining ||
                       subscriptionData.subscription.daysUntilRenewal ||
                       0}{' '}
@@ -281,12 +281,12 @@ function SubscriptionSuccessContent() {
 
         {/* What's Next Card */}
         <div className="max-w-2xl mx-auto mb-10">
-          <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-8">
+          <div className="glass-card p-8">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-slate-900 dark:text-white" />
+                <Sparkles className="w-5 h-5 text-white" />
               </div>
-              <h2 className="text-2xl font-bold text-neural-800">
+              <h2 className="text-2xl font-bold text-slate-700">
                 What&apos;s next?
               </h2>
             </div>
@@ -312,14 +312,14 @@ function SubscriptionSuccessContent() {
                 ].map((item, i) => (
                   <div
                     key={i}
-                    className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-brand-50 transition-colors"
+                    className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-blue-50 transition-colors"
                   >
                     <div
                       className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center shrink-0`}
                     >
-                      <item.icon className="w-5 h-5 text-slate-900 dark:text-white" />
+                      <item.icon className="w-5 h-5 text-white" />
                     </div>
-                    <span className="text-neural-700 font-medium">
+                    <span className="text-slate-600 font-medium">
                       {item.text}
                     </span>
                   </div>
@@ -346,14 +346,14 @@ function SubscriptionSuccessContent() {
                 ].map((item, i) => (
                   <div
                     key={i}
-                    className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-brand-50 transition-colors"
+                    className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-blue-50 transition-colors"
                   >
                     <div
                       className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center shrink-0`}
                     >
-                      <item.icon className="w-5 h-5 text-slate-900 dark:text-white" />
+                      <item.icon className="w-5 h-5 text-white" />
                     </div>
-                    <span className="text-neural-700 font-medium">
+                    <span className="text-slate-600 font-medium">
                       {item.text}
                     </span>
                   </div>
@@ -365,7 +365,7 @@ function SubscriptionSuccessContent() {
 
         {/* Action Buttons */}
         <div className="max-w-2xl mx-auto">
-          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 text-center text-slate-900 dark:text-white">
+          <div className="bg-gradient-to-r from-blue-600 to-indigo-500 rounded-2xl p-8 text-center text-white">
             <h2 className="text-2xl font-bold mb-2">Ready to get started?</h2>
             <p className="opacity-90 mb-6">
               Jump right in and start using your subscription.
@@ -373,7 +373,7 @@ function SubscriptionSuccessContent() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href={dashboardHref}
-                className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold bg-white text-brand-600 hover:bg-neural-50 transition-all shadow-lg"
+                className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold bg-white text-blue-600 hover:bg-transparent transition-all shadow-lg"
               >
                 <LayoutDashboard className="w-5 h-5" />
                 Go to Dashboard
@@ -381,7 +381,7 @@ function SubscriptionSuccessContent() {
               {isCanvasBuild ? (
                 <a
                   href="https://build.onelastai.co/"
-                  className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold border-2 border-white bg-transparent hover:bg-white hover:text-brand-600 transition-all"
+                  className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold border-2 border-white bg-transparent hover:bg-white hover:text-blue-600 transition-all"
                 >
                   <Sparkles className="w-5 h-5" />
                   Open Canvas Build
@@ -390,7 +390,7 @@ function SubscriptionSuccessContent() {
               ) : isGenCraftExperience ? (
                 <a
                   href="https://studio.onelastai.co/"
-                  className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold border-2 border-white bg-transparent hover:bg-white hover:text-brand-600 transition-all"
+                  className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold border-2 border-white bg-transparent hover:bg-white hover:text-blue-600 transition-all"
                 >
                   <Sparkles className="w-5 h-5" />
                   Open GenCraft Pro
@@ -400,7 +400,7 @@ function SubscriptionSuccessContent() {
                 <button
                   onClick={handleAgentRedirect}
                   disabled={!agentSlug}
-                  className={`inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold border-2 border-white bg-transparent hover:bg-white hover:text-brand-600 transition-all ${
+                  className={`inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold border-2 border-white bg-transparent hover:bg-white hover:text-blue-600 transition-all ${
                     agentSlug ? '' : 'opacity-60 cursor-not-allowed'
                   }`}
                 >
@@ -414,7 +414,7 @@ function SubscriptionSuccessContent() {
         </div>
 
         {!agentSlug && (
-          <p className="text-center text-sm text-neural-500 mt-6">
+          <p className="text-center text-sm text-slate-400 mt-6">
             We couldn&apos;t detect which agent you subscribed to. Please return
             to the dashboard to continue.
           </p>
@@ -428,15 +428,15 @@ export default function SubscriptionSuccessPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-brand-500/20">
-              <Loader2 className="w-8 h-8 text-slate-900 dark:text-white animate-spin" />
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-blue-500/20">
+              <Loader2 className="w-8 h-8 text-white animate-spin" />
             </div>
-            <h2 className="text-xl font-bold text-neural-800 mb-2">
+            <h2 className="text-xl font-bold text-slate-700 mb-2">
               Loading subscription details...
             </h2>
-            <p className="text-neural-500">Please wait</p>
+            <p className="text-slate-400">Please wait</p>
           </div>
         </div>
       }

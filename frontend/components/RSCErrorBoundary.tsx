@@ -56,7 +56,7 @@ class RSCErrorBoundary extends Component<Props, State> {
             <h2 className="text-xl font-semibold mb-2">Something went wrong</h2>
             <p className="text-gray-600 mb-4">Please try refreshing the page</p>
             <button
-              className="px-4 py-2 bg-blue-500 text-slate-900 dark:text-white rounded hover:bg-blue-600"
+              className="px-4 py-2 bg-blue-500 text-slate-900 rounded hover:bg-blue-600"
               onClick={() => window.location.reload()}
             >
               Refresh Page

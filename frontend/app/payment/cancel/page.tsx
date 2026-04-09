@@ -16,7 +16,7 @@ function CancelContent() {
           <div className="mb-8">
             <div className="w-24 h-24 mx-auto bg-orange-500 rounded-full flex items-center justify-center">
               <svg
-                className="w-12 h-12 text-slate-900 dark:text-white"
+                className="w-12 h-12 text-white"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -37,7 +37,7 @@ function CancelContent() {
           </h1>
           <p className="text-xl text-gray-600 mb-8">
             Your purchase of{' '}
-            <span className="font-semibold text-brand-600">{agentName}</span>{' '}
+            <span className="font-semibold text-blue-600">{agentName}</span>{' '}
             was not completed
           </p>
 
@@ -55,7 +55,7 @@ function CancelContent() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               href={`/subscribe?agent=${encodeURIComponent(agentName)}`}
-              className="px-8 py-4 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-lg font-semibold transition-colors"
+              className="px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors"
             >
               Try Again
             </Link>
@@ -75,7 +75,7 @@ function CancelContent() {
                 • Having payment issues?{' '}
                 <Link
                   href="/support"
-                  className="text-brand-600 hover:underline"
+                  className="text-blue-600 hover:underline"
                 >
                   Contact Support
                 </Link>
@@ -84,7 +84,7 @@ function CancelContent() {
                 • Want to learn more about plans?{' '}
                 <Link
                   href="/overview/pricing"
-                  className="text-brand-600 hover:underline"
+                  className="text-blue-600 hover:underline"
                 >
                   View Pricing
                 </Link>
@@ -93,7 +93,7 @@ function CancelContent() {
                 • Questions about pricing? Check our{' '}
                 <Link
                   href="/support/faqs"
-                  className="text-brand-600 hover:underline"
+                  className="text-blue-600 hover:underline"
                 >
                   FAQ
                 </Link>

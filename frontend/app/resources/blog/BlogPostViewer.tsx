@@ -44,7 +44,7 @@ const BlogPostViewer: React.FC<BlogPostViewerProps> = ({ post, onNavigate }) => 
              </button>
              
              {/* Era Badge */}
-             <span className={`${era.color} text-slate-900 dark:text-white px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1`}>
+             <span className={`${era.color} text-slate-900 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1`}>
                <span>{era.icon}</span>
                {era.name}
              </span>
@@ -53,7 +53,7 @@ const BlogPostViewer: React.FC<BlogPostViewerProps> = ({ post, onNavigate }) => 
           <article>
             <div className="text-sm text-gray-400 mb-2 flex items-center gap-2">
                 {post.year && (
-                  <span className="font-bold text-slate-900 dark:text-white px-3 py-1 rounded-lg text-sm shadow-md" style={{ 
+                  <span className="font-bold text-slate-900 px-3 py-1 rounded-lg text-sm shadow-md" style={{ 
                     background: 'linear-gradient(135deg, var(--ca-teal), var(--ca-amber))',
                     border: '1px solid rgba(255, 255, 255, 0.2)'
                   }}>
@@ -74,7 +74,7 @@ const BlogPostViewer: React.FC<BlogPostViewerProps> = ({ post, onNavigate }) => 
                   </>
                 )}
             </div>
-            <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-6">
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-slate-900 tracking-tight mb-6">
                 {post.title}
             </h1>
             

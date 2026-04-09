@@ -110,19 +110,19 @@ export default function TimeCardCalculatorPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <Clock className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <Clock className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Time Card <span className="text-blue-100">Calculator</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Time Card <span className="text-blue-100">Calculator</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Calculate work hours, overtime, and pay with CSV export</p>
           </div>
         </div>
@@ -171,7 +171,7 @@ export default function TimeCardCalculatorPage() {
                 <button onClick={exportCSV} className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors flex items-center gap-1.5 text-sm">
                   <Download className="w-3.5 h-3.5" />CSV
                 </button>
-                <button onClick={addEntry} className="px-4 py-1.5 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-lg transition-colors flex items-center gap-2 text-sm">
+                <button onClick={addEntry} className="px-4 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors flex items-center gap-2 text-sm">
                   <Plus className="w-4 h-4" />Add Entry
                 </button>
               </div>
@@ -211,7 +211,7 @@ export default function TimeCardCalculatorPage() {
           {/* Summary */}
           <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
             <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-              <Calculator className="w-5 h-5 text-brand-600" />Pay Summary
+              <Calculator className="w-5 h-5 text-blue-600" />Pay Summary
             </h3>
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
               <div className="bg-blue-50 rounded-lg p-4 text-center border border-blue-200">

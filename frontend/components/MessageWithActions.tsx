@@ -80,7 +80,7 @@ export default function MessageWithActions({
           className={`
             message-bubble px-4 py-3 rounded-lg transition-all duration-200 break-words
             ${role === 'user'
-              ? 'bg-indigo-500 text-slate-900 dark:text-white rounded-br-none'
+              ? 'bg-indigo-500 text-slate-900 rounded-br-none'
               : 'bg-gray-100 text-gray-900 rounded-bl-none'
             }
           `}

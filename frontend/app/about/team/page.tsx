@@ -21,9 +21,9 @@ export default function TeamPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             Meet Our Team
@@ -33,10 +33,10 @@ export default function TeamPage() {
             {' '}{leadership.length + team.length} team members across 3 countries.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/resources/careers" className="bg-white text-brand-600 hover:bg-gray-100 font-semibold py-3 px-6 rounded-lg transition-colors">
+            <Link href="/resources/careers" className="bg-white text-blue-600 hover:bg-gray-100 font-semibold py-3 px-6 rounded-lg transition-colors">
               Join Our Team
             </Link>
-            <Link href="/about" className="border-2 border-white text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 font-semibold py-3 px-6 rounded-lg transition-colors">
+            <Link href="/about" className="border-2 border-white text-white hover:bg-slate-200 font-semibold py-3 px-6 rounded-lg transition-colors">
               About Us
             </Link>
           </div>
@@ -58,7 +58,7 @@ export default function TeamPage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
             {leadership.map((member, idx) => (
-              <div key={idx} className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-2 transition-all duration-500 group">
+              <div key={idx} className="relative glass-card overflow-hidden hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-2 transition-all duration-500 group">
                 <div className={`h-1.5 bg-gradient-to-r ${member.color} opacity-80`} />
                 {/* Glass shine overlay */}
                 <div className="absolute inset-0 bg-gradient-to-br from-white/80 via-white/10 to-transparent pointer-events-none" />
@@ -96,7 +96,7 @@ export default function TeamPage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-3xl mx-auto">
             {team.map((member, idx) => (
-              <div key={idx} className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-2 transition-all duration-500 group">
+              <div key={idx} className="relative glass-card overflow-hidden hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-2 transition-all duration-500 group">
                 <div className={`h-1.5 bg-gradient-to-r ${member.color} opacity-80`} />
                 <div className="absolute inset-0 bg-gradient-to-br from-white/80 via-white/10 to-transparent pointer-events-none" />
                 <div className="absolute top-0 left-0 right-0 h-1/2 bg-gradient-to-b from-white/60 to-transparent pointer-events-none" />
@@ -119,15 +119,15 @@ export default function TeamPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 bg-gradient-to-r from-brand-600 to-accent-600">
-        <div className="container-custom max-w-3xl text-center text-slate-900 dark:text-white">
+      <section className="py-16 bg-gradient-to-r from-blue-600 to-indigo-600">
+        <div className="container-custom max-w-3xl text-center text-white">
           <h2 className="text-3xl font-bold mb-4">We&apos;re Growing</h2>
-          <p className="text-lg text-slate-900 dark:text-white/90 mb-8">
+          <p className="text-lg text-white/90 mb-8">
             We&apos;re actively hiring talented people to join our mission. Check out our open positions.
           </p>
           <Link
             href="/resources/careers"
-            className="inline-flex items-center px-8 py-3 bg-white text-brand-600 font-bold rounded-xl hover:shadow-lg transition-all transform hover:scale-105"
+            className="inline-flex items-center px-8 py-3 bg-white text-blue-600 font-bold rounded-xl hover:shadow-lg transition-all transform hover:scale-105"
           >
             View Open Positions
           </Link>

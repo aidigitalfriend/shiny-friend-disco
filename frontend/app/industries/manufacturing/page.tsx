@@ -5,7 +5,7 @@ import { motion } from 'framer-motion'
 
 export default function ManufacturingPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neural-50 to-white">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white">
       {/* Header */}
       <section className="py-12 px-4">
         <div className="container-custom">
@@ -14,10 +14,10 @@ export default function ManufacturingPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <h1 className="text-4xl md:text-5xl font-bold text-neural-900 mb-4">
+            <h1 className="text-4xl md:text-5xl font-bold text-slate-800 mb-4">
               Manufacturing Solutions
             </h1>
-            <p className="text-xl text-neural-600 max-w-2xl">
+            <p className="text-xl text-slate-500 max-w-2xl">
               Optimize production, reduce downtime, and improve quality with AI-powered 
               predictive maintenance and process automation.
             </p>
@@ -28,7 +28,7 @@ export default function ManufacturingPage() {
       {/* Key Features */}
       <section className="py-16 px-4 bg-white">
         <div className="container-custom">
-          <h2 className="text-3xl font-bold text-neural-900 mb-12">Industry Solutions</h2>
+          <h2 className="text-3xl font-bold text-slate-800 mb-12">Industry Solutions</h2>
           <div className="grid md:grid-cols-2 gap-8">
             {[
               {
@@ -53,10 +53,10 @@ export default function ManufacturingPage() {
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ delay: i * 0.1 }}
-                className="p-6 border border-neural-200 rounded-lg hover:border-brand-500 transition-colors"
+                className="p-6 border border-white/80 rounded-lg hover:border-blue-500 transition-colors"
               >
-                <h3 className="text-xl font-bold text-neural-900 mb-3">{feature.title}</h3>
-                <p className="text-neural-600">{feature.description}</p>
+                <h3 className="text-xl font-bold text-slate-800 mb-3">{feature.title}</h3>
+                <p className="text-slate-500">{feature.description}</p>
               </motion.div>
             ))}
           </div>
@@ -66,7 +66,7 @@ export default function ManufacturingPage() {
       {/* CTA */}
       <section className="py-16 px-4">
         <div className="container-custom text-center">
-          <h2 className="text-3xl font-bold text-neural-900 mb-6">Ready to Transform?</h2>
+          <h2 className="text-3xl font-bold text-slate-800 mb-6">Ready to Transform?</h2>
           <Link href="/support/book-consultation" className="btn-primary inline-block">
             Schedule Consultation
           </Link>

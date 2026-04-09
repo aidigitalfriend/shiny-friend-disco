@@ -160,7 +160,7 @@ export default function ToolsDocsPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero */}
       <div className="relative bg-gradient-to-br from-amber-600 via-orange-600 to-red-600 overflow-hidden">
         <div className="absolute inset-0 opacity-10">
@@ -181,14 +181,14 @@ export default function ToolsDocsPage() {
             transition={{ duration: 0.6 }}
             className="text-center"
           >
-            <Link href="/docs" className="inline-flex items-center gap-2 text-orange-200 hover:text-slate-900 dark:hover:text-white mb-6 transition-colors">
+            <Link href="/docs" className="inline-flex items-center gap-2 text-orange-200 hover:text-slate-900 mb-6 transition-colors">
               <ArrowLeft className="w-4 h-4" /> Back to Docs
             </Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                <Wrench className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                <Wrench className="w-10 h-10 text-white" />
               </div>
-              <h1 className="text-5xl md:text-6xl font-bold text-slate-900 dark:text-white">Tools & Utilities</h1>
+              <h1 className="text-5xl md:text-6xl font-bold text-white">Tools & Utilities</h1>
             </div>
             <p className="text-xl text-orange-100 max-w-3xl mx-auto mb-8">
               389 powerful tools across 46 categories — from file operations and image processing
@@ -205,7 +205,7 @@ export default function ToolsDocsPage() {
                   transition={{ delay: 0.3 + i * 0.1 }}
                   className="bg-white/15 backdrop-blur-lg rounded-xl p-4 border border-white/20 text-center"
                 >
-                  <div className="text-2xl font-bold text-slate-900 dark:text-white">{stat.value}</div>
+                  <div className="text-2xl font-bold text-white">{stat.value}</div>
                   <div className="text-xs text-orange-100">{stat.label}</div>
                 </motion.div>
               ))}
@@ -221,31 +221,31 @@ export default function ToolsDocsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100"
+            className="bg-white rounded-2xl p-8 shadow-sm border border-white/80"
           >
-            <h2 className="text-2xl font-bold text-neural-800 mb-6 text-center">Where to Find Tools</h2>
+            <h2 className="text-2xl font-bold text-slate-700 mb-6 text-center">Where to Find Tools</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-neural-50 rounded-xl p-6">
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center text-slate-900 dark:text-white mb-3">
+              <div className="bg-transparent rounded-xl p-6">
+                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-lg flex items-center justify-center text-white mb-3">
                   <Bot className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-neural-800 mb-2">Agent Chat Tools (188)</h3>
-                <p className="text-sm text-neural-600">Available in Universal Chat when talking to any AI agent. Tools are invoked automatically based on your request.</p>
+                <h3 className="font-bold text-slate-700 mb-2">Agent Chat Tools (188)</h3>
+                <p className="text-sm text-slate-500">Available in Universal Chat when talking to any AI agent. Tools are invoked automatically based on your request.</p>
               </div>
-              <div className="bg-neural-50 rounded-xl p-6">
-                <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-fuchsia-500 rounded-lg flex items-center justify-center text-slate-900 dark:text-white mb-3">
+              <div className="bg-transparent rounded-xl p-6">
+                <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-fuchsia-500 rounded-lg flex items-center justify-center text-white mb-3">
                   <Code className="w-5 h-5" />
                 </div>
-                <h3 className="font-bold text-neural-800 mb-2">Canvas Studio Tools (201)</h3>
-                <p className="text-sm text-neural-600">Available in Canvas and Canvas Studio IDE. Use them for app building, code generation, and project management.</p>
+                <h3 className="font-bold text-slate-700 mb-2">Canvas Studio Tools (201)</h3>
+                <p className="text-sm text-slate-500">Available in Canvas and Canvas Studio IDE. Use them for app building, code generation, and project management.</p>
               </div>
             </div>
-            <p className="text-sm text-neural-500 text-center mt-4">13 tools are shared between both environments</p>
+            <p className="text-sm text-slate-400 text-center mt-4">13 tools are shared between both environments</p>
           </motion.div>
         </div>
 
         {/* Tool Categories */}
-        <h2 className="text-3xl font-bold text-neural-800 text-center mb-8">All Tool Categories</h2>
+        <h2 className="text-3xl font-bold text-slate-700 text-center mb-8">All Tool Categories</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
           {toolCategories.map((cat, idx) => (
             <motion.div
@@ -253,26 +253,26 @@ export default function ToolsDocsPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: idx * 0.03 }}
-              className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg transition group"
+              className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:shadow-lg transition group"
             >
               <div className="flex items-start gap-4">
-                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${cat.color} flex items-center justify-center text-slate-900 dark:text-white flex-shrink-0`}>
+                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${cat.color} flex items-center justify-center text-white flex-shrink-0`}>
                   {cat.icon}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-2">
-                    <h3 className="text-lg font-bold text-neural-800">{cat.title}</h3>
-                    <span className="px-2 py-0.5 rounded-full text-xs bg-neural-100 text-neural-600 font-medium">{cat.count} tools</span>
+                    <h3 className="text-lg font-bold text-slate-700">{cat.title}</h3>
+                    <span className="px-2 py-0.5 rounded-full text-xs bg-white/40 text-slate-500 font-medium">{cat.count} tools</span>
                   </div>
-                  <p className="text-sm text-neural-600 mb-3">{cat.description}</p>
+                  <p className="text-sm text-slate-500 mb-3">{cat.description}</p>
                   <div className="flex flex-wrap gap-1.5">
                     {cat.tools.slice(0, 6).map((tool, tIdx) => (
-                      <span key={tIdx} className="px-2 py-1 text-xs bg-neural-50 text-neural-600 rounded-md border border-neural-100">
+                      <span key={tIdx} className="px-2 py-1 text-xs bg-transparent text-slate-500 rounded-md border border-white/80">
                         {tool}
                       </span>
                     ))}
                     {cat.tools.length > 6 && (
-                      <span className="px-2 py-1 text-xs bg-neural-50 text-neural-500 rounded-md border border-neural-100">
+                      <span className="px-2 py-1 text-xs bg-transparent text-slate-400 rounded-md border border-white/80">
                         +{cat.tools.length - 6} more
                       </span>
                     )}
@@ -285,7 +285,7 @@ export default function ToolsDocsPage() {
 
         {/* How Tools Work */}
         <div className="mb-16">
-          <h2 className="text-3xl font-bold text-neural-800 text-center mb-8">How Tools Work</h2>
+          <h2 className="text-3xl font-bold text-slate-700 text-center mb-8">How Tools Work</h2>
           <div className="max-w-3xl mx-auto space-y-4">
             {[
               { step: 1, title: 'Describe Your Task', desc: 'Tell the AI what you need — "resize this image", "scan for vulnerabilities", "generate a report".' },
@@ -298,15 +298,15 @@ export default function ToolsDocsPage() {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: idx * 0.1 }}
-                className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100"
+                className="bg-white rounded-2xl p-6 shadow-sm border border-white/80"
               >
                 <div className="flex items-start gap-6">
-                  <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center text-slate-900 dark:text-white font-bold text-xl flex-shrink-0">
+                  <div className="w-12 h-12 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center text-white font-bold text-xl flex-shrink-0">
                     {step.step}
                   </div>
                   <div>
-                    <h3 className="text-lg font-bold text-neural-800 mb-1">{step.title}</h3>
-                    <p className="text-neural-600">{step.desc}</p>
+                    <h3 className="text-lg font-bold text-slate-700 mb-1">{step.title}</h3>
+                    <p className="text-slate-500">{step.desc}</p>
                   </div>
                 </div>
               </motion.div>
@@ -316,13 +316,13 @@ export default function ToolsDocsPage() {
 
         {/* Bottom CTA */}
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-r from-amber-600 to-orange-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
+          <div className="bg-gradient-to-r from-amber-600 to-orange-500 rounded-2xl p-8 md:p-12 text-center text-white">
             <h2 className="text-3xl font-bold mb-4">Try the Tools</h2>
             <p className="text-lg opacity-90 mb-8">
               Start a chat with any agent or open Canvas Studio to access all 389 tools.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/chat" className="btn-primary bg-white text-orange-600 hover:bg-neural-50">
+              <Link href="/chat" className="btn-primary bg-white text-orange-600 hover:bg-transparent">
                 Open Chat
               </Link>
               <Link href="https://studio.onelastai.co" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-orange-600">

@@ -304,7 +304,7 @@ export default function EmailTrackingPage() {
 
       {/* Chart - 30-day send/open trend */}
       {chart.length > 0 && (
-        <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-6">
+        <div className="relative glass-card p-6">
           <h2 className="text-slate-700 font-semibold mb-4 flex items-center gap-2">
             <BarChart3 className="w-5 h-5 text-blue-500" />
             30-Day Email Activity
@@ -361,7 +361,7 @@ export default function EmailTrackingPage() {
 
       {/* By Type Breakdown */}
       {overview && overview.byType.length > 0 && (
-        <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-6">
+        <div className="relative glass-card p-6">
           <h2 className="text-slate-700 font-semibold mb-4 flex items-center gap-2">
             <Filter className="w-5 h-5 text-blue-500" />
             Breakdown by Email Type
@@ -393,7 +393,7 @@ export default function EmailTrackingPage() {
       )}
 
       {/* Filters & Table */}
-      <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden">
+      <div className="relative glass-card overflow-hidden">
         {/* Filter bar */}
         <div className="p-4 border-b border-slate-100 flex flex-wrap items-center gap-3">
           {/* Search */}
@@ -600,7 +600,7 @@ function StatCard({
   sub: string;
 }) {
   return (
-    <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+    <div className="relative glass-card p-5">
       <div className="flex items-center justify-between mb-3">
         <span className="text-slate-500 text-sm font-medium">{label}</span>
         {icon}

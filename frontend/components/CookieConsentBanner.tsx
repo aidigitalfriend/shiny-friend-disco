@@ -109,9 +109,9 @@ function Toggle({
       onClick={() => !disabled && onChange(!checked)}
       className={`
         relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent
-        transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2
+        transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2
         ${disabled ? 'opacity-60 cursor-not-allowed' : ''}
-        ${checked ? 'bg-gradient-to-r from-brand-500 to-accent-500' : 'bg-neural-300'}
+        ${checked ? 'bg-gradient-to-r from-blue-500 to-indigo-500' : 'bg-slate-300'}
       `}
     >
       <span
@@ -137,8 +137,8 @@ function CategoryRow({ label, description, checked, disabled, onChange }: Catego
   return (
     <div className="flex items-start justify-between gap-4 py-3">
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-neural-800">{label}</p>
-        <p className="text-xs text-neural-500 mt-0.5 leading-relaxed">{description}</p>
+        <p className="text-sm font-semibold text-slate-700">{label}</p>
+        <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">{description}</p>
       </div>
       <Toggle checked={checked} disabled={disabled} onChange={onChange} />
     </div>
@@ -194,7 +194,7 @@ export default function CookieConsentBanner() {
     <>
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-200 dark:bg-black/20 backdrop-blur-[2px] z-[9998] transition-opacity duration-500 animate-fade-in"
+        className="fixed inset-0 bg-slate-200 backdrop-blur-[2px] z-[9998] transition-opacity duration-500 animate-fade-in"
         onClick={rejectOptional}
         aria-hidden
       />
@@ -209,22 +209,22 @@ export default function CookieConsentBanner() {
           animation: 'slideInRight 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards',
         }}
       >
-        <div className="h-full flex flex-col bg-white shadow-2xl border-l border-neural-200 overflow-hidden">
+        <div className="h-full flex flex-col bg-white shadow-2xl border-l border-white/80 overflow-hidden">
           {/* Gradient accent bar — top */}
-          <div className="h-1 shrink-0 bg-gradient-to-r from-brand-500 via-accent-500 to-brand-600" />
+          <div className="h-1 shrink-0 bg-gradient-to-r from-blue-500 via-indigo-500 to-blue-600" />
 
           {/* Header */}
-          <div className="shrink-0 px-6 pt-6 pb-4 border-b border-neural-100">
+          <div className="shrink-0 px-6 pt-6 pb-4 border-b border-white/80">
             <div className="flex items-start gap-3">
-              <div className="shrink-0 flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-br from-brand-50 to-accent-50 border border-brand-100">
-                <Cookie className="w-5 h-5 text-brand-600" />
+              <div className="shrink-0 flex items-center justify-center w-11 h-11 rounded-xl bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100">
+                <Cookie className="w-5 h-5 text-blue-600" />
               </div>
 
               <div className="flex-1 min-w-0">
-                <h2 className="text-lg font-bold text-neural-900 leading-tight">
+                <h2 className="text-lg font-bold text-slate-800 leading-tight">
                   We value your privacy
                 </h2>
-                <p className="text-xs text-neural-500 mt-0.5 flex items-center gap-1">
+                <p className="text-xs text-slate-400 mt-0.5 flex items-center gap-1">
                   <Shield className="w-3 h-3" />
                   Cookie Preferences
                 </p>
@@ -233,7 +233,7 @@ export default function CookieConsentBanner() {
               {/* Close btn */}
               <button
                 onClick={rejectOptional}
-                className="shrink-0 p-2 -mt-1 -mr-2 text-neural-400 hover:text-neural-600 hover:bg-neural-100 rounded-lg transition-colors"
+                className="shrink-0 p-2 -mt-1 -mr-2 text-slate-400 hover:text-slate-500 hover:bg-slate-100 rounded-lg transition-colors"
                 aria-label="Close and reject optional cookies"
               >
                 <X className="w-5 h-5" />
@@ -243,12 +243,12 @@ export default function CookieConsentBanner() {
 
           {/* Scrollable content */}
           <div className="flex-1 overflow-y-auto px-6 py-5">
-            <p className="text-sm text-neural-600 leading-relaxed">
+            <p className="text-sm text-slate-500 leading-relaxed">
               We use cookies to keep you signed in, remember your preferences, and improve our platform.
               You can choose which types of cookies you&apos;d like to allow.{' '}
               <Link
                 href="/legal/cookie-policy"
-                className="text-brand-600 hover:text-brand-700 font-medium underline underline-offset-2 decoration-brand-200 hover:decoration-brand-400 transition-colors"
+                className="text-blue-600 hover:text-blue-700 font-medium underline underline-offset-2 decoration-blue-200 hover:decoration-blue-400 transition-colors"
               >
                 Read our Cookie Policy
               </Link>
@@ -257,11 +257,11 @@ export default function CookieConsentBanner() {
             {/* Cookie categories — always visible in panel */}
             <div className="mt-6">
               <div className="flex items-center gap-2 mb-1">
-                <Settings className="w-4 h-4 text-brand-600" />
-                <h3 className="text-sm font-bold text-neural-800">Cookie Categories</h3>
+                <Settings className="w-4 h-4 text-blue-600" />
+                <h3 className="text-sm font-bold text-slate-700">Cookie Categories</h3>
               </div>
 
-              <div className="divide-y divide-neural-100">
+              <div className="divide-y divide-slate-100">
                 <CategoryRow
                   label="Strictly Necessary"
                   description="Essential for sign-in, security, and core functionality. These cannot be disabled."
@@ -285,20 +285,20 @@ export default function CookieConsentBanner() {
             </div>
 
             {/* Compliance line */}
-            <p className="text-[10px] text-neural-400 mt-6 leading-snug">
+            <p className="text-[10px] text-slate-400 mt-6 leading-snug">
               Compliant with GDPR, CCPA/CPRA, ePrivacy Directive, PDPA (Thailand &amp; Singapore) &amp; UAE PDPL.
               Strictly necessary cookies are always active.
             </p>
           </div>
 
           {/* Sticky action buttons at bottom */}
-          <div className="shrink-0 px-6 py-4 border-t border-neural-100 bg-neural-50/80 backdrop-blur-sm">
+          <div className="shrink-0 px-6 py-4 border-t border-white/80 bg-slate-50/80 backdrop-blur-sm">
             <div className="flex flex-col gap-2.5">
               {/* Accept all — primary */}
               <button
                 onClick={acceptAll}
                 disabled={saving}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-slate-900 dark:text-white bg-gradient-to-r from-brand-500 to-accent-500 hover:from-brand-600 hover:to-accent-600 rounded-xl shadow-medium hover:shadow-large focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 transition-all duration-300 transform hover:scale-[1.01]"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-slate-900 bg-gradient-to-r from-blue-500 to-indigo-500 hover:from-blue-600 hover:to-indigo-600 rounded-xl shadow-medium hover:shadow-large focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-300 transform hover:scale-[1.01]"
               >
                 <Shield className="w-4 h-4" />
                 {saving ? 'Saving…' : 'Accept All Cookies'}
@@ -309,7 +309,7 @@ export default function CookieConsentBanner() {
                 <button
                   onClick={() => handleSave()}
                   disabled={saving}
-                  className="flex-1 inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-brand-600 bg-white hover:bg-brand-50 border-2 border-brand-200 hover:border-brand-300 rounded-xl shadow-soft hover:shadow-medium transition-all duration-200"
+                  className="flex-1 inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-blue-600 bg-white hover:bg-blue-50 border-2 border-blue-200 hover:border-blue-300 rounded-xl shadow-soft hover:shadow-medium transition-all duration-200"
                 >
                   Save Preferences
                 </button>
@@ -318,7 +318,7 @@ export default function CookieConsentBanner() {
                 <button
                   onClick={rejectOptional}
                   disabled={saving}
-                  className="flex-1 inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-neural-600 bg-white hover:bg-neural-50 border-2 border-neural-200 hover:border-neural-300 rounded-xl shadow-soft hover:shadow-medium transition-all duration-200"
+                  className="flex-1 inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-slate-500 bg-white hover:bg-slate-50 border-2 border-white/80 hover:border-white/60 rounded-xl shadow-soft hover:shadow-medium transition-all duration-200"
                 >
                   Reject Optional
                 </button>

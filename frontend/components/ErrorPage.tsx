@@ -20,7 +20,7 @@ interface ErrorPageProps {
 }
 
 const heroGradients: Record<string, string> = {
-  brand: 'from-brand-600 to-accent-600',
+  brand: 'from-blue-600 to-indigo-600',
   red: 'from-red-600 to-rose-500',
   amber: 'from-amber-600 to-orange-500',
   purple: 'from-purple-600 to-indigo-500',
@@ -46,9 +46,9 @@ export default function ErrorPage({
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
       {/* Hero Banner – matches auth pages */}
-      <section className={`bg-gradient-to-r ${gradient} text-slate-900 dark:text-white py-10 md:py-14`}>
+      <section className={`bg-gradient-to-r ${gradient} text-slate-900 py-10 md:py-14`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-slate-300 dark:bg-white/20 mb-3">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-slate-300 mb-3">
             <span className="text-3xl">{icon}</span>
           </div>
           <div className="text-5xl md:text-6xl font-extrabold tracking-tight mb-2 font-mono opacity-90">
@@ -63,7 +63,7 @@ export default function ErrorPage({
       <div className="flex-1 flex flex-col items-center justify-start px-4 sm:px-6 lg:px-8 py-6">
         <div className="w-full max-w-md">
           {/* Card */}
-          <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-6">
+          <div className="bg-white rounded-2xl shadow-sm border border-white/80 p-6">
             {/* Logo */}
             <div className="text-center mb-4">
               <Link href="/" className="inline-block mb-3">
@@ -77,14 +77,14 @@ export default function ErrorPage({
               </Link>
 
               {suggestion && (
-                <p className="text-neural-600 text-sm leading-relaxed">
+                <p className="text-slate-500 text-sm leading-relaxed">
                   {suggestion}
                 </p>
               )}
 
               {retryAfter && (
-                <div className="inline-flex items-center gap-2 mt-3 px-4 py-2 rounded-lg bg-gray-50 border border-neural-100 text-neural-700 text-sm">
-                  <svg className="w-4 h-4 animate-spin text-brand-500" fill="none" viewBox="0 0 24 24">
+                <div className="inline-flex items-center gap-2 mt-3 px-4 py-2 rounded-lg bg-gray-50 border border-white/80 text-slate-600 text-sm">
+                  <svg className="w-4 h-4 animate-spin text-blue-500" fill="none" viewBox="0 0 24 24">
                     <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                     <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                   </svg>
@@ -98,7 +98,7 @@ export default function ErrorPage({
               {showHomeButton && (
                 <Link
                   href="/"
-                  className="w-full py-2.5 px-4 rounded-xl font-semibold text-sm text-center text-slate-900 dark:text-white bg-gradient-to-r from-brand-600 to-accent-500 hover:from-brand-700 hover:to-accent-600 shadow-sm hover:shadow-md transition-all duration-200"
+                  className="w-full py-2.5 px-4 rounded-xl font-semibold text-sm text-center text-slate-900 bg-gradient-to-r from-blue-600 to-indigo-500 hover:from-blue-700 hover:to-indigo-600 shadow-sm hover:shadow-md transition-all duration-200"
                 >
                   Back to Home
                 </Link>
@@ -107,7 +107,7 @@ export default function ErrorPage({
               {showRetryButton && (
                 <button
                   onClick={() => window.location.reload()}
-                  className="w-full py-2.5 px-4 rounded-xl font-semibold text-sm text-center text-neural-700 bg-gray-50 border border-neural-200 hover:bg-gray-100 transition-all duration-200"
+                  className="w-full py-2.5 px-4 rounded-xl font-semibold text-sm text-center text-slate-600 bg-gray-50 border border-white/80 hover:bg-gray-100 transition-all duration-200"
                 >
                   Try Again
                 </button>
@@ -116,7 +116,7 @@ export default function ErrorPage({
               {showBackButton && (
                 <button
                   onClick={() => router.back()}
-                  className="w-full py-2.5 px-4 rounded-xl font-semibold text-sm text-center text-neural-700 bg-gray-50 border border-neural-200 hover:bg-gray-100 transition-all duration-200"
+                  className="w-full py-2.5 px-4 rounded-xl font-semibold text-sm text-center text-slate-600 bg-gray-50 border border-white/80 hover:bg-gray-100 transition-all duration-200"
                 >
                   &larr; Go Back
                 </button>
@@ -125,7 +125,7 @@ export default function ErrorPage({
               {showContactButton && (
                 <Link
                   href="/support"
-                  className="w-full py-2.5 px-4 rounded-xl font-semibold text-sm text-center text-brand-600 hover:text-brand-700 border border-brand-200 hover:border-brand-300 bg-brand-50 hover:bg-brand-100 transition-all duration-200"
+                  className="w-full py-2.5 px-4 rounded-xl font-semibold text-sm text-center text-blue-600 hover:text-blue-700 border border-blue-200 hover:border-blue-300 bg-blue-50 hover:bg-blue-100 transition-all duration-200"
                 >
                   Contact Support
                 </Link>
@@ -135,7 +135,7 @@ export default function ErrorPage({
 
           {/* Footer link */}
           <div className="text-center mt-4">
-            <Link href="/" className="text-sm text-neural-500 hover:text-neural-700 font-medium">
+            <Link href="/" className="text-sm text-slate-400 hover:text-slate-600 font-medium">
               &larr; Back to homepage
             </Link>
           </div>

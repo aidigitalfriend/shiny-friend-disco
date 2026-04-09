@@ -285,9 +285,9 @@ export default function FAQsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             Frequently Asked Questions
@@ -354,7 +354,7 @@ export default function FAQsPage() {
       {/* CTA Section */}
       <section className="py-16 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-700">
         <div className="container-custom max-w-3xl text-center">
-          <h2 className="text-3xl font-bold text-slate-900 dark:text-white mb-4">
+          <h2 className="text-3xl font-bold text-white mb-4">
             Can't find your answer?
           </h2>
           <p className="text-lg text-blue-100 mb-8">
@@ -369,13 +369,13 @@ export default function FAQsPage() {
             </Link>
             <Link
               href="/support/create-ticket"
-              className="border border-white/30 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 px-8 py-3 rounded-lg font-semibold transition-colors"
+              className="border border-white/30 text-white hover:bg-slate-200 px-8 py-3 rounded-lg font-semibold transition-colors"
             >
               Create Ticket
             </Link>
             <Link
               href="/docs"
-              className="border border-white/30 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 px-8 py-3 rounded-lg font-semibold transition-colors"
+              className="border border-white/30 text-white hover:bg-slate-200 px-8 py-3 rounded-lg font-semibold transition-colors"
             >
               Browse Docs
             </Link>

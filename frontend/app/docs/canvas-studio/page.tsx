@@ -124,7 +124,7 @@ export default function CanvasStudioDocsPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero */}
       <div className="relative bg-gradient-to-br from-violet-600 via-purple-700 to-fuchsia-600 overflow-hidden">
         <div className="absolute inset-0 opacity-10">
@@ -145,14 +145,14 @@ export default function CanvasStudioDocsPage() {
             transition={{ duration: 0.6 }}
             className="text-center"
           >
-            <Link href="/docs" className="inline-flex items-center gap-2 text-purple-200 hover:text-slate-900 dark:hover:text-white mb-6 transition-colors">
+            <Link href="/docs" className="inline-flex items-center gap-2 text-purple-200 hover:text-slate-900 mb-6 transition-colors">
               <ArrowLeft className="w-4 h-4" /> Back to Docs
             </Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                <Code className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                <Code className="w-10 h-10 text-white" />
               </div>
-              <h1 className="text-5xl md:text-6xl font-bold text-slate-900 dark:text-white">Canvas Studio</h1>
+              <h1 className="text-5xl md:text-6xl font-bold text-white">Canvas Studio</h1>
             </div>
             <p className="text-xl text-purple-100 max-w-3xl mx-auto mb-8">
               A full-featured cloud IDE with 17 templates, 8 AI models, sandbox code execution,
@@ -174,7 +174,7 @@ export default function CanvasStudioDocsPage() {
                   transition={{ delay: 0.3 + i * 0.1 }}
                   className="bg-white/15 backdrop-blur-lg rounded-xl p-4 border border-white/20 text-center"
                 >
-                  <div className="text-2xl font-bold text-slate-900 dark:text-white">{stat.value}</div>
+                  <div className="text-2xl font-bold text-white">{stat.value}</div>
                   <div className="text-xs text-purple-100">{stat.label}</div>
                 </motion.div>
               ))}
@@ -190,12 +190,12 @@ export default function CanvasStudioDocsPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="bg-gradient-to-br from-neural-900 via-neural-800 to-neural-900 rounded-2xl p-8 text-center text-slate-900 dark:text-white relative overflow-hidden"
+            className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-8 text-center text-white relative overflow-hidden"
           >
             <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl"></div>
             <div className="relative z-10">
               <h2 className="text-2xl font-bold mb-4">Ready to Build?</h2>
-              <p className="text-neural-300 mb-6">Jump into the full IDE and start creating with AI-powered code generation.</p>
+              <p className="text-slate-300 mb-6">Jump into the full IDE and start creating with AI-powered code generation.</p>
               <Link href="https://studio.onelastai.co" className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-purple-500 to-fuchsia-500 rounded-xl font-semibold hover:opacity-90 transition">
                 <Rocket className="w-5 h-5" />
                 Launch Canvas Studio
@@ -206,7 +206,7 @@ export default function CanvasStudioDocsPage() {
 
         {/* Features Grid */}
         <div className="mb-16">
-          <h2 className="text-3xl font-bold text-neural-800 text-center mb-8">IDE Features</h2>
+          <h2 className="text-3xl font-bold text-slate-700 text-center mb-8">IDE Features</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {features.map((feature, idx) => (
               <motion.div
@@ -214,13 +214,13 @@ export default function CanvasStudioDocsPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: idx * 0.05 }}
-                className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg transition"
+                className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:shadow-lg transition"
               >
-                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${feature.color} flex items-center justify-center text-slate-900 dark:text-white mb-4`}>
+                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${feature.color} flex items-center justify-center text-white mb-4`}>
                   {feature.icon}
                 </div>
-                <h3 className="text-xl font-bold text-neural-800 mb-2">{feature.title}</h3>
-                <p className="text-neural-600">{feature.description}</p>
+                <h3 className="text-xl font-bold text-slate-700 mb-2">{feature.title}</h3>
+                <p className="text-slate-500">{feature.description}</p>
               </motion.div>
             ))}
           </div>
@@ -228,7 +228,7 @@ export default function CanvasStudioDocsPage() {
 
         {/* How It Works */}
         <div className="mb-16">
-          <h2 className="text-3xl font-bold text-neural-800 text-center mb-8">How It Works</h2>
+          <h2 className="text-3xl font-bold text-slate-700 text-center mb-8">How It Works</h2>
           <div className="space-y-4">
             {steps.map((step, idx) => (
               <motion.div
@@ -236,15 +236,15 @@ export default function CanvasStudioDocsPage() {
                 initial={{ opacity: 0, x: -20 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: idx * 0.1 }}
-                className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100"
+                className="bg-white rounded-2xl p-6 shadow-sm border border-white/80"
               >
                 <div className="flex items-start gap-6">
-                  <div className="w-12 h-12 bg-gradient-to-br from-violet-500 to-purple-600 rounded-xl flex items-center justify-center text-slate-900 dark:text-white font-bold text-xl flex-shrink-0">
+                  <div className="w-12 h-12 bg-gradient-to-br from-violet-500 to-purple-600 rounded-xl flex items-center justify-center text-white font-bold text-xl flex-shrink-0">
                     {step.step}
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-neural-800 mb-2">{step.title}</h3>
-                    <p className="text-neural-600">{step.description}</p>
+                    <h3 className="text-xl font-bold text-slate-700 mb-2">{step.title}</h3>
+                    <p className="text-slate-500">{step.description}</p>
                   </div>
                 </div>
               </motion.div>
@@ -254,11 +254,11 @@ export default function CanvasStudioDocsPage() {
 
         {/* Templates */}
         <div className="mb-16">
-          <h2 className="text-3xl font-bold text-neural-800 text-center mb-8">17 Built-in Templates</h2>
+          <h2 className="text-3xl font-bold text-slate-700 text-center mb-8">17 Built-in Templates</h2>
           <div className="space-y-8">
             {templates.map((group, gIdx) => (
               <div key={gIdx}>
-                <h3 className="text-lg font-bold text-neural-700 mb-4">{group.category}</h3>
+                <h3 className="text-lg font-bold text-slate-600 mb-4">{group.category}</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {group.items.map((item, idx) => (
                     <motion.div
@@ -266,11 +266,11 @@ export default function CanvasStudioDocsPage() {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: (gIdx * 5 + idx) * 0.03 }}
-                      className="bg-white rounded-xl p-5 shadow-sm border border-neural-100 hover:border-purple-200 transition"
+                      className="bg-white rounded-xl p-5 shadow-sm border border-white/80 hover:border-purple-200 transition"
                     >
                       <div className="text-3xl mb-3">{item.icon}</div>
-                      <h4 className="font-bold text-neural-800 mb-1">{item.name}</h4>
-                      <p className="text-sm text-neural-600">{item.desc}</p>
+                      <h4 className="font-bold text-slate-700 mb-1">{item.name}</h4>
+                      <p className="text-sm text-slate-500">{item.desc}</p>
                     </motion.div>
                   ))}
                 </div>
@@ -281,14 +281,14 @@ export default function CanvasStudioDocsPage() {
 
         {/* AI Models */}
         <div className="mb-16">
-          <h2 className="text-3xl font-bold text-neural-800 text-center mb-8">8 AI Providers</h2>
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
+          <h2 className="text-3xl font-bold text-slate-700 text-center mb-8">8 AI Providers</h2>
+          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {aiModels.map((model, idx) => (
-                <div key={idx} className="text-center p-4 bg-neural-50 rounded-xl hover:bg-purple-50 transition">
+                <div key={idx} className="text-center p-4 bg-transparent rounded-xl hover:bg-purple-50 transition">
                   <div className="text-3xl mb-2">{model.icon}</div>
-                  <h4 className="font-bold text-neural-800 text-sm">{model.name}</h4>
-                  <p className="text-xs text-neural-500">{model.models}</p>
+                  <h4 className="font-bold text-slate-700 text-sm">{model.name}</h4>
+                  <p className="text-xs text-slate-400">{model.models}</p>
                 </div>
               ))}
             </div>
@@ -297,7 +297,7 @@ export default function CanvasStudioDocsPage() {
 
         {/* Preview Modes */}
         <div className="mb-16">
-          <h2 className="text-3xl font-bold text-neural-800 text-center mb-8">Preview Modes</h2>
+          <h2 className="text-3xl font-bold text-slate-700 text-center mb-8">Preview Modes</h2>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {[
               { icon: <Code className="w-6 h-6" />, name: 'Code', desc: 'Full editor view' },
@@ -307,12 +307,12 @@ export default function CanvasStudioDocsPage() {
               { icon: <Tablet className="w-6 h-6" />, name: 'Tablet', desc: '768×1024' },
               { icon: <Smartphone className="w-6 h-6" />, name: 'Mobile', desc: '375×812' },
             ].map((mode, idx) => (
-              <div key={idx} className="bg-white rounded-xl p-4 shadow-sm border border-neural-100 text-center">
-                <div className="w-10 h-10 bg-gradient-to-br from-violet-500 to-purple-600 rounded-lg flex items-center justify-center text-slate-900 dark:text-white mx-auto mb-3">
+              <div key={idx} className="bg-white rounded-xl p-4 shadow-sm border border-white/80 text-center">
+                <div className="w-10 h-10 bg-gradient-to-br from-violet-500 to-purple-600 rounded-lg flex items-center justify-center text-white mx-auto mb-3">
                   {mode.icon}
                 </div>
-                <h4 className="font-bold text-neural-800 text-sm">{mode.name}</h4>
-                <p className="text-xs text-neural-500">{mode.desc}</p>
+                <h4 className="font-bold text-slate-700 text-sm">{mode.name}</h4>
+                <p className="text-xs text-slate-400">{mode.desc}</p>
               </div>
             ))}
           </div>
@@ -320,13 +320,13 @@ export default function CanvasStudioDocsPage() {
 
         {/* Bottom CTA */}
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-r from-violet-600 to-fuchsia-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
+          <div className="bg-gradient-to-r from-violet-600 to-fuchsia-500 rounded-2xl p-8 md:p-12 text-center text-white">
             <h2 className="text-3xl font-bold mb-4">Start Building Now</h2>
             <p className="text-lg opacity-90 mb-8">
               Create full-stack applications with AI assistance in your browser.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="https://studio.onelastai.co" className="btn-primary bg-white text-purple-600 hover:bg-neural-50">
+              <Link href="https://studio.onelastai.co" className="btn-primary bg-white text-purple-600 hover:bg-transparent">
                 Open Canvas Studio
               </Link>
               <Link href="/docs/canvas" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-purple-600">

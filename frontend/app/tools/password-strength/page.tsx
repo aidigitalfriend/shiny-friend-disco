@@ -125,19 +125,19 @@ export default function PasswordStrengthPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <ShieldCheck className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <ShieldCheck className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Password <span className="text-blue-100">Strength Analyzer</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Password <span className="text-blue-100">Strength Analyzer</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Deep analysis with entropy calculation, pattern detection & crack-time estimation</p>
           </div>
         </div>
@@ -279,7 +279,7 @@ export default function PasswordStrengthPage() {
 
           {/* Privacy notice */}
           <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5 flex items-start gap-3">
-            <ShieldCheck className="w-5 h-5 text-brand-600 flex-shrink-0 mt-0.5" />
+            <ShieldCheck className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
             <div>
               <h3 className="text-sm font-semibold text-gray-900">100% Client-Side Analysis</h3>
               <p className="text-sm text-gray-600">Your password never leaves your browser. All checks, entropy calculations, and crack-time estimates are performed entirely on your device.</p>

@@ -57,9 +57,9 @@ export default function ContactUs() {
     }))
   }
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             Contact Us
@@ -72,8 +72,8 @@ export default function ContactUs() {
 
       <div className="container-custom section-padding">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
-            <h2 className="text-2xl font-bold text-neural-800 mb-6">Send us a message</h2>
+          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <h2 className="text-2xl font-bold text-slate-700 mb-6">Send us a message</h2>
             
             {submitStatus === 'success' && (
               <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
@@ -89,46 +89,46 @@ export default function ContactUs() {
             
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <label className="block text-sm font-medium text-neural-700 mb-2">Name *</label>
+                <label className="block text-sm font-medium text-slate-600 mb-2">Name *</label>
                 <input 
                   type="text" 
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-3 border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500" 
+                  className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neural-700 mb-2">Email *</label>
+                <label className="block text-sm font-medium text-slate-600 mb-2">Email *</label>
                 <input 
                   type="email" 
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-3 border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500" 
+                  className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neural-700 mb-2">Subject</label>
+                <label className="block text-sm font-medium text-slate-600 mb-2">Subject</label>
                 <input 
                   type="text" 
                   name="subject"
                   value={formData.subject}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500" 
+                  className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-neural-700 mb-2">Message *</label>
+                <label className="block text-sm font-medium text-slate-600 mb-2">Message *</label>
                 <textarea 
                   rows={5} 
                   name="message"
                   value={formData.message}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-3 border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                 ></textarea>
               </div>
               <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} className="flex justify-center" />
@@ -143,32 +143,32 @@ export default function ContactUs() {
           </div>
 
           <div className="space-y-8">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
-              <h3 className="text-xl font-bold text-neural-800 mb-4">Contact Information</h3>
+            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+              <h3 className="text-xl font-bold text-slate-700 mb-4">Contact Information</h3>
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-brand-100 rounded-lg flex items-center justify-center">
-                    <span className="text-brand-600">📧</span>
+                  <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <span className="text-blue-600">📧</span>
                   </div>
                   <div>
                     <p className="font-medium">Email</p>
-                    <p className="text-neural-600">support@onelastai.co</p>
+                    <p className="text-slate-500">support@onelastai.co</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-brand-100 rounded-lg flex items-center justify-center">
-                    <span className="text-brand-600">💬</span>
+                  <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <span className="text-blue-600">💬</span>
                   </div>
                   <div>
                     <p className="font-medium">Live Chat</p>
-                    <p className="text-neural-600">Available 24/7</p>
+                    <p className="text-slate-500">Available 24/7</p>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
-              <h3 className="text-xl font-bold text-neural-800 mb-4">Quick Actions</h3>
+            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+              <h3 className="text-xl font-bold text-slate-700 mb-4">Quick Actions</h3>
               <div className="space-y-3">
                 <Link href="/support/help-center" className="block w-full btn-secondary text-center">
                   Visit Help Center

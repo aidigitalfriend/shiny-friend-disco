@@ -99,7 +99,7 @@ export default function PageViewsPage() {
 
       {data && (
         <>
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+          <div className="relative glass-card p-5">
             <div className="flex items-center justify-between mb-1">
               <h3 className="text-sm font-medium text-slate-700">Total Page Views</h3>
               <span className="text-xs text-slate-400">{period}</span>
@@ -108,7 +108,7 @@ export default function PageViewsPage() {
           </div>
 
           {/* Area Chart */}
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+          <div className="relative glass-card p-5">
             <h3 className="text-sm font-medium text-slate-700 mb-4 flex items-center gap-2">
               <TrendingUp className="w-4 h-4 text-purple-500" /> Views Over Time
             </h3>
@@ -132,7 +132,7 @@ export default function PageViewsPage() {
           </div>
 
           {/* Top Pages with Bar Chart */}
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden">
+          <div className="relative glass-card overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-100">
               <h3 className="text-sm font-medium text-slate-700 flex items-center gap-2">
                 <BarChart3 className="w-4 h-4 text-blue-500" /> Top Pages

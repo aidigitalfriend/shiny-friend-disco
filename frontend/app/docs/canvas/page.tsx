@@ -78,7 +78,7 @@ export default function CanvasDocsPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
       <div className="relative bg-gradient-to-br from-purple-600 via-fuchsia-600 to-pink-600 overflow-hidden">
         <div className="absolute inset-0 opacity-10">
@@ -98,14 +98,14 @@ export default function CanvasDocsPage() {
             transition={{ duration: 0.6 }}
             className="text-center"
           >
-            <Link href="/docs" className="inline-flex items-center gap-2 text-purple-200 hover:text-slate-900 dark:hover:text-white mb-6 transition-colors">
+            <Link href="/docs" className="inline-flex items-center gap-2 text-purple-200 hover:text-slate-900 mb-6 transition-colors">
               <ArrowLeft className="w-4 h-4" /> Back to Docs
             </Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                <Palette className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                <Palette className="w-10 h-10 text-white" />
               </div>
-              <h1 className="text-5xl md:text-6xl font-bold text-slate-900 dark:text-white">Canvas Builder</h1>
+              <h1 className="text-5xl md:text-6xl font-bold text-white">Canvas Builder</h1>
             </div>
             <p className="text-xl text-purple-100 max-w-3xl mx-auto mb-8">
               Build complete web applications with AI-powered code generation.
@@ -126,7 +126,7 @@ export default function CanvasDocsPage() {
                   transition={{ delay: 0.3 + i * 0.1 }}
                   className="bg-white/15 backdrop-blur-lg rounded-xl p-4 border border-white/20 text-center"
                 >
-                  <div className="text-2xl font-bold text-slate-900 dark:text-white">{stat.value}</div>
+                  <div className="text-2xl font-bold text-white">{stat.value}</div>
                   <div className="text-xs text-purple-100">{stat.label}</div>
                 </motion.div>
               ))}
@@ -138,11 +138,11 @@ export default function CanvasDocsPage() {
       <div className="container mx-auto px-4 py-16">
         {/* Quick Start CTA */}
         <div className="max-w-4xl mx-auto mb-16">
-          <div className="bg-gradient-to-br from-neural-900 via-neural-800 to-neural-900 rounded-2xl p-8 text-center text-slate-900 dark:text-white relative overflow-hidden">
+          <div className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-8 text-center text-white relative overflow-hidden">
             <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl"></div>
             <div className="relative z-10">
               <h2 className="text-2xl font-bold mb-4">Ready to Build?</h2>
-              <p className="text-neural-300 mb-6">Jump right in and start creating your first app with Canvas Builder.</p>
+              <p className="text-slate-300 mb-6">Jump right in and start creating your first app with Canvas Builder.</p>
               <Link href="https://studio.onelastai.co" className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-purple-500 to-fuchsia-500 rounded-xl font-semibold hover:opacity-90 transition">
                 <Rocket className="w-5 h-5" />
                 Launch Canvas Builder
@@ -153,15 +153,15 @@ export default function CanvasDocsPage() {
 
         {/* Features Grid */}
         <div className="mb-16">
-          <h2 className="text-3xl font-bold text-neural-800 text-center mb-8">Key Features</h2>
+          <h2 className="text-3xl font-bold text-slate-700 text-center mb-8">Key Features</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {features.map((feature, idx) => (
-              <div key={idx} className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg transition">
-                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${feature.color} flex items-center justify-center text-slate-900 dark:text-white mb-4`}>
+              <div key={idx} className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:shadow-lg transition">
+                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${feature.color} flex items-center justify-center text-white mb-4`}>
                   {feature.icon}
                 </div>
-                <h3 className="text-xl font-bold text-neural-800 mb-2">{feature.title}</h3>
-                <p className="text-neural-600">{feature.description}</p>
+                <h3 className="text-xl font-bold text-slate-700 mb-2">{feature.title}</h3>
+                <p className="text-slate-500">{feature.description}</p>
               </div>
             ))}
           </div>
@@ -169,19 +169,19 @@ export default function CanvasDocsPage() {
 
         {/* How It Works */}
         <div className="mb-16">
-          <h2 className="text-3xl font-bold text-neural-800 text-center mb-8">How It Works</h2>
+          <h2 className="text-3xl font-bold text-slate-700 text-center mb-8">How It Works</h2>
           <div className="space-y-6">
             {steps.map((step, idx) => (
-              <div key={idx} className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100">
+              <div key={idx} className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
                 <div className="flex items-start gap-6">
-                  <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-fuchsia-500 rounded-xl flex items-center justify-center text-slate-900 dark:text-white font-bold text-xl flex-shrink-0">
+                  <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-fuchsia-500 rounded-xl flex items-center justify-center text-white font-bold text-xl flex-shrink-0">
                     {step.step}
                   </div>
                   <div className="flex-1">
-                    <h3 className="text-xl font-bold text-neural-800 mb-2">{step.title}</h3>
-                    <p className="text-neural-600 mb-4">{step.description}</p>
-                    <div className="bg-neural-50 rounded-lg p-4 border border-neural-100">
-                      <p className="text-sm text-neural-700 italic">{step.example}</p>
+                    <h3 className="text-xl font-bold text-slate-700 mb-2">{step.title}</h3>
+                    <p className="text-slate-500 mb-4">{step.description}</p>
+                    <div className="bg-transparent rounded-lg p-4 border border-white/80">
+                      <p className="text-sm text-slate-600 italic">{step.example}</p>
                     </div>
                   </div>
                 </div>
@@ -192,13 +192,13 @@ export default function CanvasDocsPage() {
 
         {/* Use Cases */}
         <div className="mb-16">
-          <h2 className="text-3xl font-bold text-neural-800 text-center mb-8">What You Can Build</h2>
+          <h2 className="text-3xl font-bold text-slate-700 text-center mb-8">What You Can Build</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {useCases.map((useCase, idx) => (
-              <div key={idx} className="bg-white rounded-xl p-5 shadow-sm border border-neural-100 hover:border-purple-200 transition">
+              <div key={idx} className="bg-white rounded-xl p-5 shadow-sm border border-white/80 hover:border-purple-200 transition">
                 <div className="text-3xl mb-3">{useCase.icon}</div>
-                <h3 className="font-bold text-neural-800 mb-1">{useCase.title}</h3>
-                <p className="text-sm text-neural-600">{useCase.description}</p>
+                <h3 className="font-bold text-slate-700 mb-1">{useCase.title}</h3>
+                <p className="text-sm text-slate-500">{useCase.description}</p>
               </div>
             ))}
           </div>
@@ -206,14 +206,14 @@ export default function CanvasDocsPage() {
 
         {/* Tech Stack */}
         <div className="mb-16">
-          <h2 className="text-3xl font-bold text-neural-800 text-center mb-8">Generated Tech Stack</h2>
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
+          <h2 className="text-3xl font-bold text-slate-700 text-center mb-8">Generated Tech Stack</h2>
+          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
               {techStack.map((tech, idx) => (
-                <div key={idx} className="text-center p-4 bg-neural-50 rounded-xl">
+                <div key={idx} className="text-center p-4 bg-transparent rounded-xl">
                   <div className="text-3xl mb-2">{tech.icon}</div>
-                  <h4 className="font-bold text-neural-800 text-sm">{tech.name}</h4>
-                  <p className="text-xs text-neural-500">{tech.description}</p>
+                  <h4 className="font-bold text-slate-700 text-sm">{tech.name}</h4>
+                  <p className="text-xs text-slate-400">{tech.description}</p>
                 </div>
               ))}
             </div>
@@ -222,16 +222,16 @@ export default function CanvasDocsPage() {
 
         {/* Tips */}
         <div className="mb-16">
-          <h2 className="text-3xl font-bold text-neural-800 text-center mb-8">Pro Tips</h2>
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
+          <h2 className="text-3xl font-bold text-slate-700 text-center mb-8">Pro Tips</h2>
+          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="flex items-start gap-4">
                 <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center flex-shrink-0">
                   <span className="text-green-600">✓</span>
                 </div>
                 <div>
-                  <h4 className="font-bold text-neural-800 mb-1">Be Specific</h4>
-                  <p className="text-sm text-neural-600">Include details about layout, colors, and functionality for better results.</p>
+                  <h4 className="font-bold text-slate-700 mb-1">Be Specific</h4>
+                  <p className="text-sm text-slate-500">Include details about layout, colors, and functionality for better results.</p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
@@ -239,8 +239,8 @@ export default function CanvasDocsPage() {
                   <span className="text-green-600">✓</span>
                 </div>
                 <div>
-                  <h4 className="font-bold text-neural-800 mb-1">Iterate</h4>
-                  <p className="text-sm text-neural-600">Start simple and add features incrementally through conversation.</p>
+                  <h4 className="font-bold text-slate-700 mb-1">Iterate</h4>
+                  <p className="text-sm text-slate-500">Start simple and add features incrementally through conversation.</p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
@@ -248,8 +248,8 @@ export default function CanvasDocsPage() {
                   <span className="text-green-600">✓</span>
                 </div>
                 <div>
-                  <h4 className="font-bold text-neural-800 mb-1">Reference Examples</h4>
-                  <p className="text-sm text-neural-600">Mention well-known sites or apps as style references.</p>
+                  <h4 className="font-bold text-slate-700 mb-1">Reference Examples</h4>
+                  <p className="text-sm text-slate-500">Mention well-known sites or apps as style references.</p>
                 </div>
               </div>
               <div className="flex items-start gap-4">
@@ -257,8 +257,8 @@ export default function CanvasDocsPage() {
                   <span className="text-green-600">✓</span>
                 </div>
                 <div>
-                  <h4 className="font-bold text-neural-800 mb-1">Use Components</h4>
-                  <p className="text-sm text-neural-600">Ask for specific UI patterns like "add a modal" or "include a data table".</p>
+                  <h4 className="font-bold text-slate-700 mb-1">Use Components</h4>
+                  <p className="text-sm text-slate-500">Ask for specific UI patterns like "add a modal" or "include a data table".</p>
                 </div>
               </div>
             </div>
@@ -267,13 +267,13 @@ export default function CanvasDocsPage() {
 
         {/* Bottom CTA */}
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-r from-purple-600 to-fuchsia-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
+          <div className="bg-gradient-to-r from-purple-600 to-fuchsia-500 rounded-2xl p-8 md:p-12 text-center text-white">
             <h2 className="text-3xl font-bold mb-4">Start Building Now</h2>
             <p className="text-lg opacity-90 mb-8">
               Transform your ideas into working applications in minutes.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="https://studio.onelastai.co" className="btn-primary bg-white text-purple-600 hover:bg-neural-50">
+              <Link href="https://studio.onelastai.co" className="btn-primary bg-white text-purple-600 hover:bg-transparent">
                 Open Canvas Builder
               </Link>
               <Link href="/resources/tutorials" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-purple-600">

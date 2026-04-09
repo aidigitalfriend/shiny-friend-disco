@@ -137,7 +137,7 @@ export function BridgedEditor({
         <div
           className={`
             flex items-center gap-1 px-2 py-1 cursor-pointer text-sm
-            hover:bg-slate-100 dark:hover:bg-white/5 transition-colors
+            hover:bg-slate-100 transition-colors
             ${isActive ? 'bg-cyan-500/20 text-cyan-300' : 'text-gray-300'}
           `}
           style={{ paddingLeft: `${depth * 12 + 8}px` }}
@@ -198,7 +198,7 @@ export function BridgedEditor({
                   setRenameValue(node.name);
                   setRenamingPath(node.path);
                 }}
-                className="p-0.5 hover:bg-slate-200 dark:hover:bg-white/10 rounded"
+                className="p-0.5 hover:bg-slate-200 rounded"
               >
                 <PencilIcon className="w-3 h-3 text-gray-400" />
               </button>
@@ -241,17 +241,17 @@ export function BridgedEditor({
       {showTree && (
         <>
           <div
-            className="h-full overflow-hidden flex flex-col border-r border-slate-300 dark:border-white/10"
+            className="h-full overflow-hidden flex flex-col border-r border-slate-300"
             style={{ width: treeWidth }}
           >
             {/* Tree Header */}
-            <div className="flex items-center justify-between px-3 py-2 border-b border-slate-300 dark:border-white/10">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-slate-300">
               <span className="text-xs font-medium text-gray-400 uppercase tracking-wider">
                 Files
               </span>
               <button
                 onClick={() => setIsCreatingFile(true)}
-                className="p-1 hover:bg-slate-200 dark:hover:bg-white/10 rounded transition-colors"
+                className="p-1 hover:bg-slate-200 rounded transition-colors"
                 title="New File"
               >
                 <PlusIcon className="w-4 h-4 text-gray-400" />
@@ -260,14 +260,14 @@ export function BridgedEditor({
             
             {/* New File Input */}
             {isCreatingFile && (
-              <div className="px-2 py-2 border-b border-slate-300 dark:border-white/10">
+              <div className="px-2 py-2 border-b border-slate-300">
                 <div className="flex items-center gap-1">
                   <input
                     type="text"
                     value={newFileName}
                     onChange={(e) => setNewFileName(e.target.value)}
                     placeholder="filename.html"
-                    className="flex-1 bg-slate-100 dark:bg-white/5 border border-cyan-500 rounded px-2 py-1 text-xs text-slate-900 dark:text-white outline-none"
+                    className="flex-1 bg-slate-100 border border-cyan-500 rounded px-2 py-1 text-xs text-slate-900 outline-none"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') handleCreateFile();
                       if (e.key === 'Escape') {
@@ -318,7 +318,7 @@ export function BridgedEditor({
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Tabs */}
         {showTabs && openFiles.length > 0 && (
-          <div className="flex items-center gap-1 px-2 py-1 border-b border-slate-300 dark:border-white/10 bg-[#0d0d12] overflow-x-auto">
+          <div className="flex items-center gap-1 px-2 py-1 border-b border-slate-300 bg-[#0d0d12] overflow-x-auto">
             {openFiles.map((file) => (
               <div
                 key={file.path}
@@ -326,7 +326,7 @@ export function BridgedEditor({
                   flex items-center gap-2 px-3 py-1.5 rounded-t text-xs cursor-pointer
                   border border-b-0 transition-colors group
                   ${activeFile?.path === file.path
-                    ? 'bg-slate-100 dark:bg-[#1e1e2e] border-slate-300 dark:border-white/10 text-slate-900 dark:text-white'
+                    ? 'bg-slate-100[#1e1e2e] border-slate-300 text-slate-900'
                     : 'bg-transparent border-transparent text-gray-400 hover:text-gray-200'
                   }
                 `}
@@ -339,7 +339,7 @@ export function BridgedEditor({
                     e.stopPropagation();
                     closeFile(file.path);
                   }}
-                  className="opacity-0 group-hover:opacity-100 p-0.5 hover:bg-slate-200 dark:hover:bg-white/10 rounded"
+                  className="opacity-0 group-hover:opacity-100 p-0.5 hover:bg-slate-200 rounded"
                 >
                   <XMarkIcon className="w-3 h-3" />
                 </button>
@@ -385,7 +385,7 @@ export function BridgedEditor({
         </div>
         
         {/* Status Bar */}
-        <div className="flex items-center justify-between px-3 py-1 bg-[#0d0d12] border-t border-slate-300 dark:border-white/10 text-xs text-gray-500">
+        <div className="flex items-center justify-between px-3 py-1 bg-[#0d0d12] border-t border-slate-300 text-xs text-gray-500">
           <div className="flex items-center gap-4">
             {activeFile && (
               <>

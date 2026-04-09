@@ -31,12 +31,12 @@ export default function SplashScreen({ isLoading, onLoadingComplete }: SplashScr
           initial={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.8 }}
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-gradient-to-br from-neural-900 via-neural-800 to-neural-900"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900"
         >
           {/* Background Elements */}
           <div className="absolute inset-0 overflow-hidden">
-            <div className="absolute top-0 left-0 w-96 h-96 bg-brand-500/10 rounded-full blur-3xl animate-pulse"></div>
-            <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
+            <div className="absolute top-0 left-0 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse"></div>
+            <div className="absolute bottom-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
           </div>
 
           {/* Content Container */}
@@ -70,10 +70,10 @@ export default function SplashScreen({ isLoading, onLoadingComplete }: SplashScr
               transition={{ delay: 0.2, duration: 0.6 }}
               className="text-center"
             >
-              <h1 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white mb-2">
+              <h1 className="text-4xl md:text-5xl font-bold text-slate-900 mb-2">
                 One Last AI
               </h1>
-              <p className="text-lg text-neural-300">
+              <p className="text-lg text-slate-300">
                 Intelligent AI Agents Platform
               </p>
             </motion.div>
@@ -83,12 +83,12 @@ export default function SplashScreen({ isLoading, onLoadingComplete }: SplashScr
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4, duration: 0.6 }}
-              className="w-64 h-1 bg-neural-700 rounded-full overflow-hidden mt-4"
+              className="w-64 h-1 bg-slate-700 rounded-full overflow-hidden mt-4"
             >
               <motion.div
                 animate={{ x: ['0%', '100%', '0%'] }}
                 transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-                className="h-full w-1/4 bg-gradient-to-r from-brand-500 to-accent-500 rounded-full"
+                className="h-full w-1/4 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full"
               />
             </motion.div>
 
@@ -97,7 +97,7 @@ export default function SplashScreen({ isLoading, onLoadingComplete }: SplashScr
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6, duration: 0.6 }}
-              className="text-neural-400 text-sm mt-6"
+              className="text-slate-400 text-sm mt-6"
             >
               Loading your experience...
             </motion.p>
@@ -109,10 +109,10 @@ export default function SplashScreen({ isLoading, onLoadingComplete }: SplashScr
               transition={{ delay: 0.8, duration: 0.6 }}
               className="mt-12 text-center"
             >
-              <p className="text-sm text-neural-500 tracking-widest uppercase">
+              <p className="text-sm text-slate-400 tracking-widest uppercase">
                 Powered By
               </p>
-              <p className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-brand-400 to-accent-400 mt-2">
+              <p className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-400 mt-2">
                 AI Digital Friend Zone
               </p>
             </motion.div>
@@ -133,7 +133,7 @@ export default function SplashScreen({ isLoading, onLoadingComplete }: SplashScr
                     repeat: Infinity,
                     delay: dot * 0.2,
                   }}
-                  className="w-3 h-3 bg-brand-500 rounded-full"
+                  className="w-3 h-3 bg-blue-500 rounded-full"
                 />
               ))}
             </motion.div>

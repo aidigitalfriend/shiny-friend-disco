@@ -123,7 +123,7 @@ export default function EventsPage() {
       {/* Charts */}
       {events.length > 0 && (
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+          <div className="relative glass-card p-5">
             <h3 className="text-sm font-medium text-slate-800 mb-4">Category Distribution</h3>
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
@@ -136,7 +136,7 @@ export default function EventsPage() {
               </ResponsiveContainer>
             </div>
           </div>
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+          <div className="relative glass-card p-5">
             <h3 className="text-sm font-medium text-slate-800 mb-4">Top Event Types</h3>
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
@@ -168,7 +168,7 @@ export default function EventsPage() {
       </div>
 
       {/* Event List */}
-      <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden">
+      <div className="relative glass-card overflow-hidden">
         {events.length === 0 ? (
           <div className="p-8 text-center text-slate-400 text-sm">No events found</div>
         ) : (

@@ -213,17 +213,17 @@ export default function FileViewer({
         
       case 'audio':
         return (
-          <div className="p-6 bg-gray-100 dark:bg-gray-800 rounded-lg">
+          <div className="p-6 bg-gray-100 rounded-lg">
             <div className="flex items-center space-x-4 mb-4">
-              <div className={`p-3 rounded-full bg-pink-100 dark:bg-pink-900 ${fileInfo.color}`}>
+              <div className={`p-3 rounded-full bg-pink-100 ${fileInfo.color}`}>
                 <MusicalNoteIcon className="w-8 h-8" />
               </div>
               <div>
-                <h3 className="font-medium text-gray-900 dark:text-white">{filename}</h3>
+                <h3 className="font-medium text-gray-900">{filename}</h3>
                 <p className="text-sm text-gray-500">{fileInfo.extension.toUpperCase()} Audio</p>
               </div>
               {onClose && (
-                <button onClick={onClose} className="ml-auto p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded">
+                <button onClick={onClose} className="ml-auto p-2 hover:bg-gray-200 rounded">
                   <XMarkIcon className="w-5 h-5" />
                 </button>
               )}
@@ -236,11 +236,11 @@ export default function FileViewer({
         
       default:
         return (
-          <div className="p-6 bg-gray-100 dark:bg-gray-800 rounded-lg text-center">
-            <div className={`inline-block p-4 rounded-full bg-gray-200 dark:bg-gray-700 mb-4 ${fileInfo.color}`}>
+          <div className="p-6 bg-gray-100 rounded-lg text-center">
+            <div className={`inline-block p-4 rounded-full bg-gray-200 mb-4 ${fileInfo.color}`}>
               <fileInfo.icon className="w-12 h-12" />
             </div>
-            <h3 className="font-medium text-gray-900 dark:text-white mb-2">{filename}</h3>
+            <h3 className="font-medium text-gray-900 mb-2">{filename}</h3>
             <p className="text-sm text-gray-500 mb-4">
               {fileInfo.extension.toUpperCase()} file - Preview not available
             </p>
@@ -248,14 +248,14 @@ export default function FileViewer({
               <a
                 href={url}
                 download={filename}
-                className="px-4 py-2 bg-blue-600 text-slate-900 dark:text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="px-4 py-2 bg-blue-600 text-slate-900 rounded-lg hover:bg-blue-700 transition-colors"
               >
                 Download
               </a>
               {onClose && (
                 <button
                   onClick={onClose}
-                  className="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-700 dark:text-gray-200 rounded-lg hover:bg-gray-400 dark:hover:bg-gray-500 transition-colors"
+                  className="px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-colors"
                 >
                   Close
                 </button>
@@ -268,14 +268,14 @@ export default function FileViewer({
 
   if (error) {
     return (
-      <div className="p-6 bg-red-50 dark:bg-red-900/20 rounded-lg text-center">
+      <div className="p-6 bg-red-50 rounded-lg text-center">
         <XMarkIcon className="w-12 h-12 mx-auto text-red-500 mb-3" />
-        <h3 className="font-medium text-red-700 dark:text-red-400 mb-2">Failed to load file</h3>
-        <p className="text-sm text-red-600 dark:text-red-300">{error}</p>
+        <h3 className="font-medium text-red-700 mb-2">Failed to load file</h3>
+        <p className="text-sm text-red-600">{error}</p>
         {onClose && (
           <button
             onClick={onClose}
-            className="mt-4 px-4 py-2 bg-red-600 text-slate-900 dark:text-white rounded-lg hover:bg-red-700 transition-colors"
+            className="mt-4 px-4 py-2 bg-red-600 text-slate-900 rounded-lg hover:bg-red-700 transition-colors"
           >
             Close
           </button>

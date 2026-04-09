@@ -66,7 +66,7 @@ export default function CodeBlock({
         {/* Copy button */}
         <button
           onClick={copyToClipboard}
-          className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-gray-400 hover:text-slate-900 dark:hover:text-white bg-gray-700/50 hover:bg-gray-700 rounded transition-all duration-200"
+          className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-gray-400 hover:text-slate-900 bg-gray-700/50 hover:bg-gray-700 rounded transition-all duration-200"
           title="Copy to clipboard"
         >
           {copied ? (

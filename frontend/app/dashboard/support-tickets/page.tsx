@@ -58,7 +58,7 @@ const statusColors: Record<string, string> = {
   'waiting-customer': 'bg-orange-500/20 text-orange-400 border-orange-500/30',
   'waiting-internal': 'bg-purple-500/20 text-purple-400 border-purple-500/30',
   'resolved': 'bg-green-500/20 text-green-400 border-green-500/30',
-  'closed': 'bg-neural-500/20 text-neural-400 border-neural-500/30',
+  'closed': 'bg-transparent0/20 text-slate-400 border-slate-500/30',
 };
 
 const statusLabels: Record<string, string> = {
@@ -71,7 +71,7 @@ const statusLabels: Record<string, string> = {
 };
 
 const priorityColors: Record<string, string> = {
-  'low': 'text-neural-400',
+  'low': 'text-slate-400',
   'medium': 'text-blue-400',
   'high': 'text-orange-400',
   'urgent': 'text-red-400',
@@ -303,11 +303,11 @@ export default function SupportTicketsPage() {
 
   if (!authState.isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neural-900 via-neural-800 to-neural-900 flex items-center justify-center p-4">
-        <div className="bg-neural-800 rounded-2xl p-8 border border-neural-700 text-center max-w-md">
-          <TicketIcon className="w-16 h-16 mx-auto mb-4 text-brand-400" />
-          <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">Support Tickets</h1>
-          <p className="text-neural-400 mb-6">Please log in to view your support tickets.</p>
+      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">
+        <div className="bg-slate-800 rounded-2xl p-8 border border-slate-200 text-center max-w-md">
+          <TicketIcon className="w-16 h-16 mx-auto mb-4 text-blue-400" />
+          <h1 className="text-2xl font-bold text-white mb-4">Support Tickets</h1>
+          <p className="text-slate-400 mb-6">Please log in to view your support tickets.</p>
           <Link href="/auth/login" className="btn-primary">
             Sign In
           </Link>
@@ -317,13 +317,13 @@ export default function SupportTicketsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neural-900 via-neural-800 to-neural-900 text-slate-900 dark:text-white">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white">
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8">
           <div>
             <h1 className="text-3xl font-bold mb-2">Support Tickets</h1>
-            <p className="text-neural-400">View and manage your support requests</p>
+            <p className="text-slate-400">View and manage your support requests</p>
           </div>
           <div className="flex items-center gap-3">
             <button
@@ -347,16 +347,16 @@ export default function SupportTicketsPage() {
         {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4 mb-8">
           {[
-            { label: 'Total', value: counts.total, color: 'bg-neural-700' },
+            { label: 'Total', value: counts.total, color: 'bg-slate-700' },
             { label: 'Open', value: counts.open, color: 'bg-blue-500/20' },
             { label: 'In Progress', value: counts['in-progress'], color: 'bg-yellow-500/20' },
             { label: 'Waiting', value: counts['waiting-customer'], color: 'bg-orange-500/20' },
             { label: 'Resolved', value: counts.resolved, color: 'bg-green-500/20' },
-            { label: 'Closed', value: counts.closed, color: 'bg-neural-600/50' },
+            { label: 'Closed', value: counts.closed, color: 'bg-slate-500/50' },
           ].map((stat) => (
-            <div key={stat.label} className={`${stat.color} rounded-xl p-4 border border-neural-700`}>
+            <div key={stat.label} className={`${stat.color} rounded-xl p-4 border border-slate-200`}>
               <div className="text-2xl font-bold">{stat.value}</div>
-              <div className="text-sm text-neural-400">{stat.label}</div>
+              <div className="text-sm text-slate-400">{stat.label}</div>
             </div>
           ))}
         </div>
@@ -364,21 +364,21 @@ export default function SupportTicketsPage() {
         {/* Filters */}
         <div className="flex flex-col md:flex-row gap-4 mb-6">
           <div className="relative flex-1">
-            <MagnifyingGlassIcon className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-neural-400" />
+            <MagnifyingGlassIcon className="w-5 h-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               placeholder="Search tickets..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 bg-neural-800 border border-neural-700 rounded-xl focus:outline-none focus:border-brand-500 text-slate-900 dark:text-white placeholder-neural-500"
+              className="w-full pl-10 pr-4 py-3 bg-slate-800 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 text-white placeholder-slate-500"
             />
           </div>
           <div className="flex items-center gap-2">
-            <FunnelIcon className="w-5 h-5 text-neural-400" />
+            <FunnelIcon className="w-5 h-5 text-slate-400" />
             <select
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
-              className="bg-neural-800 border border-neural-700 rounded-xl px-4 py-3 focus:outline-none focus:border-brand-500 text-slate-900 dark:text-white"
+              className="bg-slate-800 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500 text-white"
             >
               <option value="all">All Tickets</option>
               <option value="open">Open</option>
@@ -395,9 +395,9 @@ export default function SupportTicketsPage() {
           {/* Tickets List */}
           <div className="lg:col-span-1 space-y-3">
             {isLoading ? (
-              <div className="bg-neural-800 rounded-xl p-8 text-center border border-neural-700">
-                <ArrowPathIcon className="w-8 h-8 mx-auto animate-spin text-brand-400 mb-4" />
-                <p className="text-neural-400">Loading tickets...</p>
+              <div className="bg-slate-800 rounded-xl p-8 text-center border border-slate-200">
+                <ArrowPathIcon className="w-8 h-8 mx-auto animate-spin text-blue-400 mb-4" />
+                <p className="text-slate-400">Loading tickets...</p>
               </div>
             ) : error ? (
               <div className="bg-red-900/20 border border-red-500/30 rounded-xl p-6 text-center">
@@ -408,10 +408,10 @@ export default function SupportTicketsPage() {
                 </button>
               </div>
             ) : filteredTickets.length === 0 ? (
-              <div className="bg-neural-800 rounded-xl p-8 text-center border border-neural-700">
-                <TicketIcon className="w-12 h-12 mx-auto text-neural-600 mb-4" />
+              <div className="bg-slate-800 rounded-xl p-8 text-center border border-slate-200">
+                <TicketIcon className="w-12 h-12 mx-auto text-slate-500 mb-4" />
                 <h3 className="text-lg font-semibold mb-2">No Tickets Found</h3>
-                <p className="text-neural-400 mb-6">
+                <p className="text-slate-400 mb-6">
                   {filter !== 'all'
                     ? `No ${statusLabels[filter]?.toLowerCase() || filter} tickets.`
                     : "You haven't created any support tickets yet."}
@@ -425,14 +425,14 @@ export default function SupportTicketsPage() {
                 <button
                   key={ticket.ticketId}
                   onClick={() => setSelectedTicket(ticket)}
-                  className={`w-full text-left bg-neural-800 rounded-xl p-4 border transition-all hover:border-brand-500/50 ${
+                  className={`w-full text-left bg-slate-800 rounded-xl p-4 border transition-all hover:border-blue-500/50 ${
                     selectedTicket?.ticketId === ticket.ticketId
-                      ? 'border-brand-500'
-                      : 'border-neural-700'
+                      ? 'border-blue-500'
+                      : 'border-slate-200'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2 mb-2">
-                    <span className="text-xs font-mono text-neural-500">
+                    <span className="text-xs font-mono text-slate-400">
                       #{ticket.ticketNumber}
                     </span>
                     <span
@@ -441,10 +441,10 @@ export default function SupportTicketsPage() {
                       {statusLabels[ticket.status]}
                     </span>
                   </div>
-                  <h3 className="font-medium text-slate-900 dark:text-white mb-2 line-clamp-2">
+                  <h3 className="font-medium text-white mb-2 line-clamp-2">
                     {ticket.subject}
                   </h3>
-                  <div className="flex items-center justify-between text-xs text-neural-400">
+                  <div className="flex items-center justify-between text-xs text-slate-400">
                     <span>{categoryLabels[ticket.category] || ticket.category}</span>
                     <span>{formatDate(ticket.createdAt)}</span>
                   </div>
@@ -468,12 +468,12 @@ export default function SupportTicketsPage() {
           {/* Ticket Detail */}
           <div className="lg:col-span-2">
             {selectedTicket && ticketDetail ? (
-              <div className="bg-neural-800 rounded-xl border border-neural-700 overflow-hidden">
+              <div className="bg-slate-800 rounded-xl border border-slate-200 overflow-hidden">
                 {/* Ticket Header */}
-                <div className="p-6 border-b border-neural-700">
+                <div className="p-6 border-b border-slate-200">
                   <div className="flex items-start justify-between mb-4">
                     <div>
-                      <span className="text-sm font-mono text-neural-500">
+                      <span className="text-sm font-mono text-slate-400">
                         Ticket #{ticketDetail.ticketNumber}
                       </span>
                       <h2 className="text-xl font-bold mt-1">{ticketDetail.subject}</h2>
@@ -484,7 +484,7 @@ export default function SupportTicketsPage() {
                       {statusLabels[ticketDetail.status]}
                     </span>
                   </div>
-                  <div className="flex flex-wrap gap-4 text-sm text-neural-400">
+                  <div className="flex flex-wrap gap-4 text-sm text-slate-400">
                     <span>{categoryLabels[ticketDetail.category]}</span>
                     <span className={priorityColors[ticketDetail.priority]}>
                       {ticketDetail.priority.charAt(0).toUpperCase() + ticketDetail.priority.slice(1)} Priority
@@ -500,12 +500,12 @@ export default function SupportTicketsPage() {
                       key={idx}
                       className={`p-4 rounded-xl ${
                         msg.sender === 'customer'
-                          ? 'bg-brand-600/20 border border-brand-500/30 ml-8'
+                          ? 'bg-blue-600/20 border border-blue-500/30 ml-8'
                           : msg.sender === 'support'
                           ? 'bg-green-600/20 border border-green-500/30 mr-8'
                           : msg.sender === 'ai'
                           ? 'bg-purple-600/20 border border-purple-500/30 mr-8'
-                          : 'bg-neural-700 border border-neural-600'
+                          : 'bg-slate-700 border border-slate-500'
                       }`}
                     >
                       <div className="flex items-center justify-between mb-2">
@@ -518,17 +518,17 @@ export default function SupportTicketsPage() {
                             ? '🤖 AI Assistant'
                             : 'System'}
                         </span>
-                        <span className="text-xs text-neural-500">
+                        <span className="text-xs text-slate-400">
                           {new Date(msg.createdAt).toLocaleString()}
                         </span>
                       </div>
-                      <p className="text-neural-200 whitespace-pre-wrap">{msg.message}</p>
+                      <p className="text-slate-200 whitespace-pre-wrap">{msg.message}</p>
                     </div>
                   ))}
                 </div>
 
                 {/* Actions */}
-                <div className="p-6 border-t border-neural-700 space-y-4">
+                <div className="p-6 border-t border-slate-200 space-y-4">
                   {/* Reply Form */}
                   {ticketDetail.status !== 'closed' && (
                     <div className="space-y-3">
@@ -537,7 +537,7 @@ export default function SupportTicketsPage() {
                         onChange={(e) => setReplyText(e.target.value)}
                         placeholder="Type your reply..."
                         rows={3}
-                        className="w-full p-3 bg-neural-900 border border-neural-700 rounded-xl focus:outline-none focus:border-brand-500 text-slate-900 dark:text-white placeholder-neural-500 resize-none"
+                        className="w-full p-3 bg-slate-900 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 text-white placeholder-slate-500 resize-none"
                       />
                       <div className="flex items-center justify-between">
                         <button
@@ -564,8 +564,8 @@ export default function SupportTicketsPage() {
 
                   {/* Rating (for resolved tickets) */}
                   {ticketDetail.status === 'resolved' && !ticketDetail.satisfaction?.rating && (
-                    <div className="bg-neural-700/50 rounded-xl p-4">
-                      <p className="text-sm text-neural-300 mb-3">
+                    <div className="bg-slate-700/50 rounded-xl p-4">
+                      <p className="text-sm text-slate-300 mb-3">
                         How was your support experience?
                       </p>
                       <div className="flex items-center gap-2">
@@ -578,7 +578,7 @@ export default function SupportTicketsPage() {
                             {ratingValue >= star ? (
                               <StarIconSolid className="w-8 h-8 text-yellow-400" />
                             ) : (
-                              <StarIcon className="w-8 h-8 text-neural-500 hover:text-yellow-400" />
+                              <StarIcon className="w-8 h-8 text-slate-400 hover:text-yellow-400" />
                             )}
                           </button>
                         ))}
@@ -597,7 +597,7 @@ export default function SupportTicketsPage() {
                             className={`w-6 h-6 ${
                               star <= ticketDetail.satisfaction.rating
                                 ? 'text-yellow-400'
-                                : 'text-neural-600'
+                                : 'text-slate-500'
                             }`}
                           />
                         ))}
@@ -607,10 +607,10 @@ export default function SupportTicketsPage() {
                 </div>
               </div>
             ) : (
-              <div className="bg-neural-800 rounded-xl border border-neural-700 p-12 text-center">
-                <ChatBubbleLeftRightIcon className="w-16 h-16 mx-auto text-neural-600 mb-4" />
+              <div className="bg-slate-800 rounded-xl border border-slate-200 p-12 text-center">
+                <ChatBubbleLeftRightIcon className="w-16 h-16 mx-auto text-slate-500 mb-4" />
                 <h3 className="text-lg font-semibold mb-2">Select a Ticket</h3>
-                <p className="text-neural-400">
+                <p className="text-slate-400">
                   Click on a ticket from the list to view details and respond.
                 </p>
               </div>

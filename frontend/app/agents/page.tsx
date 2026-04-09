@@ -6,9 +6,9 @@ export default function AgentsPage() {
   const agents = allAgents
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             Meet Our AI Personalities
@@ -18,10 +18,10 @@ export default function AgentsPage() {
             to help you tackle any challenge. From Einstein's physics to Comedy King's humor!
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/agents/random" className="bg-white text-brand-600 hover:bg-gray-100 font-semibold py-3 px-6 rounded-lg transition-colors">
+            <Link href="/agents/random" className="bg-white text-blue-600 hover:bg-gray-100 font-semibold py-3 px-6 rounded-lg transition-colors">
               Surprise Me
             </Link>
-            <Link href="/docs/agents" className="border-2 border-white text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 font-semibold py-3 px-6 rounded-lg transition-colors">
+            <Link href="/docs/agents" className="border-2 border-white text-white hover:bg-slate-200 font-semibold py-3 px-6 rounded-lg transition-colors">
               How It Works
             </Link>
           </div>
@@ -36,7 +36,7 @@ export default function AgentsPage() {
         </div>
 
         <div className="text-center mt-12">
-          <p className="text-neural-600 mb-6">
+          <p className="text-slate-500 mb-6">
             All 18 amazing AI agents are ready to help you! 🚀
           </p>
           <Link href="/dark-theme" className="btn-secondary">

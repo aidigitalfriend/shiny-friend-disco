@@ -63,13 +63,13 @@ export default function PortScannerPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
-      <header className="bg-gradient-to-r from-brand-600 to-accent-600">
+      <header className="bg-gradient-to-r from-blue-600 to-indigo-600">
         <div className="container-custom py-8">
           <Link 
             href="/tools"
-            className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-6 transition-colors"
+            className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-6 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Network Tools
@@ -77,11 +77,11 @@ export default function PortScannerPage() {
 
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <Scan className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <Scan className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">
               Port <span className="text-green-200">Scanner</span>
             </h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">
@@ -134,7 +134,7 @@ export default function PortScannerPage() {
             <button
               type="submit"
               disabled={loading || !host.trim()}
-              className="w-full px-6 py-4 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 disabled:from-gray-300 disabled:to-gray-300 rounded-xl font-semibold text-slate-900 dark:text-white transition-all flex items-center justify-center gap-2 disabled:cursor-not-allowed shadow-lg shadow-green-500/25"
+              className="w-full px-6 py-4 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 disabled:from-gray-300 disabled:to-gray-300 rounded-xl font-semibold text-white transition-all flex items-center justify-center gap-2 disabled:cursor-not-allowed shadow-lg shadow-green-500/25"
             >
               {loading ? (
                 <>

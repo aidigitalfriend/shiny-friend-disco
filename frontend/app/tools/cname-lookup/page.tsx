@@ -73,13 +73,13 @@ export default function CnameLookupPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
           <div className="text-center">
-            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><Server className="w-10 h-10 text-slate-900 dark:text-white" /></div></div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">DNS Record <span className="text-blue-100">Lookup</span></h1>
+            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><Server className="w-10 h-10 text-white" /></div></div>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">DNS Record <span className="text-blue-100">Lookup</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Look up CNAME, NS, A, AAAA, SOA, TXT, and MX records</p>
           </div>
         </div>
@@ -90,7 +90,7 @@ export default function CnameLookupPage() {
           <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5 space-y-4">
             <div className="flex gap-3">
               <input type="text" value={domain} onChange={e => setDomain(e.target.value)} onKeyDown={e => e.key === 'Enter' && lookup()} placeholder="example.com" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-              <button onClick={() => lookup()} disabled={loading || !domain.trim()} className="px-5 py-3 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-lg font-semibold disabled:opacity-50 flex items-center gap-2 transition-colors">
+              <button onClick={() => lookup()} disabled={loading || !domain.trim()} className="px-5 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold disabled:opacity-50 flex items-center gap-2 transition-colors">
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}Lookup
               </button>
               <button onClick={lookupAll} disabled={bulkLoading || !domain.trim()} className="px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium disabled:opacity-50 flex items-center gap-2 transition-colors text-sm">
@@ -99,12 +99,12 @@ export default function CnameLookupPage() {
             </div>
             <div className="flex flex-wrap gap-2">
               {RECORD_TYPES.map(t => (
-                <button key={t} onClick={() => setRecordType(t)} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${recordType === t ? 'bg-brand-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>{t}</button>
+                <button key={t} onClick={() => setRecordType(t)} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${recordType === t ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>{t}</button>
               ))}
             </div>
             <div className="flex flex-wrap gap-2">
               {SAMPLES.map(s => (
-                <button key={s} onClick={() => setDomain(s)} className="px-2.5 py-1 bg-gray-50 border border-gray-200 hover:border-brand-300 hover:bg-brand-50 rounded-lg text-xs text-gray-500">{s}</button>
+                <button key={s} onClick={() => setDomain(s)} className="px-2.5 py-1 bg-gray-50 border border-gray-200 hover:border-blue-300 hover:bg-blue-50 rounded-lg text-xs text-gray-500">{s}</button>
               ))}
             </div>
             <p className="text-xs text-gray-400 flex items-center gap-1"><Info className="w-3 h-3" />{RECORD_INFO[recordType]}</p>
@@ -123,11 +123,11 @@ export default function CnameLookupPage() {
                   <div key={i} className={`rounded-lg border p-4 ${r.count > 0 ? 'bg-gray-50 border-gray-200' : 'bg-gray-50/50 border-gray-100'}`}>
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
-                        <span className="px-2 py-0.5 bg-brand-100 text-brand-700 rounded text-xs font-bold">{r.type}</span>
+                        <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-xs font-bold">{r.type}</span>
                         <span className="text-xs text-gray-500">{r.count} record{r.count !== 1 ? 's' : ''}</span>
                       </div>
                       {r.count > 0 && (
-                        <button onClick={() => copy(r.records.join('\n'), `bulk-${r.type}`)} className="text-gray-400 hover:text-brand-600">
+                        <button onClick={() => copy(r.records.join('\n'), `bulk-${r.type}`)} className="text-gray-400 hover:text-blue-600">
                           {copied === `bulk-${r.type}` ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
                         </button>
                       )}
@@ -152,7 +152,7 @@ export default function CnameLookupPage() {
             <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold text-gray-900">
-                  <span className="px-2 py-0.5 bg-brand-100 text-brand-700 rounded text-sm mr-2">{data.type}</span>
+                  <span className="px-2 py-0.5 bg-blue-100 text-blue-700 rounded text-sm mr-2">{data.type}</span>
                   {data.domain}
                 </h3>
                 <div className="flex items-center gap-2">
@@ -173,7 +173,7 @@ export default function CnameLookupPage() {
                   {data.records?.map((r: string, i: number) => (
                     <div key={i} className="bg-gray-50 rounded-lg px-4 py-3 border border-gray-200 font-mono text-sm text-gray-800 break-all group flex items-start justify-between gap-2">
                       <span>{r}</span>
-                      <button onClick={() => copy(r, `r-${i}`)} className="opacity-0 group-hover:opacity-100 shrink-0 text-gray-400 hover:text-brand-600 mt-0.5">
+                      <button onClick={() => copy(r, `r-${i}`)} className="opacity-0 group-hover:opacity-100 shrink-0 text-gray-400 hover:text-blue-600 mt-0.5">
                         {copied === `r-${i}` ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
                       </button>
                     </div>

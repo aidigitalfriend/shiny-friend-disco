@@ -195,12 +195,12 @@ export default function PDFViewer({
   return (
     <div 
       ref={containerRef}
-      className={`flex flex-col bg-gray-100 dark:bg-gray-900 ${isFullscreen ? 'fixed inset-0 z-50' : ''} ${className}`}
+      className={`flex flex-col bg-gray-100 ${isFullscreen ? 'fixed inset-0 z-50' : ''} ${className}`}
       style={{ height: isFullscreen ? '100vh' : height }}
     >
       {/* Toolbar */}
       {showToolbar && (
-        <div className="flex items-center justify-between px-4 py-2 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
+        <div className="flex items-center justify-between px-4 py-2 bg-white border-b border-gray-200">
           {/* Left section - Navigation */}
           <div className="flex items-center space-x-2">
             {showPageNumbers && (
@@ -208,7 +208,7 @@ export default function PDFViewer({
                 <button
                   onClick={goToPrevPage}
                   disabled={pageNumber <= 1}
-                  className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="p-1.5 rounded hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
                   title="Previous page"
                 >
                   <ChevronLeftIcon className="w-5 h-5" />
@@ -221,7 +221,7 @@ export default function PDFViewer({
                     max={numPages}
                     value={pageNumber}
                     onChange={(e) => goToPage(parseInt(e.target.value) || 1)}
-                    className="w-12 px-2 py-1 text-center text-sm border rounded dark:bg-gray-700 dark:border-gray-600"
+                    className="w-12 px-2 py-1 text-center text-sm border rounded"
                   />
                   <span className="text-sm text-gray-500">/ {numPages}</span>
                 </div>
@@ -229,7 +229,7 @@ export default function PDFViewer({
                 <button
                   onClick={goToNextPage}
                   disabled={pageNumber >= numPages}
-                  className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="p-1.5 rounded hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
                   title="Next page"
                 >
                   <ChevronRightIcon className="w-5 h-5" />
@@ -240,7 +240,7 @@ export default function PDFViewer({
           
           {/* Center section - Filename */}
           <div className="hidden md:block">
-            <span className="text-sm font-medium text-gray-700 dark:text-gray-300 truncate max-w-xs">
+            <span className="text-sm font-medium text-gray-700 truncate max-w-xs">
               {filename}
             </span>
           </div>
@@ -249,11 +249,11 @@ export default function PDFViewer({
           <div className="flex items-center space-x-2">
             {/* Zoom controls */}
             {showZoomControls && (
-              <div className="flex items-center space-x-1 border-r pr-2 mr-2 dark:border-gray-600">
+              <div className="flex items-center space-x-1 border-r pr-2 mr-2">
                 <button
                   onClick={zoomOut}
                   disabled={scale <= 0.5}
-                  className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50"
+                  className="p-1.5 rounded hover:bg-gray-100 disabled:opacity-50"
                   title="Zoom out"
                 >
                   <MagnifyingGlassMinusIcon className="w-5 h-5" />
@@ -261,7 +261,7 @@ export default function PDFViewer({
                 
                 <button
                   onClick={resetZoom}
-                  className="px-2 py-1 text-sm rounded hover:bg-gray-100 dark:hover:bg-gray-700"
+                  className="px-2 py-1 text-sm rounded hover:bg-gray-100"
                   title="Reset zoom"
                 >
                   {Math.round(scale * 100)}%
@@ -270,7 +270,7 @@ export default function PDFViewer({
                 <button
                   onClick={zoomIn}
                   disabled={scale >= 3}
-                  className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700 disabled:opacity-50"
+                  className="p-1.5 rounded hover:bg-gray-100 disabled:opacity-50"
                   title="Zoom in"
                 >
                   <MagnifyingGlassPlusIcon className="w-5 h-5" />
@@ -282,7 +282,7 @@ export default function PDFViewer({
             {showDownload && (
               <button
                 onClick={handleDownload}
-                className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700"
+                className="p-1.5 rounded hover:bg-gray-100"
                 title="Download"
               >
                 <ArrowDownTrayIcon className="w-5 h-5" />
@@ -293,7 +293,7 @@ export default function PDFViewer({
             {showPrint && (
               <button
                 onClick={handlePrint}
-                className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700"
+                className="p-1.5 rounded hover:bg-gray-100"
                 title="Print"
               >
                 <PrinterIcon className="w-5 h-5" />
@@ -304,7 +304,7 @@ export default function PDFViewer({
             {showFullscreen && (
               <button
                 onClick={toggleFullscreen}
-                className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700"
+                className="p-1.5 rounded hover:bg-gray-100"
                 title={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
               >
                 {isFullscreen ? (
@@ -319,7 +319,7 @@ export default function PDFViewer({
             {onClose && (
               <button
                 onClick={onClose}
-                className="p-1.5 rounded hover:bg-gray-100 dark:hover:bg-gray-700"
+                className="p-1.5 rounded hover:bg-gray-100"
                 title="Close"
               >
                 <XMarkIcon className="w-5 h-5" />
@@ -340,7 +340,7 @@ export default function PDFViewer({
         {error && (
           <div className="flex flex-col items-center justify-center text-center">
             <XMarkIcon className="w-12 h-12 text-red-500 mb-3" />
-            <p className="text-lg font-medium text-gray-700 dark:text-gray-300">Failed to load PDF</p>
+            <p className="text-lg font-medium text-gray-700">Failed to load PDF</p>
             <p className="text-sm text-gray-500 mt-1">{error}</p>
           </div>
         )}
@@ -365,7 +365,7 @@ export default function PDFViewer({
       
       {/* Mobile page indicator */}
       {showPageNumbers && !showToolbar && (
-        <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 px-3 py-1 bg-slate-400 dark:bg-black/50 rounded-full text-slate-900 dark:text-white text-sm">
+        <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 px-3 py-1 bg-slate-400 rounded-full text-slate-900 text-sm">
           {pageNumber} / {numPages}
         </div>
       )}
@@ -394,7 +394,7 @@ export function PDFThumbnail({
 
   return (
     <div 
-      className={`relative cursor-pointer rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-800 group ${className}`}
+      className={`relative cursor-pointer rounded-lg overflow-hidden bg-gray-100 group ${className}`}
       onClick={onClick}
     >
       <Document
@@ -428,11 +428,11 @@ export function PDFThumbnail({
       
       {/* Hover overlay */}
       <div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-        <ArrowsPointingOutIcon className="w-8 h-8 text-slate-900 dark:text-white" />
+        <ArrowsPointingOutIcon className="w-8 h-8 text-slate-900" />
       </div>
       
       {/* PDF badge */}
-      <div className="absolute top-2 right-2 px-1.5 py-0.5 text-xs font-medium bg-red-500 text-slate-900 dark:text-white rounded">
+      <div className="absolute top-2 right-2 px-1.5 py-0.5 text-xs font-medium bg-red-500 text-slate-900 rounded">
         PDF
       </div>
     </div>

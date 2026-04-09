@@ -59,7 +59,7 @@ export default function HeroSection({
 
           {/* Description */}
           {description && (
-            <p className="text-lg text-neural-600 mb-8 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-lg text-slate-500 mb-8 max-w-2xl mx-auto leading-relaxed">
               {description}
             </p>
           )}
@@ -113,7 +113,7 @@ export default function HeroSection({
                     {stat.label}
                   </div>
                   {stat.description && (
-                    <p className="text-xs text-neural-400 mt-1">
+                    <p className="text-xs text-slate-400 mt-1">
                       {stat.description}
                     </p>
                   )}

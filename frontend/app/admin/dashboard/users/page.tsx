@@ -208,33 +208,33 @@ export default function UsersPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-        <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+        <div className="relative glass-card p-5">
           <p className="text-xs text-slate-400">Total Users</p>
           <p className="text-2xl font-bold text-slate-700 mt-1">
             {pagination.total.toLocaleString()}
           </p>
         </div>
-        <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+        <div className="relative glass-card p-5">
           <p className="text-xs text-slate-400">On This Page</p>
           <p className="text-2xl font-bold text-blue-600 mt-1">
             {users.length}
           </p>
           <p className="text-[10px] text-slate-400 mt-0.5">of {pagination.total}</p>
         </div>
-        <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+        <div className="relative glass-card p-5">
           <p className="text-xs text-slate-400">Active (page)</p>
           <p className="text-2xl font-bold text-green-600 mt-1">
             {users.filter((u) => u.isActive).length}
           </p>
           <p className="text-[10px] text-slate-400 mt-0.5">{users.filter((u) => !u.isActive).length} banned</p>
         </div>
-        <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+        <div className="relative glass-card p-5">
           <p className="text-xs text-slate-400">Subscribers (page)</p>
           <p className="text-2xl font-bold text-indigo-600 mt-1">
             {users.filter((u) => u.isActive).length}
           </p>
         </div>
-        <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+        <div className="relative glass-card p-5">
           <p className="text-xs text-slate-400 mb-1">Role Distribution</p>
           {roleChartData.length > 0 && (
             <ResponsiveContainer width="100%" height={70}>
@@ -288,7 +288,7 @@ export default function UsersPage() {
       </div>
 
       {/* Users Table */}
-      <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden">
+      <div className="relative glass-card overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>

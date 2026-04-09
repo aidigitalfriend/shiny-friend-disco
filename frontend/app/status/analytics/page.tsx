@@ -65,19 +65,19 @@ export default function AnalyticsPage() {
 
   if (isLoading || !data) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">
+      <div className="min-h-screen flex items-center justify-center px-4">
         <div className="flex flex-col items-center gap-4">
-          <div className="animate-spin rounded-full h-12 w-12 md:h-16 md:w-16 border-t-2 border-b-2 border-brand-600"></div>
-          <p className="text-neural-800 text-base md:text-lg font-medium">Loading Analytics...</p>
+          <div className="animate-spin rounded-full h-12 w-12 md:h-16 md:w-16 border-t-2 border-b-2 border-blue-600"></div>
+          <p className="text-slate-700 text-base md:text-lg font-medium">Loading Analytics...</p>
         </div>
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             Real-Time Analytics
@@ -88,14 +88,14 @@ export default function AnalyticsPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 md:gap-4 mb-6">
             <Link
               href="/status"
-              className="flex items-center justify-center gap-2 px-6 py-3 bg-white text-brand-600 hover:bg-gray-100 font-semibold rounded-lg transition-all w-full sm:w-auto"
+              className="flex items-center justify-center gap-2 px-6 py-3 bg-white text-blue-600 hover:bg-gray-100 font-semibold rounded-lg transition-all w-full sm:w-auto"
             >
               <Activity className="w-5 h-5" />
               Status Dashboard
             </Link>
             <Link
               href="/status/api-status"
-              className="flex items-center justify-center gap-2 px-6 py-3 border-2 border-white text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 font-semibold rounded-lg transition-all w-full sm:w-auto"
+              className="flex items-center justify-center gap-2 px-6 py-3 border-2 border-white text-white hover:bg-slate-200 font-semibold rounded-lg transition-all w-full sm:w-auto"
             >
               <Zap className="w-5 h-5" />
               API Status
@@ -109,8 +109,8 @@ export default function AnalyticsPage() {
                 onClick={() => setTimeRange(range)}
                 className={`px-4 py-2 rounded-lg font-semibold transition-all ${
                   timeRange === range
-                    ? 'bg-white text-brand-600 shadow-md'
-                    : 'bg-slate-300 dark:bg-white/20 text-slate-900 dark:text-white hover:bg-white/30'
+                    ? 'bg-white text-blue-600 shadow-md'
+                    : 'bg-white/20 text-white hover:bg-white/30'
                 }`}
               >
                 {range === '24h' ? 'Last 24 Hours' : range === '7d' ? 'Last 7 Days' : 'Last 30 Days'}
@@ -124,39 +124,39 @@ export default function AnalyticsPage() {
 
         {/* Overview Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-12">
-          <div className="bg-white rounded-2xl p-6 border border-neural-200 shadow-sm hover:shadow-md">
+          <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md">
             <div className="flex items-center justify-between mb-4">
-              <Zap className="w-8 h-8 text-brand-600" />
+              <Zap className="w-8 h-8 text-blue-600" />
               <div className={`flex items-center gap-1 text-sm ${data.overview.requestsGrowth >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                 {data.overview.requestsGrowth >= 0 ? <ArrowUp className="w-4 h-4" /> : <ArrowDown className="w-4 h-4" />}
                 {Math.abs(data.overview.requestsGrowth).toFixed(1)}%
               </div>
             </div>
-            <div className="text-3xl font-bold text-brand-700 mb-2">{data.overview.totalRequests.toLocaleString()}</div>
-            <p className="text-sm text-neural-600">Total Requests</p>
+            <div className="text-3xl font-bold text-blue-700 mb-2">{data.overview.totalRequests.toLocaleString()}</div>
+            <p className="text-sm text-slate-500">Total Requests</p>
           </div>
 
-          <div className="bg-white rounded-2xl p-6 border border-neural-200 shadow-sm hover:shadow-md">
+          <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md">
             <div className="flex items-center justify-between mb-4">
               <Clock className="w-8 h-8 text-yellow-600" />
               <TrendingUp className="w-5 h-5 text-green-600" />
             </div>
             <div className="text-3xl font-bold text-yellow-700 mb-2">{data.overview.avgResponseTime}ms</div>
-            <p className="text-sm text-neural-600">Avg Response Time</p>
+            <p className="text-sm text-slate-500">Avg Response Time</p>
           </div>
 
-          <div className="bg-white rounded-2xl p-6 border border-neural-200 shadow-sm hover:shadow-md">
+          <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md">
             <div className="flex items-center justify-between mb-4">
               <Activity className="w-8 h-8 text-green-600" />
               <TrendingUp className="w-5 h-5 text-green-600" />
             </div>
             <div className="text-3xl font-bold text-green-700 mb-2">{data.overview.successRate.toFixed(2)}%</div>
-            <p className="text-sm text-neural-600">Success Rate</p>
+            <p className="text-sm text-slate-500">Success Rate</p>
           </div>
         </div>
 
         {/* Hourly Traffic Chart */}
-        <div className="bg-white rounded-2xl p-6 border border-neural-200 shadow-sm hover:shadow-md mb-12">
+        <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md mb-12">
           <h3 className="text-2xl font-bold mb-6">24-Hour Traffic Pattern</h3>
           <div className="h-80 flex items-end justify-between gap-1">
             {data.hourlyData.map((hour, i) => {
@@ -166,16 +166,16 @@ export default function AnalyticsPage() {
                 <div key={i} className="flex-1 flex flex-col items-center gap-2 group">
                   <div className="relative w-full">
                     <div
-                      className="w-full bg-gradient-to-t from-brand-600 to-brand-400 rounded-t-lg transition-all hover:opacity-80 cursor-pointer"
+                      className="w-full bg-gradient-to-t from-blue-600 to-blue-400 rounded-t-lg transition-all hover:opacity-80 cursor-pointer"
                       style={{ height: `${height * 3}px` }}
                     />
-                    <div className="absolute bottom-full mb-2 left-1/2 transform -translate-x-1/2 bg-neural-900 text-slate-900 dark:text-white px-3 py-2 rounded-lg text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-lg z-10">
+                    <div className="absolute bottom-full mb-2 left-1/2 transform -translate-x-1/2 bg-slate-900 text-white px-3 py-2 rounded-lg text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity shadow-lg z-10">
                       <div className="font-bold mb-1">{hour.hour}</div>
                       <div>{hour.requests.toLocaleString()} requests</div>
-                      <div className="text-brand-300">{hour.users} users</div>
+                      <div className="text-blue-300">{hour.users} users</div>
                     </div>
                   </div>
-                  {i % 3 === 0 && <span className="text-xs text-neural-600">{hour.hour}</span>}
+                  {i % 3 === 0 && <span className="text-xs text-slate-500">{hour.hour}</span>}
                 </div>
               )
             })}
@@ -184,18 +184,18 @@ export default function AnalyticsPage() {
 
         {/* Top Agents Performance */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-12">
-          <div className="bg-white rounded-2xl p-6 border border-neural-200 shadow-sm hover:shadow-md">
+          <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md">
             <h3 className="text-2xl font-bold mb-6">Top Performing Agents</h3>
             <div className="space-y-4">
               {data.topAgents.map((agent, i) => (
                 <div key={i} className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
                     <span className="font-semibold">{agent.name}</span>
-                    <span className="text-neural-600">{agent.requests.toLocaleString()} requests</span>
+                    <span className="text-slate-500">{agent.requests.toLocaleString()} requests</span>
                   </div>
-                  <div className="h-3 bg-neural-200 rounded-full overflow-hidden">
+                  <div className="h-3 bg-slate-200 rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-brand-600 to-brand-400 rounded-full transition-all"
+                      className="h-full bg-gradient-to-r from-blue-600 to-blue-400 rounded-full transition-all"
                       style={{ width: `${agent.percentage * 5}%` }}
                     />
                   </div>
@@ -205,17 +205,17 @@ export default function AnalyticsPage() {
           </div>
 
           {/* Tools Usage */}
-          <div className="bg-white rounded-2xl p-6 border border-neural-200 shadow-sm hover:shadow-md">
+          <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md">
             <h3 className="text-2xl font-bold mb-6">Tools Usage</h3>
             <div className="space-y-4">
               {data.tools.map((tool, i) => (
-                <div key={i} className="flex items-center justify-between p-4 bg-white rounded-lg border border-neural-200">
+                <div key={i} className="flex items-center justify-between p-4 bg-white rounded-lg border border-white/80">
                   <div>
                     <h4 className="font-semibold mb-1">{tool.name}</h4>
-                    <p className="text-sm text-neural-600">{tool.users} active users</p>
+                    <p className="text-sm text-slate-500">{tool.users} active users</p>
                   </div>
                   <div className="text-right">
-                    <div className="text-2xl font-bold text-brand-700">{tool.usage.toLocaleString()}</div>
+                    <div className="text-2xl font-bold text-blue-700">{tool.usage.toLocaleString()}</div>
                     <div className={`flex items-center gap-1 text-sm ${
                       tool.trend === 'up' ? 'text-green-600' : tool.trend === 'down' ? 'text-red-600' : 'text-yellow-600'
                     }`}>
@@ -230,25 +230,25 @@ export default function AnalyticsPage() {
         </div>
 
         {/* Agents Performance Table */}
-        <div className="bg-white rounded-2xl p-6 border border-neural-200 shadow-sm hover:shadow-md">
+        <div className="bg-white rounded-2xl p-6 border border-white/80 shadow-sm hover:shadow-md">
           <h3 className="text-2xl font-bold mb-6">All Agents Performance</h3>
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-neural-200 shadow-sm">
-                  <th className="text-left py-3 px-4 text-neural-700 font-semibold">Agent</th>
-                  <th className="text-right py-3 px-4 text-neural-700 font-semibold">Requests</th>
-                  <th className="text-right py-3 px-4 text-neural-700 font-semibold">Users</th>
-                  <th className="text-right py-3 px-4 text-neural-700 font-semibold">Avg Response</th>
-                  <th className="text-right py-3 px-4 text-neural-700 font-semibold">Success Rate</th>
-                  <th className="text-center py-3 px-4 text-neural-700 font-semibold">Trend</th>
+                <tr className="border-b border-white/80 shadow-sm">
+                  <th className="text-left py-3 px-4 text-slate-600 font-semibold">Agent</th>
+                  <th className="text-right py-3 px-4 text-slate-600 font-semibold">Requests</th>
+                  <th className="text-right py-3 px-4 text-slate-600 font-semibold">Users</th>
+                  <th className="text-right py-3 px-4 text-slate-600 font-semibold">Avg Response</th>
+                  <th className="text-right py-3 px-4 text-slate-600 font-semibold">Success Rate</th>
+                  <th className="text-center py-3 px-4 text-slate-600 font-semibold">Trend</th>
                 </tr>
               </thead>
               <tbody>
                 {data.agents.map((agent, i) => (
-                  <tr key={i} className="border-b border-neural-200 hover:bg-neural-100 transition-colors">
+                  <tr key={i} className="border-b border-white/80 hover:bg-white/40 transition-colors">
                     <td className="py-3 px-4 font-semibold capitalize">{agent.name.replace(/-/g, ' ')}</td>
-                    <td className="py-3 px-4 text-right text-brand-700">{agent.requests.toLocaleString()}</td>
+                    <td className="py-3 px-4 text-right text-blue-700">{agent.requests.toLocaleString()}</td>
                     <td className="py-3 px-4 text-right text-purple-700">{agent.users}</td>
                     <td className="py-3 px-4 text-right text-yellow-700">{agent.avgResponseTime}ms</td>
                     <td className="py-3 px-4 text-right text-green-700">{agent.successRate.toFixed(1)}%</td>
@@ -270,7 +270,7 @@ export default function AnalyticsPage() {
 
         {/* Auto-refresh Notice */}
         <div className="mt-8 text-center">
-          <p className="text-neural-600 text-sm">
+          <p className="text-slate-500 text-sm">
             🔄 Auto-refreshing every 30 seconds • Last update: {lastUpdate.toLocaleString()}
           </p>
         </div>

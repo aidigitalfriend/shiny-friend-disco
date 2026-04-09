@@ -66,7 +66,7 @@ export default function AgentCard({ agent, index = 0 }: AgentCardProps) {
         <div className="flex-1 min-w-0">
           <h3 className="agent-name truncate" title={agent.name}>{agent.name}</h3>
 
-          <div className="text-sm font-medium text-brand-600 mb-3">
+          <div className="text-sm font-medium text-blue-600 mb-3">
             {agent.specialty}
           </div>
 
@@ -76,7 +76,7 @@ export default function AgentCard({ agent, index = 0 }: AgentCardProps) {
             {agent.tags.map((tag) => (
               <span
                 key={tag}
-                className="px-2 py-1 text-xs font-medium bg-brand-50 text-brand-700 rounded-full"
+                className="px-2 py-1 text-xs font-medium bg-blue-50 text-blue-700 rounded-full"
               >
                 {tag}
               </span>
@@ -85,9 +85,9 @@ export default function AgentCard({ agent, index = 0 }: AgentCardProps) {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-between mt-4 pt-4 border-t border-neural-100 gap-3">
+        <div className="flex items-center justify-between mt-4 pt-4 border-t border-white/80 gap-3">
           <span
-            className={`text-sm font-medium flex-1 ${isSubscribed ? 'text-green-600' : 'text-brand-600'}`}
+            className={`text-sm font-medium flex-1 ${isSubscribed ? 'text-green-600' : 'text-blue-600'}`}
           >
             {actionText}
           </span>
@@ -101,7 +101,7 @@ export default function AgentCard({ agent, index = 0 }: AgentCardProps) {
                   e.preventDefault();
                   setShowDetails(true);
                 }}
-                className="p-2 text-gray-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition-all duration-200 hover:scale-110"
+                className="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all duration-200 hover:scale-110"
                 title="View agent details"
               >
                 <InformationCircleIcon className="w-5 h-5" />
@@ -110,7 +110,7 @@ export default function AgentCard({ agent, index = 0 }: AgentCardProps) {
 
             {/* Arrow */}
             <svg
-              className="w-5 h-5 text-brand-400 group-hover:text-brand-600 group-hover:translate-x-1 transition-all duration-200"
+              className="w-5 h-5 text-blue-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all duration-200"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"

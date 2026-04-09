@@ -97,9 +97,9 @@ export default function Docs() {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <div className="relative bg-gradient-to-br from-brand-600 via-brand-700 to-accent-600 overflow-hidden">
+      <div className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-600 overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -119,10 +119,10 @@ export default function Docs() {
             className="text-center mb-12"
           >
             <div className="inline-flex items-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
-                <BookOpen className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+                <BookOpen className="w-10 h-10 text-white" />
               </div>
-              <h1 className="text-5xl md:text-6xl font-bold text-slate-900 dark:text-white">Documentation</h1>
+              <h1 className="text-5xl md:text-6xl font-bold text-white">Documentation</h1>
             </div>
             <p className="text-xl text-blue-100 max-w-3xl mx-auto">
               Everything you need to build amazing AI experiences — agents, app builders, 389 tools, and 13 experiments
@@ -146,7 +146,7 @@ export default function Docs() {
                 transition={{ delay: 0.2 + i * 0.1 }}
                 className="bg-white/15 backdrop-blur-lg rounded-xl p-4 border border-white/20 text-center"
               >
-                <div className={`text-2xl font-bold text-slate-900 dark:text-white`}>{stat.value}</div>
+                <div className={`text-2xl font-bold text-white`}>{stat.value}</div>
                 <div className="text-xs text-blue-100">{stat.label}</div>
               </motion.div>
             ))}
@@ -165,20 +165,20 @@ export default function Docs() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: index * 0.05 }}
             >
-              <Link href={section.href} className="group bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300 block h-full">
-                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${section.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform text-slate-900 dark:text-white`}>
+              <Link href={section.href} className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300 block h-full">
+                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${section.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform text-white`}>
                   {section.icon}
                 </div>
-                <h3 className="text-lg font-bold text-neural-800 mb-2 group-hover:text-brand-600 transition-colors">
+                <h3 className="text-lg font-bold text-slate-700 mb-2 group-hover:text-blue-600 transition-colors">
                   {section.title}
                 </h3>
-                <p className="text-sm text-neural-600 leading-relaxed mb-4">
+                <p className="text-sm text-slate-500 leading-relaxed mb-4">
                   {section.description}
                 </p>
                 <ul className="space-y-2">
                   {section.topics.map((topic, topicIndex) => (
-                    <li key={topicIndex} className="text-sm text-neural-500 flex items-center">
-                      <span className="w-1.5 h-1.5 bg-brand-500 rounded-full mr-3"></span>
+                    <li key={topicIndex} className="text-sm text-slate-400 flex items-center">
+                      <span className="w-1.5 h-1.5 bg-blue-500 rounded-full mr-3"></span>
                       {topic}
                     </li>
                   ))}
@@ -189,33 +189,33 @@ export default function Docs() {
         </div>
 
         {/* Quick Start */}
-        <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100 mb-8">
+        <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 mb-8">
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-3xl font-bold text-neural-800 mb-6">Quick Start</h2>
-            <p className="text-lg text-neural-600 mb-8">
+            <h2 className="text-3xl font-bold text-slate-700 mb-6">Quick Start</h2>
+            <p className="text-lg text-slate-500 mb-8">
               Get up and running with your first AI agent in minutes
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="text-center p-4 bg-brand-50 rounded-xl">
-                <div className="w-12 h-12 bg-brand-600 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-900 dark:text-white font-bold">
+              <div className="text-center p-4 bg-blue-50 rounded-xl">
+                <div className="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-3 text-white font-bold">
                   1
                 </div>
-                <h3 className="font-bold text-neural-800 mb-2">Choose a Feature</h3>
-                <p className="text-sm text-neural-600">Pick from agents, canvas builder, studio, or tools</p>
+                <h3 className="font-bold text-slate-700 mb-2">Choose a Feature</h3>
+                <p className="text-sm text-slate-500">Pick from agents, canvas builder, studio, or tools</p>
               </div>
-              <div className="text-center p-4 bg-accent-50 rounded-xl">
-                <div className="w-12 h-12 bg-accent-600 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-900 dark:text-white font-bold">
+              <div className="text-center p-4 bg-indigo-50 rounded-xl">
+                <div className="w-12 h-12 bg-indigo-600 rounded-full flex items-center justify-center mx-auto mb-3 text-white font-bold">
                   2
                 </div>
-                <h3 className="font-bold text-neural-800 mb-2">Configure</h3>
-                <p className="text-sm text-neural-600">Customize settings, choose AI models, or select templates</p>
+                <h3 className="font-bold text-slate-700 mb-2">Configure</h3>
+                <p className="text-sm text-slate-500">Customize settings, choose AI models, or select templates</p>
               </div>
               <div className="text-center p-4 bg-green-50 rounded-xl">
-                <div className="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-3 text-slate-900 dark:text-white font-bold">
+                <div className="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-3 text-white font-bold">
                   3
                 </div>
-                <h3 className="font-bold text-neural-800 mb-2">Build & Deploy</h3>
-                <p className="text-sm text-neural-600">Create your project and deploy it live</p>
+                <h3 className="font-bold text-slate-700 mb-2">Build & Deploy</h3>
+                <p className="text-sm text-slate-500">Create your project and deploy it live</p>
               </div>
             </div>
             <div className="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
@@ -231,57 +231,57 @@ export default function Docs() {
 
         {/* Popular Resources */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100">
-            <h3 className="text-xl font-bold text-neural-800 mb-4">Popular Guides</h3>
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <h3 className="text-xl font-bold text-slate-700 mb-4">Popular Guides</h3>
             <ul className="space-y-3">
               <li>
-                <Link href="/docs/agents/getting-started" className="text-brand-600 hover:text-brand-700 transition-colors flex items-center">
-                  <span className="w-2 h-2 bg-brand-500 rounded-full mr-3"></span>
+                <Link href="/docs/agents/getting-started" className="text-blue-600 hover:text-blue-700 transition-colors flex items-center">
+                  <span className="w-2 h-2 bg-blue-500 rounded-full mr-3"></span>
                   Getting Started with Agents →
                 </Link>
               </li>
               <li>
-                <Link href="/docs/canvas-studio" className="text-brand-600 hover:text-brand-700 transition-colors flex items-center">
-                  <span className="w-2 h-2 bg-brand-500 rounded-full mr-3"></span>
+                <Link href="/docs/canvas-studio" className="text-blue-600 hover:text-blue-700 transition-colors flex items-center">
+                  <span className="w-2 h-2 bg-blue-500 rounded-full mr-3"></span>
                   Canvas Studio IDE Guide →
                 </Link>
               </li>
               <li>
-                <Link href="/docs/tools" className="text-brand-600 hover:text-brand-700 transition-colors flex items-center">
-                  <span className="w-2 h-2 bg-brand-500 rounded-full mr-3"></span>
+                <Link href="/docs/tools" className="text-blue-600 hover:text-blue-700 transition-colors flex items-center">
+                  <span className="w-2 h-2 bg-blue-500 rounded-full mr-3"></span>
                   389 Tools Reference →
                 </Link>
               </li>
               <li>
-                <Link href="/docs/lab" className="text-brand-600 hover:text-brand-700 transition-colors flex items-center">
-                  <span className="w-2 h-2 bg-brand-500 rounded-full mr-3"></span>
+                <Link href="/docs/lab" className="text-blue-600 hover:text-blue-700 transition-colors flex items-center">
+                  <span className="w-2 h-2 bg-blue-500 rounded-full mr-3"></span>
                   AI Lab Experiments →
                 </Link>
               </li>
               <li>
-                <Link href="/docs/api" className="text-brand-600 hover:text-brand-700 transition-colors flex items-center">
-                  <span className="w-2 h-2 bg-brand-500 rounded-full mr-3"></span>
+                <Link href="/docs/api" className="text-blue-600 hover:text-blue-700 transition-colors flex items-center">
+                  <span className="w-2 h-2 bg-blue-500 rounded-full mr-3"></span>
                   API Authentication →
                 </Link>
               </li>
             </ul>
           </div>
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100">
-            <h3 className="text-xl font-bold text-neural-800 mb-4">Need Help?</h3>
-            <p className="text-neural-600 mb-4">
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <h3 className="text-xl font-bold text-slate-700 mb-4">Need Help?</h3>
+            <p className="text-slate-500 mb-4">
               Can&apos;t find what you&apos;re looking for? Our support team is here to help.
             </p>
             <div className="space-y-3">
-              <Link href="/support/contact-us" className="text-brand-600 hover:text-brand-700 transition-colors flex items-center">
-                <span className="w-2 h-2 bg-accent-500 rounded-full mr-3"></span>
+              <Link href="/support/contact-us" className="text-blue-600 hover:text-blue-700 transition-colors flex items-center">
+                <span className="w-2 h-2 bg-indigo-500 rounded-full mr-3"></span>
                 Contact Support →
               </Link>
-              <Link href="/community" className="text-brand-600 hover:text-brand-700 transition-colors flex items-center">
-                <span className="w-2 h-2 bg-accent-500 rounded-full mr-3"></span>
+              <Link href="/community" className="text-blue-600 hover:text-blue-700 transition-colors flex items-center">
+                <span className="w-2 h-2 bg-indigo-500 rounded-full mr-3"></span>
                 Join Community →
               </Link>
-              <Link href="/support/help-center" className="text-brand-600 hover:text-brand-700 transition-colors flex items-center">
-                <span className="w-2 h-2 bg-accent-500 rounded-full mr-3"></span>
+              <Link href="/support/help-center" className="text-blue-600 hover:text-blue-700 transition-colors flex items-center">
+                <span className="w-2 h-2 bg-indigo-500 rounded-full mr-3"></span>
                 Browse FAQ →
               </Link>
             </div>
@@ -290,16 +290,16 @@ export default function Docs() {
 
         {/* CTA Section */}
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
+          <div className="bg-gradient-to-r from-blue-600 to-indigo-500 rounded-2xl p-8 md:p-12 text-center text-white">
             <h2 className="text-3xl font-bold mb-4">Ready to Build?</h2>
             <p className="text-lg opacity-90 mb-8">
               Start creating powerful AI experiences with our comprehensive documentation.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/docs/agents/getting-started" className="btn-primary bg-white text-brand-600 hover:bg-neural-50">
+              <Link href="/docs/agents/getting-started" className="btn-primary bg-white text-blue-600 hover:bg-transparent">
                 Get Started
               </Link>
-              <Link href="/demo" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-brand-600">
+              <Link href="/demo" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-blue-600">
                 Request Demo
               </Link>
             </div>

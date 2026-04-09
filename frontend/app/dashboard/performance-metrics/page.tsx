@@ -76,9 +76,9 @@ export default function PerformanceMetricsPage() {
 
   if (!state.isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neural-50 to-white flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-neural-900 mb-4">
+          <h1 className="text-2xl font-bold text-slate-800 mb-4">
             Please log in to view metrics
           </h1>
           <Link href="/auth/login" className="btn-primary inline-block">
@@ -90,23 +90,23 @@ export default function PerformanceMetricsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-neural-50 to-white">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white">
       {/* Header */}
-      <section className="py-12 px-4 border-b border-neural-200">
+      <section className="py-12 px-4 border-b border-white/80">
         <div className="container-custom">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl md:text-4xl font-bold text-neural-900 mb-2">
+              <h1 className="text-3xl md:text-4xl font-bold text-slate-800 mb-2">
                 Agent Performance Metrics
               </h1>
-              <p className="text-neural-600">
+              <p className="text-slate-500">
                 Monitor your AI agents performance and health
               </p>
             </div>
             <button
               onClick={fetchMetrics}
               disabled={loading}
-              className="px-4 py-2 bg-brand-600 text-slate-900 dark:text-white rounded-lg hover:bg-brand-700 disabled:opacity-50 transition-colors text-sm"
+              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors text-sm"
             >
               {loading ? 'Loading...' : 'Refresh'}
             </button>
@@ -132,10 +132,10 @@ export default function PerformanceMetricsPage() {
           <div className="animate-pulse">
             <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
               {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="p-6 bg-white rounded-lg border border-neural-200">
-                  <div className="h-4 bg-neural-200 rounded w-1/2 mb-3" />
-                  <div className="h-8 bg-neural-200 rounded w-2/3 mb-2" />
-                  <div className="h-5 bg-neural-100 rounded w-1/3" />
+                <div key={i} className="p-6 bg-white rounded-lg border border-white/80">
+                  <div className="h-4 bg-slate-200 rounded w-1/2 mb-3" />
+                  <div className="h-8 bg-slate-200 rounded w-2/3 mb-2" />
+                  <div className="h-5 bg-white/40 rounded w-1/3" />
                 </div>
               ))}
             </div>
@@ -160,15 +160,15 @@ export default function PerformanceMetricsPage() {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: i * 0.1 }}
-                  className="p-6 bg-white rounded-lg border border-neural-200"
+                  className="p-6 bg-white rounded-lg border border-white/80"
                 >
-                  <p className="text-neural-600 text-sm mb-2">{metric.label}</p>
-                  <h3 className="text-2xl font-bold text-neural-900 mb-2">
+                  <p className="text-slate-500 text-sm mb-2">{metric.label}</p>
+                  <h3 className="text-2xl font-bold text-slate-800 mb-2">
                     {metric.value}
                   </h3>
                   <span className={`inline-block px-3 py-1 text-xs font-semibold rounded ${
                     metric.status === 'No data' || metric.status === 'None'
-                      ? 'bg-neural-100 text-neural-500'
+                      ? 'bg-white/40 text-slate-400'
                       : 'bg-green-100 text-green-700'
                   }`}>
                     {metric.status}
@@ -183,39 +183,39 @@ export default function PerformanceMetricsPage() {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.4 }}
-                className="bg-white rounded-lg border border-neural-200 overflow-hidden"
+                className="bg-white rounded-lg border border-white/80 overflow-hidden"
               >
                 <div className="overflow-x-auto">
                   <table className="w-full">
-                    <thead className="bg-neural-50 border-b border-neural-200">
+                    <thead className="bg-transparent border-b border-white/80">
                       <tr>
-                        <th className="px-6 py-4 text-left text-sm font-semibold text-neural-900">Agent</th>
-                        <th className="px-6 py-4 text-left text-sm font-semibold text-neural-900">Conversations</th>
-                        <th className="px-6 py-4 text-left text-sm font-semibold text-neural-900">Avg Response</th>
-                        <th className="px-6 py-4 text-left text-sm font-semibold text-neural-900">Satisfaction</th>
-                        <th className="px-6 py-4 text-left text-sm font-semibold text-neural-900">Messages</th>
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-slate-800">Agent</th>
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-slate-800">Conversations</th>
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-slate-800">Avg Response</th>
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-slate-800">Satisfaction</th>
+                        <th className="px-6 py-4 text-left text-sm font-semibold text-slate-800">Messages</th>
                       </tr>
                     </thead>
                     <tbody>
                       {data.agents.map((agent, i) => (
                         <tr
                           key={agent.agentId}
-                          className="border-b border-neural-200 hover:bg-neural-50 transition-colors"
+                          className="border-b border-white/80 hover:bg-transparent transition-colors"
                         >
-                          <td className="px-6 py-4 font-medium text-neural-900">
+                          <td className="px-6 py-4 font-medium text-slate-800">
                             <span className="mr-2">{agent.avatar}</span>
                             {agent.name}
                           </td>
-                          <td className="px-6 py-4 text-neural-600">
+                          <td className="px-6 py-4 text-slate-500">
                             {agent.conversations}
                           </td>
-                          <td className="px-6 py-4 text-neural-600">
+                          <td className="px-6 py-4 text-slate-500">
                             {agent.avgResponseTime}
                           </td>
-                          <td className="px-6 py-4 text-neural-600">
+                          <td className="px-6 py-4 text-slate-500">
                             {agent.satisfaction}
                           </td>
-                          <td className="px-6 py-4 text-neural-600">
+                          <td className="px-6 py-4 text-slate-500">
                             {agent.messages}
                           </td>
                         </tr>
@@ -225,14 +225,14 @@ export default function PerformanceMetricsPage() {
                 </div>
               </motion.div>
             ) : (
-              <div className="bg-white rounded-lg border border-neural-200 p-12 text-center">
-                <p className="text-neural-600 mb-2">No agent conversations yet</p>
-                <p className="text-neural-400 text-sm">Start chatting with agents to see performance data here</p>
+              <div className="bg-white rounded-lg border border-white/80 p-12 text-center">
+                <p className="text-slate-500 mb-2">No agent conversations yet</p>
+                <p className="text-slate-400 text-sm">Start chatting with agents to see performance data here</p>
               </div>
             )}
 
             {data.dataRefreshed && (
-              <p className="text-xs text-neural-400 mt-4 text-right">
+              <p className="text-xs text-slate-400 mt-4 text-right">
                 Last refreshed: {new Date(data.dataRefreshed).toLocaleString()}
               </p>
             )}

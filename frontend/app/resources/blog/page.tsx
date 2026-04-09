@@ -15786,9 +15786,9 @@ const BlogPage: React.FC = () => {
 
       <div className="flex flex-col lg:flex-row h-auto lg:h-[calc(100vh-5rem)]">
         {/* Left Sidebar - Years Panel (Mobile: Grid at top, Desktop: Sidebar) */}
-        <div className="w-full lg:w-80 ca-glass-primary border-b lg:border-b-0 lg:border-r border-slate-300 dark:border-white/10 flex flex-col max-h-[40vh] lg:max-h-none">
+        <div className="w-full lg:w-80 ca-glass-primary border-b lg:border-b-0 lg:border-r border-slate-300 flex flex-col max-h-[40vh] lg:max-h-none">
           {/* Header */}
-          <div className="p-4 lg:p-6 border-b border-slate-300 dark:border-white/10">
+          <div className="p-4 lg:p-6 border-b border-slate-300">
             <h2 className="text-xl lg:text-2xl font-bold ca-text-primary">
               AI History Timeline
             </h2>
@@ -15821,7 +15821,7 @@ const BlogPage: React.FC = () => {
                     <div className="flex lg:items-center justify-between flex-col lg:flex-row items-start">
                       <div className="flex items-center space-x-2 lg:space-x-3">
                         <span
-                          className={`${yearEra.color} text-slate-900 dark:text-white w-6 h-6 lg:w-8 lg:h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0`}
+                          className={`${yearEra.color} text-white w-6 h-6 lg:w-8 lg:h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0`}
                         >
                           {yearEra.icon}
                         </span>
@@ -15845,7 +15845,7 @@ const BlogPage: React.FC = () => {
           </div>
 
           {/* Footer */}
-          <div className="p-3 lg:p-4 border-t border-slate-300 dark:border-white/10">
+          <div className="p-3 lg:p-4 border-t border-slate-300">
             <button
               onClick={() => router.push('/')}
               className="w-full ca-btn-secondary ca-magnetic text-center text-sm lg:text-base"
@@ -15863,17 +15863,17 @@ const BlogPage: React.FC = () => {
           {currentPost ? (
             <>
               {/* Content Header */}
-              <div className="p-4 lg:p-6 ca-glass-primary border-b border-slate-300 dark:border-white/10">
+              <div className="p-4 lg:p-6 ca-glass-primary border-b border-slate-300">
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-4 gap-3">
                   <div className="flex items-center space-x-2 lg:space-x-3 flex-wrap gap-2">
                     <span
-                      className={`${era.color} text-slate-900 dark:text-white px-2 lg:px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1`}
+                      className={`${era.color} text-white px-2 lg:px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1`}
                     >
                       <span>{era.icon}</span>
                       <span className="hidden sm:inline">{era.name}</span>
                     </span>
                     <span
-                      className="font-bold text-slate-900 dark:text-white px-2 lg:px-3 py-1 rounded-lg text-xs lg:text-sm shadow-md"
+                      className="font-bold text-white px-2 lg:px-3 py-1 rounded-lg text-xs lg:text-sm shadow-md"
                       style={{
                         background:
                           'linear-gradient(135deg, var(--ca-teal), var(--ca-amber))',

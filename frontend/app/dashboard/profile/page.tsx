@@ -213,10 +213,10 @@ export default function UserProfilePage() {
 
   if (authLoading || loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neural-50 to-white flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600 mx-auto mb-4"></div>
-          <p className="text-neural-600">Loading your profile...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-slate-500">Loading your profile...</p>
         </div>
       </div>
     );
@@ -224,10 +224,10 @@ export default function UserProfilePage() {
 
   if (!user || !profile) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neural-50 to-white flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white flex items-center justify-center">
         <div className="text-center">
           <ExclamationTriangleIcon className="h-12 w-12 text-yellow-500 mx-auto mb-4" />
-          <p className="text-neural-600">Unable to load profile</p>
+          <p className="text-slate-500">Unable to load profile</p>
           <Link href="/dashboard/overview" className="btn-primary mt-4">
             Back to Dashboard
           </Link>
@@ -237,7 +237,7 @@ export default function UserProfilePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hidden file input for avatar upload */}
       <input
         type="file"
@@ -248,7 +248,7 @@ export default function UserProfilePage() {
       />
 
       {/* Hero Section */}
-      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
+      <section className="relative py-20 md:py-28 bg-gradient-to-r from-blue-600 to-indigo-600 text-white overflow-hidden">
         {/* Decorative Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -261,16 +261,16 @@ export default function UserProfilePage() {
           </svg>
         </div>
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
             <UserIcon className="w-10 h-10" />
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">User Profile</h1>
-          <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto mb-8">
+          <p className="text-xl text-white/90 max-w-2xl mx-auto mb-8">
             Manage your personal information and preferences
           </p>
           <Link
             href="/dashboard"
-            className="inline-flex items-center bg-white text-brand-600 px-8 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-all shadow-lg"
+            className="inline-flex items-center bg-white text-blue-600 px-8 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-all shadow-lg"
           >
             Back to Dashboard
           </Link>
@@ -335,7 +335,7 @@ export default function UserProfilePage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Profile Card */}
             <div className="lg:col-span-1">
-              <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100 text-center">
+              <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 text-center">
                 <div className="relative mb-6">
                   {profile.avatar ? (
                     <Image
@@ -346,38 +346,38 @@ export default function UserProfilePage() {
                       className="w-32 h-32 rounded-full mx-auto object-cover"
                     />
                   ) : (
-                    <div className="w-32 h-32 bg-brand-500 rounded-full flex items-center justify-center text-slate-900 dark:text-white text-4xl font-bold mx-auto">
+                    <div className="w-32 h-32 bg-blue-500 rounded-full flex items-center justify-center text-white text-4xl font-bold mx-auto">
                       {profile.name.charAt(0).toUpperCase()}
                     </div>
                   )}
                   <button
                     onClick={() => fileInputRef.current?.click()}
-                    className="absolute bottom-2 right-1/2 transform translate-x-1/2 translate-y-1/2 bg-white rounded-full p-2 shadow-lg border border-neural-200 hover:bg-neural-50 transition-colors"
+                    className="absolute bottom-2 right-1/2 transform translate-x-1/2 translate-y-1/2 bg-white rounded-full p-2 shadow-lg border border-white/80 hover:bg-transparent transition-colors"
                     disabled={saving}
                     title="Upload new avatar"
                   >
-                    <CameraIcon className="w-4 h-4 text-neural-600" />
+                    <CameraIcon className="w-4 h-4 text-slate-500" />
                   </button>
                 </div>
 
-                <h2 className="text-2xl font-bold text-neural-900 mb-2">
+                <h2 className="text-2xl font-bold text-slate-800 mb-2">
                   {profile.name}
                 </h2>
-                <p className="text-neural-600 mb-4">{profile.profession}</p>
-                <p className="text-sm text-neural-500 mb-6">
+                <p className="text-slate-500 mb-4">{profile.profession}</p>
+                <p className="text-sm text-slate-400 mb-6">
                   {profile.company}
                 </p>
 
                 <div className="space-y-3 text-sm">
-                  <div className="flex items-center justify-center text-neural-600">
+                  <div className="flex items-center justify-center text-slate-500">
                     <MapPinIcon className="w-4 h-4 mr-2" />
                     {profile.location}
                   </div>
-                  <div className="flex items-center justify-center text-neural-600">
+                  <div className="flex items-center justify-center text-slate-500">
                     <CalendarIcon className="w-4 h-4 mr-2" />
                     Joined {formatDate(user.createdAt)}
                   </div>
-                  <div className="flex items-center justify-center text-neural-600">
+                  <div className="flex items-center justify-center text-slate-500">
                     <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
                     Last active{' '}
                     {user.lastLoginAt
@@ -386,8 +386,8 @@ export default function UserProfilePage() {
                   </div>
                 </div>
 
-                <div className="mt-6 pt-6 border-t border-neural-100">
-                  <h3 className="font-semibold text-neural-900 mb-3">
+                <div className="mt-6 pt-6 border-t border-white/80">
+                  <h3 className="font-semibold text-slate-800 mb-3">
                     Connect
                   </h3>
                   <div className="flex justify-center space-x-3">
@@ -433,9 +433,9 @@ export default function UserProfilePage() {
             <div className="lg:col-span-2">
               <div className="space-y-6">
                 {/* Personal Information */}
-                <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
+                <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
                   <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-xl font-semibold text-neural-900">
+                    <h3 className="text-xl font-semibold text-slate-800">
                       Personal Information
                     </h3>
                     {editingSection === 'personal' ? (
@@ -461,7 +461,7 @@ export default function UserProfilePage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-sm font-medium text-neural-700 mb-2">
+                      <label className="block text-sm font-medium text-slate-600 mb-2">
                         Full Name
                       </label>
                       <input
@@ -470,17 +470,17 @@ export default function UserProfilePage() {
                         onChange={(e) =>
                           handleInputChange('name', e.target.value)
                         }
-                        className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent ${
+                        className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                           editingSection === 'personal'
-                            ? 'border-neural-200 bg-white'
-                            : 'border-neural-100 bg-neural-50'
+                            ? 'border-white/80 bg-white'
+                            : 'border-white/80 bg-transparent'
                         }`}
                         readOnly={editingSection !== 'personal'}
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-neural-700 mb-2">
+                      <label className="block text-sm font-medium text-slate-600 mb-2">
                         Email Address
                       </label>
                       <input
@@ -489,17 +489,17 @@ export default function UserProfilePage() {
                         onChange={(e) =>
                           handleInputChange('email', e.target.value)
                         }
-                        className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent ${
+                        className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                           editingSection === 'personal'
-                            ? 'border-neural-200 bg-white'
-                            : 'border-neural-100 bg-neural-50'
+                            ? 'border-white/80 bg-white'
+                            : 'border-white/80 bg-transparent'
                         }`}
                         readOnly={editingSection !== 'personal'}
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-neural-700 mb-2">
+                      <label className="block text-sm font-medium text-slate-600 mb-2">
                         Phone Number
                       </label>
                       <input
@@ -508,17 +508,17 @@ export default function UserProfilePage() {
                         onChange={(e) =>
                           handleInputChange('phoneNumber', e.target.value)
                         }
-                        className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent ${
+                        className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                           editingSection === 'personal'
-                            ? 'border-neural-200 bg-white'
-                            : 'border-neural-100 bg-neural-50'
+                            ? 'border-white/80 bg-white'
+                            : 'border-white/80 bg-transparent'
                         }`}
                         readOnly={editingSection !== 'personal'}
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-neural-700 mb-2">
+                      <label className="block text-sm font-medium text-slate-600 mb-2">
                         Location
                       </label>
                       <input
@@ -527,17 +527,17 @@ export default function UserProfilePage() {
                         onChange={(e) =>
                           handleInputChange('location', e.target.value)
                         }
-                        className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent ${
+                        className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                           editingSection === 'personal'
-                            ? 'border-neural-200 bg-white'
-                            : 'border-neural-100 bg-neural-50'
+                            ? 'border-white/80 bg-white'
+                            : 'border-white/80 bg-transparent'
                         }`}
                         readOnly={editingSection !== 'personal'}
                       />
                     </div>
 
                     <div className="md:col-span-2">
-                      <label className="block text-sm font-medium text-neural-700 mb-2">
+                      <label className="block text-sm font-medium text-slate-600 mb-2">
                         Bio
                       </label>
                       <textarea
@@ -546,10 +546,10 @@ export default function UserProfilePage() {
                           handleInputChange('bio', e.target.value)
                         }
                         rows={4}
-                        className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent resize-none ${
+                        className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none ${
                           editingSection === 'personal'
-                            ? 'border-neural-200 bg-white'
-                            : 'border-neural-100 bg-neural-50'
+                            ? 'border-white/80 bg-white'
+                            : 'border-white/80 bg-transparent'
                         }`}
                         readOnly={editingSection !== 'personal'}
                       />
@@ -558,9 +558,9 @@ export default function UserProfilePage() {
                 </div>
 
                 {/* Professional Information */}
-                <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
+                <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
                   <div className="flex items-center justify-between mb-6">
-                    <h3 className="text-xl font-semibold text-neural-900">
+                    <h3 className="text-xl font-semibold text-slate-800">
                       Professional Information
                     </h3>
                     {editingSection === 'professional' ? (
@@ -586,7 +586,7 @@ export default function UserProfilePage() {
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-sm font-medium text-neural-700 mb-2">
+                      <label className="block text-sm font-medium text-slate-600 mb-2">
                         Profession
                       </label>
                       <input
@@ -595,17 +595,17 @@ export default function UserProfilePage() {
                         onChange={(e) =>
                           handleInputChange('profession', e.target.value)
                         }
-                        className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent ${
+                        className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                           editingSection === 'professional'
-                            ? 'border-neural-200 bg-white'
-                            : 'border-neural-100 bg-neural-50'
+                            ? 'border-white/80 bg-white'
+                            : 'border-white/80 bg-transparent'
                         }`}
                         readOnly={editingSection !== 'professional'}
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-medium text-neural-700 mb-2">
+                      <label className="block text-sm font-medium text-slate-600 mb-2">
                         Company
                       </label>
                       <input
@@ -614,17 +614,17 @@ export default function UserProfilePage() {
                         onChange={(e) =>
                           handleInputChange('company', e.target.value)
                         }
-                        className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent ${
+                        className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                           editingSection === 'professional'
-                            ? 'border-neural-200 bg-white'
-                            : 'border-neural-100 bg-neural-50'
+                            ? 'border-white/80 bg-white'
+                            : 'border-white/80 bg-transparent'
                         }`}
                         readOnly={editingSection !== 'professional'}
                       />
                     </div>
 
                     <div className="md:col-span-2">
-                      <label className="block text-sm font-medium text-neural-700 mb-2">
+                      <label className="block text-sm font-medium text-slate-600 mb-2">
                         Website
                       </label>
                       <input
@@ -633,10 +633,10 @@ export default function UserProfilePage() {
                         onChange={(e) =>
                           handleInputChange('website', e.target.value)
                         }
-                        className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent ${
+                        className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                           editingSection === 'professional'
-                            ? 'border-neural-200 bg-white'
-                            : 'border-neural-100 bg-neural-50'
+                            ? 'border-white/80 bg-white'
+                            : 'border-white/80 bg-transparent'
                         }`}
                         readOnly={editingSection !== 'professional'}
                       />
@@ -644,12 +644,12 @@ export default function UserProfilePage() {
 
                     {/* Social Links */}
                     <div className="md:col-span-2 mt-4">
-                      <h4 className="text-lg font-medium text-neural-900 mb-4">
+                      <h4 className="text-lg font-medium text-slate-800 mb-4">
                         Social Links
                       </h4>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-sm font-medium text-neural-700 mb-2">
+                          <label className="block text-sm font-medium text-slate-600 mb-2">
                             LinkedIn URL
                           </label>
                           <input
@@ -661,10 +661,10 @@ export default function UserProfilePage() {
                                 e.target.value
                               )
                             }
-                            className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent ${
+                            className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                               editingSection === 'professional'
-                                ? 'border-neural-200 bg-white'
-                                : 'border-neural-100 bg-neural-50'
+                                ? 'border-white/80 bg-white'
+                                : 'border-white/80 bg-transparent'
                             }`}
                             readOnly={editingSection !== 'professional'}
                             placeholder="https://linkedin.com/in/username"
@@ -672,7 +672,7 @@ export default function UserProfilePage() {
                         </div>
 
                         <div>
-                          <label className="block text-sm font-medium text-neural-700 mb-2">
+                          <label className="block text-sm font-medium text-slate-600 mb-2">
                             Twitter URL
                           </label>
                           <input
@@ -684,10 +684,10 @@ export default function UserProfilePage() {
                                 e.target.value
                               )
                             }
-                            className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent ${
+                            className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                               editingSection === 'professional'
-                                ? 'border-neural-200 bg-white'
-                                : 'border-neural-100 bg-neural-50'
+                                ? 'border-white/80 bg-white'
+                                : 'border-white/80 bg-transparent'
                             }`}
                             readOnly={editingSection !== 'professional'}
                             placeholder="https://twitter.com/username"
@@ -695,7 +695,7 @@ export default function UserProfilePage() {
                         </div>
 
                         <div className="md:col-span-2">
-                          <label className="block text-sm font-medium text-neural-700 mb-2">
+                          <label className="block text-sm font-medium text-slate-600 mb-2">
                             GitHub URL
                           </label>
                           <input
@@ -707,10 +707,10 @@ export default function UserProfilePage() {
                                 e.target.value
                               )
                             }
-                            className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent ${
+                            className={`w-full p-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
                               editingSection === 'professional'
-                                ? 'border-neural-200 bg-white'
-                                : 'border-neural-100 bg-neural-50'
+                                ? 'border-white/80 bg-white'
+                                : 'border-white/80 bg-transparent'
                             }`}
                             readOnly={editingSection !== 'professional'}
                             placeholder="https://github.com/username"
@@ -722,21 +722,21 @@ export default function UserProfilePage() {
                 </div>
 
                 {/* Notification Preferences */}
-                <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
-                  <h3 className="text-xl font-semibold text-neural-900 mb-6">
+                <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+                  <h3 className="text-xl font-semibold text-slate-800 mb-6">
                     Notification Preferences
                   </h3>
-                  <p className="text-sm text-neural-600 mb-6">
+                  <p className="text-sm text-slate-500 mb-6">
                     Changes are saved automatically
                   </p>
 
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="font-medium text-neural-900">
+                        <h4 className="font-medium text-slate-800">
                           Email Notifications
                         </h4>
-                        <p className="text-sm text-neural-600">
+                        <p className="text-sm text-slate-500">
                           Receive important updates via email
                         </p>
                       </div>
@@ -752,16 +752,16 @@ export default function UserProfilePage() {
                           }
                           className="sr-only peer"
                         />
-                        <div className="w-11 h-6 bg-neural-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neural-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+                        <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/60 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                       </label>
                     </div>
 
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="font-medium text-neural-900">
+                        <h4 className="font-medium text-slate-800">
                           SMS Notifications
                         </h4>
-                        <p className="text-sm text-neural-600">
+                        <p className="text-sm text-slate-500">
                           Receive alerts via text message
                         </p>
                       </div>
@@ -777,16 +777,16 @@ export default function UserProfilePage() {
                           }
                           className="sr-only peer"
                         />
-                        <div className="w-11 h-6 bg-neural-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neural-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+                        <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/60 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                       </label>
                     </div>
 
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="font-medium text-neural-900">
+                        <h4 className="font-medium text-slate-800">
                           Marketing Emails
                         </h4>
-                        <p className="text-sm text-neural-600">
+                        <p className="text-sm text-slate-500">
                           Receive promotional content and news
                         </p>
                       </div>
@@ -802,16 +802,16 @@ export default function UserProfilePage() {
                           }
                           className="sr-only peer"
                         />
-                        <div className="w-11 h-6 bg-neural-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neural-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+                        <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/60 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                       </label>
                     </div>
 
                     <div className="flex items-center justify-between">
                       <div>
-                        <h4 className="font-medium text-neural-900">
+                        <h4 className="font-medium text-slate-800">
                           Product Updates
                         </h4>
-                        <p className="text-sm text-neural-600">
+                        <p className="text-sm text-slate-500">
                           Get notified about new features and updates
                         </p>
                       </div>
@@ -827,7 +827,7 @@ export default function UserProfilePage() {
                           }
                           className="sr-only peer"
                         />
-                        <div className="w-11 h-6 bg-neural-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neural-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+                        <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/60 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                       </label>
                     </div>
                   </div>

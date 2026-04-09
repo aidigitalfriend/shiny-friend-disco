@@ -188,10 +188,10 @@ export default function DashboardOverviewPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-600 mx-auto mb-4"></div>
-          <p className="text-lg text-neural-600">Loading your dashboard...</p>
+          <p className="text-lg text-slate-500">Loading your dashboard...</p>
         </div>
       </div>
     );
@@ -218,9 +218,9 @@ export default function DashboardOverviewPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-neural-50">
+    <div className="min-h-screen bg-transparent">
       {/* Hero Section */}
-      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
+      <section className="relative py-20 md:py-28 bg-gradient-to-r from-blue-600 to-indigo-600 text-white overflow-hidden">
         {/* Decorative Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -233,18 +233,18 @@ export default function DashboardOverviewPage() {
           </svg>
         </div>
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
             <UserIcon className="w-10 h-10" />
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
             Dashboard Overview
           </h1>
-          <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto mb-8">
+          <p className="text-xl text-white/90 max-w-2xl mx-auto mb-8">
             Get started with your analytics and insights
           </p>
           <Link
             href="/dashboard"
-            className="inline-flex items-center bg-white text-brand-600 px-8 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-all shadow-lg"
+            className="inline-flex items-center bg-white text-blue-600 px-8 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-all shadow-lg"
           >
             Go to Dashboard
           </Link>
@@ -252,7 +252,7 @@ export default function DashboardOverviewPage() {
       </section>
 
       {/* Main Dashboard Sections */}
-      <section className="py-16 px-4 bg-neural-50">
+      <section className="py-16 px-4 bg-transparent">
         <div className="container-custom">
           {error && (
             <div className="mb-8 bg-red-50 border border-red-200 rounded-xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4 shadow-sm">
@@ -274,16 +274,16 @@ export default function DashboardOverviewPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {/* User Profile Section */}
             <Link href="/dashboard/profile" className="group h-full">
-              <div className="p-8 bg-white rounded-2xl border border-neural-100 shadow-lg hover:shadow-xl hover:border-blue-300 transition-all h-full flex flex-col">
+              <div className="p-8 glass-card hover:-translate-y-1 transition-all h-full flex flex-col">
                 <div className="flex items-center mb-6">
                   <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl flex items-center justify-center mr-4 shadow-lg shadow-blue-500/25">
-                    <UserIcon className="w-6 h-6 text-slate-900 dark:text-white" />
+                    <UserIcon className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-neural-900">
+                    <h3 className="text-xl font-bold text-slate-800">
                       User Profile
                     </h3>
-                    <p className="text-neural-600">
+                    <p className="text-slate-500">
                       Manage your personal information
                     </p>
                   </div>
@@ -292,19 +292,19 @@ export default function DashboardOverviewPage() {
                 {userProfile && (
                   <div className="space-y-3">
                     <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-full flex items-center justify-center text-slate-900 dark:text-white font-semibold shadow-lg shadow-blue-500/25">
+                      <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-full flex items-center justify-center text-white font-semibold shadow-lg shadow-blue-500/25">
                         {userProfile.name.charAt(0)}
                       </div>
                       <div>
-                        <p className="font-medium text-neural-900">
+                        <p className="font-medium text-slate-800">
                           {userProfile.name}
                         </p>
-                        <p className="text-sm text-neural-600">
+                        <p className="text-sm text-slate-500">
                           {userProfile.email}
                         </p>
                       </div>
                     </div>
-                    <div className="text-sm text-neural-700 space-y-1">
+                    <div className="text-sm text-slate-600 space-y-1">
                       <p>📍 {userProfile.location}</p>
                       <p>
                         💼 {userProfile.profession} at {userProfile.company}
@@ -325,16 +325,16 @@ export default function DashboardOverviewPage() {
 
             {/* Security Settings Section */}
             <Link href="/dashboard/security" className="group h-full">
-              <div className="p-8 bg-white rounded-2xl border border-neural-100 shadow-lg hover:shadow-xl hover:border-green-300 transition-all h-full flex flex-col">
+              <div className="p-8 glass-card hover:shadow-xl hover:border-green-300 transition-all h-full flex flex-col">
                 <div className="flex items-center mb-6">
                   <div className="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl flex items-center justify-center mr-4 shadow-lg shadow-green-500/25">
-                    <ShieldCheckIcon className="w-6 h-6 text-slate-900 dark:text-white" />
+                    <ShieldCheckIcon className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-neural-900">
+                    <h3 className="text-xl font-bold text-slate-800">
                       Security Settings
                     </h3>
-                    <p className="text-neural-600">
+                    <p className="text-slate-500">
                       Password, 2FA, and security options
                     </p>
                   </div>
@@ -343,7 +343,7 @@ export default function DashboardOverviewPage() {
                 {securitySettings && (
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm text-neural-700">
+                      <span className="text-sm text-slate-600">
                         Two-Factor Authentication
                       </span>
                       <span
@@ -358,7 +358,7 @@ export default function DashboardOverviewPage() {
                           : 'Disabled'}
                       </span>
                     </div>
-                    <div className="text-sm text-neural-700">
+                    <div className="text-sm text-slate-600">
                       <p>
                         🔐 Password last changed:{' '}
                         {new Date(
@@ -381,16 +381,16 @@ export default function DashboardOverviewPage() {
 
             {/* Preferences Section */}
             <Link href="/dashboard/preferences" className="group h-full">
-              <div className="p-8 bg-white rounded-2xl border border-neural-100 shadow-lg hover:shadow-xl hover:border-purple-300 transition-all h-full flex flex-col">
+              <div className="p-8 glass-card hover:shadow-xl hover:border-purple-300 transition-all h-full flex flex-col">
                 <div className="flex items-center mb-6">
                   <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center mr-4 shadow-lg shadow-purple-500/25">
-                    <CogIcon className="w-6 h-6 text-slate-900 dark:text-white" />
+                    <CogIcon className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-neural-900">
+                    <h3 className="text-xl font-bold text-slate-800">
                       Preferences
                     </h3>
-                    <p className="text-neural-600">
+                    <p className="text-slate-500">
                       Themes, languages, and settings
                     </p>
                   </div>
@@ -400,19 +400,19 @@ export default function DashboardOverviewPage() {
                   <div className="space-y-3">
                     <div className="grid grid-cols-2 gap-4 text-sm">
                       <div>
-                        <p className="text-neural-500">Theme</p>
-                        <p className="font-medium text-neural-900 capitalize">
+                        <p className="text-slate-400">Theme</p>
+                        <p className="font-medium text-slate-800 capitalize">
                           {preferences.theme}
                         </p>
                       </div>
                       <div>
-                        <p className="text-neural-500">Language</p>
-                        <p className="font-medium text-neural-900">
+                        <p className="text-slate-400">Language</p>
+                        <p className="font-medium text-slate-800">
                           {formatLanguagePreference(preferences.language)}
                         </p>
                       </div>
                     </div>
-                    <div className="text-sm text-neural-700">
+                    <div className="text-sm text-slate-600">
                       <p>🌍 {preferences.timezone}</p>
                       <p>💰 Currency: {preferences.currency}</p>
                     </div>
@@ -427,18 +427,18 @@ export default function DashboardOverviewPage() {
 
             {/* Rewards Center Section */}
             <Link href="/dashboard/rewards" className="group h-full">
-              <div className="p-8 bg-white rounded-2xl border border-neural-100 shadow-lg hover:shadow-xl hover:border-yellow-300 transition-all relative overflow-hidden h-full flex flex-col">
+              <div className="p-8 glass-card hover:shadow-xl hover:border-yellow-300 transition-all relative overflow-hidden h-full flex flex-col">
                 <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-bl-[4rem] opacity-10"></div>
 
                 <div className="flex items-center mb-6">
                   <div className="w-12 h-12 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center mr-4 shadow-lg shadow-yellow-500/25">
-                    <GiftIcon className="w-6 h-6 text-slate-900 dark:text-white" />
+                    <GiftIcon className="w-6 h-6 text-white" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-neural-900">
+                    <h3 className="text-xl font-bold text-slate-800">
                       Rewards Center
                     </h3>
-                    <p className="text-neural-600">
+                    <p className="text-slate-500">
                       Points, badges, and achievements
                     </p>
                   </div>
@@ -451,16 +451,16 @@ export default function DashboardOverviewPage() {
                         <p className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
                           {rewards?.totalPoints?.toLocaleString() || '0'}
                         </p>
-                        <p className="text-sm text-neural-600">Total Points</p>
+                        <p className="text-sm text-slate-500">Total Points</p>
                       </div>
                       <div className="text-right">
                         <div className="flex items-center space-x-1">
                           <StarIcon className="w-5 h-5 text-yellow-500" />
-                          <span className="text-lg font-semibold text-neural-900">
+                          <span className="text-lg font-semibold text-slate-800">
                             Level {rewards?.currentLevel || 1}
                           </span>
                         </div>
-                        <p className="text-xs text-neural-600">
+                        <p className="text-xs text-slate-500">
                           {rewards?.pointsToNextLevel || 0} to next level
                         </p>
                       </div>
@@ -470,16 +470,16 @@ export default function DashboardOverviewPage() {
                       {rewards?.badges
                         ?.slice(0, 3)
                         .map((badge: any, idx: number) => (
-                          <div key={idx} className="text-center p-2 bg-neural-50 rounded-xl">
+                          <div key={idx} className="text-center p-2 bg-transparent rounded-xl">
                             <div className="text-2xl mb-1">
                               {badge.icon || '🎖️'}
                             </div>
-                            <p className="text-xs text-neural-600 truncate">
+                            <p className="text-xs text-slate-500 truncate">
                               {badge.name}
                             </p>
                           </div>
                         )) || (
-                        <div className="col-span-3 text-center text-neural-500 p-3 bg-neural-50 rounded-xl">
+                        <div className="col-span-3 text-center text-slate-400 p-3 bg-transparent rounded-xl">
                           <div className="text-2xl mb-1">🎖️</div>
                           <p className="text-xs">No badges yet</p>
                         </div>
@@ -487,10 +487,10 @@ export default function DashboardOverviewPage() {
                     </div>
 
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-neural-700">
+                      <span className="text-slate-600">
                         🔥 {rewards?.streaks?.current || 0} day streak
                       </span>
-                      <span className="text-neural-700">
+                      <span className="text-slate-600">
                         🏆 {rewards?.badges?.length || 0} badges earned
                       </span>
                     </div>
@@ -510,10 +510,10 @@ export default function DashboardOverviewPage() {
       <section className="py-16 px-6 bg-white/50">
         <div className="container mx-auto max-w-4xl">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-neural-900 mb-4">
+            <h2 className="text-3xl font-bold text-slate-800 mb-4">
               Your Activity Overview
             </h2>
-            <p className="text-lg text-neural-600">
+            <p className="text-lg text-slate-500">
               Track your progress and engagement
             </p>
           </div>
@@ -522,7 +522,7 @@ export default function DashboardOverviewPage() {
             {quickStats.map((stat, index) => (
               <div
                 key={stat.label}
-                className="bg-white p-6 rounded-2xl shadow-lg border border-neural-100 text-center hover:shadow-xl transition-shadow"
+                className="bg-white p-6 rounded-2xl shadow-lg border border-white/80 text-center hover:shadow-xl transition-shadow"
               >
                 <div className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent mb-2">
                   {typeof stat.value === 'number'
@@ -530,7 +530,7 @@ export default function DashboardOverviewPage() {
                     : stat.value}{' '}
                   {stat.suffix || ''}
                 </div>
-                <div className="text-sm text-neural-600">{stat.label}</div>
+                <div className="text-sm text-slate-500">{stat.label}</div>
               </div>
             ))}
           </div>

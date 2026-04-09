@@ -176,19 +176,19 @@ export default function Rot13Page() {
   const isSelfInverse = mode === 'rot13' || mode === 'rot47' || mode === 'atbash'
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <RotateCw className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <RotateCw className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Cipher <span className="text-blue-100">Toolkit</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Cipher <span className="text-blue-100">Toolkit</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">ROT13, ROT47, Caesar, Atbash, Vigenère & Substitution ciphers with frequency analysis</p>
           </div>
         </div>
@@ -201,7 +201,7 @@ export default function Rot13Page() {
             <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">Choose Cipher</h3>
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
               {(Object.keys(cipherInfo) as CipherMode[]).map(m => (
-                <button key={m} onClick={() => setMode(m)} className={`p-3 rounded-xl text-center transition-all ${mode === m ? 'ring-2 ring-brand-500 bg-brand-50' : 'border border-gray-200 hover:bg-gray-50'}`}>
+                <button key={m} onClick={() => setMode(m)} className={`p-3 rounded-xl text-center transition-all ${mode === m ? 'ring-2 ring-blue-500 bg-blue-50' : 'border border-gray-200 hover:bg-gray-50'}`}>
                   <div className="text-sm font-bold text-gray-900">{cipherInfo[m].name}</div>
                 </button>
               ))}
@@ -213,15 +213,15 @@ export default function Rot13Page() {
           <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6 flex flex-wrap gap-4 items-end">
             {!isSelfInverse && (
               <div className="flex gap-2">
-                <button onClick={() => setDirection('encrypt')} className={`px-4 py-2 rounded-lg text-sm font-medium ${direction === 'encrypt' ? 'bg-green-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>Encrypt</button>
-                <button onClick={() => setDirection('decrypt')} className={`px-4 py-2 rounded-lg text-sm font-medium ${direction === 'decrypt' ? 'bg-blue-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>Decrypt</button>
+                <button onClick={() => setDirection('encrypt')} className={`px-4 py-2 rounded-lg text-sm font-medium ${direction === 'encrypt' ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>Encrypt</button>
+                <button onClick={() => setDirection('decrypt')} className={`px-4 py-2 rounded-lg text-sm font-medium ${direction === 'decrypt' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>Decrypt</button>
               </div>
             )}
             {isSelfInverse && <span className="text-xs text-gray-400 bg-gray-50 px-3 py-2 rounded-lg">Self-inverse: encrypt = decrypt</span>}
             {mode === 'caesar' && (
               <div className="flex items-center gap-2">
                 <label className="text-sm text-gray-600">Shift:</label>
-                <input type="range" min={1} max={25} value={shift} onChange={(e) => setShift(parseInt(e.target.value))} className="w-32 accent-brand-600" />
+                <input type="range" min={1} max={25} value={shift} onChange={(e) => setShift(parseInt(e.target.value))} className="w-32 accent-blue-600" />
                 <span className="text-sm font-mono font-bold w-6 text-center">{shift}</span>
               </div>
             )}
@@ -270,7 +270,7 @@ export default function Rot13Page() {
                 {output || 'Output will appear here...'}
               </div>
               {output && (
-                <button onClick={() => { setInput(output) }} className="mt-2 text-xs text-brand-600 hover:text-brand-700 flex items-center gap-1"><RefreshCw className="w-3 h-3" />Use output as input</button>
+                <button onClick={() => { setInput(output) }} className="mt-2 text-xs text-blue-600 hover:text-blue-700 flex items-center gap-1"><RefreshCw className="w-3 h-3" />Use output as input</button>
               )}
             </div>
           </div>
@@ -279,7 +279,7 @@ export default function Rot13Page() {
           {input && (
             <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
               <button onClick={() => setShowFreq(!showFreq)} className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-                <BarChart3 className="w-4 h-4 text-brand-600" />{showFreq ? '▼' : '▶'} Frequency Analysis
+                <BarChart3 className="w-4 h-4 text-blue-600" />{showFreq ? '▼' : '▶'} Frequency Analysis
               </button>
               {showFreq && (
                 <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -291,7 +291,7 @@ export default function Rot13Page() {
                           <div key={d.char} className="flex items-center gap-2 text-xs">
                             <span className="w-4 font-mono font-bold text-gray-700">{d.char}</span>
                             <div className="flex-1 bg-gray-100 rounded-full h-3 overflow-hidden">
-                              <div className="h-3 bg-brand-500 rounded-full transition-all" style={{ width: `${d.percent}%` }} />
+                              <div className="h-3 bg-blue-500 rounded-full transition-all" style={{ width: `${d.percent}%` }} />
                             </div>
                             <span className="w-8 text-right font-mono text-gray-500">{d.count}</span>
                             <span className="w-12 text-right text-gray-400">{d.percent.toFixed(1)}%</span>
@@ -311,12 +311,12 @@ export default function Rot13Page() {
           {mode === 'caesar' && input && (
             <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
               <button onClick={() => setShowBruteForce(!showBruteForce)} className="flex items-center gap-2 text-sm font-semibold text-gray-700">
-                <Shuffle className="w-4 h-4 text-brand-600" />{showBruteForce ? '▼' : '▶'} Brute Force All 25 Shifts
+                <Shuffle className="w-4 h-4 text-blue-600" />{showBruteForce ? '▼' : '▶'} Brute Force All 25 Shifts
               </button>
               {showBruteForce && (
                 <div className="mt-3 space-y-1 max-h-[400px] overflow-y-auto">
                   {bruteForce.map(b => (
-                    <div key={b.shift} className={`flex items-center gap-3 py-2 px-3 rounded-lg text-sm ${b.shift === shift ? 'bg-brand-50 border border-brand-200' : 'hover:bg-gray-50'}`}>
+                    <div key={b.shift} className={`flex items-center gap-3 py-2 px-3 rounded-lg text-sm ${b.shift === shift ? 'bg-blue-50 border border-blue-200' : 'hover:bg-gray-50'}`}>
                       <span className="w-12 text-xs font-mono font-bold text-gray-500">+{b.shift}</span>
                       <span className="flex-1 font-mono text-gray-800 truncate">{b.text}</span>
                       <button onClick={() => copy(b.text, `bf-${b.shift}`)} className="text-gray-400 hover:text-gray-600">

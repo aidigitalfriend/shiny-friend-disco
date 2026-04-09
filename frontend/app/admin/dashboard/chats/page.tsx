@@ -98,19 +98,19 @@ export default function ChatsPage() {
       {data && (
         <>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><MessageSquare className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Total Chats</span></div>
               <p className="text-2xl font-bold text-slate-800">{data.summary.totalChats.toLocaleString()}</p>
             </div>
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Coins className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Total Tokens</span></div>
               <p className="text-2xl font-bold text-slate-800">{data.summary.totalTokens.toLocaleString()}</p>
             </div>
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Timer className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Avg Duration</span></div>
               <p className="text-2xl font-bold text-slate-800">{Math.round(data.summary.avgDuration / 1000)}s</p>
             </div>
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Hash className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Avg Turns</span></div>
               <p className="text-2xl font-bold text-slate-800">{data.summary.avgTurns}</p>
             </div>
@@ -119,7 +119,7 @@ export default function ChatsPage() {
           {/* Agent Charts */}
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
             {/* Bar Chart - Chats by Agent */}
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <h3 className="text-sm font-medium text-slate-800 mb-4 flex items-center gap-2">
                 <Bot className="w-4 h-4 text-blue-500" /> Chats by Agent
               </h3>
@@ -141,7 +141,7 @@ export default function ChatsPage() {
             </div>
 
             {/* Pie Chart - Token Distribution */}
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <h3 className="text-sm font-medium text-slate-800 mb-4">Token Distribution by Agent</h3>
               {data.chatsByAgent.length > 0 ? (
                 <div className="h-64">
@@ -161,7 +161,7 @@ export default function ChatsPage() {
           </div>
 
           {/* Recent Chats */}
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden">
+          <div className="relative glass-card overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-100">
               <h3 className="text-sm font-medium text-slate-800">Recent Conversations</h3>
             </div>

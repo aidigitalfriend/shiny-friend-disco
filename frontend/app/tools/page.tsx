@@ -119,12 +119,12 @@ export default function ToolsPage() {
   const { hasActiveSubscription } = useSubscriptionStatus();
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-300 dark:bg-white/20 mb-6">
-            <Wrench className="w-8 h-8 text-slate-900 dark:text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
+            <Wrench className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Developer & Network Tools</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -136,22 +136,22 @@ export default function ToolsPage() {
       <div className="container-custom section-padding">
         {/* Stats */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100">
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
             <div className="grid grid-cols-3 gap-4">
-              <div className="text-center p-4 bg-brand-50 rounded-lg">
-                <div className="text-2xl font-bold text-brand-600">{totalTools}+</div>
-                <div className="text-xs text-neural-600">Total Tools</div>
+              <div className="text-center p-4 bg-blue-50 rounded-lg">
+                <div className="text-2xl font-bold text-blue-600">{totalTools}+</div>
+                <div className="text-xs text-slate-500">Total Tools</div>
               </div>
-              <div className="text-center p-4 bg-accent-50 rounded-lg">
-                <div className="text-2xl font-bold text-accent-600">{categories.length}</div>
-                <div className="text-xs text-neural-600">Categories</div>
+              <div className="text-center p-4 bg-indigo-50 rounded-lg">
+                <div className="text-2xl font-bold text-indigo-600">{categories.length}</div>
+                <div className="text-xs text-slate-500">Categories</div>
               </div>
               <div className="text-center p-4 bg-green-50 rounded-lg">
                 <div className="text-2xl font-bold text-green-600">Free</div>
-                <div className="text-xs text-neural-600">No Limits</div>
+                <div className="text-xs text-slate-500">No Limits</div>
               </div>
             </div>
-            <div className="mt-4 flex items-center justify-center gap-2 text-xs text-neural-400">
+            <div className="mt-4 flex items-center justify-center gap-2 text-xs text-slate-400">
               <svg className="w-4 h-4 text-orange-500" viewBox="0 0 24 24" fill="currentColor"><path d="M16.309 9.313a1.12 1.12 0 0 0-.962-.085l-2.3.946L15.393.39A.466.466 0 0 0 15 0a.473.473 0 0 0-.42.228L7.6 11.986c-.14.222-.12.5.045.7a.69.69 0 0 0 .596.252l2.715-.372-1.477 5.605a.465.465 0 0 0 .253.529c.076.037.16.056.243.056a.47.47 0 0 0 .324-.126l6.5-6.06c.183-.17.24-.434.146-.67z"/></svg>
               <span>Protected by Cloudflare</span>
             </div>
@@ -163,9 +163,9 @@ export default function ToolsPage() {
           <div key={cat.title} className="mb-16">
             <div className="flex items-center gap-3 mb-6">
               <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${cat.color} flex items-center justify-center`}>
-                <cat.icon className="w-5 h-5 text-slate-900 dark:text-white" />
+                <cat.icon className="w-5 h-5 text-white" />
               </div>
-              <h2 className="text-2xl font-bold text-neural-800">{cat.title}</h2>
+              <h2 className="text-2xl font-bold text-slate-700">{cat.title}</h2>
               <span className={`px-3 py-1 ${cat.bg} ${cat.text} text-sm font-medium rounded-full`}>
                 {cat.tools.length} tools
               </span>
@@ -175,16 +175,16 @@ export default function ToolsPage() {
                 <LockedCard key={tool.id} isLocked={!hasActiveSubscription} title={tool.name}>
                   <Link
                     href={tool.href}
-                    className="group bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300 block h-full"
+                    className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300 block h-full"
                   >
                     <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${tool.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                      <tool.icon className="w-6 h-6 text-slate-900 dark:text-white" />
+                      <tool.icon className="w-6 h-6 text-white" />
                     </div>
-                    <h3 className="text-lg font-bold text-neural-800 mb-2 group-hover:text-brand-600 transition-colors">
+                    <h3 className="text-lg font-bold text-slate-700 mb-2 group-hover:text-blue-600 transition-colors">
                       {tool.name}
                     </h3>
-                    <p className="text-sm text-neural-600 leading-relaxed mb-4">{tool.description}</p>
-                    <div className="flex items-center text-brand-600 text-sm font-semibold group-hover:translate-x-2 transition-transform">
+                    <p className="text-sm text-slate-500 leading-relaxed mb-4">{tool.description}</p>
+                    <div className="flex items-center text-blue-600 text-sm font-semibold group-hover:translate-x-2 transition-transform">
                       Launch Tool →
                     </div>
                   </Link>
@@ -196,16 +196,16 @@ export default function ToolsPage() {
 
         {/* CTA */}
         <div className="max-w-4xl mx-auto mt-4">
-          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
+          <div className="bg-gradient-to-r from-blue-600 to-indigo-500 rounded-2xl p-8 md:p-12 text-center text-white">
             <h2 className="text-3xl font-bold mb-4">Need AI-Powered Assistance?</h2>
             <p className="text-lg opacity-90 mb-8">
               Explore our intelligent AI agents for coding, analysis, and automation tasks.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="https://onelastai.co/agents" className="btn-primary bg-white text-brand-600 hover:bg-neural-50">
+              <Link href="https://onelastai.co/agents" className="btn-primary bg-white text-blue-600 hover:bg-transparent">
                 Explore AI Agents
               </Link>
-              <Link href="https://demo.onelastai.co" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-brand-600">
+              <Link href="https://demo.onelastai.co" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-blue-600">
                 Try AI Studio
               </Link>
             </div>

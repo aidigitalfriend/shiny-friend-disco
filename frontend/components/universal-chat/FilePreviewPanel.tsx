@@ -111,7 +111,7 @@ export default function FilePreviewPanel({ fileOp, onOpenFile }: FilePreviewPane
   }, [fileOp.content]);
 
   return (
-    <div className="my-3 rounded-xl border border-neural-200 overflow-hidden shadow-sm bg-[#0d1117]">
+    <div className="my-3 rounded-xl border border-white/80 overflow-hidden shadow-sm bg-[#0d1117]">
       {/* ── Header bar ── */}
       <div
         className="flex items-center justify-between px-3 py-2.5 cursor-pointer select-none bg-[#161b22] border-b border-white/10 hover:bg-[#1c2129] transition-colors"

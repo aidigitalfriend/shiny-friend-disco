@@ -167,15 +167,15 @@ function AgentPerformanceDashboard() {
 
   const statusBadge =
     statusBadgeMap[data?.agent?.status ?? ''] ||
-    'bg-neural-100 text-neural-600 border border-neural-200';
+    'bg-white/40 text-slate-500 border border-white/80';
 
   if (loading) {
     return (
       <ProtectedRoute>
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center">
+        <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600 mx-auto mb-4"></div>
-            <p className="text-neural-600">Loading agent performance...</p>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-slate-500">Loading agent performance...</p>
           </div>
         </div>
       </ProtectedRoute>
@@ -185,12 +185,12 @@ function AgentPerformanceDashboard() {
   if (!data) {
     return (
       <ProtectedRoute>
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center px-4">
+        <div className="min-h-screen flex items-center justify-center px-4">
           <div className="max-w-lg text-center">
-            <h2 className="text-2xl font-semibold text-neural-900 mb-3">
+            <h2 className="text-2xl font-semibold text-slate-800 mb-3">
               {error || 'Unable to load agent metrics'}
             </h2>
-            <p className="text-neural-600 mb-6">
+            <p className="text-slate-500 mb-6">
               Confirm your session is active and refresh the metrics.
             </p>
             <button
@@ -208,9 +208,9 @@ function AgentPerformanceDashboard() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen">
         {/* Hero Section */}
-        <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
+        <section className="relative py-20 md:py-28 bg-gradient-to-r from-blue-600 to-indigo-600 text-white overflow-hidden">
           {/* Decorative Pattern */}
           <div className="absolute inset-0 opacity-10">
             <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -223,18 +223,18 @@ function AgentPerformanceDashboard() {
             </svg>
           </div>
           <div className="container-custom text-center relative z-10">
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+            <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
               <Activity className="w-10 h-10" />
             </div>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-4">
               {data?.agent?.name ?? 'AI Agent'}
             </h1>
-            <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto mb-2">
+            <p className="text-xl text-white/90 max-w-2xl mx-auto mb-2">
               Monitoring {data?.agent?.type ?? 'Assistant'} ·{' '}
               {timeRangeOptions.find((t) => t.id === timeRange)?.name}
             </p>
             {lastUpdated && (
-              <p className="text-sm text-slate-900 dark:text-white/70 mb-6">
+              <p className="text-sm text-white/70 mb-6">
                 Last updated{' '}
                 {lastUpdated.toLocaleTimeString([], {
                   hour: 'numeric',
@@ -244,7 +244,7 @@ function AgentPerformanceDashboard() {
             )}
             <Link
               href="/dashboard"
-              className="inline-flex items-center bg-white text-brand-600 px-8 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-all shadow-lg"
+              className="inline-flex items-center bg-white text-blue-600 px-8 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-all shadow-lg"
             >
               Back to Dashboard
             </Link>
@@ -263,7 +263,7 @@ function AgentPerformanceDashboard() {
                   <select
                     value={selectedAgent}
                     onChange={(event) => setSelectedAgent(event.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                   >
                     {agentOptions.map((agentOption) => (
                       <option key={agentOption.id} value={agentOption.id}>
@@ -279,7 +279,7 @@ function AgentPerformanceDashboard() {
                   <select
                     value={timeRange}
                     onChange={(event) => setTimeRange(event.target.value)}
-                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-brand-500 focus:ring-1 focus:ring-brand-500"
+                    className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
                   >
                     {timeRangeOptions.map((range) => (
                       <option key={range.id} value={range.id}>
@@ -391,13 +391,13 @@ function AgentPerformanceDashboard() {
             ].map((metric) => (
               <div
                 key={metric.label}
-                className="bg-white rounded-2xl border border-neural-200 p-6 shadow-sm"
+                className="bg-white rounded-2xl border border-white/80 p-6 shadow-sm"
               >
                 <div className="flex items-center justify-between mb-4">
-                  <p className="text-sm text-neural-500">{metric.label}</p>
-                  <metric.icon className="w-5 h-5 text-brand-500" />
+                  <p className="text-sm text-slate-400">{metric.label}</p>
+                  <metric.icon className="w-5 h-5 text-blue-500" />
                 </div>
-                <p className="text-3xl font-bold text-neural-900">
+                <p className="text-3xl font-bold text-slate-800">
                   {metric.value}
                 </p>
                 <p
@@ -413,64 +413,64 @@ function AgentPerformanceDashboard() {
           </div>
 
           <div className="grid gap-6 lg:grid-cols-3 mb-8">
-            <div className="bg-white rounded-3xl border border-neural-200 p-6">
+            <div className="bg-white rounded-3xl border border-white/80 p-6">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <p className="text-sm text-neural-500">Active users</p>
-                  <p className="text-3xl font-bold text-neural-900">
+                  <p className="text-sm text-slate-400">Active users</p>
+                  <p className="text-3xl font-bold text-slate-800">
                     {(data?.metrics?.activeUsers ?? 0).toLocaleString()}
                   </p>
                 </div>
-                <Users className="w-6 h-6 text-brand-500" />
+                <Users className="w-6 h-6 text-blue-500" />
               </div>
-              <p className="text-sm text-neural-600">
+              <p className="text-sm text-slate-500">
                 Unique people who interacted with this agent during the selected
                 window.
               </p>
             </div>
 
-            <div className="bg-white rounded-3xl border border-neural-200 p-6">
+            <div className="bg-white rounded-3xl border border-white/80 p-6">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <p className="text-sm text-neural-500">Uptime</p>
-                  <p className="text-3xl font-bold text-neural-900">
+                  <p className="text-sm text-slate-400">Uptime</p>
+                  <p className="text-3xl font-bold text-slate-800">
                     {data?.metrics?.uptime ?? 99.9}%
                   </p>
                 </div>
-                <Activity className="w-6 h-6 text-brand-500" />
+                <Activity className="w-6 h-6 text-blue-500" />
               </div>
-              <p className="text-sm text-neural-600">
+              <p className="text-sm text-slate-500">
                 Availability is tracked via health pings from the agent runtime.
               </p>
             </div>
 
-            <div className="bg-white rounded-3xl border border-neural-200 p-6">
+            <div className="bg-white rounded-3xl border border-white/80 p-6">
               <div className="flex items-center justify-between mb-4">
                 <div>
-                  <p className="text-sm text-neural-500">Response insights</p>
-                  <p className="text-3xl font-bold text-neural-900">
+                  <p className="text-sm text-slate-400">Response insights</p>
+                  <p className="text-3xl font-bold text-slate-800">
                     {(data?.metrics?.averageResponseTime ?? 0).toFixed(1)}s
                   </p>
                 </div>
-                <Clock className="w-6 h-6 text-brand-500" />
+                <Clock className="w-6 h-6 text-blue-500" />
               </div>
-              <p className="text-sm text-neural-600">
+              <p className="text-sm text-slate-500">
                 Aim to keep response times under 2s for best satisfaction.
               </p>
             </div>
           </div>
 
-          <div className="bg-white rounded-3xl border border-neural-200 p-6">
+          <div className="bg-white rounded-3xl border border-white/80 p-6">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <p className="text-sm text-neural-500">Recent activity</p>
-                <h3 className="text-xl font-semibold text-neural-900">
+                <p className="text-sm text-slate-400">Recent activity</p>
+                <h3 className="text-xl font-semibold text-slate-800">
                   Conversation timeline
                 </h3>
               </div>
             </div>
             {(data?.recentActivity?.length ?? 0) === 0 ? (
-              <p className="text-neural-500">
+              <p className="text-slate-400">
                 No conversations during this window.
               </p>
             ) : (
@@ -478,20 +478,20 @@ function AgentPerformanceDashboard() {
                 {(data?.recentActivity ?? []).map((activity) => (
                   <li
                     key={`${activity.timestamp}-${activity.user}`}
-                    className="flex items-start gap-4 border-b border-neural-100 pb-4 last:border-b-0 last:pb-0"
+                    className="flex items-start gap-4 border-b border-white/80 pb-4 last:border-b-0 last:pb-0"
                   >
-                    <div className="w-10 h-10 rounded-full bg-brand-50 text-brand-700 flex items-center justify-center text-sm font-semibold">
+                    <div className="w-10 h-10 rounded-full bg-blue-50 text-blue-700 flex items-center justify-center text-sm font-semibold">
                       {activity.user?.[0]?.toUpperCase() || 'A'}
                     </div>
                     <div className="flex-1">
-                      <p className="text-neural-900 font-medium">
+                      <p className="text-slate-800 font-medium">
                         {activity.description}
                       </p>
-                      <p className="text-sm text-neural-500 mt-1">
+                      <p className="text-sm text-slate-400 mt-1">
                         {activity.user || 'Anonymous user'}
                       </p>
                     </div>
-                    <div className="text-right text-sm text-neural-500">
+                    <div className="text-right text-sm text-slate-400">
                       {activity.timestamp}
                     </div>
                   </li>

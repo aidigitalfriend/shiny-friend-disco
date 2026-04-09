@@ -474,7 +474,7 @@ try{${code}}catch(e){_out.textContent+='Error: '+e.message+'\\n';}</script></bod
   };
 
   return (
-    <div className="my-3 rounded-xl border border-neural-200 overflow-hidden shadow-sm bg-[#0f0f0f]">
+    <div className="my-3 rounded-xl border border-white/80 overflow-hidden shadow-sm bg-[#0f0f0f]">
       {/* Header bar — always visible */}
       <div
         className="flex items-center justify-between px-3 py-2 cursor-pointer select-none bg-[#1a1a2e] border-b border-white/10"
@@ -3553,7 +3553,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       <div className="flex flex-col h-full">
         {/* Pinned & Saved Messages Panel */}
         {(pinnedMessages.size > 0 || savedMessages.size > 0) && (
-          <div className="border-b border-neural-200 bg-gradient-to-r from-neural-50/80 to-white/80 backdrop-blur-sm">
+          <div className="border-b border-white/80 bg-gradient-to-r from-slate-50/80 to-white/80 backdrop-blur-sm">
             {/* Panel Toggle Buttons */}
             <div className="flex items-center gap-1 px-3 py-1.5">
               {pinnedMessages.size > 0 && (
@@ -3561,8 +3561,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   onClick={() => { setShowPinnedPanel(!showPinnedPanel); setShowSavedPanel(false); }}
                   className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium transition-all ${
                     showPinnedPanel
-                      ? 'bg-brand-100 text-brand-700 shadow-sm'
-                      : 'text-brand-600 hover:bg-brand-50'
+                      ? 'bg-blue-100 text-blue-700 shadow-sm'
+                      : 'text-blue-600 hover:bg-blue-50'
                   }`}
                 >
                   <MapPinSolidIcon className="w-3.5 h-3.5" />
@@ -3595,25 +3595,25 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     <button
                       key={`pin-${msg.id}`}
                       onClick={() => { scrollToMessage(msg.id); setShowPinnedPanel(false); }}
-                      className="w-full flex items-start gap-2 p-2 rounded-lg hover:bg-brand-50 transition-all text-left group"
+                      className="w-full flex items-start gap-2 p-2 rounded-lg hover:bg-blue-50 transition-all text-left group"
                     >
-                      <MapPinSolidIcon className="w-3.5 h-3.5 text-brand-500 mt-0.5 flex-shrink-0" />
+                      <MapPinSolidIcon className="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5 mb-0.5">
                           <span className={`text-[10px] font-semibold uppercase tracking-wide ${
-                            msg.role === 'user' ? 'text-brand-600' : 'text-neural-500'
+                            msg.role === 'user' ? 'text-blue-600' : 'text-slate-400'
                           }`}>
                             {msg.role === 'user' ? 'You' : agent.name}
                           </span>
-                          <span className="text-[10px] text-neural-400">
+                          <span className="text-[10px] text-slate-400">
                             <FormattedTime date={msg.timestamp} />
                           </span>
                         </div>
-                        <p className="text-xs text-neural-700 line-clamp-2 group-hover:text-brand-700 transition-colors">
+                        <p className="text-xs text-slate-600 line-clamp-2 group-hover:text-blue-700 transition-colors">
                           {msg.content.replace(/[#*_`~>\[\]()!]/g, '').slice(0, 120)}{msg.content.length > 120 ? '...' : ''}
                         </p>
                       </div>
-                      <ChevronDownIcon className="w-3 h-3 text-neural-400 mt-0.5 -rotate-90 group-hover:text-brand-500 flex-shrink-0" />
+                      <ChevronDownIcon className="w-3 h-3 text-slate-400 mt-0.5 -rotate-90 group-hover:text-blue-500 flex-shrink-0" />
                     </button>
                   ))}
               </div>
@@ -3634,19 +3634,19 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-1.5 mb-0.5">
                           <span className={`text-[10px] font-semibold uppercase tracking-wide ${
-                            msg.role === 'user' ? 'text-brand-600' : 'text-neural-500'
+                            msg.role === 'user' ? 'text-blue-600' : 'text-slate-400'
                           }`}>
                             {msg.role === 'user' ? 'You' : agent.name}
                           </span>
-                          <span className="text-[10px] text-neural-400">
+                          <span className="text-[10px] text-slate-400">
                             <FormattedTime date={msg.timestamp} />
                           </span>
                         </div>
-                        <p className="text-xs text-neural-700 line-clamp-2 group-hover:text-amber-700 transition-colors">
+                        <p className="text-xs text-slate-600 line-clamp-2 group-hover:text-amber-700 transition-colors">
                           {msg.content.replace(/[#*_`~>\[\]()!]/g, '').slice(0, 120)}{msg.content.length > 120 ? '...' : ''}
                         </p>
                       </div>
-                      <ChevronDownIcon className="w-3 h-3 text-neural-400 mt-0.5 -rotate-90 group-hover:text-amber-500 flex-shrink-0" />
+                      <ChevronDownIcon className="w-3 h-3 text-slate-400 mt-0.5 -rotate-90 group-hover:text-amber-500 flex-shrink-0" />
                     </button>
                   ))}
               </div>
@@ -3672,7 +3672,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               {(pinnedMessages.has(message.id) || savedMessages.has(message.id)) && (
                 <div className={`flex items-center gap-1.5 mb-1 text-xs ${message.role === 'user' ? 'mr-1' : 'ml-1'}`}>
                   {pinnedMessages.has(message.id) && (
-                    <span className="flex items-center gap-0.5 text-brand-500">
+                    <span className="flex items-center gap-0.5 text-blue-500">
                       <MapPinSolidIcon className="w-3 h-3" />
                       <span>Pinned</span>
                     </span>
@@ -3688,9 +3688,9 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               <div
                 className={`max-w-[80%] rounded-2xl px-4 py-3 shadow-sm ${
                   message.role === 'user'
-                    ? 'bg-gradient-to-r from-brand-600 to-accent-600 text-white'
-                    : 'bg-white border border-neural-100 text-neural-800'
-                } ${pinnedMessages.has(message.id) ? 'ring-1 ring-brand-300' : ''} ${highlightedMessageId === message.id ? 'ring-2 ring-brand-400 shadow-lg shadow-brand-200/50' : ''}`}
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white'
+                    : 'bg-white border border-white/80 text-slate-700'
+                } ${pinnedMessages.has(message.id) ? 'ring-1 ring-blue-300' : ''} ${highlightedMessageId === message.id ? 'ring-2 ring-blue-400 shadow-lg shadow-blue-200/50' : ''}`}
               >
                 <div
                   className={`prose prose-sm max-w-none ${
@@ -4080,7 +4080,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                               0;
                             return (
                               <li className="flex items-start gap-3" {...props}>
-                                <span className="flex-shrink-0 w-7 h-7 rounded-full bg-gradient-to-r from-brand-600 to-accent-600 text-white font-bold text-sm flex items-center justify-center shadow-lg">
+                                <span className="flex-shrink-0 w-7 h-7 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold text-sm flex items-center justify-center shadow-lg">
                                   {num}
                                 </span>
                                 <div className="flex-1 pt-0.5">{children}</div>
@@ -4092,8 +4092,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                               className="flex items-start gap-3 my-2"
                               {...props}
                             >
-                              <span className="flex-shrink-0 w-2.5 h-2.5 mt-2 rounded-full bg-gradient-to-r from-brand-600 to-accent-600"></span>
-                              <div className={`flex-1 ${isDarkMode ? 'text-gray-200' : 'text-neural-600'}`}>
+                              <span className="flex-shrink-0 w-2.5 h-2.5 mt-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600"></span>
+                              <div className={`flex-1 ${isDarkMode ? 'text-gray-200' : 'text-slate-500'}`}>
                                 {children}
                               </div>
                             </li>
@@ -4103,7 +4103,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         strong({ children, ...props }) {
                           return (
                             <strong
-                              className={`font-semibold ${isDarkMode ? 'text-white' : 'text-brand-600'}`}
+                              className={`font-semibold ${isDarkMode ? 'text-white' : 'text-blue-600'}`}
                               {...props}
                             >
                               {children}
@@ -4150,7 +4150,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                                     console.error('Download failed:', err);
                                   }
                                 }}
-                                className="inline-flex items-center gap-2 px-3 py-1.5 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium text-sm transition cursor-pointer border-none"
+                                className="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium text-sm transition cursor-pointer border-none"
                                 title={`Download ${filename}`}
                               >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -4168,7 +4168,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                                   text: typeof children === 'string' ? children : String(children),
                                 });
                               }}
-                              className="text-brand-600 hover:underline font-medium cursor-pointer bg-none border-none p-0"
+                              className="text-blue-600 hover:underline font-medium cursor-pointer bg-none border-none p-0"
                               title={href}
                               {...props}
                             >
@@ -4180,7 +4180,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         p({ children, ...props }) {
                           return (
                             <p
-                              className={`my-2 leading-relaxed ${isDarkMode ? 'text-gray-200' : 'text-neural-600'}`}
+                              className={`my-2 leading-relaxed ${isDarkMode ? 'text-gray-200' : 'text-slate-500'}`}
                               {...props}
                             >
                               {children}
@@ -4191,7 +4191,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         h1({ children, ...props }) {
                           return (
                             <h1
-                              className={`text-xl font-bold my-3 ${isDarkMode ? 'text-gray-100' : 'text-neural-800'}`}
+                              className={`text-xl font-bold my-3 ${isDarkMode ? 'text-gray-100' : 'text-slate-700'}`}
                               {...props}
                             >
                               {children}
@@ -4201,7 +4201,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         h2({ children, ...props }) {
                           return (
                             <h2
-                              className={`text-lg font-bold my-2.5 ${isDarkMode ? 'text-gray-100' : 'text-neural-800'}`}
+                              className={`text-lg font-bold my-2.5 ${isDarkMode ? 'text-gray-100' : 'text-slate-700'}`}
                               {...props}
                             >
                               {children}
@@ -4211,7 +4211,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         h3({ children, ...props }) {
                           return (
                             <h3
-                              className={`text-base font-semibold my-2 ${isDarkMode ? 'text-gray-200' : 'text-neural-800'}`}
+                              className={`text-base font-semibold my-2 ${isDarkMode ? 'text-gray-200' : 'text-slate-700'}`}
                               {...props}
                             >
                               {children}
@@ -4280,7 +4280,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                           return (
                             <div className="overflow-x-auto my-4">
                               <table
-                                className={`min-w-full border-collapse rounded-lg overflow-hidden shadow-sm border ${isDarkMode ? 'bg-gray-800/50 border-gray-700' : 'bg-white border-neural-100'}`}
+                                className={`min-w-full border-collapse rounded-lg overflow-hidden shadow-sm border ${isDarkMode ? 'bg-gray-800/50 border-gray-700' : 'bg-white border-white/80'}`}
                                 {...props}
                               >
                                 {children}
@@ -4290,7 +4290,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         },
                         thead({ children, ...props }) {
                           return (
-                            <thead className={isDarkMode ? 'bg-gray-800' : 'bg-brand-50'} {...props}>
+                            <thead className={isDarkMode ? 'bg-gray-800' : 'bg-blue-50'} {...props}>
                               {children}
                             </thead>
                           );
@@ -4298,7 +4298,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         tbody({ children, ...props }) {
                           return (
                             <tbody
-                              className={`divide-y ${isDarkMode ? 'divide-gray-700' : 'divide-neural-100'}`}
+                              className={`divide-y ${isDarkMode ? 'divide-gray-700' : 'divide-slate-100'}`}
                               {...props}
                             >
                               {children}
@@ -4307,7 +4307,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         },
                         tr({ children, ...props }) {
                           return (
-                            <tr className={isDarkMode ? 'hover:bg-gray-700/50' : 'hover:bg-brand-50/50'} {...props}>
+                            <tr className={isDarkMode ? 'hover:bg-gray-700/50' : 'hover:bg-blue-50/50'} {...props}>
                               {children}
                             </tr>
                           );
@@ -4315,7 +4315,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         th({ children, ...props }) {
                           return (
                             <th
-                              className={`px-4 py-3 text-left text-sm font-semibold ${isDarkMode ? 'text-gray-100' : 'text-neural-800'}`}
+                              className={`px-4 py-3 text-left text-sm font-semibold ${isDarkMode ? 'text-gray-100' : 'text-slate-700'}`}
                               {...props}
                             >
                               {children}
@@ -4325,7 +4325,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         td({ children, ...props }) {
                           return (
                             <td
-                              className={`px-4 py-3 text-sm ${isDarkMode ? 'text-gray-300' : 'text-neural-600'}`}
+                              className={`px-4 py-3 text-sm ${isDarkMode ? 'text-gray-300' : 'text-slate-500'}`}
                               {...props}
                             >
                               {children}
@@ -4386,20 +4386,20 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   className={`text-xs mt-2 ${
                     message.role === 'user'
                       ? 'text-white/60'
-                      : 'text-neural-400'
+                      : 'text-slate-400'
                   }`}
                 >
                   <FormattedTime date={message.timestamp} />
                 </div>
 
                 {message.role === 'assistant' && (
-                  <div className="flex items-center space-x-1 mt-2 pt-2 border-t relative z-50 border-neural-100">
+                  <div className="flex items-center space-x-1 mt-2 pt-2 border-t relative z-50 border-white/80">
                     <button
                       onClick={() => handleFeedback(message.id, 'up')}
                       className={`p-1.5 rounded-lg transition-all ${
                         messageFeedback[message.id] === 'up'
                           ? 'bg-green-100 text-green-600'
-                          : 'hover:bg-brand-50 text-neural-400 hover:text-brand-600'
+                          : 'hover:bg-blue-50 text-slate-400 hover:text-blue-600'
                       }`}
                       title="Good response"
                     >
@@ -4410,21 +4410,21 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       className={`p-1.5 rounded-lg transition-all ${
                         messageFeedback[message.id] === 'down'
                           ? 'bg-red-100 text-red-600'
-                          : 'hover:bg-brand-50 text-neural-400 hover:text-brand-600'
+                          : 'hover:bg-blue-50 text-slate-400 hover:text-blue-600'
                       }`}
                       title="Poor response"
                     >
                       <HandThumbDownIcon className="w-4 h-4" />
                     </button>
-                    <div className="w-px h-4 mx-1 bg-neural-200" />
+                    <div className="w-px h-4 mx-1 bg-slate-200" />
                     <button
                       onClick={() =>
                         handleCopyMessage(message.id, message.content)
                       }
                       className={`p-1.5 rounded-lg transition-all ${
                         copiedMessageId === message.id
-                          ? 'bg-brand-50 text-brand-600'
-                          : 'hover:bg-brand-50 text-neural-400 hover:text-brand-600'
+                          ? 'bg-blue-50 text-blue-600'
+                          : 'hover:bg-blue-50 text-slate-400 hover:text-blue-600'
                       }`}
                       title={
                         copiedMessageId === message.id
@@ -4436,7 +4436,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     </button>
                     <button
                       onClick={() => handleShareMessage(message.content)}
-                      className="p-1.5 rounded-lg transition-all hover:bg-brand-50 text-neural-400 hover:text-brand-600"
+                      className="p-1.5 rounded-lg transition-all hover:bg-blue-50 text-slate-400 hover:text-blue-600"
                       title="Share message"
                     >
                       <ShareIcon className="w-4 h-4" />
@@ -4445,7 +4445,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       onClick={() =>
                         handleListenMessage(message.content, message.id)
                       }
-                      className={`p-1.5 rounded-lg transition-all ${speakingMessageId === message.id ? 'bg-gradient-to-r from-brand-600 to-accent-600 text-white' : 'hover:bg-brand-50 text-neural-400 hover:text-brand-600'}`}
+                      className={`p-1.5 rounded-lg transition-all ${speakingMessageId === message.id ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white' : 'hover:bg-blue-50 text-slate-400 hover:text-blue-600'}`}
                       title={
                         speakingMessageId === message.id
                           ? 'Stop speaking'
@@ -4458,26 +4458,26 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                         <SpeakerWaveIcon className="w-4 h-4" />
                       )}
                     </button>
-                    <div className="w-px h-4 mx-1 bg-neural-200" />
+                    <div className="w-px h-4 mx-1 bg-slate-200" />
                     <button
                       onClick={() => handleRegenerateMessage(message.id)}
                       disabled={isLoading}
                       className={`p-1.5 rounded-lg transition-all ${
                         isLoading
                           ? 'opacity-50 cursor-not-allowed'
-                          : 'hover:bg-brand-50 text-neural-400 hover:text-brand-600'
+                          : 'hover:bg-blue-50 text-slate-400 hover:text-blue-600'
                       }`}
                       title="Regenerate response"
                     >
                       <ArrowPathIcon className="w-4 h-4" />
                     </button>
-                    <div className="w-px h-4 mx-1 bg-neural-200" />
+                    <div className="w-px h-4 mx-1 bg-slate-200" />
                     <button
                       onClick={() => handleTogglePinMessage(message.id)}
                       className={`p-1.5 rounded-lg transition-all ${
                         pinnedMessages.has(message.id)
-                          ? 'bg-brand-50 text-brand-600'
-                          : 'hover:bg-brand-50 text-neural-400 hover:text-brand-600'
+                          ? 'bg-blue-50 text-blue-600'
+                          : 'hover:bg-blue-50 text-slate-400 hover:text-blue-600'
                       }`}
                       title={pinnedMessages.has(message.id) ? 'Unpin message' : 'Pin message'}
                     >
@@ -4492,7 +4492,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       className={`p-1.5 rounded-lg transition-all ${
                         savedMessages.has(message.id)
                           ? 'bg-amber-50 text-amber-600'
-                          : 'hover:bg-brand-50 text-neural-400 hover:text-brand-600'
+                          : 'hover:bg-blue-50 text-slate-400 hover:text-blue-600'
                       }`}
                       title={savedMessages.has(message.id) ? 'Unsave message' : 'Save message'}
                     >
@@ -4595,23 +4595,23 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
 
           {isLoading && (
             <div className="flex justify-start">
-              <div className="rounded-2xl px-4 py-3 shadow-sm bg-white border border-neural-100">
+              <div className="rounded-2xl px-4 py-3 shadow-sm bg-white border border-white/80">
                 <div className="flex items-center space-x-2">
                   <div className="flex space-x-1">
                     <div
-                      className="w-2 h-2 bg-brand-500 rounded-full animate-bounce"
+                      className="w-2 h-2 bg-blue-500 rounded-full animate-bounce"
                       style={{ animationDelay: '0ms' }}
                     />
                     <div
-                      className="w-2 h-2 bg-brand-600 rounded-full animate-bounce"
+                      className="w-2 h-2 bg-blue-600 rounded-full animate-bounce"
                       style={{ animationDelay: '150ms' }}
                     />
                     <div
-                      className="w-2 h-2 bg-accent-600 rounded-full animate-bounce"
+                      className="w-2 h-2 bg-indigo-600 rounded-full animate-bounce"
                       style={{ animationDelay: '300ms' }}
                     />
                   </div>
-                  <span className="text-xs text-neural-500">
+                  <span className="text-xs text-slate-400">
                     {agent.name} is thinking...
                   </span>
                 </div>
@@ -4685,7 +4685,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         />
 
         {/* Input Area */}
-        <div className="flex-shrink-0 px-4 py-1.5 border-t border-neural-100 bg-white/90 backdrop-blur-sm">
+        <div className="flex-shrink-0 px-4 py-1.5 border-t border-white/80 bg-white/90 backdrop-blur-sm">
           <input
             ref={fileInputRef}
             type="file"
@@ -4704,7 +4704,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               {attachments.map((file, idx) => (
                 <div
                   key={`${file.name}-${idx}`}
-                  className="flex items-center space-x-2 rounded-lg px-2 py-1 text-xs bg-neural-50 text-neural-700 border border-neural-100"
+                  className="flex items-center space-x-2 rounded-lg px-2 py-1 text-xs bg-slate-50 text-slate-600 border border-white/80"
                 >
                   <span
                     className="font-medium truncate max-w-[140px]"
@@ -4739,10 +4739,10 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               <button
                 type="button"
                 onClick={() => setModeMenuOpen(!modeMenuOpen)}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-neural-200 bg-white hover:bg-neural-50 text-neural-700 transition-all text-sm font-medium h-[40px]"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-white/80 bg-white hover:bg-slate-50 text-slate-600 transition-all text-sm font-medium h-[40px]"
                 title="Switch chat mode"
               >
-                {chatMode === 'chat' && <ChatBubbleLeftIcon className="w-4 h-4 text-brand-600" />}
+                {chatMode === 'chat' && <ChatBubbleLeftIcon className="w-4 h-4 text-blue-600" />}
                 {chatMode === 'images' && <PhotoIcon className="w-4 h-4 text-purple-600" />}
                 {chatMode === 'code' && <CodeBracketIcon className="w-4 h-4 text-emerald-600" />}
                 {chatMode === 'search' && <MagnifyingGlassIcon className="w-4 h-4 text-blue-600" />}
@@ -4754,11 +4754,11 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               </button>
 
               {modeMenuOpen && (
-                <div className="absolute bottom-full left-0 mb-1 w-56 bg-white rounded-xl border border-neural-200 shadow-2xl z-[100] overflow-hidden ring-1 ring-black/5 backdrop-blur-none"
+                <div className="absolute bottom-full left-0 mb-1 w-56 bg-white rounded-xl border border-white/80 shadow-2xl z-[100] overflow-hidden ring-1 ring-black/5 backdrop-blur-none"
                   style={{ boxShadow: '0 -4px 24px rgba(0,0,0,0.15), 0 0 0 1px rgba(0,0,0,0.05)' }}
                 >
                   {[
-                    { id: 'chat' as const, icon: ChatBubbleLeftIcon, label: 'Agent', desc: 'Mistral-powered assistant', color: 'text-brand-600', bgActive: 'bg-brand-50' },
+                    { id: 'chat' as const, icon: ChatBubbleLeftIcon, label: 'Agent', desc: 'Mistral-powered assistant', color: 'text-blue-600', bgActive: 'bg-blue-50' },
                     { id: 'images' as const, icon: PhotoIcon, label: 'Images', desc: 'DALL-E 3 generation', color: 'text-purple-600', bgActive: 'bg-purple-50' },
                     { id: 'code' as const, icon: CodeBracketIcon, label: 'Code', desc: 'Codestral optimized for code', color: 'text-emerald-600', bgActive: 'bg-emerald-50' },
                     { id: 'search' as const, icon: MagnifyingGlassIcon, label: 'Search', desc: 'Web search + AI summary', color: 'text-blue-600', bgActive: 'bg-blue-50' },
@@ -4768,15 +4768,15 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       key={mode.id}
                       type="button"
                       onClick={() => { setChatMode(mode.id); setModeMenuOpen(false); }}
-                      className={`w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-neural-50 transition-colors ${chatMode === mode.id ? mode.bgActive : ''}`}
+                      className={`w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-slate-50 transition-colors ${chatMode === mode.id ? mode.bgActive : ''}`}
                     >
                       <mode.icon className={`w-5 h-5 ${mode.color}`} />
                       <div className="flex-1 min-w-0">
-                        <div className="text-sm font-medium text-neural-800 flex items-center gap-1.5">
+                        <div className="text-sm font-medium text-slate-700 flex items-center gap-1.5">
                           {mode.label}
-                          {mode.id === 'chat' && <span className="text-[10px] bg-brand-100 text-brand-700 px-1.5 py-0.5 rounded-full font-medium">Recommended</span>}
+                          {mode.id === 'chat' && <span className="text-[10px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded-full font-medium">Recommended</span>}
                         </div>
-                        <div className="text-[11px] text-neural-400">{mode.desc}</div>
+                        <div className="text-[11px] text-slate-400">{mode.desc}</div>
                       </div>
                       {chatMode === mode.id && <div className={`w-1.5 h-1.5 rounded-full ${mode.color.replace('text-', 'bg-')}`} />}
                     </button>
@@ -4811,8 +4811,8 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   chatMode === 'video' ? 'Describe the video you want to generate...' :
                   'What would you like to search for?'
                 }
-                className={`w-full px-4 py-2.5 pr-12 rounded-xl border bg-white text-neural-800 placeholder:text-neural-400 focus:ring-2 focus:border-transparent transition-all resize-none leading-6 overflow-y-auto ${
-                  chatMode === 'chat' ? 'border-neural-200 focus:ring-brand-500' :
+                className={`w-full px-4 py-2.5 pr-12 rounded-xl border bg-white text-slate-700 placeholder:text-slate-400 focus:ring-2 focus:border-transparent transition-all resize-none leading-6 overflow-y-auto ${
+                  chatMode === 'chat' ? 'border-white/80 focus:ring-blue-500' :
                   chatMode === 'images' ? 'border-purple-200 focus:ring-purple-500' :
                   chatMode === 'code' ? 'border-emerald-200 focus:ring-emerald-500' :
                   chatMode === 'video' ? 'border-rose-200 focus:ring-rose-500' :
@@ -4835,7 +4835,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                 <button
                   type="submit"
                   disabled={!inputValue.trim()}
-                  className="absolute right-2 bottom-2 p-2 rounded-lg bg-gradient-to-r from-brand-600 to-accent-600 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:from-brand-700 hover:to-accent-700 shadow-sm"
+                  className="absolute right-2 bottom-2 p-2 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:from-blue-700 hover:to-indigo-700 shadow-sm"
                   title="Send message"
                 >
                   <PaperAirplaneIcon className="w-5 h-5" />
@@ -4845,13 +4845,13 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
           </form>
 
           {!hasSpeechRecognition && (
-            <p className="mt-0.5 text-[11px] text-neural-400">
+            <p className="mt-0.5 text-[11px] text-slate-400">
               Speech recognition not available in this browser.
             </p>
           )}
 
           <div className="mt-1 pb-1 text-center">
-            <p className="text-[10px] text-neural-400 leading-tight">
+            <p className="text-[10px] text-slate-400 leading-tight">
               AI digital friend can make mistakes. Check important info.
             </p>
           </div>
@@ -5033,7 +5033,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       }
                       setPendingLink(null);
                     }}
-                    className="flex-1 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium transition"
+                    className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition"
                   >
                     📥 Download File
                   </button>
@@ -5045,7 +5045,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                       }
                       setPendingLink(null);
                     }}
-                    className="flex-1 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white rounded-lg font-medium transition"
+                    className="flex-1 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition"
                   >
                     Open Link
                   </button>

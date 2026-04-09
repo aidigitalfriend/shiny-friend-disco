@@ -63,19 +63,19 @@ export default function DmarcRecordGeneratorPage() {
   const policyColor = config.policy === 'reject' ? 'text-red-600 bg-red-50 border-red-200' : config.policy === 'quarantine' ? 'text-amber-600 bg-amber-50 border-amber-200' : 'text-blue-600 bg-blue-50 border-blue-200'
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <Shield className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <Shield className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">DMARC Record <span className="text-blue-100">Generator</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">DMARC Record <span className="text-blue-100">Generator</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Generate DMARC DNS records for email authentication</p>
           </div>
         </div>
@@ -206,7 +206,7 @@ export default function DmarcRecordGeneratorPage() {
                       { step: '4', title: 'Enable Reject', desc: 'Once confident, set p=reject. This provides maximum email authentication.' },
                     ].map(s => (
                       <div key={s.step} className="flex gap-3">
-                        <div className="w-6 h-6 bg-brand-100 text-brand-700 rounded-full flex items-center justify-center text-xs font-bold shrink-0">{s.step}</div>
+                        <div className="w-6 h-6 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center text-xs font-bold shrink-0">{s.step}</div>
                         <div>
                           <div className="text-sm font-semibold text-gray-900">{s.title}</div>
                           <div className="text-xs text-gray-600">{s.desc}</div>

@@ -107,16 +107,16 @@ export default function BattleArenaPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero */}
-      <div className="relative bg-gradient-to-r from-brand-600 to-accent-600 overflow-hidden">
+      <div className="relative bg-gradient-to-r from-blue-600 to-indigo-600 overflow-hidden">
         <div className="container mx-auto px-4 py-12 relative">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-            <Link href="/lab" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-4"><span>←</span> Back to AI Lab</Link>
+            <Link href="/lab" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-4"><span>←</span> Back to AI Lab</Link>
             <div className="flex items-center gap-4 mb-4">
-              <div className="p-3 rounded-2xl bg-gradient-to-br from-red-500 to-orange-500 shadow-lg"><Swords className="w-10 h-10 text-slate-900 dark:text-white" /></div>
+              <div className="p-3 rounded-2xl bg-gradient-to-br from-red-500 to-orange-500 shadow-lg"><Swords className="w-10 h-10 text-white" /></div>
               <div>
-                <h1 className="text-4xl font-bold text-slate-900 dark:text-white">AI Battle Arena</h1>
+                <h1 className="text-4xl font-bold text-white">AI Battle Arena</h1>
                 <p className="text-blue-100 mt-1">Pit the world&apos;s best AI models against each other</p>
               </div>
             </div>
@@ -131,7 +131,7 @@ export default function BattleArenaPage() {
                   { label: 'Ranking', value: userStats.ranking || '—' },
                 ].map((s, i) => (
                   <div key={i} className="text-center">
-                    <div className="text-xl font-bold text-slate-900 dark:text-white">{s.value}</div>
+                    <div className="text-xl font-bold text-white">{s.value}</div>
                     <div className="text-xs text-blue-200">{s.label}</div>
                   </div>
                 ))}
@@ -160,7 +160,7 @@ export default function BattleArenaPage() {
             {/* Round indicator */}
             <div className="flex items-center gap-3 mb-6">
               {[1,2,3].map(r => (
-                <div key={r} className={`w-10 h-10 rounded-full flex items-center justify-center font-bold border-2 text-sm ${r < currentRound ? 'bg-green-500 border-green-400 text-slate-900 dark:text-white' : r === currentRound ? 'bg-gradient-to-r from-orange-500 to-red-500 border-yellow-400 text-slate-900 dark:text-white animate-pulse' : 'bg-gray-100 border-gray-200 text-gray-400'}`}>
+                <div key={r} className={`w-10 h-10 rounded-full flex items-center justify-center font-bold border-2 text-sm ${r < currentRound ? 'bg-green-500 border-green-400 text-white' : r === currentRound ? 'bg-gradient-to-r from-orange-500 to-red-500 border-yellow-400 text-white animate-pulse' : 'bg-gray-100 border-gray-200 text-gray-400'}`}>
                   {r < currentRound ? '✓' : r}
                 </div>
               ))}
@@ -198,7 +198,7 @@ export default function BattleArenaPage() {
                   <label className="flex items-center gap-2 font-semibold mb-3 text-gray-900"><MessageSquare className="w-4 h-4 text-purple-500" />Battle Prompt (Round {currentRound})</label>
                   <textarea value={prompt} onChange={e => setPrompt(e.target.value)} placeholder="Enter your challenge..." className="w-full h-28 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:border-purple-500 resize-none" />
                   <button onClick={handleStartBattle} disabled={!prompt || !model1 || !model2 || isLoading}
-                    className="w-full mt-3 py-3 bg-gradient-to-r from-red-600 via-orange-600 to-yellow-600 rounded-xl font-semibold text-slate-900 dark:text-white shadow-lg shadow-orange-500/25 disabled:opacity-50 flex items-center justify-center gap-2">
+                    className="w-full mt-3 py-3 bg-gradient-to-r from-red-600 via-orange-600 to-yellow-600 rounded-xl font-semibold text-white shadow-lg shadow-orange-500/25 disabled:opacity-50 flex items-center justify-center gap-2">
                     {isLoading ? <><Zap className="w-4 h-4 animate-spin" />Battle in Progress...</> : <><Swords className="w-4 h-4" />Start Battle Round {currentRound}!</>}
                   </button>
                 </div>
@@ -221,7 +221,7 @@ export default function BattleArenaPage() {
                         </div>
                         <div className="bg-gray-50 rounded-xl p-4 mb-4 min-h-[180px] max-h-[360px] overflow-y-auto border border-gray-200 text-sm text-gray-700 whitespace-pre-wrap">{resp.text}</div>
                         <button onClick={() => handleVote(currentRound - 1, key)} disabled={roundResults[currentRound - 1].winner !== null}
-                          className={`w-full py-2.5 rounded-xl font-semibold text-slate-900 dark:text-white flex items-center justify-center gap-2 disabled:opacity-50 ${key === model1 ? 'bg-green-600 hover:bg-green-700' : 'bg-blue-600 hover:bg-blue-700'}`}>
+                          className={`w-full py-2.5 rounded-xl font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-50 ${key === model1 ? 'bg-green-600 hover:bg-green-700' : 'bg-blue-600 hover:bg-blue-700'}`}>
                           <ThumbsUp className="w-4 h-4" />Vote for {getModelName(key)}
                         </button>
                       </div>
@@ -286,7 +286,7 @@ export default function BattleArenaPage() {
               <div className="divide-y divide-gray-100">
                 {leaderboard.map((entry) => (
                   <div key={entry.rank} className={`flex items-center gap-4 px-5 py-3 ${entry.rank <= 3 ? 'bg-yellow-50/40' : ''}`}>
-                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${entry.rank === 1 ? 'bg-yellow-400 text-slate-900 dark:text-white' : entry.rank === 2 ? 'bg-gray-300 text-slate-900 dark:text-white' : entry.rank === 3 ? 'bg-amber-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-600'}`}>{entry.rank}</div>
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${entry.rank === 1 ? 'bg-yellow-400 text-white' : entry.rank === 2 ? 'bg-gray-300 text-white' : entry.rank === 3 ? 'bg-amber-600 text-white' : 'bg-gray-100 text-gray-600'}`}>{entry.rank}</div>
                     <div className="flex-1">
                       <div className="font-medium text-gray-900">{entry.username}</div>
                       <div className="text-xs text-gray-500">Rating: {entry.rating} &middot; {entry.wins}W / {entry.losses}L &middot; {entry.winRate.toFixed(0)}%</div>
@@ -335,7 +335,7 @@ export default function BattleArenaPage() {
             ) : tournaments.map((t) => (
               <div key={t.id} className="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
                 <div className="flex items-start gap-4">
-                  <div className="p-3 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 text-slate-900 dark:text-white"><Award className="w-6 h-6" /></div>
+                  <div className="p-3 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 text-white"><Award className="w-6 h-6" /></div>
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <h3 className="font-bold text-gray-900">{t.name}</h3>
@@ -356,7 +356,7 @@ export default function BattleArenaPage() {
                         setTournaments(prev => prev.map(x => x.id === t.id ? { ...x, isRegistered: true, participants: x.participants + 1 } : x))
                       } catch {}
                     }}
-                      className="px-4 py-2 text-sm font-medium text-slate-900 dark:text-white bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg shadow-sm hover:shadow-md transition-shadow whitespace-nowrap">
+                      className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-purple-600 to-pink-600 rounded-lg shadow-sm hover:shadow-md transition-shadow whitespace-nowrap">
                       Join
                     </button>
                   )}

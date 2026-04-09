@@ -74,8 +74,8 @@ export default function WebinarsPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+    <div className="min-h-screen">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Webinars & Workshops</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -101,34 +101,34 @@ export default function WebinarsPage() {
       {/* Upcoming Webinars */}
       <section className="section-padding">
         <div className="container-custom">
-          <h2 className="text-3xl font-bold text-neural-800 mb-2">Upcoming Sessions</h2>
-          <p className="text-neural-600 mb-8">Register to attend live and get access to Q&A</p>
+          <h2 className="text-3xl font-bold text-slate-700 mb-2">Upcoming Sessions</h2>
+          <p className="text-slate-500 mb-8">Register to attend live and get access to Q&A</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {upcomingWebinars.map((webinar, idx) => (
               <div
                 key={idx}
-                className="p-6 border border-neural-200 rounded-2xl hover:shadow-lg transition-all bg-white"
+                className="p-6 border border-white/80 rounded-2xl hover:shadow-lg transition-all bg-white"
               >
                 <div className="flex items-start justify-between mb-3">
-                  <h3 className="text-lg font-bold text-neural-800 flex-1 leading-tight">{webinar.title}</h3>
+                  <h3 className="text-lg font-bold text-slate-700 flex-1 leading-tight">{webinar.title}</h3>
                   <span className="text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap ml-2 bg-green-100 text-green-700">
                     Upcoming
                   </span>
                 </div>
-                <p className="text-neural-600 text-sm mb-4 leading-relaxed">{webinar.description}</p>
+                <p className="text-slate-500 text-sm mb-4 leading-relaxed">{webinar.description}</p>
                 <div className="flex flex-wrap gap-2 mb-4">
                   {webinar.topics.map((topic, i) => (
-                    <span key={i} className="text-xs px-2.5 py-1 bg-brand-50 text-brand-700 rounded-full border border-brand-100">{topic}</span>
+                    <span key={i} className="text-xs px-2.5 py-1 bg-blue-50 text-blue-700 rounded-full border border-blue-100">{topic}</span>
                   ))}
                 </div>
-                <div className="flex items-center gap-4 text-sm text-neural-500 mb-4">
+                <div className="flex items-center gap-4 text-sm text-slate-400 mb-4">
                   <span>📅 {webinar.date}</span>
                   <span>🕐 {webinar.time}</span>
                   <span>⏱️ {webinar.duration}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs px-2.5 py-1 bg-neural-100 text-neural-600 rounded-full">{webinar.level}</span>
-                  <Link href="/webinars/register-now" className="text-brand-600 font-semibold hover:text-brand-700 text-sm">
+                  <span className="text-xs px-2.5 py-1 bg-white/40 text-slate-500 rounded-full">{webinar.level}</span>
+                  <Link href="/webinars/register-now" className="text-blue-600 font-semibold hover:text-blue-700 text-sm">
                     Register Now →
                   </Link>
                 </div>
@@ -141,27 +141,27 @@ export default function WebinarsPage() {
       {/* Recorded Webinars */}
       <section className="section-padding bg-white">
         <div className="container-custom">
-          <h2 className="text-3xl font-bold text-neural-800 mb-2">Recorded Sessions</h2>
-          <p className="text-neural-600 mb-8">Watch anytime — all recordings are free</p>
+          <h2 className="text-3xl font-bold text-slate-700 mb-2">Recorded Sessions</h2>
+          <p className="text-slate-500 mb-8">Watch anytime — all recordings are free</p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {recordedWebinars.map((webinar, idx) => (
               <div
                 key={idx}
-                className="p-6 border border-neural-200 rounded-2xl hover:shadow-lg transition-all bg-gray-50"
+                className="p-6 border border-white/80 rounded-2xl hover:shadow-lg transition-all bg-gray-50"
               >
                 <div className="flex items-start justify-between mb-3">
-                  <h3 className="text-lg font-bold text-neural-800 flex-1 leading-tight">{webinar.title}</h3>
-                  <span className="text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap ml-2 bg-neural-100 text-neural-600">
+                  <h3 className="text-lg font-bold text-slate-700 flex-1 leading-tight">{webinar.title}</h3>
+                  <span className="text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap ml-2 bg-white/40 text-slate-500">
                     Recorded
                   </span>
                 </div>
-                <p className="text-neural-600 text-sm mb-4 leading-relaxed">{webinar.description}</p>
-                <div className="flex items-center gap-4 text-sm text-neural-500 mb-4">
+                <p className="text-slate-500 text-sm mb-4 leading-relaxed">{webinar.description}</p>
+                <div className="flex items-center gap-4 text-sm text-slate-400 mb-4">
                   <span>📅 {webinar.date}</span>
                   <span>⏱️ {webinar.duration}</span>
                   <span>👁️ {webinar.views} views</span>
                 </div>
-                <Link href="/webinars/register-now" className="text-brand-600 font-semibold hover:text-brand-700 text-sm">
+                <Link href="/webinars/register-now" className="text-blue-600 font-semibold hover:text-blue-700 text-sm">
                   Watch Recording →
                 </Link>
               </div>
@@ -171,17 +171,17 @@ export default function WebinarsPage() {
       </section>
 
       {/* CTA */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600">
-        <div className="container-custom max-w-3xl text-center text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600">
+        <div className="container-custom max-w-3xl text-center text-white">
           <h2 className="text-3xl font-bold mb-4">Never Miss a Session</h2>
           <p className="text-lg opacity-90 mb-8">
             All webinars are free. Register for upcoming sessions to get calendar invites and Q&A access.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/webinars/register-now" className="inline-block px-8 py-3 bg-white hover:bg-gray-100 text-brand-600 rounded-lg font-semibold transition-colors">
+            <Link href="/webinars/register-now" className="inline-block px-8 py-3 bg-white hover:bg-gray-100 text-blue-600 rounded-lg font-semibold transition-colors">
               Register for Next Session
             </Link>
-            <Link href="/resources" className="inline-block px-8 py-3 border-2 border-white text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 rounded-lg font-semibold transition-colors">
+            <Link href="/resources" className="inline-block px-8 py-3 border-2 border-white text-white hover:bg-slate-200 rounded-lg font-semibold transition-colors">
               Browse All Resources
             </Link>
           </div>

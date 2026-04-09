@@ -238,12 +238,12 @@ function CanvasPricingContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-orange-600 to-amber-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-orange-600 to-amber-600 text-white">
         <div className="container-custom text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-300 dark:bg-white/20 mb-6">
-            <Hammer className="w-8 h-8 text-slate-900 dark:text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
+            <Hammer className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold mb-4">
             Canvas Build
@@ -271,25 +271,25 @@ function CanvasPricingContent() {
       <div className="container-custom section-padding">
         {/* Quick Stats */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100">
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div className="text-center p-4 bg-orange-50 rounded-lg">
                 <div className="text-2xl font-bold text-orange-600">3</div>
-                <div className="text-xs text-neural-600">Flexible Plans</div>
+                <div className="text-xs text-slate-500">Flexible Plans</div>
               </div>
               <div className="text-center p-4 bg-amber-50 rounded-lg">
                 <div className="text-2xl font-bold text-amber-600">
-                  <span className="text-sm line-through text-neural-400">$20/wk</span>{' '}$10/wk
+                  <span className="text-sm line-through text-slate-400">$20/wk</span>{' '}$10/wk
                 </div>
-                <div className="text-xs text-neural-600">Starting From</div>
+                <div className="text-xs text-slate-500">Starting From</div>
               </div>
               <div className="text-center p-4 bg-green-50 rounded-lg">
                 <div className="text-2xl font-bold text-green-600">50%</div>
-                <div className="text-xs text-neural-600">Welcome Discount</div>
+                <div className="text-xs text-slate-500">Welcome Discount</div>
               </div>
               <div className="text-center p-4 bg-blue-50 rounded-lg">
                 <div className="text-2xl font-bold text-blue-600">Multi</div>
-                <div className="text-xs text-neural-600">AI Agents</div>
+                <div className="text-xs text-slate-500">AI Agents</div>
               </div>
             </div>
           </div>
@@ -310,7 +310,7 @@ function CanvasPricingContent() {
               className={`relative group bg-white rounded-2xl shadow-sm border transition-all duration-300 hover:shadow-lg ${
                 plan.highlight
                   ? 'border-orange-300 shadow-md ring-2 ring-orange-100'
-                  : 'border-neural-100 hover:border-orange-200'
+                  : 'border-white/80 hover:border-orange-200'
               }`}
             >
               {plan.badge && (
@@ -318,10 +318,10 @@ function CanvasPricingContent() {
                   <span
                     className={`px-4 py-1 rounded-full text-xs font-bold uppercase tracking-wide shadow-sm ${
                       plan.badge.includes('50% OFF')
-                        ? 'bg-gradient-to-r from-emerald-500 to-green-600 text-slate-900 dark:text-white animate-pulse'
+                        ? 'bg-gradient-to-r from-emerald-500 to-green-600 text-white animate-pulse'
                         : plan.highlight
-                          ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-slate-900 dark:text-white'
-                          : 'bg-gradient-to-r from-emerald-500 to-green-500 text-slate-900 dark:text-white'
+                          ? 'bg-gradient-to-r from-orange-500 to-amber-500 text-white'
+                          : 'bg-gradient-to-r from-emerald-500 to-green-500 text-white'
                     }`}
                   >
                     {plan.badge}
@@ -335,33 +335,33 @@ function CanvasPricingContent() {
                     className={`w-10 h-10 rounded-xl bg-gradient-to-br ${plan.color} flex items-center justify-center group-hover:scale-110 transition-transform`}
                   >
                     {plan.highlight ? (
-                      <Crown className="w-5 h-5 text-slate-900 dark:text-white" />
+                      <Crown className="w-5 h-5 text-white" />
                     ) : plan.id === 'yearly' ? (
-                      <Sparkles className="w-5 h-5 text-slate-900 dark:text-white" />
+                      <Sparkles className="w-5 h-5 text-white" />
                     ) : (
-                      <Zap className="w-5 h-5 text-slate-900 dark:text-white" />
+                      <Zap className="w-5 h-5 text-white" />
                     )}
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-neural-800">
+                    <h3 className="text-xl font-bold text-slate-700">
                       {plan.name}
                     </h3>
                   </div>
                 </div>
-                <p className="text-sm text-neural-500 mb-6">
+                <p className="text-sm text-slate-400 mb-6">
                   {plan.description}
                 </p>
 
                 {plan.originalPrice && (
                   <div className="mb-1">
-                    <span className="text-lg text-neural-400 line-through">${plan.originalPrice}</span>
+                    <span className="text-lg text-slate-400 line-through">${plan.originalPrice}</span>
                   </div>
                 )}
                 <div className="flex items-baseline gap-1 mb-2">
-                  <span className="text-4xl lg:text-5xl font-extrabold text-neural-900">
+                  <span className="text-4xl lg:text-5xl font-extrabold text-slate-800">
                     ${plan.price}
                   </span>
-                  <span className="text-neural-400 text-lg">{plan.period}</span>
+                  <span className="text-slate-400 text-lg">{plan.period}</span>
                 </div>
                 {plan.originalPrice && (
                   <span className="inline-block bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full mb-2">
@@ -396,7 +396,7 @@ function CanvasPricingContent() {
                       >
                         <Check className="w-3 h-3" />
                       </div>
-                      <span className="text-sm text-neural-600">{feature}</span>
+                      <span className="text-sm text-slate-500">{feature}</span>
                     </div>
                   ))}
                 </div>
@@ -414,8 +414,8 @@ function CanvasPricingContent() {
                     disabled={!!loading}
                     className={`w-full py-3 rounded-xl font-semibold text-sm transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                       plan.highlight
-                        ? 'bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-slate-900 dark:text-white shadow-lg shadow-orange-500/25'
-                        : 'bg-neural-800 hover:bg-neural-900 text-slate-900 dark:text-white'
+                        ? 'bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white shadow-lg shadow-orange-500/25'
+                        : 'bg-slate-800 hover:bg-slate-900 text-white'
                     }`}
                   >
                     {loading === plan.id ? (
@@ -457,7 +457,7 @@ function CanvasPricingContent() {
             <p className="text-orange-700 font-semibold text-lg mb-1">
               All plans are one-time purchases — no renewal, no upgrade, no downgrade
             </p>
-            <p className="text-neural-600 text-sm">
+            <p className="text-slate-500 text-sm">
               Choose your duration. When it expires, purchase a new plan. Cancel anytime to switch to a different duration.
             </p>
           </div>
@@ -466,10 +466,10 @@ function CanvasPricingContent() {
         {/* What You Can Do With Canvas Build */}
         <div className="max-w-6xl mx-auto mb-16">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-neural-800 mb-3">
+            <h2 className="text-3xl font-bold text-slate-700 mb-3">
               What You Can Build with Canvas Build
             </h2>
-            <p className="text-neural-600 max-w-2xl mx-auto">
+            <p className="text-slate-500 max-w-2xl mx-auto">
               A AI-powered builder with a visual canvas interface. Here&apos;s
               everything included in every plan.
             </p>
@@ -481,15 +481,15 @@ function CanvasPricingContent() {
               return (
                 <div
                   key={i}
-                  className="bg-white rounded-xl border border-neural-100 p-6 shadow-sm hover:shadow-md transition-shadow"
+                  className="bg-white rounded-xl border border-white/80 p-6 shadow-sm hover:shadow-md transition-shadow"
                 >
                   <div className="w-11 h-11 bg-orange-50 rounded-xl flex items-center justify-center mb-4">
                     <Icon className="w-5 h-5 text-orange-600" />
                   </div>
-                  <h3 className="font-semibold text-neural-800 mb-2">
+                  <h3 className="font-semibold text-slate-700 mb-2">
                     {cap.title}
                   </h3>
-                  <p className="text-sm text-neural-600 leading-relaxed">
+                  <p className="text-sm text-slate-500 leading-relaxed">
                     {cap.description}
                   </p>
                 </div>
@@ -500,30 +500,30 @@ function CanvasPricingContent() {
 
         {/* Feature Comparison Table */}
         <div className="max-w-5xl mx-auto mb-16">
-          <div className="bg-white rounded-2xl border border-neural-200 shadow-lg overflow-hidden">
-            <div className="p-6 border-b border-neural-200 bg-gradient-to-r from-neural-50 to-white">
-              <h2 className="text-2xl font-bold text-neural-800">
+          <div className="glass-card overflow-hidden">
+            <div className="p-6 border-b border-white/80 bg-gradient-to-r from-slate-50 to-white">
+              <h2 className="text-2xl font-bold text-slate-700">
                 Plan Comparison
               </h2>
-              <p className="text-neural-600 mt-1">
+              <p className="text-slate-500 mt-1">
                 Every plan includes all features — you only choose your duration. One-time purchase, no renewal.
               </p>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
-                <thead className="bg-neural-50 border-b border-neural-200">
+                <thead className="bg-transparent border-b border-white/80">
                   <tr>
-                    <th className="px-6 py-4 text-left font-semibold text-neural-800">
+                    <th className="px-6 py-4 text-left font-semibold text-slate-700">
                       Feature
                     </th>
                     <th className="px-6 py-4 text-center font-semibold text-orange-600">
-                      Weekly (<span className="line-through text-neural-400">$20</span> $10)
+                      Weekly (<span className="line-through text-slate-400">$20</span> $10)
                     </th>
                     <th className="px-6 py-4 text-center font-semibold text-orange-700 bg-orange-50/50">
-                      Monthly (<span className="line-through text-neural-400">$60</span> $30)
+                      Monthly (<span className="line-through text-slate-400">$60</span> $30)
                     </th>
                     <th className="px-6 py-4 text-center font-semibold text-emerald-600">
-                      Yearly (<span className="line-through text-neural-400">$600</span> $300)
+                      Yearly (<span className="line-through text-slate-400">$600</span> $300)
                     </th>
                   </tr>
                 </thead>
@@ -549,11 +549,11 @@ function CanvasPricingContent() {
                   ].map((row, i) => (
                     <tr
                       key={i}
-                      className={`border-b border-neural-100 ${
-                        i % 2 === 0 ? 'bg-white' : 'bg-neural-50/50'
+                      className={`border-b border-white/80 ${
+                        i % 2 === 0 ? 'bg-white' : 'bg-transparent/50'
                       }`}
                     >
-                      <td className="px-6 py-3.5 font-medium text-neural-800">
+                      <td className="px-6 py-3.5 font-medium text-slate-700">
                         {row.feature}
                       </td>
                       {(['w', 'm', 'y'] as const).map((key) => (
@@ -582,7 +582,7 @@ function CanvasPricingContent() {
                           ) : (
                             <span
                               className={`font-medium ${
-                                key === 'm' ? 'text-orange-600' : 'text-neural-600'
+                                key === 'm' ? 'text-orange-600' : 'text-slate-500'
                               }`}
                             >
                               {row[key]}
@@ -600,28 +600,28 @@ function CanvasPricingContent() {
 
         {/* Trust Badges */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100">
-            <div className="flex flex-wrap items-center justify-center gap-8 text-sm text-neural-500">
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+            <div className="flex flex-wrap items-center justify-center gap-8 text-sm text-slate-400">
               <span className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-neural-100 flex items-center justify-center">
-                  <Lock className="w-4 h-4 text-neural-600" />
+                <div className="w-8 h-8 rounded-lg bg-white/40 flex items-center justify-center">
+                  <Lock className="w-4 h-4 text-slate-500" />
                 </div>
                 Secure payment via Stripe
               </span>
               <span className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-neural-100 flex items-center justify-center">
-                  <Shield className="w-4 h-4 text-neural-600" />
+                <div className="w-8 h-8 rounded-lg bg-white/40 flex items-center justify-center">
+                  <Shield className="w-4 h-4 text-slate-500" />
                 </div>
                 One-time purchase
               </span>
               <span className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-neural-100 flex items-center justify-center">
-                  <Zap className="w-4 h-4 text-neural-600" />
+                <div className="w-8 h-8 rounded-lg bg-white/40 flex items-center justify-center">
+                  <Zap className="w-4 h-4 text-slate-500" />
                 </div>
                 Instant access
               </span>
             </div>
-            <p className="text-center text-sm text-neural-500 mt-4">
+            <p className="text-center text-sm text-slate-400 mt-4">
               All plans are one-time purchases. No recurring charges, no upgrade, no downgrade.
               Access expires at the end of your plan period — then purchase a new plan.
               Cancel anytime to switch to a different duration.
@@ -636,7 +636,7 @@ function CanvasPricingContent() {
               <HelpCircle className="w-4 h-4" />
               Common Questions
             </div>
-            <h2 className="text-3xl font-bold text-neural-800 mb-3">
+            <h2 className="text-3xl font-bold text-slate-700 mb-3">
               Frequently Asked Questions
             </h2>
           </div>
@@ -682,7 +682,7 @@ function CanvasPricingContent() {
 
         {/* CTA Section */}
         <div className="max-w-4xl mx-auto mt-16">
-          <div className="bg-gradient-to-r from-orange-600 to-amber-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
+          <div className="bg-gradient-to-r from-orange-600 to-amber-500 rounded-2xl p-8 md:p-12 text-center text-white">
             <h2 className="text-3xl font-bold mb-4">
               Explore Other Products
             </h2>
@@ -693,7 +693,7 @@ function CanvasPricingContent() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/overview"
-                className="btn-primary bg-white text-orange-600 hover:bg-neural-50 inline-flex items-center gap-2"
+                className="btn-primary bg-white text-orange-600 hover:bg-transparent inline-flex items-center gap-2"
               >
                 View All Products
                 <ArrowRight className="w-4 h-4" />
@@ -716,21 +716,21 @@ function CanvasPricingContent() {
 function FaqItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="bg-white rounded-xl border border-neural-200 shadow-sm overflow-hidden">
+    <div className="bg-white rounded-xl border border-white/80 shadow-sm overflow-hidden">
       <button
         onClick={() => setOpen(!open)}
-        className="w-full flex items-center justify-between p-5 text-left hover:bg-neural-50 transition-colors"
+        className="w-full flex items-center justify-between p-5 text-left hover:bg-transparent transition-colors"
       >
-        <span className="font-semibold text-neural-800 pr-4">{q}</span>
+        <span className="font-semibold text-slate-700 pr-4">{q}</span>
         <ChevronDown
-          className={`w-5 h-5 text-neural-400 flex-shrink-0 transition-transform duration-200 ${
+          className={`w-5 h-5 text-slate-400 flex-shrink-0 transition-transform duration-200 ${
             open ? 'rotate-180' : ''
           }`}
         />
       </button>
       {open && (
         <div className="px-5 pb-5">
-          <p className="text-neural-600 text-sm leading-relaxed">{a}</p>
+          <p className="text-slate-500 text-sm leading-relaxed">{a}</p>
         </div>
       )}
     </div>

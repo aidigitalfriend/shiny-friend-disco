@@ -76,13 +76,13 @@ export default function SslCheckerPage() {
   const status = getCertificateStatus()
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
-      <header className="bg-gradient-to-r from-brand-600 to-accent-600">
+      <header className="bg-gradient-to-r from-blue-600 to-indigo-600">
         <div className="container-custom py-8">
           <Link 
             href="/tools"
-            className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-6 transition-colors"
+            className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-6 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Network Tools
@@ -90,11 +90,11 @@ export default function SslCheckerPage() {
 
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <Shield className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <Shield className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">
               SSL Certificate <span className="text-teal-200">Checker</span>
             </h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">
@@ -122,7 +122,7 @@ export default function SslCheckerPage() {
               <button
                 type="submit"
                 disabled={loading || !domain.trim()}
-                className="absolute right-2 top-1/2 -translate-y-1/2 px-6 py-2 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 disabled:from-gray-300 disabled:to-gray-300 rounded-lg font-semibold text-slate-900 dark:text-white transition-all flex items-center gap-2 disabled:cursor-not-allowed shadow-lg shadow-teal-500/25"
+                className="absolute right-2 top-1/2 -translate-y-1/2 px-6 py-2 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 disabled:from-gray-300 disabled:to-gray-300 rounded-lg font-semibold text-white transition-all flex items-center gap-2 disabled:cursor-not-allowed shadow-lg shadow-teal-500/25"
               >
                 {loading ? (
                   <>

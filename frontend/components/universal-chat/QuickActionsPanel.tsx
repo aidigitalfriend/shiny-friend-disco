@@ -184,7 +184,7 @@ function formatElapsed(ms: number): string {
 }
 
 function getStrengthColor(tokens: number): string {
-  if (tokens === 0) return 'bg-neural-200';
+  if (tokens === 0) return 'bg-slate-200';
   if (tokens < 50) return 'bg-blue-400';
   if (tokens < 200) return 'bg-green-500';
   if (tokens < 500) return 'bg-yellow-500';
@@ -249,7 +249,7 @@ export default function QuickActionsPanel({
           className={`p-1.5 rounded-lg transition-all ${
             isRecording
               ? 'bg-red-500 text-white animate-pulse'
-              : 'bg-gradient-to-r from-brand-600 to-accent-600 text-white hover:from-brand-700 hover:to-accent-700'
+              : 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700'
           }`}
           title={
             isRecording
@@ -268,7 +268,7 @@ export default function QuickActionsPanel({
         <button
           type="button"
           onClick={onFileUpload}
-          className="p-1.5 rounded-lg bg-gradient-to-r from-brand-600 to-accent-600 text-white hover:from-brand-700 hover:to-accent-700 transition-all"
+          className="p-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 transition-all"
           title="Upload file"
         >
           <PaperClipIcon className="w-3.5 h-3.5" />
@@ -276,7 +276,7 @@ export default function QuickActionsPanel({
         <button
           type="button"
           onClick={onVoiceCall}
-          className="p-1.5 rounded-lg bg-gradient-to-r from-brand-600 to-accent-600 text-white hover:from-brand-700 hover:to-accent-700 transition-all"
+          className="p-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:from-blue-700 hover:to-indigo-700 transition-all"
           title="Voice call"
         >
           <PhoneIcon className="w-3.5 h-3.5" />
@@ -287,44 +287,44 @@ export default function QuickActionsPanel({
       <div className="flex items-center gap-1.5 flex-1 min-w-0 justify-center">
         {analytics.requestActive ? (
           <>
-            <div className="h-1.5 bg-neural-100 rounded-full overflow-hidden flex-1 max-w-[200px]">
+            <div className="h-1.5 bg-slate-100 rounded-full overflow-hidden flex-1 max-w-[200px]">
               <div
                 className={`h-full rounded-full transition-all duration-150 ${getStrengthColor(analytics.tokenCount)}`}
                 style={{ width: `${getStrengthWidth(analytics.tokenCount)}%` }}
               />
             </div>
-            <div className="flex items-center gap-1 text-[10px] font-mono text-neural-500 flex-shrink-0 tabular-nums">
-              <span className="text-brand-600 font-semibold">{analytics.tokenCount} tok</span>
-              <span className="text-neural-300">|</span>
+            <div className="flex items-center gap-1 text-[10px] font-mono text-slate-400 flex-shrink-0 tabular-nums">
+              <span className="text-blue-600 font-semibold">{analytics.tokenCount} tok</span>
+              <span className="text-slate-300">|</span>
               <span>{formatElapsed(analytics.elapsedMs)}</span>
               {analytics.toolsUsed > 0 && (
                 <>
-                  <span className="text-neural-300">|</span>
-                  <span className="text-accent-600">{analytics.toolsUsed} 🔧</span>
+                  <span className="text-slate-300">|</span>
+                  <span className="text-indigo-600">{analytics.toolsUsed} 🔧</span>
                 </>
               )}
             </div>
           </>
         ) : analytics.tokenCount > 0 ? (
-          <div className="flex items-center gap-1 text-[10px] font-mono text-neural-400 flex-shrink-0 tabular-nums">
-            <div className="h-1 bg-neural-100 rounded-full overflow-hidden flex-1 max-w-[160px]" style={{ minWidth: '60px' }}>
+          <div className="flex items-center gap-1 text-[10px] font-mono text-slate-400 flex-shrink-0 tabular-nums">
+            <div className="h-1 bg-slate-100 rounded-full overflow-hidden flex-1 max-w-[160px]" style={{ minWidth: '60px' }}>
               <div
                 className={`h-full rounded-full ${getStrengthColor(analytics.tokenCount)} opacity-50`}
                 style={{ width: `${getStrengthWidth(analytics.tokenCount)}%` }}
               />
             </div>
             <span>{analytics.tokenCount} tok</span>
-            <span className="text-neural-300">|</span>
+            <span className="text-slate-300">|</span>
             <span>{formatElapsed(analytics.elapsedMs)}</span>
             {analytics.toolsUsed > 0 && (
               <>
-                <span className="text-neural-300">|</span>
+                <span className="text-slate-300">|</span>
                 <span>{analytics.toolsUsed} 🔧</span>
               </>
             )}
           </div>
         ) : (
-          <div className="h-1.5 bg-neural-50 rounded-full flex-1 max-w-[200px]" />
+          <div className="h-1.5 bg-slate-50 rounded-full flex-1 max-w-[200px]" />
         )}
       </div>
 
@@ -335,8 +335,8 @@ export default function QuickActionsPanel({
           onClick={onToggleMemory}
           className={`flex items-center gap-0.5 px-1.5 py-1 rounded-md transition-colors ${
             activePanel === 'memory'
-              ? 'bg-brand-50 text-brand-600'
-              : 'hover:bg-neural-50 text-neural-500'
+              ? 'bg-blue-50 text-blue-600'
+              : 'hover:bg-slate-50 text-slate-400'
           }`}
         >
           <CpuChipIcon className="w-3 h-3" />
@@ -349,8 +349,8 @@ export default function QuickActionsPanel({
           onClick={onToggleStats}
           className={`flex items-center gap-0.5 px-1.5 py-1 rounded-md transition-colors ${
             activePanel === 'stats'
-              ? 'bg-brand-50 text-brand-600'
-              : 'hover:bg-neural-50 text-neural-500'
+              ? 'bg-blue-50 text-blue-600'
+              : 'hover:bg-slate-50 text-slate-400'
           }`}
         >
           <ChartBarIcon className="w-3 h-3" />
@@ -363,8 +363,8 @@ export default function QuickActionsPanel({
           onClick={onToggleExport}
           className={`flex items-center gap-0.5 px-1.5 py-1 rounded-md transition-colors ${
             activePanel === 'export'
-              ? 'bg-brand-50 text-brand-600'
-              : 'hover:bg-neural-50 text-neural-500'
+              ? 'bg-blue-50 text-blue-600'
+              : 'hover:bg-slate-50 text-slate-400'
           }`}
         >
           <ArrowDownTrayIcon className="w-3 h-3" />
@@ -377,8 +377,8 @@ export default function QuickActionsPanel({
           onClick={onToggleShortcuts}
           className={`flex items-center gap-0.5 px-1.5 py-1 rounded-md transition-colors ${
             activePanel === 'shortcuts'
-              ? 'bg-brand-50 text-brand-600'
-              : 'hover:bg-neural-50 text-neural-500'
+              ? 'bg-blue-50 text-blue-600'
+              : 'hover:bg-slate-50 text-slate-400'
           }`}
         >
           <CommandLineIcon className="w-3 h-3" />
@@ -391,8 +391,8 @@ export default function QuickActionsPanel({
           onClick={onToggleEmoji}
           className={`flex items-center gap-0.5 px-1.5 py-1 rounded-md transition-colors ${
             activePanel === 'emoji'
-              ? 'bg-brand-50 text-brand-600'
-              : 'hover:bg-neural-50 text-neural-500'
+              ? 'bg-blue-50 text-blue-600'
+              : 'hover:bg-slate-50 text-slate-400'
           }`}
         >
           <FaceSmileIcon className="w-3 h-3" />
@@ -405,8 +405,8 @@ export default function QuickActionsPanel({
           onClick={onToggleCollapse}
           className={`flex items-center gap-0.5 px-1.5 py-1 rounded-md transition-colors ${
             activePanel === 'quick-actions'
-              ? 'bg-brand-50 text-brand-600'
-              : 'hover:bg-neural-50 text-neural-500'
+              ? 'bg-blue-50 text-blue-600'
+              : 'hover:bg-slate-50 text-slate-400'
           }`}
         >
           <span className="text-[10px] font-semibold tracking-wide uppercase">
@@ -444,7 +444,7 @@ export default function QuickActionsPanel({
   // Neither panel open — just show slim bar
   if (!activePanel) {
     return (
-      <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
+      <div className="bg-white/90 backdrop-blur-sm border-t border-white/80">
         {slimBar}
       </div>
     );
@@ -500,20 +500,20 @@ export default function QuickActionsPanel({
     };
 
     return (
-      <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
+      <div className="bg-white/90 backdrop-blur-sm border-t border-white/80">
         {slimBar}
         <div className="px-3 pt-2 pb-2">
 
           {/* Toggle row */}
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <div className={`w-2 h-2 rounded-full ${mem.enabled ? 'bg-green-500 animate-pulse' : 'bg-neural-300'}`} />
-              <span className="text-[11px] font-semibold text-neural-600">{mem.enabled ? 'Auto Memory On' : 'Memory Off'}</span>
+              <div className={`w-2 h-2 rounded-full ${mem.enabled ? 'bg-green-500 animate-pulse' : 'bg-slate-300'}`} />
+              <span className="text-[11px] font-semibold text-slate-500">{mem.enabled ? 'Auto Memory On' : 'Memory Off'}</span>
             </div>
             <button
               type="button"
               onClick={() => update({ enabled: !mem.enabled })}
-              className={`relative w-9 h-[18px] rounded-full transition-colors ${mem.enabled ? 'bg-brand-600' : 'bg-neural-200'}`}
+              className={`relative w-9 h-[18px] rounded-full transition-colors ${mem.enabled ? 'bg-blue-600' : 'bg-slate-200'}`}
             >
               <span className={`absolute top-[2px] left-[2px] w-[14px] h-[14px] bg-white rounded-full shadow transition-transform ${mem.enabled ? 'translate-x-[18px]' : 'translate-x-0'}`} />
             </button>
@@ -522,14 +522,14 @@ export default function QuickActionsPanel({
           {mem.enabled && (
             <>
               {/* Tab bar — About You | Memory */}
-              <div className="flex rounded-lg bg-neural-100 p-0.5 mb-2">
+              <div className="flex rounded-lg bg-slate-100 p-0.5 mb-2">
                 <button
                   type="button"
                   onClick={() => setMemoryTab(memoryTab === 'about' ? null : 'about')}
                   className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-md text-[11px] font-semibold transition-all ${
                     memoryTab === 'about'
-                      ? 'bg-white text-brand-600 shadow-sm'
-                      : 'text-neural-500 hover:text-neural-700'
+                      ? 'bg-white text-blue-600 shadow-sm'
+                      : 'text-slate-400 hover:text-slate-600'
                   }`}
                 >
                   <span>👋</span> About You
@@ -539,38 +539,38 @@ export default function QuickActionsPanel({
                   onClick={() => setMemoryTab(memoryTab === 'memory' ? null : 'memory')}
                   className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 rounded-md text-[11px] font-semibold transition-all ${
                     memoryTab === 'memory'
-                      ? 'bg-white text-brand-600 shadow-sm'
-                      : 'text-neural-500 hover:text-neural-700'
+                      ? 'bg-white text-blue-600 shadow-sm'
+                      : 'text-slate-400 hover:text-slate-600'
                   }`}
                 >
                   <span>🧠</span> Memory
                   {mem.memories.length > 0 && (
-                    <span className="text-[9px] bg-brand-100 text-brand-600 px-1.5 py-0.5 rounded-full">{mem.memories.length}</span>
+                    <span className="text-[9px] bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded-full">{mem.memories.length}</span>
                   )}
                 </button>
               </div>
 
               {/* About You section — expand/collapse */}
               {memoryTab === 'about' && (
-                <div className="space-y-2 py-2 border-t border-neural-100">
-                  <div className="text-[10px] font-medium text-neural-400 uppercase tracking-wider">Tell the agent about yourself</div>
+                <div className="space-y-2 py-2 border-t border-white/80">
+                  <div className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">Tell the agent about yourself</div>
                   <div>
-                    <label className="text-[10px] text-neural-400 mb-0.5 block">Name</label>
+                    <label className="text-[10px] text-slate-400 mb-0.5 block">Name</label>
                     <input
                       type="text"
                       value={mem.userName}
                       onChange={(e) => update({ userName: e.target.value })}
                       placeholder="What should the agent call you?"
-                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 focus:ring-1 focus:ring-brand-200 outline-none transition-all placeholder:text-neural-300"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-white/80 bg-white focus:border-blue-400 focus:ring-1 focus:ring-blue-200 outline-none transition-all placeholder:text-slate-300"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="text-[10px] text-neural-400 mb-0.5 block">Language</label>
+                      <label className="text-[10px] text-slate-400 mb-0.5 block">Language</label>
                       <select
                         value={mem.language}
                         onChange={(e) => update({ language: e.target.value })}
-                        className="w-full px-2 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 outline-none transition-all text-neural-600"
+                        className="w-full px-2 py-1.5 text-xs rounded-lg border border-white/80 bg-white focus:border-blue-400 outline-none transition-all text-slate-500"
                       >
                         <option value="">Select...</option>
                         <option value="English">English</option>
@@ -592,11 +592,11 @@ export default function QuickActionsPanel({
                       </select>
                     </div>
                     <div>
-                      <label className="text-[10px] text-neural-400 mb-0.5 block">Gender</label>
+                      <label className="text-[10px] text-slate-400 mb-0.5 block">Gender</label>
                       <select
                         value={mem.gender}
                         onChange={(e) => update({ gender: e.target.value })}
-                        className="w-full px-2 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 outline-none transition-all text-neural-600"
+                        className="w-full px-2 py-1.5 text-xs rounded-lg border border-white/80 bg-white focus:border-blue-400 outline-none transition-all text-slate-500"
                       >
                         <option value="">Select...</option>
                         <option value="Male">Male</option>
@@ -607,13 +607,13 @@ export default function QuickActionsPanel({
                     </div>
                   </div>
                   <div>
-                    <label className="text-[10px] text-neural-400 mb-0.5 block">Date of Birth <span className="text-neural-300">(18+ only)</span></label>
+                    <label className="text-[10px] text-slate-400 mb-0.5 block">Date of Birth <span className="text-slate-300">(18+ only)</span></label>
                     <input
                       type="date"
                       value={mem.dateOfBirth}
                       max={maxDobDate}
                       onChange={(e) => update({ dateOfBirth: e.target.value })}
-                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 outline-none transition-all text-neural-600"
+                      className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-white/80 bg-white focus:border-blue-400 outline-none transition-all text-slate-500"
                     />
                   </div>
                 </div>
@@ -621,12 +621,12 @@ export default function QuickActionsPanel({
 
               {/* Memory section — expand/collapse with internal scroll */}
               {memoryTab === 'memory' && (
-                <div className="border-t border-neural-100 pt-2">
+                <div className="border-t border-white/80 pt-2">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[10px] font-medium text-neural-400 uppercase tracking-wider">Saved memories · Auto-learned from chats</span>
-                    <span className="text-[9px] text-neural-300">Delete chat session to clear its memories</span>
+                    <span className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">Saved memories · Auto-learned from chats</span>
+                    <span className="text-[9px] text-slate-300">Delete chat session to clear its memories</span>
                   </div>
-                  <div className="max-h-[180px] overflow-y-auto scrollbar-thin scrollbar-thumb-neural-200 scrollbar-track-transparent rounded-lg border border-neural-100 bg-neural-50/30">
+                  <div className="max-h-[180px] overflow-y-auto scrollbar-thin scrollbar-thumb-slate-200 scrollbar-track-transparent rounded-lg border border-white/80 bg-slate-50/30">
                     {mem.memories.length > 0 ? (
                       <div className="p-2 space-y-1.5">
                         {[...mem.memories].reverse().map((memory) => {
@@ -634,11 +634,11 @@ export default function QuickActionsPanel({
                           return (
                             <div key={memory.id} className={`flex items-start gap-2 px-2.5 py-2 rounded-lg ${cat.bg} group`}>
                               <div className="flex-1 min-w-0">
-                                <div className="text-[11px] text-neural-700 leading-snug">{memory.fact}</div>
+                                <div className="text-[11px] text-slate-600 leading-snug">{memory.fact}</div>
                                 <div className="flex items-center gap-2 mt-1">
                                   <span className={`text-[9px] font-medium ${cat.text}`}>{cat.label}</span>
-                                  <span className="text-[9px] text-neural-300">·</span>
-                                  <span className="text-[9px] text-neural-400">{formatTimeAgo(memory.createdAt)}</span>
+                                  <span className="text-[9px] text-slate-300">·</span>
+                                  <span className="text-[9px] text-slate-400">{formatTimeAgo(memory.createdAt)}</span>
                                 </div>
                               </div>
                             </div>
@@ -648,8 +648,8 @@ export default function QuickActionsPanel({
                     ) : (
                       <div className="text-center py-6">
                         <div className="text-2xl mb-1">🧠</div>
-                        <div className="text-[11px] text-neural-400">No memories yet</div>
-                        <div className="text-[9px] text-neural-300 mt-0.5">Chat with the agent and it will<br/>automatically remember key facts</div>
+                        <div className="text-[11px] text-slate-400">No memories yet</div>
+                        <div className="text-[9px] text-slate-300 mt-0.5">Chat with the agent and it will<br/>automatically remember key facts</div>
                       </div>
                     )}
                   </div>
@@ -660,7 +660,7 @@ export default function QuickActionsPanel({
 
           {!mem.enabled && (
             <div className="text-center py-2">
-              <span className="text-[10px] text-neural-400">Enable to let the agent remember facts about you</span>
+              <span className="text-[10px] text-slate-400">Enable to let the agent remember facts about you</span>
             </div>
           )}
         </div>
@@ -695,21 +695,21 @@ export default function QuickActionsPanel({
     ];
 
     return (
-      <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
+      <div className="bg-white/90 backdrop-blur-sm border-t border-white/80">
         {slimBar}
         <div className="px-4 pt-2 pb-3">
-          <div className="text-[10px] font-semibold text-neural-400 uppercase tracking-wider mb-2">Export Conversation</div>
+          <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Export Conversation</div>
           <div className="grid grid-cols-3 gap-2">
             {exportOptions.map((opt) => (
               <button
                 key={opt.format}
                 type="button"
                 onClick={() => onExportChat?.(opt.format)}
-                className="flex flex-col items-center gap-1.5 p-3 rounded-xl border border-neural-200 bg-neural-50/50 hover:bg-brand-50 hover:border-brand-300 transition-all group"
+                className="flex flex-col items-center gap-1.5 p-3 rounded-xl border border-white/80 bg-slate-50/50 hover:bg-blue-50 hover:border-blue-300 transition-all group"
               >
                 <span className="text-2xl">{opt.icon}</span>
-                <span className="text-xs font-semibold text-neural-700 group-hover:text-brand-600">{opt.label}</span>
-                <span className="text-[9px] text-neural-400">{opt.ext}</span>
+                <span className="text-xs font-semibold text-slate-600 group-hover:text-blue-600">{opt.label}</span>
+                <span className="text-[9px] text-slate-400">{opt.ext}</span>
               </button>
             ))}
           </div>
@@ -735,19 +735,19 @@ export default function QuickActionsPanel({
     ];
 
     return (
-      <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
+      <div className="bg-white/90 backdrop-blur-sm border-t border-white/80">
         {slimBar}
         <div className="px-4 pt-2 pb-3">
-          <div className="text-[10px] font-semibold text-neural-400 uppercase tracking-wider mb-2">Keyboard Shortcuts</div>
+          <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Keyboard Shortcuts</div>
           <div className="space-y-1.5">
             {shortcuts.map((sc) => (
-              <div key={sc.desc} className="flex items-center justify-between py-1 px-2 rounded-lg hover:bg-neural-50 transition-colors">
-                <span className="text-[11px] text-neural-600">{sc.desc}</span>
+              <div key={sc.desc} className="flex items-center justify-between py-1 px-2 rounded-lg hover:bg-slate-50 transition-colors">
+                <span className="text-[11px] text-slate-500">{sc.desc}</span>
                 <div className="flex items-center gap-0.5">
                   {sc.keys.map((key) => (
                     <kbd
                       key={key}
-                      className="inline-flex items-center justify-center min-w-[22px] h-[20px] px-1.5 text-[10px] font-medium text-neural-600 bg-neural-100 border border-neural-200 rounded shadow-sm"
+                      className="inline-flex items-center justify-center min-w-[22px] h-[20px] px-1.5 text-[10px] font-medium text-slate-500 bg-slate-100 border border-white/80 rounded shadow-sm"
                     >
                       {key}
                     </kbd>
@@ -779,7 +779,7 @@ export default function QuickActionsPanel({
       : EMOJI_CATEGORIES;
 
     return (
-      <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
+      <div className="bg-white/90 backdrop-blur-sm border-t border-white/80">
         {slimBar}
         <div className="px-4 pt-2 pb-3">
           <input
@@ -787,19 +787,19 @@ export default function QuickActionsPanel({
             value={emojiSearch}
             onChange={(e) => setEmojiSearch(e.target.value)}
             placeholder="Search emojis..."
-            className="w-full px-3 py-1.5 text-xs rounded-lg border border-neural-200 bg-white focus:border-brand-400 focus:ring-1 focus:ring-brand-200 outline-none transition-all placeholder:text-neural-300 mb-2"
+            className="w-full px-3 py-1.5 text-xs rounded-lg border border-white/80 bg-white focus:border-blue-400 focus:ring-1 focus:ring-blue-200 outline-none transition-all placeholder:text-slate-300 mb-2"
           />
-          <div className="max-h-[200px] overflow-y-auto scrollbar-thin scrollbar-thumb-neural-200 scrollbar-track-transparent space-y-2">
+          <div className="max-h-[200px] overflow-y-auto scrollbar-thin scrollbar-thumb-slate-200 scrollbar-track-transparent space-y-2">
             {Object.entries(filteredEmojis).map(([category, emojis]) => (
               <div key={category}>
-                <div className="text-[9px] font-semibold text-neural-400 uppercase tracking-wider mb-1">{category}</div>
+                <div className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider mb-1">{category}</div>
                 <div className="flex flex-wrap gap-0.5">
                   {emojis.map((emoji, i) => (
                     <button
                       key={`${emoji}-${i}`}
                       type="button"
                       onClick={() => onInsertEmoji?.(emoji)}
-                      className="w-8 h-8 flex items-center justify-center text-lg rounded-md hover:bg-brand-50 transition-colors"
+                      className="w-8 h-8 flex items-center justify-center text-lg rounded-md hover:bg-blue-50 transition-colors"
                       title={emoji}
                     >
                       {emoji}
@@ -828,7 +828,7 @@ export default function QuickActionsPanel({
     const maxToolCount = topTools.length > 0 ? topTools[0][1] : 1;
 
     return (
-      <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
+      <div className="bg-white/90 backdrop-blur-sm border-t border-white/80">
         {slimBar}
         <div className="px-4 pt-2 pb-3 space-y-3">
           {/* Gauges row — 3 gauges */}
@@ -842,10 +842,10 @@ export default function QuickActionsPanel({
                   <defs><linearGradient id="grad-req" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stopColor="#3b82f6" /><stop offset="100%" stopColor="#6366f1" /></linearGradient></defs>
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-xs font-bold text-neural-700 tabular-nums">{stats.totalRequests}</span>
+                  <span className="text-xs font-bold text-slate-600 tabular-nums">{stats.totalRequests}</span>
                 </div>
               </div>
-              <span className="text-[9px] font-medium text-neural-500 mt-0.5">Requests</span>
+              <span className="text-[9px] font-medium text-slate-400 mt-0.5">Requests</span>
             </div>
 
             {/* Gauge: Tokens */}
@@ -857,10 +857,10 @@ export default function QuickActionsPanel({
                   <defs><linearGradient id="grad-tok" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stopColor="#10b981" /><stop offset="100%" stopColor="#06b6d4" /></linearGradient></defs>
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-xs font-bold text-neural-700 tabular-nums">{fmtTok}</span>
+                  <span className="text-xs font-bold text-slate-600 tabular-nums">{fmtTok}</span>
                 </div>
               </div>
-              <span className="text-[9px] font-medium text-neural-500 mt-0.5">Tokens</span>
+              <span className="text-[9px] font-medium text-slate-400 mt-0.5">Tokens</span>
             </div>
 
             {/* Gauge: Tools */}
@@ -872,37 +872,37 @@ export default function QuickActionsPanel({
                   <defs><linearGradient id="grad-tool" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stopColor="#f59e0b" /><stop offset="100%" stopColor="#ef4444" /></linearGradient></defs>
                 </svg>
                 <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-xs font-bold text-neural-700 tabular-nums">{stats.totalToolsUsed}</span>
+                  <span className="text-xs font-bold text-slate-600 tabular-nums">{stats.totalToolsUsed}</span>
                 </div>
               </div>
-              <span className="text-[9px] font-medium text-neural-500 mt-0.5">Tools</span>
+              <span className="text-[9px] font-medium text-slate-400 mt-0.5">Tools</span>
             </div>
           </div>
 
           {/* Core counters row */}
           <div className="grid grid-cols-4 gap-1.5">
-            <div className="bg-neural-50 rounded-lg px-2 py-1.5 text-center">
-              <div className="text-base font-bold text-brand-600 tabular-nums leading-tight">{stats.totalMessages}</div>
-              <div className="text-[8px] font-medium text-neural-400 uppercase tracking-wider">Messages</div>
+            <div className="bg-slate-50 rounded-lg px-2 py-1.5 text-center">
+              <div className="text-base font-bold text-blue-600 tabular-nums leading-tight">{stats.totalMessages}</div>
+              <div className="text-[8px] font-medium text-slate-400 uppercase tracking-wider">Messages</div>
             </div>
-            <div className="bg-neural-50 rounded-lg px-2 py-1.5 text-center">
-              <div className="text-base font-bold text-accent-600 tabular-nums leading-tight">{stats.totalRequests}</div>
-              <div className="text-[8px] font-medium text-neural-400 uppercase tracking-wider">Requests</div>
+            <div className="bg-slate-50 rounded-lg px-2 py-1.5 text-center">
+              <div className="text-base font-bold text-indigo-600 tabular-nums leading-tight">{stats.totalRequests}</div>
+              <div className="text-[8px] font-medium text-slate-400 uppercase tracking-wider">Requests</div>
             </div>
-            <div className="bg-neural-50 rounded-lg px-2 py-1.5 text-center">
+            <div className="bg-slate-50 rounded-lg px-2 py-1.5 text-center">
               <div className="text-base font-bold text-green-600 tabular-nums leading-tight">{fmtTok}</div>
-              <div className="text-[8px] font-medium text-neural-400 uppercase tracking-wider">Tokens</div>
+              <div className="text-[8px] font-medium text-slate-400 uppercase tracking-wider">Tokens</div>
             </div>
-            <div className="bg-neural-50 rounded-lg px-2 py-1.5 text-center">
+            <div className="bg-slate-50 rounded-lg px-2 py-1.5 text-center">
               <div className="text-base font-bold text-orange-500 tabular-nums leading-tight">{stats.totalToolsUsed}</div>
-              <div className="text-[8px] font-medium text-neural-400 uppercase tracking-wider">Tools</div>
+              <div className="text-[8px] font-medium text-slate-400 uppercase tracking-wider">Tools</div>
             </div>
           </div>
 
           {/* Uploads section */}
           {stats.totalAttachments > 0 && (
             <div>
-              <div className="text-[9px] font-semibold text-neural-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+              <div className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1">
                 <PaperClipIcon className="w-3 h-3" /> Uploads ({stats.totalAttachments})
               </div>
               <div className="grid grid-cols-3 gap-1.5">
@@ -925,7 +925,7 @@ export default function QuickActionsPanel({
           {/* Agent-generated files section */}
           {stats.filesGenerated > 0 && (
             <div>
-              <div className="text-[9px] font-semibold text-neural-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+              <div className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1">
                 <SparklesIcon className="w-3 h-3" /> Agent Generated ({stats.filesGenerated})
               </div>
               <div className="grid grid-cols-4 gap-1.5">
@@ -952,18 +952,18 @@ export default function QuickActionsPanel({
           {/* Tool usage breakdown */}
           {topTools.length > 0 && (
             <div>
-              <div className="text-[9px] font-semibold text-neural-400 uppercase tracking-wider mb-1">Top Tools Used</div>
+              <div className="text-[9px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Top Tools Used</div>
               <div className="space-y-1">
                 {topTools.map(([name, count]) => (
                   <div key={name} className="flex items-center gap-2">
-                    <span className="text-[10px] text-neural-500 w-24 truncate" title={name}>{name}</span>
-                    <div className="flex-1 h-2 bg-neural-100 rounded-full overflow-hidden">
+                    <span className="text-[10px] text-slate-400 w-24 truncate" title={name}>{name}</span>
+                    <div className="flex-1 h-2 bg-slate-100 rounded-full overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-brand-400 to-accent-400 transition-all duration-500"
+                        className="h-full rounded-full bg-gradient-to-r from-blue-400 to-indigo-400 transition-all duration-500"
                         style={{ width: `${(count / maxToolCount) * 100}%` }}
                       />
                     </div>
-                    <span className="text-[10px] font-semibold text-neural-600 tabular-nums w-5 text-right">{count}</span>
+                    <span className="text-[10px] font-semibold text-slate-500 tabular-nums w-5 text-right">{count}</span>
                   </div>
                 ))}
               </div>
@@ -976,7 +976,7 @@ export default function QuickActionsPanel({
 
   // Quick Actions panel
   return (
-    <div className="bg-white/90 backdrop-blur-sm border-t border-neural-100">
+    <div className="bg-white/90 backdrop-blur-sm border-t border-white/80">
       {slimBar}
 
       {/* Category Filters */}
@@ -985,8 +985,8 @@ export default function QuickActionsPanel({
           onClick={() => setSelectedCategory(null)}
           className={`px-3 py-1 text-xs font-medium rounded-full border transition-all ${
             selectedCategory === null
-              ? 'bg-gradient-to-r from-brand-600 to-accent-600 border-transparent text-white shadow-sm'
-              : 'bg-white border-neural-200 text-neural-600 hover:bg-brand-50 hover:border-brand-300 hover:text-brand-600'
+              ? 'bg-gradient-to-r from-blue-600 to-indigo-600 border-transparent text-white shadow-sm'
+              : 'bg-white border-white/80 text-slate-500 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-600'
           }`}
         >
           All
@@ -999,8 +999,8 @@ export default function QuickActionsPanel({
             }
             className={`px-3 py-1 text-xs font-medium rounded-full border transition-all ${
               selectedCategory === cat
-                ? 'bg-gradient-to-r from-brand-600 to-accent-600 border-transparent text-white shadow-sm'
-                : 'bg-white border-neural-200 text-neural-600 hover:bg-brand-50 hover:border-brand-300 hover:text-brand-600'
+                ? 'bg-gradient-to-r from-blue-600 to-indigo-600 border-transparent text-white shadow-sm'
+                : 'bg-white border-white/80 text-slate-500 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-600'
             }`}
           >
             {cat}
@@ -1014,7 +1014,7 @@ export default function QuickActionsPanel({
           <button
             key={action.id}
             onClick={() => onSelectAction(action.prompt)}
-            className="flex items-center space-x-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-brand-200 bg-brand-50 text-brand-700 hover:bg-gradient-to-r hover:from-brand-600 hover:to-accent-600 hover:text-white hover:border-transparent transition-all hover:scale-[1.02] shadow-sm"
+            className="flex items-center space-x-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-blue-200 bg-blue-50 text-blue-700 hover:bg-gradient-to-r hover:from-blue-600 hover:to-indigo-600 hover:text-white hover:border-transparent transition-all hover:scale-[1.02] shadow-sm"
           >
             {action.icon}
             <span>{action.label}</span>

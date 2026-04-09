@@ -160,19 +160,19 @@ export default function HeroSectionGSAP() {
   return (
     <section 
       ref={heroRef}
-      className="relative min-h-screen overflow-hidden bg-neural-950"
+      className="relative min-h-screen overflow-hidden bg-slate-950"
     >
       {/* Base gradient background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-neural-950 via-neural-900 to-neural-950" />
+      <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950" />
 
       {/* Animated gradient orbs */}
       <div 
         ref={orb1Ref}
-        className="absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full bg-gradient-to-br from-brand-500/20 via-indigo-500/10 to-transparent blur-3xl"
+        className="absolute top-1/4 left-1/4 w-[600px] h-[600px] rounded-full bg-gradient-to-br from-blue-500/20 via-indigo-500/10 to-transparent blur-3xl"
       />
       <div 
         ref={orb2Ref}
-        className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full bg-gradient-to-br from-purple-500/15 via-accent-500/10 to-transparent blur-3xl"
+        className="absolute bottom-1/4 right-1/4 w-[500px] h-[500px] rounded-full bg-gradient-to-br from-purple-500/15 via-indigo-500/10 to-transparent blur-3xl"
       />
       <div 
         ref={orb3Ref}
@@ -199,18 +199,18 @@ export default function HeroSectionGSAP() {
       />
 
       {/* Gradient overlay for depth */}
-      <div className="absolute inset-0 bg-gradient-to-t from-neural-950 via-transparent to-neural-950/50" />
+      <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-slate-950/50" />
 
       {/* Content container */}
       <div className="relative z-10 flex items-center justify-center min-h-screen px-4">
         <div className="text-center max-w-5xl mx-auto">
           {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 backdrop-blur-sm mb-8">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 border border-slate-300 backdrop-blur-sm mb-8">
             <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-500"></span>
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
             </span>
-            <span className="text-sm text-neural-300">Now with Canvas Builder & AI Labs</span>
+            <span className="text-sm text-slate-300">Now with Canvas Builder & AI Labs</span>
           </div>
 
           {/* Main Heading */}
@@ -218,10 +218,10 @@ export default function HeroSectionGSAP() {
             ref={titleRef}
             className="text-5xl md:text-7xl lg:text-8xl font-black mb-8 leading-tight"
           >
-            <span className="bg-gradient-to-r from-white via-white to-neural-300 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-white via-white to-slate-300 bg-clip-text text-transparent">
               Build{' '}
             </span>
-            <span className="bg-gradient-to-r from-cyan-400 via-brand-400 to-indigo-400 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">
               Intelligence
             </span>
           </h1>
@@ -229,7 +229,7 @@ export default function HeroSectionGSAP() {
           {/* Subheading */}
           <p 
             ref={subtitleRef}
-            className="text-xl md:text-2xl lg:text-3xl text-neural-200 mb-6 font-light"
+            className="text-xl md:text-2xl lg:text-3xl text-slate-200 mb-6 font-light"
           >
             Create powerful AI agents with our visual canvas builder
           </p>
@@ -237,7 +237,7 @@ export default function HeroSectionGSAP() {
           {/* Description */}
           <p 
             ref={descRef}
-            className="text-base md:text-lg text-neural-400 mb-12 max-w-2xl mx-auto leading-relaxed"
+            className="text-base md:text-lg text-slate-400 mb-12 max-w-2xl mx-auto leading-relaxed"
           >
             No code required. Drag, drop, and deploy intelligent agents that solve real problems.
           </p>
@@ -246,18 +246,18 @@ export default function HeroSectionGSAP() {
           <div ref={buttonsRef} className="flex flex-col sm:flex-row gap-4 justify-center items-center">
             <Link
               href="https://studio.onelastai.co"
-              className="group relative inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-brand-500 to-indigo-500 text-slate-900 dark:text-white font-bold rounded-xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-brand-500/25 hover:scale-105"
+              className="group relative inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-blue-500 to-indigo-500 text-slate-900 font-bold rounded-xl overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-blue-500/25 hover:scale-105"
             >
               <span className="relative z-10">Start Building</span>
               <svg className="w-5 h-5 relative z-10 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
               </svg>
-              <div className="absolute inset-0 bg-gradient-to-r from-brand-600 to-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-indigo-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             </Link>
             
             <Link
               href="/lab"
-              className="group inline-flex items-center gap-3 px-8 py-4 bg-slate-100 dark:bg-white/5 border border-slate-300 dark:border-white/10 text-slate-900 dark:text-white font-semibold rounded-xl hover:bg-slate-200 dark:hover:bg-white/10 hover:border-white/20 backdrop-blur-sm transition-all duration-300"
+              className="group inline-flex items-center gap-3 px-8 py-4 bg-slate-100 border border-slate-300 text-slate-900 font-semibold rounded-xl hover:bg-slate-200 hover:border-white/20 backdrop-blur-sm transition-all duration-300"
             >
               <span>Explore Labs</span>
               <span className="text-lg group-hover:scale-110 transition-transform duration-300">🧪</span>
@@ -273,10 +273,10 @@ export default function HeroSectionGSAP() {
               { value: '24/7', label: 'Support' }
             ].map((stat, index) => (
               <div key={index} className="text-center">
-                <div className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-white to-neural-300 bg-clip-text text-transparent">
+                <div className="text-2xl md:text-3xl font-bold bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
                   {stat.value}
                 </div>
-                <div className="text-sm text-neural-500 mt-1">{stat.label}</div>
+                <div className="text-sm text-slate-400 mt-1">{stat.label}</div>
               </div>
             ))}
           </div>
@@ -284,11 +284,11 @@ export default function HeroSectionGSAP() {
       </div>
 
       {/* Bottom gradient fade */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-neural-950 to-transparent pointer-events-none z-20" />
+      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-slate-950 to-transparent pointer-events-none z-20" />
 
       {/* Scroll indicator */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20">
-        <div className="flex flex-col items-center gap-2 text-neural-500">
+        <div className="flex flex-col items-center gap-2 text-slate-400">
           <span className="text-xs uppercase tracking-wider">Scroll</span>
           <svg className="w-5 h-5 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />

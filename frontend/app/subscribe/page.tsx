@@ -150,10 +150,10 @@ function SubscriptionContent() {
   // Show loading state while checking
   if (checking) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600 mx-auto mb-4"></div>
-          <p className="text-neural-600">Checking access status...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-slate-500">Checking access status...</p>
         </div>
       </div>
     );
@@ -285,17 +285,17 @@ function SubscriptionContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-300 dark:bg-white/20 rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 rounded-2xl mb-6">
             <span className="text-4xl">🤖</span>
           </div>
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 dark:text-white mb-6">
+          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">
             {agentName}
           </h1>
-          <p className="text-xl text-slate-900 dark:text-white/90 mb-8">
+          <p className="text-xl text-white/90 mb-8">
             {activeSubscription
               ? `Manage your access to ${agentName}`
               : `Choose a one-time purchase plan for access to ${agentName}`}
@@ -306,8 +306,8 @@ function SubscriptionContent() {
       <div className="container-custom section-padding">
         {/* Notice Banner */}
         <div className="max-w-2xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl p-4 shadow-sm border border-neural-100">
-            <p className="text-neural-600 font-medium text-center">
+          <div className="bg-white rounded-2xl p-4 shadow-sm border border-white/80">
+            <p className="text-slate-500 font-medium text-center">
               ⚠️ One agent per purchase. You can purchase access to multiple
               agents, but each requires a separate purchase. No auto-renewal.
             </p>
@@ -324,13 +324,13 @@ function SubscriptionContent() {
         {/* ✅ Active Subscription Info */}
         {activeSubscription && (
           <div className="max-w-3xl mx-auto mb-16">
-            <div className="bg-white border border-neural-100 rounded-2xl p-8 shadow-sm">
+            <div className="bg-white border border-white/80 rounded-2xl p-8 shadow-sm">
               <div className="flex items-center justify-between mb-6">
                 <div>
                   <h3 className="text-2xl font-bold text-green-600 mb-2">
                     ✅ Active Access
                   </h3>
-                  <p className="text-neural-600">
+                  <p className="text-slate-500">
                     You have full access to {agentName}
                   </p>
                 </div>
@@ -338,23 +338,23 @@ function SubscriptionContent() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                <div className="bg-brand-50 rounded-xl p-4 border border-neural-100">
-                  <p className="text-neural-500 text-sm mb-1">Plan</p>
-                  <p className="text-xl font-bold text-neural-800 capitalize">
+                <div className="bg-blue-50 rounded-xl p-4 border border-white/80">
+                  <p className="text-slate-400 text-sm mb-1">Plan</p>
+                  <p className="text-xl font-bold text-slate-700 capitalize">
                     {activeSubscription.plan}
                   </p>
                 </div>
-                <div className="bg-brand-50 rounded-xl p-4 border border-neural-100">
-                  <p className="text-neural-500 text-sm mb-1">Expires On</p>
-                  <p className="text-xl font-bold text-neural-800">
+                <div className="bg-blue-50 rounded-xl p-4 border border-white/80">
+                  <p className="text-slate-400 text-sm mb-1">Expires On</p>
+                  <p className="text-xl font-bold text-slate-700">
                     {new Date(
                       activeSubscription.expiryDate
                     ).toLocaleDateString()}
                   </p>
                 </div>
-                <div className="bg-brand-50 rounded-xl p-4 border border-neural-100">
-                  <p className="text-neural-500 text-sm mb-1">Days Remaining</p>
-                  <p className="text-xl font-bold text-neural-800">
+                <div className="bg-blue-50 rounded-xl p-4 border border-white/80">
+                  <p className="text-slate-400 text-sm mb-1">Days Remaining</p>
+                  <p className="text-xl font-bold text-slate-700">
                     {activeSubscription.daysUntilRenewal || 0}
                   </p>
                 </div>
@@ -363,7 +363,7 @@ function SubscriptionContent() {
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link
                   href={agentSlug === 'gencraft-pro' ? 'https://studio.onelastai.co/' : `https://chat.onelastai.co/agents/${agentSlug}`}
-                  className="flex-1 text-center py-3 px-6 bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-slate-900 dark:text-white font-semibold rounded-xl shadow-sm transition-all"
+                  className="flex-1 text-center py-3 px-6 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-xl shadow-sm transition-all"
                 >
                   🚀 Start Chatting
                 </Link>
@@ -377,7 +377,7 @@ function SubscriptionContent() {
                 </button>
               </div>
 
-              <p className="text-neural-500 text-sm mt-4 text-center">
+              <p className="text-slate-400 text-sm mt-4 text-center">
                 💡 After expiration or cancellation, you can purchase a new plan
                 anytime
               </p>
@@ -393,39 +393,39 @@ function SubscriptionContent() {
                 key={index}
                 className={`bg-white rounded-2xl p-8 relative shadow-sm border-2 transition-all duration-300 ${
                   plan.recommended
-                    ? 'border-brand-500 transform scale-105 shadow-lg'
-                    : 'border-neural-100 hover:border-brand-300 hover:shadow-lg'
+                    ? 'border-blue-500 transform scale-105 shadow-lg'
+                    : 'border-white/80 hover:border-blue-300 hover:shadow-lg'
                 }`}
               >
                 {plan.originalPrice && (
                   <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                    <span className="bg-gradient-to-r from-emerald-500 to-green-600 text-slate-900 dark:text-white px-4 py-1 rounded-full text-sm font-bold shadow-sm animate-pulse">
+                    <span className="bg-gradient-to-r from-emerald-500 to-green-600 text-white px-4 py-1 rounded-full text-sm font-bold shadow-sm animate-pulse">
                       🎁 50% OFF
                     </span>
                   </div>
                 )}
                 {plan.recommended && !plan.originalPrice && (
                   <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                    <span className="bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white px-4 py-1 rounded-full text-sm font-bold shadow-sm">
+                    <span className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-1 rounded-full text-sm font-bold shadow-sm">
                       Most Popular
                     </span>
                   </div>
                 )}
 
                 <div className="text-center mb-6">
-                  <h3 className="text-2xl font-bold text-neural-800 mb-2">
+                  <h3 className="text-2xl font-bold text-slate-700 mb-2">
                     {plan.type}
                   </h3>
                   {plan.originalPrice && (
                     <div className="mb-1">
-                      <span className="text-lg text-neural-400 line-through">{plan.originalPrice}</span>
+                      <span className="text-lg text-slate-400 line-through">{plan.originalPrice}</span>
                     </div>
                   )}
                   <div className="mb-4">
-                    <span className="text-4xl font-bold text-brand-600">
+                    <span className="text-4xl font-bold text-blue-600">
                       {plan.price}
                     </span>
-                    <span className="text-neural-500 ml-2">{plan.period}</span>
+                    <span className="text-slate-400 ml-2">{plan.period}</span>
                   </div>
                   {plan.originalPrice && (
                     <span className="inline-block bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full">
@@ -438,7 +438,7 @@ function SubscriptionContent() {
                   {plan.features.map((feature, featureIndex) => (
                     <li
                       key={featureIndex}
-                      className="flex items-center text-sm text-neural-600"
+                      className="flex items-center text-sm text-slate-500"
                     >
                       <span className="text-green-500 mr-3">✓</span>
                       {feature}
@@ -451,8 +451,8 @@ function SubscriptionContent() {
                   disabled={processingPlan !== null}
                   className={`w-full py-3 px-6 rounded-xl font-semibold transition-all ${
                     plan.recommended
-                      ? 'bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-slate-900 dark:text-white shadow-sm'
-                      : 'bg-gradient-to-r from-brand-600 to-accent-600 hover:from-brand-700 hover:to-accent-700 text-slate-900 dark:text-white'
+                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white shadow-sm'
+                      : 'bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white'
                   } ${
                     processingPlan !== null
                       ? 'opacity-50 cursor-not-allowed'
@@ -471,47 +471,47 @@ function SubscriptionContent() {
         )}
 
         {/* Important Notes */}
-        <div className="bg-white rounded-2xl p-8 max-w-4xl mx-auto mb-8 shadow-sm border border-neural-100">
-          <h2 className="text-2xl font-bold mb-6 text-center text-neural-800">
+        <div className="bg-white rounded-2xl p-8 max-w-4xl mx-auto mb-8 shadow-sm border border-white/80">
+          <h2 className="text-2xl font-bold mb-6 text-center text-slate-700">
             Important Information
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-4 bg-brand-50 rounded-xl border border-neural-100">
-              <h3 className="font-bold text-brand-600 mb-3">
+            <div className="p-4 bg-blue-50 rounded-xl border border-white/80">
+              <h3 className="font-bold text-blue-600 mb-3">
                 🔒 Individual Purchases
               </h3>
-              <p className="text-sm text-neural-600">
+              <p className="text-sm text-slate-500">
                 Each agent requires its own purchase. You can buy access to
                 multiple agents individually, but each purchase is separate. No
                 auto-renewal.
               </p>
             </div>
-            <div className="p-4 bg-brand-50 rounded-xl border border-neural-100">
-              <h3 className="font-bold text-brand-600 mb-3">
+            <div className="p-4 bg-blue-50 rounded-xl border border-white/80">
+              <h3 className="font-bold text-blue-600 mb-3">
                 💳 Unified Pricing
               </h3>
-              <p className="text-sm text-neural-600">
-                All agents use the same simple pricing: <span className="line-through text-neural-400">$10</span> $5/week,
-                <span className="line-through text-neural-400"> $30</span> $15/month,
-                or <span className="line-through text-neural-400">$300</span> $150/year.
+              <p className="text-sm text-slate-500">
+                All agents use the same simple pricing: <span className="line-through text-slate-400">$10</span> $5/week,
+                <span className="line-through text-slate-400"> $30</span> $15/month,
+                or <span className="line-through text-slate-400">$300</span> $150/year.
                 🎁 50% OFF Welcome Gift! Each purchase is one-time with no recurring charges.
               </p>
             </div>
-            <div className="p-4 bg-brand-50 rounded-xl border border-neural-100">
-              <h3 className="font-bold text-brand-600 mb-3">
+            <div className="p-4 bg-blue-50 rounded-xl border border-white/80">
+              <h3 className="font-bold text-blue-600 mb-3">
                 🔄 Easy Cancellation
               </h3>
-              <p className="text-sm text-neural-600">
+              <p className="text-sm text-slate-500">
                 Cancel your access anytime. Since there's no auto-renewal,
                 you're never charged again. Access expires naturally at the end
                 of your chosen period.
               </p>
             </div>
-            <div className="p-4 bg-brand-50 rounded-xl border border-neural-100">
-              <h3 className="font-bold text-brand-600 mb-3">
+            <div className="p-4 bg-blue-50 rounded-xl border border-white/80">
+              <h3 className="font-bold text-blue-600 mb-3">
                 ⚡ Instant Access
               </h3>
-              <p className="text-sm text-neural-600">
+              <p className="text-sm text-slate-500">
                 Once you purchase, you'll have immediate access to unlimited
                 conversations with {agentName} for your chosen period.
               </p>
@@ -523,7 +523,7 @@ function SubscriptionContent() {
         <div className="text-center">
           <Link
             href="https://onelastai.co/agents"
-            className="text-brand-600 hover:text-brand-700 font-medium transition-colors"
+            className="text-blue-600 hover:text-blue-700 font-medium transition-colors"
           >
             ← Back to All Agents
           </Link>

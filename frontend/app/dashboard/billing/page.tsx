@@ -162,17 +162,17 @@ export default function BillingPage() {
 
   if (!state.isAuthenticated) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center bg-white rounded-2xl p-12 shadow-sm border border-gray-100">
-          <div className="w-16 h-16 bg-brand-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
-            <CreditCard className="w-8 h-8 text-brand-600" />
+          <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
+            <CreditCard className="w-8 h-8 text-blue-600" />
           </div>
           <h1 className="text-2xl font-bold text-gray-900 mb-4">
             Please log in to view billing
           </h1>
           <Link
             href="/auth/login"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-xl font-semibold transition-colors"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold transition-colors"
           >
             Log In
             <ArrowRight className="w-4 h-4" />
@@ -184,9 +184,9 @@ export default function BillingPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600 mx-auto mb-4"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className="text-gray-600">Loading your subscriptions...</p>
         </div>
       </div>
@@ -194,10 +194,10 @@ export default function BillingPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Cancel Confirmation Modal */}
       {showCancelModal && selectedSub && (
-        <div className="fixed inset-0 bg-slate-400 dark:bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-slate-400 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-xl border border-gray-100">
             <div className="text-center mb-6">
               <div className="w-16 h-16 bg-red-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
@@ -232,7 +232,7 @@ export default function BillingPage() {
               </button>
               <button
                 onClick={handleConfirmCancel}
-                className="flex-1 px-4 py-3 bg-red-600 hover:bg-red-700 text-slate-900 dark:text-white font-medium rounded-xl transition-colors"
+                className="flex-1 px-4 py-3 bg-red-600 hover:bg-red-700 text-white font-medium rounded-xl transition-colors"
               >
                 Yes, Cancel Now
               </button>
@@ -242,7 +242,7 @@ export default function BillingPage() {
       )}
 
       {/* Hero Section */}
-      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
+      <section className="relative py-20 md:py-28 bg-gradient-to-r from-blue-600 to-indigo-600 text-white overflow-hidden">
         {/* Decorative Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -255,16 +255,16 @@ export default function BillingPage() {
           </svg>
         </div>
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
             <CreditCard className="w-10 h-10" />
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">Billing & Subscriptions</h1>
-          <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto mb-8">
+          <p className="text-xl text-white/90 max-w-2xl mx-auto mb-8">
             Manage your agent subscriptions and billing history
           </p>
           <Link
             href="/dashboard"
-            className="inline-flex items-center bg-white text-brand-600 px-8 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-all shadow-lg"
+            className="inline-flex items-center bg-white text-blue-600 px-8 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-all shadow-lg"
           >
             Back to Dashboard
           </Link>
@@ -292,11 +292,11 @@ export default function BillingPage() {
                 <div className="text-3xl font-bold text-gray-600">{inactiveSubscriptions.length}</div>
                 <div className="text-sm text-gray-600">Inactive</div>
               </div>
-              <div className="text-center p-4 bg-brand-50 rounded-xl">
+              <div className="text-center p-4 bg-blue-50 rounded-xl">
                 <div className="flex items-center justify-center gap-2 mb-2">
-                  <CreditCard className="w-5 h-5 text-brand-600" />
+                  <CreditCard className="w-5 h-5 text-blue-600" />
                 </div>
-                <div className="text-3xl font-bold text-brand-600">${totalSpent.toFixed(2)}</div>
+                <div className="text-3xl font-bold text-blue-600">${totalSpent.toFixed(2)}</div>
                 <div className="text-sm text-gray-600">Total Spent</div>
               </div>
             </div>
@@ -305,7 +305,7 @@ export default function BillingPage() {
 
         {/* Pricing Reminder */}
         <div className="max-w-4xl mx-auto mb-8">
-          <div className="bg-gradient-to-r from-brand-50 to-accent-50 border border-brand-200 rounded-2xl p-6">
+          <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-6">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm">
                 <span className="text-2xl">💡</span>
@@ -383,7 +383,7 @@ export default function BillingPage() {
                           </button>
                           <Link
                             href={getChatUrl(sub.agentId)}
-                            className="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white text-sm font-medium rounded-xl transition-colors"
+                            className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-xl transition-colors"
                           >
                             Chat Now
                           </Link>
@@ -437,7 +437,7 @@ export default function BillingPage() {
 
                       <Link
                         href={getPurchaseUrl(sub.agentId, sub.agentName)}
-                        className="flex items-center gap-2 px-4 py-2 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white text-sm font-medium rounded-xl transition-colors"
+                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-xl transition-colors"
                       >
                         <RefreshCw className="w-4 h-4" />
                         Purchase Again
@@ -454,7 +454,7 @@ export default function BillingPage() {
         {subscriptions.length === 0 && !error && (
           <div className="max-w-4xl mx-auto mb-8">
             <div className="bg-white rounded-2xl p-12 shadow-sm border border-gray-100 text-center">
-              <div className="w-20 h-20 bg-brand-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
+              <div className="w-20 h-20 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
                 <span className="text-4xl">🤖</span>
               </div>
               <h3 className="text-2xl font-bold text-gray-900 mb-3">
@@ -465,7 +465,7 @@ export default function BillingPage() {
               </p>
               <Link
                 href="https://onelastai.co/agents"
-                className="inline-flex items-center gap-2 px-6 py-3 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white font-semibold rounded-xl transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-colors"
               >
                 Browse Agents
                 <ArrowRight className="w-4 h-4" />
@@ -482,7 +482,7 @@ export default function BillingPage() {
               <p className="text-red-700 mb-4">{error}</p>
               <button
                 onClick={fetchSubscriptions}
-                className="px-6 py-2 bg-red-600 hover:bg-red-700 text-slate-900 dark:text-white font-medium rounded-xl transition-colors"
+                className="px-6 py-2 bg-red-600 hover:bg-red-700 text-white font-medium rounded-xl transition-colors"
               >
                 Try Again
               </button>
@@ -497,11 +497,11 @@ export default function BillingPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Link
                 href="https://onelastai.co/agents"
-                className="flex items-center gap-3 p-4 bg-brand-50 rounded-xl hover:bg-brand-100 transition-colors group"
+                className="flex items-center gap-3 p-4 bg-blue-50 rounded-xl hover:bg-blue-100 transition-colors group"
               >
                 <span className="text-2xl">🤖</span>
                 <div>
-                  <p className="font-medium text-gray-900 group-hover:text-brand-600 transition-colors">Browse Agents</p>
+                  <p className="font-medium text-gray-900 group-hover:text-blue-600 transition-colors">Browse Agents</p>
                   <p className="text-sm text-gray-500">Explore AI agents</p>
                 </div>
               </Link>

@@ -193,10 +193,10 @@ function DashboardContent() {
   if (loading) {
     return (
       <ProtectedRoute>
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center">
+        <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600 mx-auto mb-4"></div>
-            <p className="text-neural-600">Loading your dashboard...</p>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-slate-500">Loading your dashboard...</p>
           </div>
         </div>
       </ProtectedRoute>
@@ -206,12 +206,12 @@ function DashboardContent() {
   if (!analyticsData) {
     return (
       <ProtectedRoute>
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 flex items-center justify-center">
+        <div className="min-h-screen flex items-center justify-center">
           <div className="text-center max-w-lg">
-            <h2 className="text-2xl font-semibold text-neural-900 mb-3">
+            <h2 className="text-2xl font-semibold text-slate-800 mb-3">
               {error || 'Unable to load analytics right now'}
             </h2>
-            <p className="text-neural-600 mb-6">
+            <p className="text-slate-500 mb-6">
               Please verify your session is active and try refreshing the data.
             </p>
             <button
@@ -374,9 +374,9 @@ function DashboardContent() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen">
         {/* Hero Section */}
-        <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
+        <section className="relative py-20 md:py-28 bg-gradient-to-r from-blue-600 to-indigo-600 text-white overflow-hidden">
           {/* Decorative Pattern */}
           <div className="absolute inset-0 opacity-10">
             <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -389,17 +389,17 @@ function DashboardContent() {
             </svg>
           </div>
           <div className="container-custom text-center relative z-10">
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+            <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
               <Activity className="w-10 h-10" />
             </div>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
               Your Dashboard
             </h1>
-            <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto mb-4">
+            <p className="text-xl text-white/90 max-w-2xl mx-auto mb-4">
               Monitor your AI agents, track usage, and manage your subscription in real-time.
             </p>
             {lastUpdated && (
-              <p className="text-sm text-slate-900 dark:text-white/70">
+              <p className="text-sm text-white/70">
                 Last updated {lastUpdated.toLocaleTimeString()}
               </p>
             )}
@@ -440,7 +440,7 @@ function DashboardContent() {
                     </p>
                     <Link
                       href={subscriptionSuccess.slug === 'gencraft-pro' ? 'https://studio.onelastai.co/' : `https://chat.onelastai.co/agents/${subscriptionSuccess.slug}`}
-                      className="inline-flex items-center bg-green-600 text-slate-900 dark:text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"
+                      className="inline-flex items-center bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"
                     >
                       Start Chatting <ArrowRight className="w-4 h-4 ml-2" />
                     </Link>
@@ -471,28 +471,28 @@ function DashboardContent() {
                 href="/dashboard/apps"
                 className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-500 rounded-xl p-6 shadow-lg hover:shadow-xl transition-all group relative overflow-hidden"
               >
-                <div className="absolute inset-0 bg-slate-200 dark:bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div className="absolute inset-0 bg-slate-200 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                 <div className="relative z-10">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-slate-300 dark:bg-white/20 flex items-center justify-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-slate-900 dark:text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <div className="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
                         </svg>
                       </div>
-                      <p className="text-sm text-slate-900 dark:text-white/80">AI App Hosting</p>
+                      <p className="text-sm text-white/80">AI App Hosting</p>
                     </div>
-                    <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-slate-300 dark:bg-white/20 text-slate-900 dark:text-white uppercase">
+                    <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-white/20 text-white uppercase">
                       New
                     </span>
                   </div>
-                  <p className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+                  <p className="text-2xl font-bold text-white mb-2">
                     Build & Deploy
                   </p>
-                  <p className="text-sm text-slate-900 dark:text-white/80 mb-4">
+                  <p className="text-sm text-white/80 mb-4">
                     Create AI-powered apps and launch them instantly with free hosting on onelastai.co
                   </p>
-                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm group-hover:gap-3 transition-all">
+                  <div className="flex items-center gap-2 text-white font-semibold text-sm group-hover:gap-3 transition-all">
                     Open AI Builder
                     <ArrowRight className="w-4 h-4" />
                   </div>
@@ -504,26 +504,26 @@ function DashboardContent() {
                 href="/dashboard/canvas-app"
                 className="bg-gradient-to-br from-cyan-600 via-teal-600 to-emerald-500 rounded-xl p-6 shadow-lg hover:shadow-xl transition-all group relative overflow-hidden"
               >
-                <div className="absolute inset-0 bg-slate-200 dark:bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <div className="absolute inset-0 bg-slate-200 opacity-0 group-hover:opacity-100 transition-opacity"></div>
                 <div className="relative z-10">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-lg bg-slate-300 dark:bg-white/20 flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-lg bg-white/20 flex items-center justify-center">
                         <span className="text-xl">🎨</span>
                       </div>
-                      <p className="text-sm text-slate-900 dark:text-white/80">Canvas App</p>
+                      <p className="text-sm text-white/80">Canvas App</p>
                     </div>
-                    <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-slate-300 dark:bg-white/20 text-slate-900 dark:text-white uppercase">
+                    <span className="px-2 py-1 rounded-full text-[10px] font-bold bg-white/20 text-white uppercase">
                       New
                     </span>
                   </div>
-                  <p className="text-2xl font-bold text-slate-900 dark:text-white mb-2">
+                  <p className="text-2xl font-bold text-white mb-2">
                     Canvas Build
                   </p>
-                  <p className="text-sm text-slate-900 dark:text-white/80 mb-4">
+                  <p className="text-sm text-white/80 mb-4">
                     AI-powered code generation with live preview — build, edit, and deploy instantly.
                   </p>
-                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-semibold text-sm group-hover:gap-3 transition-all">
+                  <div className="flex items-center gap-2 text-white font-semibold text-sm group-hover:gap-3 transition-all">
                     View Dashboard
                     <ArrowRight className="w-4 h-4" />
                   </div>
@@ -593,7 +593,7 @@ function DashboardContent() {
               return (
                 <div
                   key={index}
-                  className="bg-white rounded-xl p-6 shadow-sm border border-neural-100 hover:shadow-md transition-shadow"
+                  className="bg-white rounded-xl p-6 shadow-sm border border-white/80 hover:shadow-md transition-shadow"
                 >
                   <div className="flex items-center justify-between mb-4">
                     <div className={`p-3 rounded-lg bg-${stat.color}-50`}>
@@ -605,10 +605,10 @@ function DashboardContent() {
                       <TrendingDown className="w-5 h-5 text-red-500" />
                     )}
                   </div>
-                  <h3 className="text-sm font-medium text-neural-600 mb-1">
+                  <h3 className="text-sm font-medium text-slate-500 mb-1">
                     {stat.label}
                   </h3>
-                  <div className="text-3xl font-bold text-neural-800 mb-2">
+                  <div className="text-3xl font-bold text-slate-700 mb-2">
                     {stat.value}
                   </div>
                   <div
@@ -626,18 +626,18 @@ function DashboardContent() {
           {/* Usage Analytics */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
             {/* Usage Meters */}
-            <div className="bg-white rounded-xl p-8 shadow-sm border border-neural-100">
+            <div className="bg-white rounded-xl p-8 shadow-sm border border-white/80">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-neural-800">
+                <h2 className="text-2xl font-bold text-slate-700">
                   Resource Usage
                 </h2>
-                <Activity className="w-6 h-6 text-brand-600" />
+                <Activity className="w-6 h-6 text-blue-600" />
               </div>
               <div className="space-y-6">
                 {Object.entries(analyticsData.usage).map(([key, value]) => (
                   <div key={key}>
                     <div className="flex justify-between items-center mb-2">
-                      <span className="text-sm font-medium text-neural-700 capitalize">
+                      <span className="text-sm font-medium text-slate-600 capitalize">
                         {key.replace(/([A-Z])/g, ' $1').trim()}
                       </span>
                       <span
@@ -649,7 +649,7 @@ function DashboardContent() {
                         {(value?.limit ?? 0).toLocaleString()} {value?.unit || ''}
                       </span>
                     </div>
-                    <div className="w-full bg-neural-200 rounded-full h-3 overflow-hidden">
+                    <div className="w-full bg-slate-200 rounded-full h-3 overflow-hidden">
                       <div
                         className={`h-3 rounded-full transition-all duration-500 ${getProgressColor(
                           value?.percentage ?? 0
@@ -657,7 +657,7 @@ function DashboardContent() {
                         style={{ width: `${Math.min(value?.percentage ?? 0, 100)}%` }}
                       ></div>
                     </div>
-                    <p className="text-xs text-neural-500 mt-1">
+                    <p className="text-xs text-slate-400 mt-1">
                       {(value?.percentage ?? 0).toFixed(1)}% used
                     </p>
                   </div>
@@ -666,9 +666,9 @@ function DashboardContent() {
             </div>
 
             {/* 7-Day Activity Chart */}
-            <div className="bg-white rounded-xl p-8 shadow-sm border border-neural-100">
+            <div className="bg-white rounded-xl p-8 shadow-sm border border-white/80">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-neural-800">
+                <h2 className="text-2xl font-bold text-slate-700">
                   7-Day Activity
                 </h2>
                 <TrendingUp className="w-6 h-6 text-green-600" />
@@ -693,14 +693,14 @@ function DashboardContent() {
                         >
                           <div className="relative w-full">
                             <div
-                              className="w-full bg-gradient-to-t from-brand-500 to-brand-300 rounded-t-lg transition-all duration-300 group-hover:from-brand-600 group-hover:to-brand-400 cursor-pointer"
+                              className="w-full bg-gradient-to-t from-blue-500 to-blue-300 rounded-t-lg transition-all duration-300 group-hover:from-blue-600 group-hover:to-blue-400 cursor-pointer"
                               style={{
                                 height: `${height}%`,
                                 minHeight: '20px',
                               }}
                             >
                               {/* Tooltip */}
-                              <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-neural-900 text-slate-900 dark:text-white text-xs rounded-lg px-3 py-2 whitespace-nowrap z-10">
+                              <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900 text-white text-xs rounded-lg px-3 py-2 whitespace-nowrap z-10">
                                 <p className="font-semibold">
                                   {day.conversations} conversations
                                 </p>
@@ -709,7 +709,7 @@ function DashboardContent() {
                               </div>
                             </div>
                           </div>
-                          <span className="text-xs text-neural-500 mt-2">
+                          <span className="text-xs text-slate-400 mt-2">
                             {new Date(day.date).toLocaleDateString('en-US', {
                               month: 'short',
                               day: 'numeric',
@@ -719,17 +719,17 @@ function DashboardContent() {
                       );
                     })
                   ) : (
-                    <div className="w-full text-center text-sm text-neural-500">
+                    <div className="w-full text-center text-sm text-slate-400">
                       No activity recorded for the past week.
                     </div>
                   )}
                 </div>
 
                 {/* Legend */}
-                <div className="flex items-center gap-6 pt-4 border-t border-neural-100">
+                <div className="flex items-center gap-6 pt-4 border-t border-white/80">
                   <div className="flex items-center gap-2">
-                    <div className="w-3 h-3 rounded-full bg-brand-500"></div>
-                    <span className="text-sm text-neural-600">
+                    <div className="w-3 h-3 rounded-full bg-blue-500"></div>
+                    <span className="text-sm text-slate-500">
                       Conversations
                     </span>
                   </div>
@@ -747,8 +747,8 @@ function DashboardContent() {
           {/* Agent Performance & Cost Analysis */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
             {/* Top Performing Agents */}
-            <div className="bg-white rounded-xl p-8 shadow-sm border border-neural-100">
-              <h2 className="text-2xl font-bold text-neural-800 mb-6">
+            <div className="bg-white rounded-xl p-8 shadow-sm border border-white/80">
+              <h2 className="text-2xl font-bold text-slate-700 mb-6">
                 Top Agents
               </h2>
               <div className="space-y-4">
@@ -756,25 +756,25 @@ function DashboardContent() {
                   analyticsData.topAgents.map((agent, index) => (
                     <div key={index}>
                       <div className="flex justify-between items-center mb-2">
-                        <span className="text-sm font-medium text-neural-700">
+                        <span className="text-sm font-medium text-slate-600">
                           {agent.name}
                         </span>
-                        <span className="text-sm font-semibold text-brand-600">
+                        <span className="text-sm font-semibold text-blue-600">
                           {agent.usage}%
                         </span>
                       </div>
-                      <div className="w-full bg-neural-100 rounded-full h-2.5 overflow-hidden">
+                      <div className="w-full bg-white/40 rounded-full h-2.5 overflow-hidden">
                         <div
-                          className="h-2.5 rounded-full bg-gradient-to-r from-brand-500 to-brand-600 transition-all duration-500"
+                          className="h-2.5 rounded-full bg-gradient-to-r from-blue-500 to-blue-600 transition-all duration-500"
                           style={{ width: `${agent.usage}%` }}
                         ></div>
                       </div>
                     </div>
                   ))
                 ) : (
-                  <div className="text-center py-8 text-neural-500">
+                  <div className="text-center py-8 text-slate-400">
                     <p className="text-sm">No agent subscriptions yet.</p>
-                    <Link href="https://onelastai.co/agents" className="text-brand-600 hover:underline text-sm mt-2 inline-block">
+                    <Link href="https://onelastai.co/agents" className="text-blue-600 hover:underline text-sm mt-2 inline-block">
                       Browse available agents →
                     </Link>
                   </div>
@@ -783,22 +783,22 @@ function DashboardContent() {
             </div>
 
             {/* Cost Analysis */}
-            <div className="bg-white rounded-xl p-8 shadow-sm border border-neural-100">
+            <div className="bg-white rounded-xl p-8 shadow-sm border border-white/80">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-2xl font-bold text-neural-800">
+                <h2 className="text-2xl font-bold text-slate-700">
                   Cost Analysis
                 </h2>
                 <DollarSign className="w-6 h-6 text-green-600" />
               </div>
               <div className="space-y-4 mb-6">
                 <div className="flex justify-between items-center p-4 bg-blue-50 rounded-lg">
-                  <span className="text-sm text-neural-700">Current Month</span>
-                  <span className="text-2xl font-bold text-brand-600">
+                  <span className="text-sm text-slate-600">Current Month</span>
+                  <span className="text-2xl font-bold text-blue-600">
                     ${analyticsData.costAnalysis.currentMonth}
                   </span>
                 </div>
                 <div className="flex justify-between items-center p-4 bg-purple-50 rounded-lg">
-                  <span className="text-sm text-neural-700">
+                  <span className="text-sm text-slate-600">
                     Projected Total
                   </span>
                   <span className="text-2xl font-bold text-purple-600">
@@ -807,7 +807,7 @@ function DashboardContent() {
                 </div>
               </div>
               <div className="space-y-3">
-                <p className="text-sm font-semibold text-neural-700 mb-3">
+                <p className="text-sm font-semibold text-slate-600 mb-3">
                   Cost Breakdown
                 </p>
                 {analyticsData.costAnalysis.breakdown && analyticsData.costAnalysis.breakdown.length > 0 ? (
@@ -816,21 +816,21 @@ function DashboardContent() {
                       key={index}
                       className="flex justify-between items-center"
                     >
-                      <span className="text-sm text-neural-600">
+                      <span className="text-sm text-slate-500">
                         {item.category}
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-neural-800">
+                        <span className="text-sm font-semibold text-slate-700">
                           ${item.cost}
                         </span>
-                        <span className="text-xs text-neural-500">
+                        <span className="text-xs text-slate-400">
                           ({item.percentage}%)
                         </span>
                       </div>
                     </div>
                   ))
                 ) : (
-                  <p className="text-sm text-neural-500 text-center py-4">
+                  <p className="text-sm text-slate-400 text-center py-4">
                     No costs this month
                   </p>
                 )}
@@ -839,27 +839,27 @@ function DashboardContent() {
           </div>
 
           {/* Agent Performance Table */}
-          <div className="bg-white rounded-xl p-8 shadow-sm border border-neural-100 mb-12">
-            <h2 className="text-2xl font-bold text-neural-800 mb-6">
+          <div className="bg-white rounded-xl p-8 shadow-sm border border-white/80 mb-12">
+            <h2 className="text-2xl font-bold text-slate-700 mb-6">
               Agent Performance Details
             </h2>
             <div className="overflow-x-auto">
               <table className="w-full">
                 <thead>
-                  <tr className="border-b border-neural-200">
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-neural-700">
+                  <tr className="border-b border-white/80">
+                    <th className="text-left py-3 px-4 text-sm font-semibold text-slate-600">
                       Agent Name
                     </th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-neural-700">
+                    <th className="text-left py-3 px-4 text-sm font-semibold text-slate-600">
                       Conversations
                     </th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-neural-700">
+                    <th className="text-left py-3 px-4 text-sm font-semibold text-slate-600">
                       Messages
                     </th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-neural-700">
+                    <th className="text-left py-3 px-4 text-sm font-semibold text-slate-600">
                       Avg Response
                     </th>
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-neural-700">
+                    <th className="text-left py-3 px-4 text-sm font-semibold text-slate-600">
                       Success Rate
                     </th>
                   </tr>
@@ -869,21 +869,21 @@ function DashboardContent() {
                     analyticsData.agentPerformance.map((agent, index) => (
                       <tr
                         key={index}
-                        className="border-b border-neural-100 hover:bg-neural-50 transition-colors"
+                        className="border-b border-white/80 hover:bg-transparent transition-colors"
                       >
                         <td className="py-4 px-4">
-                          <span className="font-medium text-neural-800">
+                          <span className="font-medium text-slate-700">
                             {agent.name || 'Unknown Agent'}
                           </span>
                         </td>
-                        <td className="py-4 px-4 text-neural-700">
+                        <td className="py-4 px-4 text-slate-600">
                           {(agent.conversations ?? 0).toLocaleString()}
                         </td>
-                        <td className="py-4 px-4 text-neural-700">
+                        <td className="py-4 px-4 text-slate-600">
                           {(agent.messages ?? 0).toLocaleString()}
                         </td>
                         <td className="py-4 px-4">
-                          <span className="flex items-center gap-1 text-neural-700">
+                          <span className="flex items-center gap-1 text-slate-600">
                             <Clock className="w-4 h-4" />
                             {agent.avgResponseTime ?? 0}s
                           </span>
@@ -905,7 +905,7 @@ function DashboardContent() {
                     ))
                   ) : (
                     <tr>
-                      <td colSpan={5} className="py-8 text-center text-neural-500">
+                      <td colSpan={5} className="py-8 text-center text-slate-400">
                         No conversations yet. Start chatting with an AI agent to see performance data.
                       </td>
                     </tr>
@@ -994,27 +994,27 @@ function DashboardContent() {
               <Link
                 key={index}
                 href={section.href}
-                className="group relative bg-white rounded-2xl p-8 shadow-sm border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300"
+                className="group relative bg-white rounded-2xl p-8 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300"
               >
                 {section.badge && (
-                  <div className="absolute top-4 right-4 bg-brand-500 text-slate-900 dark:text-white text-xs font-bold px-3 py-1 rounded-full">
+                  <div className="absolute top-4 right-4 bg-blue-500 text-white text-xs font-bold px-3 py-1 rounded-full">
                     {section.badge}
                   </div>
                 )}
                 <div className="text-4xl mb-4">{section.icon}</div>
-                <h3 className="text-xl font-bold text-neural-800 mb-3 group-hover:text-brand-600 transition-colors">
+                <h3 className="text-xl font-bold text-slate-700 mb-3 group-hover:text-blue-600 transition-colors">
                   {section.title}
                 </h3>
-                <p className="text-neural-600 mb-4 leading-relaxed">
+                <p className="text-slate-500 mb-4 leading-relaxed">
                   {section.description}
                 </p>
                 <ul className="space-y-2">
                   {section.stats.map((stat, statIndex) => (
                     <li
                       key={statIndex}
-                      className="text-sm text-neural-500 flex items-center"
+                      className="text-sm text-slate-400 flex items-center"
                     >
-                      <span className="w-1.5 h-1.5 bg-brand-400 rounded-full mr-3"></span>
+                      <span className="w-1.5 h-1.5 bg-blue-400 rounded-full mr-3"></span>
                       {stat}
                     </li>
                   ))}
@@ -1027,17 +1027,17 @@ function DashboardContent() {
           <div className="mb-12">
             <div className="flex items-center justify-between mb-6">
               <div>
-                <h2 className="text-2xl font-bold text-neural-800">Neural Link Platform</h2>
-                <p className="text-neural-600 text-sm mt-1">
+                <h2 className="text-2xl font-bold text-slate-700">Neural Link Platform</h2>
+                <p className="text-slate-500 text-sm mt-1">
                   Access our standalone multi-provider AI platform with separate credits & billing
                 </p>
               </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <NeuralLinkCard variant="full" />
-              <div className="bg-gradient-to-br from-neural-50 to-white rounded-2xl p-6 border border-neural-200">
-                <h3 className="font-bold text-neural-800 mb-4">What is Neural Link?</h3>
-                <ul className="space-y-3 text-sm text-neural-600">
+              <div className="bg-gradient-to-br from-slate-50 to-white rounded-2xl p-6 border border-white/80">
+                <h3 className="font-bold text-slate-700 mb-4">What is Neural Link?</h3>
+                <ul className="space-y-3 text-sm text-slate-500">
                   <li className="flex items-start gap-2">
                     <span className="text-cyan-500 mt-0.5">✓</span>
                     <span><strong>Multiple AI Models</strong> - Automatically optimized for every task</span>
@@ -1059,7 +1059,7 @@ function DashboardContent() {
                     <span><strong>Separate Billing</strong> - Independent credits & usage tracking</span>
                   </li>
                 </ul>
-                <p className="text-xs text-neural-500 mt-4 pt-4 border-t border-neural-200">
+                <p className="text-xs text-slate-400 mt-4 pt-4 border-t border-white/80">
                   Neural Link uses your One Last AI account but has its own credit system and API usage tracking.
                 </p>
               </div>
@@ -1067,21 +1067,21 @@ function DashboardContent() {
           </div>
 
           {/* Quick Actions */}
-          <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
-            <h2 className="text-2xl font-bold text-neural-800 mb-6">
+          <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+            <h2 className="text-2xl font-bold text-slate-700 mb-6">
               Quick Actions
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Link
                 href="https://onelastai.co/agents"
-                className="flex items-center p-4 bg-brand-50 rounded-lg hover:bg-brand-100 transition-colors group"
+                className="flex items-center p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors group"
               >
                 <span className="text-2xl mr-3">🤖</span>
                 <div>
-                  <div className="font-medium text-neural-800 group-hover:text-brand-600">
+                  <div className="font-medium text-slate-700 group-hover:text-blue-600">
                     Chat with Agents
                   </div>
-                  <div className="text-sm text-neural-600">
+                  <div className="text-sm text-slate-500">
                     Explore AI agents
                   </div>
                 </div>
@@ -1092,10 +1092,10 @@ function DashboardContent() {
               >
                 <span className="text-2xl mr-3">💬</span>
                 <div>
-                  <div className="font-medium text-neural-800 group-hover:text-green-600">
+                  <div className="font-medium text-slate-700 group-hover:text-green-600">
                     Get Support
                   </div>
-                  <div className="text-sm text-neural-600">
+                  <div className="text-sm text-slate-500">
                     Contact our support team
                   </div>
                 </div>
@@ -1106,10 +1106,10 @@ function DashboardContent() {
               >
                 <span className="text-2xl mr-3">📚</span>
                 <div>
-                  <div className="font-medium text-neural-800 group-hover:text-purple-600">
+                  <div className="font-medium text-slate-700 group-hover:text-purple-600">
                     View Documentation
                   </div>
-                  <div className="text-sm text-neural-600">
+                  <div className="text-sm text-slate-500">
                     Learn more about features
                   </div>
                 </div>
@@ -1126,8 +1126,8 @@ export default function Dashboard() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-neural-900 flex items-center justify-center">
-          <div className="text-slate-900 dark:text-white">Loading...</div>
+        <div className="min-h-screen bg-slate-900 flex items-center justify-center">
+          <div className="text-white">Loading...</div>
         </div>
       }
     >

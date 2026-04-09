@@ -108,7 +108,7 @@ export default function ChatRightPanel({
   return (
     <>
       {/* Right Sidebar Panel */}
-      <div className="w-14 flex-shrink-0 flex flex-col border-l bg-gray-50 border-neural-100 transition-all duration-300">
+      <div className="w-14 flex-shrink-0 flex flex-col border-l bg-gray-50 border-white/80 transition-all duration-300">
         {/* Icon buttons container */}
         <div className="flex-1 flex flex-col items-center pt-4 space-y-4">
           {/* External Link */}
@@ -118,12 +118,12 @@ export default function ChatRightPanel({
                 href={externalUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-10 h-10 rounded-xl flex items-center justify-center transition-all group hover:bg-brand-50 ring-1 ring-neural-200 hover:ring-brand-300"
+                className="w-10 h-10 rounded-xl flex items-center justify-center transition-all group hover:bg-blue-50 ring-1 ring-slate-200 hover:ring-blue-300"
                 title="Open in new tab"
               >
-                <ArrowTopRightOnSquareIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-neural-500 group-hover:text-brand-600" />
+                <ArrowTopRightOnSquareIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-slate-400 group-hover:text-blue-600" />
               </a>
-              <span className="mt-1 text-[9px] text-neural-400">External</span>
+              <span className="mt-1 text-[9px] text-slate-400">External</span>
             </div>
           )}
 
@@ -135,7 +135,7 @@ export default function ChatRightPanel({
                 className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all group ${
                   isDarkMode
                     ? 'bg-gradient-to-r from-violet-500 to-cyan-500 shadow-sm shadow-violet-500/20'
-                    : 'hover:bg-brand-50 ring-1 ring-neural-200 hover:ring-brand-300'
+                    : 'hover:bg-blue-50 ring-1 ring-slate-200 hover:ring-blue-300'
                 }`}
                 title={
                   isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'
@@ -144,10 +144,10 @@ export default function ChatRightPanel({
                 {isDarkMode ? (
                   <MoonIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-white" />
                 ) : (
-                  <SunIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-neural-500 group-hover:text-brand-600" />
+                  <SunIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-slate-400 group-hover:text-blue-600" />
                 )}
               </button>
-              <span className="mt-1 text-[9px] text-neural-400">
+              <span className="mt-1 text-[9px] text-slate-400">
                 {isDarkMode ? 'Dark' : 'Light'}
               </span>
             </div>
@@ -160,8 +160,8 @@ export default function ChatRightPanel({
                 onClick={onToggleSettings}
                 className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all group ${
                   isSettingsActive
-                    ? 'bg-gradient-to-r from-brand-600 to-accent-600 shadow-sm'
-                    : 'hover:bg-brand-50 ring-1 ring-neural-200 hover:ring-brand-300'
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 shadow-sm'
+                    : 'hover:bg-blue-50 ring-1 ring-slate-200 hover:ring-blue-300'
                 }`}
                 title="Agent Settings"
               >
@@ -169,27 +169,27 @@ export default function ChatRightPanel({
                   className={`w-5 h-5 transition-transform group-hover:scale-110 ${
                     isSettingsActive
                       ? 'text-white'
-                      : 'text-neural-500 group-hover:text-brand-600'
+                      : 'text-slate-400 group-hover:text-blue-600'
                   }`}
                 />
               </button>
-              <span className="mt-1 text-[9px] text-neural-400">Settings</span>
+              <span className="mt-1 text-[9px] text-slate-400">Settings</span>
             </div>
           )}
 
           {/* Divider */}
-          <div className="w-6 h-px bg-neural-200" />
+          <div className="w-6 h-px bg-slate-200" />
 
           {/* Report Bug */}
           <div className="flex flex-col items-center">
             <button
               onClick={() => setShowBugReport(true)}
-              className="w-10 h-10 rounded-xl flex items-center justify-center transition-all group hover:bg-red-50 ring-1 ring-neural-200 hover:ring-red-300"
+              className="w-10 h-10 rounded-xl flex items-center justify-center transition-all group hover:bg-red-50 ring-1 ring-slate-200 hover:ring-red-300"
               title="Report a Bug"
             >
-              <BugAntIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-neural-500 group-hover:text-red-500" />
+              <BugAntIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-slate-400 group-hover:text-red-500" />
             </button>
-            <span className="mt-1 text-[9px] text-neural-400">Bug</span>
+            <span className="mt-1 text-[9px] text-slate-400">Bug</span>
           </div>
 
           {/* Apps Download */}
@@ -198,12 +198,12 @@ export default function ChatRightPanel({
               href="https://onelastai.co/apps/"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-10 h-10 rounded-xl flex items-center justify-center transition-all group hover:bg-green-50 ring-1 ring-neural-200 hover:ring-green-300"
+              className="w-10 h-10 rounded-xl flex items-center justify-center transition-all group hover:bg-green-50 ring-1 ring-slate-200 hover:ring-green-300"
               title="Download Apps"
             >
-              <DevicePhoneMobileIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-neural-500 group-hover:text-green-600" />
+              <DevicePhoneMobileIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-slate-400 group-hover:text-green-600" />
             </a>
-            <span className="mt-1 text-[9px] text-neural-400">Apps</span>
+            <span className="mt-1 text-[9px] text-slate-400">Apps</span>
           </div>
 
           {/* Live Support */}
@@ -212,71 +212,71 @@ export default function ChatRightPanel({
               href="https://onelastai.co/support/live-support"
               target="_blank"
               rel="noopener noreferrer"
-              className="w-10 h-10 rounded-xl flex items-center justify-center transition-all group hover:bg-blue-50 ring-1 ring-neural-200 hover:ring-blue-300"
+              className="w-10 h-10 rounded-xl flex items-center justify-center transition-all group hover:bg-blue-50 ring-1 ring-slate-200 hover:ring-blue-300"
               title="Live Support"
             >
-              <ChatBubbleLeftRightIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-neural-500 group-hover:text-blue-600" />
+              <ChatBubbleLeftRightIcon className="w-5 h-5 transition-transform group-hover:scale-110 text-slate-400 group-hover:text-blue-600" />
             </a>
-            <span className="mt-1 text-[9px] text-neural-400">Support</span>
+            <span className="mt-1 text-[9px] text-slate-400">Support</span>
           </div>
         </div>
 
         {/* Bottom indicator */}
         <div className="p-3 flex justify-center">
-          <div className="w-2 h-2 rounded-full bg-gradient-to-r from-brand-600 to-accent-600" />
+          <div className="w-2 h-2 rounded-full bg-gradient-to-r from-blue-600 to-indigo-600" />
         </div>
       </div>
 
       {/* Bug Report Modal */}
       {showBugReport && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-          <div className="bg-white rounded-2xl shadow-2xl w-[440px] max-h-[90vh] overflow-hidden border border-neural-200">
+          <div className="bg-white rounded-2xl shadow-2xl w-[440px] max-h-[90vh] overflow-hidden border border-white/80">
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-neural-100 bg-gradient-to-r from-red-50 to-orange-50">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-white/80 bg-gradient-to-r from-red-50 to-orange-50">
               <div className="flex items-center gap-2">
                 <BugAntIcon className="w-5 h-5 text-red-500" />
-                <h3 className="font-semibold text-neural-800">Report a Bug</h3>
+                <h3 className="font-semibold text-slate-700">Report a Bug</h3>
               </div>
-              <button onClick={() => { setShowBugReport(false); setBugSuccess(false); }} className="p-1 rounded-lg hover:bg-neural-100 transition-colors" title="Close">
-                <XMarkIcon className="w-5 h-5 text-neural-500" />
+              <button onClick={() => { setShowBugReport(false); setBugSuccess(false); }} className="p-1 rounded-lg hover:bg-slate-100 transition-colors" title="Close">
+                <XMarkIcon className="w-5 h-5 text-slate-400" />
               </button>
             </div>
 
             {bugSuccess ? (
               <div className="p-8 text-center">
                 <div className="text-4xl mb-3">✅</div>
-                <h4 className="text-lg font-semibold text-neural-800">Bug Report Sent!</h4>
-                <p className="text-sm text-neural-500 mt-1">Our team will review it shortly.</p>
+                <h4 className="text-lg font-semibold text-slate-700">Bug Report Sent!</h4>
+                <p className="text-sm text-slate-400 mt-1">Our team will review it shortly.</p>
               </div>
             ) : (
               <div className="p-5 space-y-4 overflow-y-auto max-h-[70vh]">
                 {/* Title */}
                 <div>
-                  <label className="block text-xs font-medium text-neural-600 mb-1">Title</label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">Title</label>
                   <input
                     type="text"
                     value={bugTitle}
                     onChange={(e) => setBugTitle(e.target.value)}
                     placeholder="Brief summary of the issue"
-                    className="w-full px-3 py-2 text-sm border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-300 focus:border-red-300"
+                    className="w-full px-3 py-2 text-sm border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-300 focus:border-red-300"
                   />
                 </div>
 
                 {/* Description */}
                 <div>
-                  <label className="block text-xs font-medium text-neural-600 mb-1">Description *</label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">Description *</label>
                   <textarea
                     value={bugDescription}
                     onChange={(e) => setBugDescription(e.target.value)}
                     placeholder="Describe what happened, steps to reproduce, what you expected..."
                     rows={5}
-                    className="w-full px-3 py-2 text-sm border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-300 focus:border-red-300 resize-none"
+                    className="w-full px-3 py-2 text-sm border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-300 focus:border-red-300 resize-none"
                   />
                 </div>
 
                 {/* Image Upload */}
                 <div>
-                  <label className="block text-xs font-medium text-neural-600 mb-1">Screenshots</label>
+                  <label className="block text-xs font-medium text-slate-500 mb-1">Screenshots</label>
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -288,10 +288,10 @@ export default function ChatRightPanel({
                   />
                   <button
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex items-center gap-2 px-3 py-2 text-sm border border-dashed border-neural-300 rounded-lg hover:bg-neural-50 hover:border-neural-400 transition-colors w-full"
+                    className="flex items-center gap-2 px-3 py-2 text-sm border border-dashed border-white/60 rounded-lg hover:bg-slate-50 hover:border-slate-400 transition-colors w-full"
                   >
-                    <PhotoIcon className="w-4 h-4 text-neural-400" />
-                    <span className="text-neural-500">Click to upload images</span>
+                    <PhotoIcon className="w-4 h-4 text-slate-400" />
+                    <span className="text-slate-400">Click to upload images</span>
                   </button>
                   {bugImages.length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-2">
@@ -300,7 +300,7 @@ export default function ChatRightPanel({
                           <img
                             src={URL.createObjectURL(file)}
                             alt={`Screenshot ${i + 1}`}
-                            className="w-16 h-16 rounded-lg object-cover border border-neural-200"
+                            className="w-16 h-16 rounded-lg object-cover border border-white/80"
                           />
                           <button
                             onClick={() => setBugImages(prev => prev.filter((_, idx) => idx !== i))}
@@ -315,11 +315,11 @@ export default function ChatRightPanel({
                 </div>
 
                 {/* User Info (auto-filled, read-only) */}
-                <div className="p-3 bg-neural-50 rounded-lg space-y-1">
-                  <p className="text-[10px] font-medium text-neural-400 uppercase tracking-wider">Your Details (auto-filled)</p>
-                  <p className="text-xs text-neural-600">Agent: {agentName || agentId || 'N/A'}</p>
-                  {userEmail && <p className="text-xs text-neural-600">Email: {userEmail}</p>}
-                  {userName && <p className="text-xs text-neural-600">Name: {userName}</p>}
+                <div className="p-3 bg-slate-50 rounded-lg space-y-1">
+                  <p className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">Your Details (auto-filled)</p>
+                  <p className="text-xs text-slate-500">Agent: {agentName || agentId || 'N/A'}</p>
+                  {userEmail && <p className="text-xs text-slate-500">Email: {userEmail}</p>}
+                  {userName && <p className="text-xs text-slate-500">Name: {userName}</p>}
                 </div>
 
                 {/* Submit */}

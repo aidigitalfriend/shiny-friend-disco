@@ -161,7 +161,7 @@ export default function AdvancedDashboard() {
 
   if (loading && !stats) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+      <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className="text-gray-600">Loading analytics...</p>
@@ -172,7 +172,7 @@ export default function AdvancedDashboard() {
 
   if (error && !stats) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+      <div className="flex items-center justify-center min-h-screen">
         <div className="bg-white rounded-2xl p-8 border border-red-200 shadow-lg text-center">
           <div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <span className="text-2xl">⚠️</span>
@@ -185,7 +185,7 @@ export default function AdvancedDashboard() {
 
   if (!stats) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+      <div className="flex items-center justify-center min-h-screen">
         <div className="bg-white rounded-2xl p-8 border border-gray-200 shadow-lg text-center">
           <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
             <span className="text-2xl">📊</span>
@@ -197,9 +197,9 @@ export default function AdvancedDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
+      <section className="relative py-20 md:py-28 bg-gradient-to-r from-blue-600 to-indigo-600 text-white overflow-hidden">
         {/* Decorative Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -212,18 +212,18 @@ export default function AdvancedDashboard() {
           </svg>
         </div>
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
             <BarChart3 className="w-10 h-10" />
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">
             Advanced Analytics
           </h1>
-          <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto mb-8">
+          <p className="text-xl text-white/90 max-w-2xl mx-auto mb-8">
             Monitor your AI API usage, performance metrics, and cost analysis
           </p>
           <Link
             href="/dashboard"
-            className="inline-flex items-center bg-white text-brand-600 px-8 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-all shadow-lg"
+            className="inline-flex items-center bg-white text-blue-600 px-8 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-all shadow-lg"
           >
             Back to Dashboard
           </Link>
@@ -277,7 +277,7 @@ export default function AdvancedDashboard() {
           ].map((stat, idx) => (
             <div
               key={idx}
-              className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg hover:shadow-xl hover:border-blue-300 transition-all"
+              className="bg-white rounded-2xl p-6 border border-gray-200 shadow-lg hover:-translate-y-1 transition-all"
             >
               <div className="flex items-center justify-between">
                 <div>

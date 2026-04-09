@@ -38,8 +38,8 @@ export default function Navigation() {
 
   return (
     <nav className={`
-      bg-white/80 dark:bg-gray-800/90 backdrop-blur-md border-b 
-      border-neutral-200 dark:border-gray-700 sticky top-0 z-50
+      bg-white/80 backdrop-blur-md border-b 
+      border-neutral-200 sticky top-0 z-50
     `}>
       <div className="container-custom">
         <div className="flex justify-between items-center h-16">
@@ -47,9 +47,9 @@ export default function Navigation() {
           <div className="flex items-center">
             <Link href="/" className="flex items-center space-x-2 group">
               <div className="w-8 h-8 bg-brand-gradient rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
-                <CpuChipIcon className="w-5 h-5 text-slate-900 dark:text-white" />
+                <CpuChipIcon className="w-5 h-5 text-slate-900" />
               </div>
-              <span className="text-xl font-bold bg-gradient-to-r from-brand-600 to-accent-500 bg-clip-text text-transparent">
+              <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-indigo-500 bg-clip-text text-transparent">
                 AI Platform
               </span>
             </Link>
@@ -92,7 +92,7 @@ export default function Navigation() {
             </div>
             <button
               type="button"
-              className="p-2 rounded-md text-neural-600 hover:text-brand-600 hover:bg-brand-50 focus:outline-none focus:ring-2 focus:ring-brand-500"
+              className="p-2 rounded-md text-slate-500 hover:text-blue-600 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
               <span className="sr-only">Open main menu</span>
@@ -108,7 +108,7 @@ export default function Navigation() {
 
       {/* Mobile menu - Fix #5: Responsive Design */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-white dark:bg-gray-800 border-t border-neutral-200 dark:border-gray-700 shadow-medium">
+        <div className="md:hidden bg-white border-t border-neutral-200 shadow-medium">
           <div className="px-2 pt-2 pb-3 space-y-1">
             {navigation.map((item) => {
               const Icon = item.icon
@@ -117,7 +117,7 @@ export default function Navigation() {
                   key={item.name}
                   href={item.href}
                   className={`nav-mobile-link flex items-center space-x-2 ${
-                    isActive(item.href) ? 'bg-brand-50 text-brand-600' : ''
+                    isActive(item.href) ? 'bg-blue-50 text-blue-600' : ''
                   }`}
                   onClick={() => setMobileMenuOpen(false)}
                 >
@@ -128,7 +128,7 @@ export default function Navigation() {
             })}
             
             {/* Mobile Auth Section */}
-            <div className="pt-4 border-t border-neural-200 mt-4">
+            <div className="pt-4 border-t border-white/80 mt-4">
               <Link
                 href="/auth/login"
                 className="nav-mobile-link flex items-center space-x-2"

@@ -55,13 +55,13 @@ export function SimpleImage({
       onClick={onClick}
     >
       {loading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-800">
+        <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
           <div className="animate-pulse text-gray-400">Loading...</div>
         </div>
       )}
       
       {error ? (
-        <div className="absolute inset-0 flex items-center justify-center bg-gray-100 dark:bg-gray-800">
+        <div className="absolute inset-0 flex items-center justify-center bg-gray-100">
           <div className="text-center text-gray-500">
             <XMarkIcon className="w-8 h-8 mx-auto mb-2" />
             <p className="text-sm">Failed to load image</p>
@@ -135,7 +135,7 @@ export function ImageGallery({
             />
             {image.title && (
               <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/70 to-transparent">
-                <p className="text-slate-900 dark:text-white text-sm truncate">{image.title}</p>
+                <p className="text-slate-900 text-sm truncate">{image.title}</p>
               </div>
             )}
           </div>
@@ -259,12 +259,12 @@ export function ImagePreview({
           objectFit="cover"
         />
         {Array.isArray(src) && src.length > 1 && (
-          <div className="absolute bottom-1 right-1 px-1.5 py-0.5 text-xs font-medium bg-slate-400 dark:bg-black/60 text-slate-900 dark:text-white rounded">
+          <div className="absolute bottom-1 right-1 px-1.5 py-0.5 text-xs font-medium bg-slate-400 text-slate-900 rounded">
             +{src.length - 1}
           </div>
         )}
         <div className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 bg-black/30 transition-opacity">
-          <ArrowsPointingOutIcon className="w-6 h-6 text-slate-900 dark:text-white" />
+          <ArrowsPointingOutIcon className="w-6 h-6 text-slate-900" />
         </div>
       </div>
       

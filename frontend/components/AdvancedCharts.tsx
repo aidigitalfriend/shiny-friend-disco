@@ -247,15 +247,15 @@ export default function AdvancedCharts({ analyticsData }: AdvancedChartsProps) {
 
   return (
     <div className="space-y-8">
-      <div className="bg-white rounded-3xl border border-neural-200 p-6">
+      <div className="bg-white rounded-3xl border border-white/80 p-6">
         <div ref={usageChartRef} className="w-full h-80" />
       </div>
 
-      <div className="bg-white rounded-3xl border border-neural-200 p-6">
+      <div className="bg-white rounded-3xl border border-white/80 p-6">
         <div ref={performanceChartRef} className="w-full h-80" />
       </div>
 
-      <div className="bg-white rounded-3xl border border-neural-200 p-6">
+      <div className="bg-white rounded-3xl border border-white/80 p-6">
         <div ref={revenueChartRef} className="w-full h-80" />
       </div>
     </div>

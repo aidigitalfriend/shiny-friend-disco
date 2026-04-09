@@ -80,7 +80,7 @@ export default function DocsIntegrations() {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
       <div className="relative bg-gradient-to-br from-green-600 via-emerald-600 to-teal-600 overflow-hidden">
         <div className="absolute inset-0 opacity-10">
@@ -91,17 +91,17 @@ export default function DocsIntegrations() {
         </div>
         <div className="container mx-auto px-4 py-16 relative z-10">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
-            <Link href="/docs" className="inline-flex items-center gap-2 text-green-200 hover:text-slate-900 dark:hover:text-white mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
+            <Link href="/docs" className="inline-flex items-center gap-2 text-green-200 hover:text-slate-900 mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><Link2 className="w-10 h-10 text-slate-900 dark:text-white" /></div>
-              <h1 className="text-5xl md:text-6xl font-bold text-slate-900 dark:text-white">Integrations</h1>
+              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><Link2 className="w-10 h-10 text-white" /></div>
+              <h1 className="text-5xl md:text-6xl font-bold text-white">Integrations</h1>
             </div>
             <p className="text-xl text-green-100 max-w-3xl mx-auto mb-8">
               Connect your AI agents to the tools and platforms you already use. From Slack and Discord to enterprise solutions.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a href="#setup" className="bg-white text-green-600 hover:bg-gray-100 px-6 py-3 rounded-lg font-semibold transition-colors">Get Started</a>
-              <a href="#available" className="border border-white/30 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">Browse Integrations</a>
+              <a href="#available" className="border border-white/30 text-white hover:bg-slate-200 px-6 py-3 rounded-lg font-semibold transition-colors">Browse Integrations</a>
             </div>
           </motion.div>
         </div>
@@ -113,24 +113,24 @@ export default function DocsIntegrations() {
         {/* Integration Overview */}
         <div className="mb-16">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-200 text-center">
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 text-center">
               <div className="text-4xl mb-4">🚀</div>
-              <h3 className="text-lg font-bold text-neural-900 mb-2">Easy Setup</h3>
-              <p className="text-neural-600 text-sm">
+              <h3 className="text-lg font-bold text-slate-800 mb-2">Easy Setup</h3>
+              <p className="text-slate-500 text-sm">
                 Most integrations can be set up in minutes with step-by-step guides
               </p>
             </div>
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-200 text-center">
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 text-center">
               <div className="text-4xl mb-4">🔄</div>
-              <h3 className="text-lg font-bold text-neural-900 mb-2">Real-time Sync</h3>
-              <p className="text-neural-600 text-sm">
+              <h3 className="text-lg font-bold text-slate-800 mb-2">Real-time Sync</h3>
+              <p className="text-slate-500 text-sm">
                 Keep your data synchronized across all platforms instantly
               </p>
             </div>
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-200 text-center">
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 text-center">
               <div className="text-4xl mb-4">🛡️</div>
-              <h3 className="text-lg font-bold text-neural-900 mb-2">Secure</h3>
-              <p className="text-neural-600 text-sm">
+              <h3 className="text-lg font-bold text-slate-800 mb-2">Secure</h3>
+              <p className="text-slate-500 text-sm">
                 Enterprise-grade security with encrypted credentials and tokens
               </p>
             </div>
@@ -139,20 +139,20 @@ export default function DocsIntegrations() {
 
         {/* Available Integrations */}
         <div id="available" className="mb-16">
-          <h2 className="text-3xl font-bold text-neural-900 mb-8">Available Integrations</h2>
+          <h2 className="text-3xl font-bold text-slate-800 mb-8">Available Integrations</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {integrations.map((integration, index) => (
-              <div key={index} className="group bg-white rounded-2xl p-6 shadow-sm border border-neural-200 hover:shadow-md hover:border-blue-200 transition-all duration-300">
+              <div key={index} className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:shadow-md hover:border-blue-200 transition-all duration-300">
                 <div className="text-3xl mb-4">{integration.icon}</div>
                 <div className="mb-4">
                   <span className="text-xs font-medium text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
                     {integration.category}
                   </span>
                 </div>
-                <h3 className="text-lg font-bold text-neural-900 mb-3 group-hover:text-blue-600 transition-colors">
+                <h3 className="text-lg font-bold text-slate-800 mb-3 group-hover:text-blue-600 transition-colors">
                   {integration.title}
                 </h3>
-                <p className="text-neural-600 mb-4 text-sm leading-relaxed">
+                <p className="text-slate-500 mb-4 text-sm leading-relaxed">
                   {integration.description}
                 </p>
                 <a href={integration.href} className="text-blue-600 hover:text-blue-700 text-sm font-medium transition-colors">
@@ -165,22 +165,22 @@ export default function DocsIntegrations() {
 
         {/* Featured Integrations */}
         <div className="mb-16">
-          <h2 className="text-3xl font-bold text-neural-900 mb-8">Featured Integrations</h2>
+          <h2 className="text-3xl font-bold text-slate-800 mb-8">Featured Integrations</h2>
 
           {/* Slack Section */}
           <div id="slack" className="mb-12">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-200">
+            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
               <div className="flex items-center gap-4 mb-6">
                 <div className="text-4xl">💬</div>
                 <div>
-                  <h3 className="text-2xl font-bold text-neural-900">Slack</h3>
-                  <p className="text-neural-600">Connect agents directly to Slack channels and DMs</p>
+                  <h3 className="text-2xl font-bold text-slate-800">Slack</h3>
+                  <p className="text-slate-500">Connect agents directly to Slack channels and DMs</p>
                 </div>
               </div>
 
               <div className="prose max-w-none mb-6">
-                <h4 className="text-lg font-bold text-neural-900 mb-3">What You Can Do:</h4>
-                <ul className="space-y-2 text-neural-700">
+                <h4 className="text-lg font-bold text-slate-800 mb-3">What You Can Do:</h4>
+                <ul className="space-y-2 text-slate-600">
                   <li>✓ Respond to channel messages automatically</li>
                   <li>✓ Handle direct messages from team members</li>
                   <li>✓ Create slash commands for quick agent access</li>
@@ -190,7 +190,7 @@ export default function DocsIntegrations() {
               </div>
 
               <div className="bg-gray-900 p-6 rounded-lg mb-6">
-                <h4 className="font-bold text-slate-900 dark:text-white mb-3">Example: Slack Command</h4>
+                <h4 className="font-bold text-white mb-3">Example: Slack Command</h4>
                 <code className="text-gray-200 text-sm">
                   {`/agent ask Help me debug this error in my code`}
                 </code>
@@ -200,18 +200,18 @@ export default function DocsIntegrations() {
 
           {/* Discord Section */}
           <div id="discord" className="mb-12">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-200">
+            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
               <div className="flex items-center gap-4 mb-6">
                 <div className="text-4xl">🎮</div>
                 <div>
-                  <h3 className="text-2xl font-bold text-neural-900">Discord</h3>
-                  <p className="text-neural-600">Deploy AI agents as Discord bots for your community</p>
+                  <h3 className="text-2xl font-bold text-slate-800">Discord</h3>
+                  <p className="text-slate-500">Deploy AI agents as Discord bots for your community</p>
                 </div>
               </div>
 
               <div className="prose max-w-none mb-6">
-                <h4 className="text-lg font-bold text-neural-900 mb-3">What You Can Do:</h4>
-                <ul className="space-y-2 text-neural-700">
+                <h4 className="text-lg font-bold text-slate-800 mb-3">What You Can Do:</h4>
+                <ul className="space-y-2 text-slate-600">
                   <li>✓ Create interactive Discord bots</li>
                   <li>✓ Respond to messages in channels and DMs</li>
                   <li>✓ Use slash commands for quick interactions</li>
@@ -221,7 +221,7 @@ export default function DocsIntegrations() {
               </div>
 
               <div className="bg-gray-900 p-6 rounded-lg mb-6">
-                <h4 className="font-bold text-slate-900 dark:text-white mb-3">Example: Discord Slash Command</h4>
+                <h4 className="font-bold text-white mb-3">Example: Discord Slash Command</h4>
                 <code className="text-gray-200 text-sm">
                   {`/help [topic]\n/agent ask [question]\n/support ticket [issue]`}
                 </code>
@@ -231,18 +231,18 @@ export default function DocsIntegrations() {
 
           {/* Teams Section */}
           <div id="teams" className="mb-12">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-200">
+            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
               <div className="flex items-center gap-4 mb-6">
                 <div className="text-4xl">💼</div>
                 <div>
-                  <h3 className="text-2xl font-bold text-neural-900">Microsoft Teams</h3>
-                  <p className="text-neural-600">Enterprise-ready AI agents for Microsoft Teams</p>
+                  <h3 className="text-2xl font-bold text-slate-800">Microsoft Teams</h3>
+                  <p className="text-slate-500">Enterprise-ready AI agents for Microsoft Teams</p>
                 </div>
               </div>
 
               <div className="prose max-w-none mb-6">
-                <h4 className="text-lg font-bold text-neural-900 mb-3">What You Can Do:</h4>
-                <ul className="space-y-2 text-neural-700">
+                <h4 className="text-lg font-bold text-slate-800 mb-3">What You Can Do:</h4>
+                <ul className="space-y-2 text-slate-600">
                   <li>✓ Deploy agents as Teams apps</li>
                   <li>✓ Integrate with enterprise directory</li>
                   <li>✓ Support for Teams channels and group chats</li>
@@ -255,18 +255,18 @@ export default function DocsIntegrations() {
 
           {/* Webhooks Section */}
           <div id="webhooks" className="mb-12">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-200">
+            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
               <div className="flex items-center gap-4 mb-6">
                 <div className="text-4xl">🔗</div>
                 <div>
-                  <h3 className="text-2xl font-bold text-neural-900">Webhooks</h3>
-                  <p className="text-neural-600">Trigger custom actions with real-time webhooks</p>
+                  <h3 className="text-2xl font-bold text-slate-800">Webhooks</h3>
+                  <p className="text-slate-500">Trigger custom actions with real-time webhooks</p>
                 </div>
               </div>
 
               <div className="prose max-w-none mb-6">
-                <h4 className="text-lg font-bold text-neural-900 mb-3">What You Can Do:</h4>
-                <ul className="space-y-2 text-neural-700">
+                <h4 className="text-lg font-bold text-slate-800 mb-3">What You Can Do:</h4>
+                <ul className="space-y-2 text-slate-600">
                   <li>✓ Send events to custom endpoints</li>
                   <li>✓ Trigger workflows and automation</li>
                   <li>✓ Log conversations and analytics</li>
@@ -276,7 +276,7 @@ export default function DocsIntegrations() {
               </div>
 
               <div className="bg-gray-900 p-6 rounded-lg">
-                <h4 className="font-bold text-slate-900 dark:text-white mb-3">Example: Webhook Payload</h4>
+                <h4 className="font-bold text-white mb-3">Example: Webhook Payload</h4>
                 <code className="text-gray-200 text-sm">
                   {`{
   "event": "message.received",
@@ -292,18 +292,18 @@ export default function DocsIntegrations() {
 
           {/* Email Section */}
           <div id="email" className="mb-12">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-200">
+            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
               <div className="flex items-center gap-4 mb-6">
                 <div className="text-4xl">📧</div>
                 <div>
-                  <h3 className="text-2xl font-bold text-neural-900">Email</h3>
-                  <p className="text-neural-600">Respond to incoming emails automatically with AI agents</p>
+                  <h3 className="text-2xl font-bold text-slate-800">Email</h3>
+                  <p className="text-slate-500">Respond to incoming emails automatically with AI agents</p>
                 </div>
               </div>
 
               <div className="prose max-w-none mb-6">
-                <h4 className="text-lg font-bold text-neural-900 mb-3">What You Can Do:</h4>
-                <ul className="space-y-2 text-neural-700">
+                <h4 className="text-lg font-bold text-slate-800 mb-3">What You Can Do:</h4>
+                <ul className="space-y-2 text-slate-600">
                   <li>✓ Auto-respond to incoming emails</li>
                   <li>✓ Categorize and route emails</li>
                   <li>✓ Draft intelligent replies</li>
@@ -316,18 +316,18 @@ export default function DocsIntegrations() {
 
           {/* Custom APIs Section */}
           <div id="custom" className="mb-12">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-200">
+            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
               <div className="flex items-center gap-4 mb-6">
                 <div className="text-4xl">⚙️</div>
                 <div>
-                  <h3 className="text-2xl font-bold text-neural-900">Custom Integrations</h3>
-                  <p className="text-neural-600">Build custom integrations with any third-party service</p>
+                  <h3 className="text-2xl font-bold text-slate-800">Custom Integrations</h3>
+                  <p className="text-slate-500">Build custom integrations with any third-party service</p>
                 </div>
               </div>
 
               <div className="prose max-w-none mb-6">
-                <h4 className="text-lg font-bold text-neural-900 mb-3">Popular Services:</h4>
-                <ul className="space-y-2 text-neural-700">
+                <h4 className="text-lg font-bold text-slate-800 mb-3">Popular Services:</h4>
+                <ul className="space-y-2 text-slate-600">
                   <li>✓ CRM Systems (Salesforce, HubSpot)</li>
                   <li>✓ Project Management (Jira, Asana)</li>
                   <li>✓ Analytics Platforms (Google Analytics, Mixpanel)</li>
@@ -341,18 +341,18 @@ export default function DocsIntegrations() {
 
         {/* Setup Guides */}
         <div id="setup" className="mb-16">
-          <h2 className="text-3xl font-bold text-neural-900 mb-8">Setup Guides</h2>
+          <h2 className="text-3xl font-bold text-slate-800 mb-8">Setup Guides</h2>
           
           {setupSteps.map((guide, index) => (
-            <div key={index} className="bg-white rounded-2xl p-8 shadow-sm border border-neural-200 mb-6">
-              <h3 className="text-2xl font-bold text-neural-900 mb-6">Setting up {guide.platform}</h3>
+            <div key={index} className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 mb-6">
+              <h3 className="text-2xl font-bold text-slate-800 mb-6">Setting up {guide.platform}</h3>
               <ol className="space-y-4">
                 {guide.steps.map((step, stepIndex) => (
                   <li key={stepIndex} className="flex gap-4">
-                    <span className="flex-shrink-0 w-8 h-8 bg-blue-600 text-slate-900 dark:text-white rounded-full flex items-center justify-center font-bold text-sm">
+                    <span className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold text-sm">
                       {stepIndex + 1}
                     </span>
-                    <span className="pt-1 text-neural-700">{step}</span>
+                    <span className="pt-1 text-slate-600">{step}</span>
                   </li>
                 ))}
               </ol>
@@ -362,93 +362,93 @@ export default function DocsIntegrations() {
 
         {/* Best Practices */}
         <div className="mb-16">
-          <h2 className="text-3xl font-bold text-neural-900 mb-8">Integration Best Practices</h2>
+          <h2 className="text-3xl font-bold text-slate-800 mb-8">Integration Best Practices</h2>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-200">
-              <h3 className="text-lg font-bold text-neural-900 mb-4">Security</h3>
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+              <h3 className="text-lg font-bold text-slate-800 mb-4">Security</h3>
               <ul className="space-y-3">
                 <li className="flex gap-3">
                   <span className="text-blue-600">🔐</span>
-                  <span className="text-neural-700">Keep API keys and tokens secure</span>
+                  <span className="text-slate-600">Keep API keys and tokens secure</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-blue-600">✓</span>
-                  <span className="text-neural-700">Use environment variables for secrets</span>
+                  <span className="text-slate-600">Use environment variables for secrets</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-blue-600">🛡️</span>
-                  <span className="text-neural-700">Rotate credentials regularly</span>
+                  <span className="text-slate-600">Rotate credentials regularly</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-blue-600">📋</span>
-                  <span className="text-neural-700">Audit integration logs frequently</span>
+                  <span className="text-slate-600">Audit integration logs frequently</span>
                 </li>
               </ul>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-200">
-              <h3 className="text-lg font-bold text-neural-900 mb-4">Performance</h3>
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+              <h3 className="text-lg font-bold text-slate-800 mb-4">Performance</h3>
               <ul className="space-y-3">
                 <li className="flex gap-3">
                   <span className="text-blue-600">⚡</span>
-                  <span className="text-neural-700">Implement rate limiting</span>
+                  <span className="text-slate-600">Implement rate limiting</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-blue-600">🔄</span>
-                  <span className="text-neural-700">Use webhooks instead of polling</span>
+                  <span className="text-slate-600">Use webhooks instead of polling</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-blue-600">💾</span>
-                  <span className="text-neural-700">Cache responses when possible</span>
+                  <span className="text-slate-600">Cache responses when possible</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-blue-600">📊</span>
-                  <span className="text-neural-700">Monitor integration metrics</span>
+                  <span className="text-slate-600">Monitor integration metrics</span>
                 </li>
               </ul>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-200">
-              <h3 className="text-lg font-bold text-neural-900 mb-4">Reliability</h3>
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+              <h3 className="text-lg font-bold text-slate-800 mb-4">Reliability</h3>
               <ul className="space-y-3">
                 <li className="flex gap-3">
                   <span className="text-blue-600">🔁</span>
-                  <span className="text-neural-700">Implement retry logic</span>
+                  <span className="text-slate-600">Implement retry logic</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-blue-600">⚠️</span>
-                  <span className="text-neural-700">Handle errors gracefully</span>
+                  <span className="text-slate-600">Handle errors gracefully</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-blue-600">📝</span>
-                  <span className="text-neural-700">Log all integration events</span>
+                  <span className="text-slate-600">Log all integration events</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-blue-600">🧪</span>
-                  <span className="text-neural-700">Test integrations thoroughly</span>
+                  <span className="text-slate-600">Test integrations thoroughly</span>
                 </li>
               </ul>
             </div>
 
-            <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-200">
-              <h3 className="text-lg font-bold text-neural-900 mb-4">Maintenance</h3>
+            <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
+              <h3 className="text-lg font-bold text-slate-800 mb-4">Maintenance</h3>
               <ul className="space-y-3">
                 <li className="flex gap-3">
                   <span className="text-blue-600">🔄</span>
-                  <span className="text-neural-700">Keep dependencies updated</span>
+                  <span className="text-slate-600">Keep dependencies updated</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-blue-600">📚</span>
-                  <span className="text-neural-700">Document integration setup</span>
+                  <span className="text-slate-600">Document integration setup</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-blue-600">👥</span>
-                  <span className="text-neural-700">Train team on integration usage</span>
+                  <span className="text-slate-600">Train team on integration usage</span>
                 </li>
                 <li className="flex gap-3">
                   <span className="text-blue-600">🎯</span>
-                  <span className="text-neural-700">Regular integration audits</span>
+                  <span className="text-slate-600">Regular integration audits</span>
                 </li>
               </ul>
             </div>
@@ -457,7 +457,7 @@ export default function DocsIntegrations() {
 
         {/* CTA Section */}
         <div className="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-12 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 dark:text-white mb-4">Need More Integrations?</h2>
+          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Need More Integrations?</h2>
           <p className="text-lg text-blue-100 mb-8 max-w-2xl mx-auto">
             Our team is constantly adding new integrations. Can't find what you need? Build a custom integration with our API.
           </p>
@@ -465,10 +465,10 @@ export default function DocsIntegrations() {
             <Link href="/docs/api" className="bg-white text-blue-600 hover:bg-blue-50 px-6 py-3 rounded-lg font-semibold transition-colors">
               View API Docs
             </Link>
-            <Link href="/docs/tutorials" className="border border-white/30 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">
+            <Link href="/docs/tutorials" className="border border-white/30 text-white hover:bg-slate-200 px-6 py-3 rounded-lg font-semibold transition-colors">
               Build Custom Integration
             </Link>
-            <Link href="/support/contact-us" className="border border-white/30 text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 px-6 py-3 rounded-lg font-semibold transition-colors">
+            <Link href="/support/contact-us" className="border border-white/30 text-white hover:bg-slate-200 px-6 py-3 rounded-lg font-semibold transition-colors">
               Request Integration
             </Link>
           </div>

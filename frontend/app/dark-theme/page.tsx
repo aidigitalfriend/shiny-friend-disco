@@ -74,8 +74,8 @@ export default function DarkThemeShowcase() {
               const Icon = stat.icon;
               return (
                 <div key={index} className="stats-card text-center group hover:scale-105 transition-all duration-300">
-                  <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-gradient-to-br from-brand-500 to-accent-500 rounded-lg">
-                    <Icon className="w-6 h-6 text-slate-900 dark:text-white" />
+                  <div className="flex items-center justify-center w-12 h-12 mx-auto mb-4 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-lg">
+                    <Icon className="w-6 h-6 text-white" />
                   </div>
                   <div className="text-3xl font-bold text-neutral-900 mb-2">{stat.value}</div>
                   <div className="text-sm font-medium text-neutral-600">{stat.label}</div>
@@ -102,12 +102,12 @@ export default function DarkThemeShowcase() {
               return (
                 <div key={index} className="card card-padding group interactive-glow">
                   <div className="flex items-center mb-4">
-                    <div className="w-10 h-10 bg-gradient-to-br from-brand-500 to-accent-600 rounded-lg flex items-center justify-center mr-4">
-                      <Icon className="w-5 h-5 text-slate-900 dark:text-white" />
+                    <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center mr-4">
+                      <Icon className="w-5 h-5 text-white" />
                     </div>
                     <h3 className="font-semibold">{feature.title}</h3>
                   </div>
-                  <p className="text-neural-600 leading-relaxed">
+                  <p className="text-slate-500 leading-relaxed">
                     {feature.description}
                   </p>
                 </div>
@@ -122,7 +122,7 @@ export default function DarkThemeShowcase() {
         <div className="container-custom">
           <div className="card card-padding text-center max-w-4xl mx-auto">
             <div className="mb-8">
-              <CpuChipIcon className="w-16 h-16 mx-auto mb-4 text-brand-600" />
+              <CpuChipIcon className="w-16 h-16 mx-auto mb-4 text-blue-600" />
               <h2 className="mb-4">Interactive Elements</h2>
               <p className="text-subtitle">
                 Hover over these elements to see the dark theme animations in action
@@ -143,19 +143,19 @@ export default function DarkThemeShowcase() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="agent-card p-6 text-center">
-                <BeakerIcon className="w-8 h-8 mx-auto mb-3 text-brand-600" />
+                <BeakerIcon className="w-8 h-8 mx-auto mb-3 text-blue-600" />
                 <h4 className="font-semibold mb-2">Rich Shadows</h4>
-                <p className="text-sm text-neural-600">Deep indigo and plum shadows</p>
+                <p className="text-sm text-slate-500">Deep indigo and plum shadows</p>
               </div>
               <div className="agent-card p-6 text-center">
-                <LightBulbIcon className="w-8 h-8 mx-auto mb-3 text-accent-600" />
+                <LightBulbIcon className="w-8 h-8 mx-auto mb-3 text-indigo-600" />
                 <h4 className="font-semibold mb-2">Smooth Transitions</h4>
-                <p className="text-sm text-neural-600">Fluid animations and effects</p>
+                <p className="text-sm text-slate-500">Fluid animations and effects</p>
               </div>
               <div className="agent-card p-6 text-center">
-                <StarIcon className="w-8 h-8 mx-auto mb-3 text-brand-700" />
+                <StarIcon className="w-8 h-8 mx-auto mb-3 text-blue-700" />
                 <h4 className="font-semibold mb-2">Perfect Contrast</h4>
-                <p className="text-sm text-neural-600">Optimized text readability</p>
+                <p className="text-sm text-slate-500">Optimized text readability</p>
               </div>
             </div>
           </div>
@@ -163,13 +163,13 @@ export default function DarkThemeShowcase() {
       </section>
 
       {/* Call to Action */}
-      <section className="section-padding-lg bg-gradient-to-br from-brand-600 via-accent-500 to-brand-700 text-slate-900 dark:text-white">
+      <section className="section-padding-lg bg-gradient-to-br from-blue-600 via-indigo-500 to-blue-700 text-white">
         <div className="container-custom text-center">
-          <h2 className="text-slate-900 dark:text-white mb-4">Ready to Experience Dark Mode?</h2>
-          <p className="text-xl mb-8 text-brand-100">
+          <h2 className="text-white mb-4">Ready to Experience Dark Mode?</h2>
+          <p className="text-xl mb-8 text-blue-100">
             Toggle the theme switch in the navigation to see the transformation
           </p>
-          <Link href="https://onelastai.co/agents" className="btn-secondary !bg-white !text-brand-600 hover:!bg-brand-50">
+          <Link href="https://onelastai.co/agents" className="btn-secondary !bg-white !text-blue-600 hover:!bg-blue-50">
             Explore AI Agents
           </Link>
         </div>

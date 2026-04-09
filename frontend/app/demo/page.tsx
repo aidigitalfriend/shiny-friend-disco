@@ -67,14 +67,14 @@ export default function DemoPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+    <div className="min-h-screen">
       <div className="container-custom section-padding-lg">
         {/* Header */}
         <div className="text-center max-w-4xl mx-auto mb-16">
-          <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-brand-600 via-accent-500 to-brand-700 bg-clip-text text-transparent mb-6">
+          <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-700 bg-clip-text text-transparent mb-6">
             Schedule Your Personal Demo
           </h1>
-          <p className="text-xl text-neural-600 leading-relaxed mb-8">
+          <p className="text-xl text-slate-500 leading-relaxed mb-8">
             Experience One Last AI firsthand. Our product experts will show you exactly how our AI agents can transform your business.
           </p>
         </div>
@@ -82,8 +82,8 @@ export default function DemoPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-12 max-w-6xl mx-auto">
           {/* Left Column - Info */}
           <div className="lg:col-span-1 space-y-6">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
-              <h2 className="text-xl font-bold text-neural-800 mb-6">What You'll Learn</h2>
+            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+              <h2 className="text-xl font-bold text-slate-700 mb-6">What You'll Learn</h2>
               <div className="space-y-5">
                 {[
                   { icon: "🤖", title: "AI Agent Capabilities", desc: "See how our 20+ AI agents can solve your specific challenges" },
@@ -92,36 +92,36 @@ export default function DemoPage() {
                   { icon: "💰", title: "ROI & Pricing", desc: "Understand pricing models and expected returns" }
                 ].map((item, idx) => (
                   <div key={idx} className="flex items-start gap-4">
-                    <div className="w-10 h-10 bg-brand-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                    <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
                       <span className="text-xl">{item.icon}</span>
                     </div>
                     <div>
-                      <h3 className="font-semibold text-neural-800">{item.title}</h3>
-                      <p className="text-sm text-neural-600">{item.desc}</p>
+                      <h3 className="font-semibold text-slate-700">{item.title}</h3>
+                      <p className="text-sm text-slate-500">{item.desc}</p>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
-              <h3 className="text-xl font-bold text-neural-800 mb-4">Quick Stats</h3>
+            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+              <h3 className="text-xl font-bold text-slate-700 mb-4">Quick Stats</h3>
               <div className="grid grid-cols-2 gap-4">
-                <div className="text-center p-4 bg-brand-50 rounded-lg">
-                  <div className="text-2xl font-bold text-brand-600">500+</div>
-                  <div className="text-xs text-neural-600">Demos Completed</div>
+                <div className="text-center p-4 bg-blue-50 rounded-lg">
+                  <div className="text-2xl font-bold text-blue-600">500+</div>
+                  <div className="text-xs text-slate-500">Demos Completed</div>
                 </div>
-                <div className="text-center p-4 bg-accent-50 rounded-lg">
-                  <div className="text-2xl font-bold text-accent-600">98%</div>
-                  <div className="text-xs text-neural-600">Satisfaction Rate</div>
+                <div className="text-center p-4 bg-indigo-50 rounded-lg">
+                  <div className="text-2xl font-bold text-indigo-600">98%</div>
+                  <div className="text-xs text-slate-500">Satisfaction Rate</div>
                 </div>
                 <div className="text-center p-4 bg-green-50 rounded-lg">
                   <div className="text-2xl font-bold text-green-600">30min</div>
-                  <div className="text-xs text-neural-600">Avg Demo Time</div>
+                  <div className="text-xs text-slate-500">Avg Demo Time</div>
                 </div>
                 <div className="text-center p-4 bg-orange-50 rounded-lg">
                   <div className="text-2xl font-bold text-orange-600">24h</div>
-                  <div className="text-xs text-neural-600">Response Time</div>
+                  <div className="text-xs text-slate-500">Response Time</div>
                 </div>
               </div>
             </div>
@@ -129,8 +129,8 @@ export default function DemoPage() {
 
           {/* Right Column - Form */}
           <div className="lg:col-span-2">
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
-              <h2 className="text-2xl font-bold text-neural-800 mb-6">Book Your Demo</h2>
+            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
+              <h2 className="text-2xl font-bold text-slate-700 mb-6">Book Your Demo</h2>
 
               {submitStatus === 'success' && (
                 <div className="mb-6 p-4 bg-green-50 border border-green-200 rounded-lg">
@@ -147,7 +147,7 @@ export default function DemoPage() {
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label htmlFor="name" className="block text-sm font-medium text-neural-700 mb-2">
+                    <label htmlFor="name" className="block text-sm font-medium text-slate-600 mb-2">
                       Full Name *
                     </label>
                     <input
@@ -157,12 +157,12 @@ export default function DemoPage() {
                       value={formData.name}
                       onChange={handleChange}
                       required
-                      className="w-full px-4 py-3 border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
+                      className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                       placeholder="John Doe"
                     />
                   </div>
                   <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-neural-700 mb-2">
+                    <label htmlFor="email" className="block text-sm font-medium text-slate-600 mb-2">
                       Email Address *
                     </label>
                     <input
@@ -172,7 +172,7 @@ export default function DemoPage() {
                       value={formData.email}
                       onChange={handleChange}
                       required
-                      className="w-full px-4 py-3 border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
+                      className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                       placeholder="john@example.com"
                     />
                   </div>
@@ -180,7 +180,7 @@ export default function DemoPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label htmlFor="company" className="block text-sm font-medium text-neural-700 mb-2">
+                    <label htmlFor="company" className="block text-sm font-medium text-slate-600 mb-2">
                       Company Name
                     </label>
                     <input
@@ -189,12 +189,12 @@ export default function DemoPage() {
                       name="company"
                       value={formData.company}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
+                      className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                       placeholder="Your Company"
                     />
                   </div>
                   <div>
-                    <label htmlFor="phone" className="block text-sm font-medium text-neural-700 mb-2">
+                    <label htmlFor="phone" className="block text-sm font-medium text-slate-600 mb-2">
                       Phone Number
                     </label>
                     <input
@@ -203,14 +203,14 @@ export default function DemoPage() {
                       name="phone"
                       value={formData.phone}
                       onChange={handleChange}
-                      className="w-full px-4 py-3 border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
+                      className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                       placeholder="+1 (555) 000-0000"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label htmlFor="interest" className="block text-sm font-medium text-neural-700 mb-2">
+                  <label htmlFor="interest" className="block text-sm font-medium text-slate-600 mb-2">
                     What are you interested in? *
                   </label>
                   <select
@@ -219,7 +219,7 @@ export default function DemoPage() {
                     value={formData.interest}
                     onChange={handleChange}
                     required
-                    className="w-full px-4 py-3 border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="">Select an option</option>
                     <option value="ai-agents">AI Agent Marketplace</option>
@@ -233,7 +233,7 @@ export default function DemoPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
-                    <label htmlFor="date" className="block text-sm font-medium text-neural-700 mb-2">
+                    <label htmlFor="date" className="block text-sm font-medium text-slate-600 mb-2">
                       Preferred Date *
                     </label>
                     <input
@@ -244,11 +244,11 @@ export default function DemoPage() {
                       onChange={handleChange}
                       required
                       min={new Date().toISOString().split('T')[0]}
-                      className="w-full px-4 py-3 border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
+                      className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
                   <div>
-                    <label htmlFor="time" className="block text-sm font-medium text-neural-700 mb-2">
+                    <label htmlFor="time" className="block text-sm font-medium text-slate-600 mb-2">
                       Preferred Time *
                     </label>
                     <select
@@ -257,7 +257,7 @@ export default function DemoPage() {
                       value={formData.time}
                       onChange={handleChange}
                       required
-                      className="w-full px-4 py-3 border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
+                      className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                       <option value="">Select a time</option>
                       <option value="09:00">9:00 AM</option>
@@ -272,7 +272,7 @@ export default function DemoPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="message" className="block text-sm font-medium text-neural-700 mb-2">
+                  <label htmlFor="message" className="block text-sm font-medium text-slate-600 mb-2">
                     Additional Details
                   </label>
                   <textarea
@@ -281,7 +281,7 @@ export default function DemoPage() {
                     value={formData.message}
                     onChange={handleChange}
                     rows={4}
-                    className="w-full px-4 py-3 border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder="Tell us about your goals, challenges, or specific questions..."
                   />
                 </div>
@@ -296,7 +296,7 @@ export default function DemoPage() {
                   {isSubmitting ? 'Submitting...' : 'Schedule Your Demo'}
                 </button>
 
-                <p className="text-sm text-neural-500 text-center">
+                <p className="text-sm text-slate-400 text-center">
                   🔒 We respect your privacy. No spam, unsubscribe anytime.
                 </p>
               </form>
@@ -306,7 +306,7 @@ export default function DemoPage() {
 
         {/* FAQ Section */}
         <div className="max-w-4xl mx-auto mt-16">
-          <h2 className="text-3xl font-bold text-neural-800 mb-8 text-center">Frequently Asked Questions</h2>
+          <h2 className="text-3xl font-bold text-slate-700 mb-8 text-center">Frequently Asked Questions</h2>
           <div className="space-y-4">
             {[
               {
@@ -330,9 +330,9 @@ export default function DemoPage() {
                 a: "Yes! Qualified leads receive a 14-day free trial to experience One Last AI firsthand."
               }
             ].map((item, idx) => (
-              <div key={idx} className="bg-white p-6 rounded-2xl shadow-sm border border-neural-100">
-                <h3 className="font-semibold text-lg text-neural-800 mb-2">{item.q}</h3>
-                <p className="text-neural-600">{item.a}</p>
+              <div key={idx} className="bg-white p-6 rounded-2xl shadow-sm border border-white/80">
+                <h3 className="font-semibold text-lg text-slate-700 mb-2">{item.q}</h3>
+                <p className="text-slate-500">{item.a}</p>
               </div>
             ))}
           </div>
@@ -340,16 +340,16 @@ export default function DemoPage() {
 
         {/* CTA Section */}
         <div className="max-w-4xl mx-auto mt-16">
-          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
+          <div className="bg-gradient-to-r from-blue-600 to-indigo-500 rounded-2xl p-8 md:p-12 text-center text-white">
             <h2 className="text-3xl font-bold mb-4">Not ready for a demo?</h2>
             <p className="text-lg opacity-90 mb-8">
               Explore our platform and see what our users are raving about.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="https://onelastai.co/agents" className="btn-primary bg-white text-brand-600 hover:bg-neural-50">
+              <Link href="https://onelastai.co/agents" className="btn-primary bg-white text-blue-600 hover:bg-transparent">
                 Explore Agents
               </Link>
-              <Link href="/auth/signup" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-brand-600">
+              <Link href="/auth/signup" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-blue-600">
                 Start Free Trial
               </Link>
             </div>

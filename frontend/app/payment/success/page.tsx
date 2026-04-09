@@ -17,7 +17,7 @@ function SuccessContent() {
           <div className="mb-8">
             <div className="w-24 h-24 mx-auto bg-green-500 rounded-full flex items-center justify-center">
               <svg
-                className="w-12 h-12 text-slate-900 dark:text-white"
+                className="w-12 h-12 text-white"
                 fill="none"
                 stroke="currentColor"
                 viewBox="0 0 24 24"
@@ -38,7 +38,7 @@ function SuccessContent() {
           </h1>
           <p className="text-xl text-gray-600 mb-8">
             You now have access to{' '}
-            <span className="font-semibold text-brand-600">{agentName}</span>
+            <span className="font-semibold text-blue-600">{agentName}</span>
           </p>
 
           {/* Details */}
@@ -67,7 +67,7 @@ function SuccessContent() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               href={`https://chat.onelastai.co/agents/${agentName.toLowerCase().replace(/\s+/g, '-')}`}
-              className="px-8 py-4 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-lg font-semibold transition-colors"
+              className="px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors"
             >
               Start Chatting with {agentName}
             </Link>

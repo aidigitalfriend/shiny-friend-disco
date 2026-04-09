@@ -89,19 +89,19 @@ export default function Ipv4ToIpv6Page() {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <Network className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <Network className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">IPv4 to <span className="text-blue-100">IPv6 Converter</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">IPv4 to <span className="text-blue-100">IPv6 Converter</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Convert IPv4 addresses to all IPv6 notations with batch support</p>
           </div>
         </div>
@@ -130,7 +130,7 @@ export default function Ipv4ToIpv6Page() {
               <>
                 <div className="flex gap-3">
                   <input type="text" value={ipv4} onChange={(e) => setIpv4(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && convert()} placeholder="192.168.1.1" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono text-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-                  <button onClick={convert} className="px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white rounded-lg font-semibold hover:opacity-90 transition-opacity flex items-center gap-2">
+                  <button onClick={convert} className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:opacity-90 transition-opacity flex items-center gap-2">
                     <ArrowLeftRight className="w-5 h-5" />Convert
                   </button>
                 </div>
@@ -143,7 +143,7 @@ export default function Ipv4ToIpv6Page() {
             ) : (
               <>
                 <textarea value={batchInput} onChange={(e) => setBatchInput(e.target.value)} rows={5} placeholder="Enter one IPv4 per line (up to 20):&#10;192.168.1.1&#10;10.0.0.1&#10;8.8.8.8" className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none" />
-                <button onClick={convertBatch} className="w-full mt-3 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white rounded-lg font-semibold hover:opacity-90 transition-opacity">Convert All</button>
+                <button onClick={convertBatch} className="w-full mt-3 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:opacity-90 transition-opacity">Convert All</button>
               </>
             )}
             {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
@@ -153,8 +153,8 @@ export default function Ipv4ToIpv6Page() {
           {mode === 'single' && result && (
             <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
               <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-gray-900">All Representations of <span className="font-mono text-brand-600">{result.ipv4}</span></h3>
-                <button onClick={() => { const all = formats(result).map(f => `${f.label}: ${f.value}`).join('\n'); copy(all, 'all') }} className="text-xs text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                <h3 className="text-lg font-semibold text-gray-900">All Representations of <span className="font-mono text-blue-600">{result.ipv4}</span></h3>
+                <button onClick={() => { const all = formats(result).map(f => `${f.label}: ${f.value}`).join('\n'); copy(all, 'all') }} className="text-xs text-blue-600 hover:text-blue-700 flex items-center gap-1">
                   {copied === 'all' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}Copy All
                 </button>
               </div>
@@ -163,7 +163,7 @@ export default function Ipv4ToIpv6Page() {
                   <div key={item.label} className={`rounded-lg p-4 border ${item.bg}`}>
                     <div className="flex items-center justify-between mb-1">
                       <span className="text-xs font-semibold text-gray-500 uppercase">{item.label}</span>
-                      <button onClick={() => copy(item.value, item.label)} className="text-xs text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                      <button onClick={() => copy(item.value, item.label)} className="text-xs text-blue-600 hover:text-blue-700 flex items-center gap-1">
                         {copied === item.label ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}Copy
                       </button>
                     </div>
@@ -193,7 +193,7 @@ export default function Ipv4ToIpv6Page() {
                           { l: '6to4', v: r.sixTo4 },
                           { l: 'Decimal', v: r.decimal },
                         ].map(f => (
-                          <button key={f.l} onClick={() => copy(f.v, `${i}-${f.l}`)} className="text-left bg-white rounded px-2 py-1 border border-gray-200 hover:border-brand-300 transition-colors group">
+                          <button key={f.l} onClick={() => copy(f.v, `${i}-${f.l}`)} className="text-left bg-white rounded px-2 py-1 border border-gray-200 hover:border-blue-300 transition-colors group">
                             <span className="text-[10px] text-gray-400 uppercase">{f.l}</span>
                             <div className="font-mono text-xs text-gray-800 truncate">{f.v}</div>
                           </button>

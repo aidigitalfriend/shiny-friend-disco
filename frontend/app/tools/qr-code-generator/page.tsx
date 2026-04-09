@@ -201,19 +201,19 @@ export default function QrCodeGeneratorPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <QrCode className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <QrCode className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">QR Code <span className="text-blue-100">Generator</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">QR Code <span className="text-blue-100">Generator</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Generate QR codes for URLs, Wi-Fi, contacts, events, and more — with full customization</p>
           </div>
         </div>
@@ -232,7 +232,7 @@ export default function QrCodeGeneratorPage() {
                     key={t.id}
                     onClick={() => { setContentType(t.id); resetAll() }}
                     className={`flex flex-col items-center gap-1 p-3 rounded-xl text-xs font-medium transition-all
-                      ${contentType === t.id ? 'ring-2 ring-brand-500 bg-brand-50' : 'hover:bg-gray-50 bg-white border border-gray-100'}`}
+                      ${contentType === t.id ? 'ring-2 ring-blue-500 bg-blue-50' : 'hover:bg-gray-50 bg-white border border-gray-100'}`}
                   >
                     <div className={`w-8 h-8 rounded-lg ${t.color} flex items-center justify-center`}>
                       <t.icon className="w-4 h-4" />
@@ -352,10 +352,10 @@ export default function QrCodeGeneratorPage() {
                   <label className="text-sm font-medium text-gray-700">Size</label>
                   <span className="text-sm text-gray-500 font-mono">{size}×{size}px</span>
                 </div>
-                <input type="range" min={128} max={1024} step={8} value={size} onChange={(e) => setSize(parseInt(e.target.value))} className="w-full accent-brand-600" />
+                <input type="range" min={128} max={1024} step={8} value={size} onChange={(e) => setSize(parseInt(e.target.value))} className="w-full accent-blue-600" />
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {presetSizes.map(s => (
-                    <button key={s} onClick={() => setSize(s)} className={`px-2 py-1 rounded text-xs transition-colors ${size === s ? 'bg-brand-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+                    <button key={s} onClick={() => setSize(s)} className={`px-2 py-1 rounded text-xs transition-colors ${size === s ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
                       {s}px
                     </button>
                   ))}
@@ -372,7 +372,7 @@ export default function QrCodeGeneratorPage() {
                     <button
                       key={ec.value}
                       onClick={() => setEcLevel(ec.value)}
-                      className={`p-2 rounded-lg text-center transition-all ${ecLevel === ec.value ? 'ring-2 ring-brand-500 bg-brand-50' : 'bg-gray-50 hover:bg-gray-100 border border-gray-200'}`}
+                      className={`p-2 rounded-lg text-center transition-all ${ecLevel === ec.value ? 'ring-2 ring-blue-500 bg-blue-50' : 'bg-gray-50 hover:bg-gray-100 border border-gray-200'}`}
                     >
                       <div className="text-sm font-bold">{ec.value}</div>
                       <div className="text-[10px] text-gray-500">{ec.label}</div>
@@ -390,7 +390,7 @@ export default function QrCodeGeneratorPage() {
                     <button
                       key={i}
                       onClick={() => { setFgColor(c.fg); setBgColor(c.bg) }}
-                      className={`w-10 h-10 rounded-lg border-2 transition-all overflow-hidden ${fgColor === c.fg && bgColor === c.bg ? 'border-brand-500 scale-110' : 'border-gray-200'}`}
+                      className={`w-10 h-10 rounded-lg border-2 transition-all overflow-hidden ${fgColor === c.fg && bgColor === c.bg ? 'border-blue-500 scale-110' : 'border-gray-200'}`}
                       title={c.label}
                     >
                       <div className="w-full h-1/2" style={{ backgroundColor: c.bg }} />
@@ -422,7 +422,7 @@ export default function QrCodeGeneratorPage() {
                   <label className="text-sm font-medium text-gray-700">Margin</label>
                   <span className="text-sm text-gray-500">{margin} modules</span>
                 </div>
-                <input type="range" min={0} max={10} value={margin} onChange={(e) => setMargin(parseInt(e.target.value))} className="w-full accent-brand-600" />
+                <input type="range" min={0} max={10} value={margin} onChange={(e) => setMargin(parseInt(e.target.value))} className="w-full accent-blue-600" />
               </div>
             </div>
           </div>
@@ -465,14 +465,14 @@ export default function QrCodeGeneratorPage() {
                   <button
                     onClick={() => download('png')}
                     disabled={!isContentReady}
-                    className="px-3 py-2.5 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-lg transition-colors flex items-center justify-center gap-1.5 text-sm font-medium disabled:opacity-50"
+                    className="px-3 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors flex items-center justify-center gap-1.5 text-sm font-medium disabled:opacity-50"
                   >
                     <Download className="w-4 h-4" />PNG
                   </button>
                   <button
                     onClick={() => download('svg')}
                     disabled={!isContentReady}
-                    className="px-3 py-2.5 bg-accent-600 hover:bg-accent-700 text-slate-900 dark:text-white rounded-lg transition-colors flex items-center justify-center gap-1.5 text-sm font-medium disabled:opacity-50"
+                    className="px-3 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors flex items-center justify-center gap-1.5 text-sm font-medium disabled:opacity-50"
                   >
                     <Download className="w-4 h-4" />SVG
                   </button>

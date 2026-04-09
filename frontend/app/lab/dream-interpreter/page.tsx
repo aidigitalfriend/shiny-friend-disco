@@ -64,9 +64,9 @@ export default function DreamInterpreterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <div className="relative bg-gradient-to-r from-brand-600 to-accent-600 overflow-hidden">
+      <div className="relative bg-gradient-to-r from-blue-600 to-indigo-600 overflow-hidden">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute inset-0" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.4"%3E%3Cpath d="M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")' }} />
         </div>
@@ -76,16 +76,16 @@ export default function DreamInterpreterPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <Link href="/lab" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-6">
+            <Link href="/lab" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-6">
               <span>←</span> Back to AI Lab
             </Link>
             
             <div className="flex items-center gap-4 mb-4">
               <div className="p-4 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-500 shadow-lg shadow-violet-500/25">
-                <Brain className="w-12 h-12 text-slate-900 dark:text-white" />
+                <Brain className="w-12 h-12 text-white" />
               </div>
               <div>
-                <h1 className="text-5xl font-bold text-slate-900 dark:text-white">
+                <h1 className="text-5xl font-bold text-white">
                   Dream Interpreter
                 </h1>
                 <p className="text-xl text-blue-100 mt-2">
@@ -129,7 +129,7 @@ export default function DreamInterpreterPage() {
             <button
               onClick={handleAnalyze}
               disabled={!dream.trim() || isAnalyzing}
-              className="w-full py-4 bg-gradient-to-r from-violet-600 to-purple-600 rounded-xl font-semibold text-lg text-slate-900 dark:text-white hover:shadow-lg shadow-lg shadow-violet-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
+              className="w-full py-4 bg-gradient-to-r from-violet-600 to-purple-600 rounded-xl font-semibold text-lg text-white hover:shadow-lg shadow-lg shadow-violet-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-3"
             >
               {isAnalyzing ? (
                 <>

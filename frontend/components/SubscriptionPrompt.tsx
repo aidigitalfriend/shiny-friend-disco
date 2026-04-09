@@ -19,11 +19,11 @@ export default function SubscriptionPrompt({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-slate-400 dark:bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-slate-400 backdrop-blur-sm z-50 flex items-center justify-center p-4">
       <div className="card-dark max-w-lg w-full p-8 relative">
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-neutral-400 hover:text-slate-900 dark:hover:text-white"
+          className="absolute top-4 right-4 text-neutral-400 hover:text-slate-900"
         >
           ✕
         </button>
@@ -49,13 +49,13 @@ export default function SubscriptionPrompt({
               <span className="text-sm text-neutral-400">Daily</span>
             </div>
           </div>
-          <div className="bg-neutral-800 rounded-lg p-4 ring-2 ring-brand-500">
+          <div className="bg-neutral-800 rounded-lg p-4 ring-2 ring-blue-500">
             <div className="flex justify-between items-center">
               <div>
-                <span className="font-bold text-lg text-brand-400">$5</span>
+                <span className="font-bold text-lg text-blue-400">$5</span>
                 <span className="text-neutral-400 ml-2">per week</span>
               </div>
-              <span className="text-sm bg-brand-500 text-slate-900 dark:text-white px-2 py-1 rounded">
+              <span className="text-sm bg-blue-500 text-slate-900 px-2 py-1 rounded">
                 Popular
               </span>
             </div>
@@ -71,8 +71,8 @@ export default function SubscriptionPrompt({
           </div>
         </div>
 
-        <div className="bg-brand-500/10 border border-brand-500/20 rounded-lg p-4 mb-6">
-          <p className="text-brand-200 text-sm">
+        <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4 mb-6">
+          <p className="text-blue-200 text-sm">
             ✨ Each agent is a separate one-time purchase. Buy as many agents as
             you need!
           </p>
@@ -89,7 +89,7 @@ export default function SubscriptionPrompt({
             href={`/subscribe?agent=${encodeURIComponent(
               agentName
             )}&slug=${agentSlug}`}
-            className="flex-1 py-3 px-6 bg-brand-500 hover:bg-brand-600 text-center rounded-lg font-semibold transition-colors"
+            className="flex-1 py-3 px-6 bg-blue-500 hover:bg-blue-600 text-center rounded-lg font-semibold transition-colors"
           >
             Choose Plan
           </Link>

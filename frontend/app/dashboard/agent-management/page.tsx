@@ -247,9 +247,9 @@ export default function AgentManagementPage() {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-gray-50">
+      <div className="min-h-screen">
         {/* Hero Section */}
-        <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
+        <section className="relative py-20 md:py-28 bg-gradient-to-r from-blue-600 to-indigo-600 text-white overflow-hidden">
           {/* Decorative Pattern */}
           <div className="absolute inset-0 opacity-10">
             <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -262,22 +262,22 @@ export default function AgentManagementPage() {
             </svg>
           </div>
           <div className="container-custom text-center relative z-10">
-            <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+            <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
               <ShieldCheck className="w-10 h-10" />
             </div>
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">Agent Management</h1>
-            <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto mb-4">
+            <p className="text-xl text-white/90 max-w-2xl mx-auto mb-4">
               Purchase access to specialized agents on a per-agent basis
             </p>
             <div className="flex items-center justify-center gap-4 mb-8">
-              <div className="bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-xl px-6 py-3">
-                <p className="text-sm text-slate-900 dark:text-white/80">Active Agents</p>
+              <div className="bg-white/20 backdrop-blur-sm rounded-xl px-6 py-3">
+                <p className="text-sm text-white/80">Active Agents</p>
                 <p className="text-3xl font-bold">{activeAgentCount}</p>
               </div>
               <button
                 onClick={handleRefreshSubscriptions}
                 disabled={isLoading}
-                className="p-3 rounded-xl bg-slate-300 dark:bg-white/20 backdrop-blur-sm hover:bg-white/30 disabled:opacity-50 transition-colors"
+                className="p-3 rounded-xl bg-white/20 backdrop-blur-sm hover:bg-white/30 disabled:opacity-50 transition-colors"
                 title="Refresh subscription status"
               >
                 <RefreshCw className={`w-6 h-6 ${isLoading ? 'animate-spin' : ''}`} />
@@ -285,7 +285,7 @@ export default function AgentManagementPage() {
             </div>
             <Link
               href="/dashboard"
-              className="inline-flex items-center bg-white text-brand-600 px-8 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-all shadow-lg"
+              className="inline-flex items-center bg-white text-blue-600 px-8 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-all shadow-lg"
             >
               Back to Dashboard
             </Link>
@@ -303,7 +303,7 @@ export default function AgentManagementPage() {
 
           {isLoading && (
             <div className="flex items-center justify-center py-16">
-              <Loader2 className="w-8 h-8 text-brand-600 animate-spin" />
+              <Loader2 className="w-8 h-8 text-blue-600 animate-spin" />
             </div>
           )}
 
@@ -320,16 +320,16 @@ export default function AgentManagementPage() {
                     className={`relative rounded-2xl border p-6 shadow-sm transition-all duration-300 group ${
                       agent.isUnlocked
                         ? 'bg-white border-green-200 hover:border-green-300'
-                        : 'bg-white/80 border-neural-100 hover:border-brand-200'
+                        : 'bg-white/80 border-white/80 hover:border-blue-200'
                     }`}
                   >
                     {!agent.isUnlocked && (
                       <div className="absolute inset-0 rounded-2xl bg-white/70 backdrop-blur-sm flex flex-col items-center justify-center text-center p-6">
-                        <Lock className="w-10 h-10 text-brand-500 mb-3" />
-                        <p className="font-semibold text-neural-800 mb-2">
+                        <Lock className="w-10 h-10 text-blue-500 mb-3" />
+                        <p className="font-semibold text-slate-700 mb-2">
                           Purchase Access to {agent.agentName}
                         </p>
-                        <p className="text-sm text-neural-600 mb-4">
+                        <p className="text-sm text-slate-500 mb-4">
                           Get instant access by choosing a plan.
                         </p>
                         <button
@@ -346,10 +346,10 @@ export default function AgentManagementPage() {
 
                     <div className="flex items-center justify-between mb-4">
                       <div>
-                        <p className="text-sm uppercase tracking-wide text-neural-500">
+                        <p className="text-sm uppercase tracking-wide text-slate-400">
                           Agent
                         </p>
-                        <h3 className="text-2xl font-bold text-neural-900">
+                        <h3 className="text-2xl font-bold text-slate-800">
                           {agent.agentName}
                         </h3>
                       </div>
@@ -358,13 +358,13 @@ export default function AgentManagementPage() {
                           <Unlock className="w-4 h-4" /> Active
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-sm font-semibold text-neural-500">
+                        <span className="inline-flex items-center gap-1 text-sm font-semibold text-slate-400">
                           <Lock className="w-4 h-4" /> Locked
                         </span>
                       )}
                     </div>
 
-                    <p className="text-sm text-neural-600 mb-5">
+                    <p className="text-sm text-slate-500 mb-5">
                       {agent.isUnlocked
                         ? `Currently on ${
                             PLAN_LABELS[subscriptionPlan ?? 'daily']
@@ -377,7 +377,7 @@ export default function AgentManagementPage() {
                         <>
                           <button
                             onClick={() => handleChatWithAgent(agent.agentId)}
-                            className="w-full inline-flex items-center justify-between px-4 py-3 rounded-xl border border-brand-200 text-brand-700 hover:bg-brand-50"
+                            className="w-full inline-flex items-center justify-between px-4 py-3 rounded-xl border border-blue-200 text-blue-700 hover:bg-blue-50"
                           >
                             Chat with Agent
                             <MessageSquare className="w-4 h-4" />
@@ -415,7 +415,7 @@ export default function AgentManagementPage() {
                         onClick={() =>
                           handleCardClick(agent.agentId, agent.agentName)
                         }
-                        className="mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-brand-200 text-brand-700 bg-brand-50 hover:bg-brand-100"
+                        className="mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border border-blue-200 text-blue-700 bg-blue-50 hover:bg-blue-100"
                       >
                         Purchase Access
                         <ArrowRight className="w-4 h-4" />
@@ -427,23 +427,23 @@ export default function AgentManagementPage() {
             </div>
           )}
 
-          <div className="bg-white rounded-2xl border border-neural-100 p-8 shadow-sm">
-            <h2 className="text-2xl font-bold text-neural-900 mb-4">
+          <div className="bg-white rounded-2xl border border-white/80 p-8 shadow-sm">
+            <h2 className="text-2xl font-bold text-slate-800 mb-4">
               How Agent Management Works
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {['Choose', 'Access', 'Renew'].map((step, index) => (
                 <div
                   key={step}
-                  className="p-5 rounded-xl border border-neural-100"
+                  className="p-5 rounded-xl border border-white/80"
                 >
-                  <p className="text-sm font-semibold text-brand-500 mb-2">
+                  <p className="text-sm font-semibold text-blue-500 mb-2">
                     Step {index + 1}
                   </p>
-                  <h3 className="text-xl font-semibold text-neural-900 mb-2">
+                  <h3 className="text-xl font-semibold text-slate-800 mb-2">
                     {step}
                   </h3>
-                  <p className="text-neural-600 text-sm">
+                  <p className="text-slate-500 text-sm">
                     {index === 0 &&
                       'Select any locked agent to see plan options and purchase access.'}
                     {index === 1 &&

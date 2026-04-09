@@ -97,7 +97,7 @@ function StatCard({
   const isPositive = change && !change.startsWith('-');
   const sparkData = sparkline?.map((v, i) => ({ v, i }));
   return (
-    <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5 hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-1 transition-all duration-500 overflow-hidden">
+    <div className="relative glass-card p-5 hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-1 transition-all duration-500 overflow-hidden">
       {sparkData && sparkData.length > 1 && (
         <div className="absolute bottom-0 left-0 right-0 h-12 opacity-10">
           <ResponsiveContainer width="100%" height="100%">
@@ -157,7 +157,7 @@ function RealtimeFeed({ data, historyRef }: { data: RealtimeData | null; history
   return (
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
       {/* Active Sessions */}
-      <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden">
+      <div className="relative glass-card overflow-hidden">
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
           <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2">
             <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-500 rounded-lg flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70">
@@ -200,7 +200,7 @@ function RealtimeFeed({ data, historyRef }: { data: RealtimeData | null; history
       </div>
 
       {/* Recent Page Views */}
-      <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden">
+      <div className="relative glass-card overflow-hidden">
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
           <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2">
             <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-lg flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70">
@@ -235,7 +235,7 @@ function RealtimeFeed({ data, historyRef }: { data: RealtimeData | null; history
       </div>
 
       {/* Recent API Calls */}
-      <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden">
+      <div className="relative glass-card overflow-hidden">
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100">
           <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2">
             <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-lg flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70">
@@ -289,7 +289,7 @@ function RealtimeFeed({ data, historyRef }: { data: RealtimeData | null; history
       </div>
 
       {/* Quick Stats */}
-      <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden">
+      <div className="relative glass-card overflow-hidden">
         <div className="px-5 py-3.5 border-b border-slate-100">
           <h3 className="text-sm font-semibold text-slate-800 flex items-center gap-2">
             <div className="w-8 h-8 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-lg flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70">

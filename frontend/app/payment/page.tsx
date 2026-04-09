@@ -167,17 +167,17 @@ function PaymentContent() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+    <div className="min-h-screen">
       <div className="container-custom section-padding-lg">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-12">
           <div className="text-6xl mb-6">💳</div>
-          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-brand-600 via-accent-500 to-brand-700 bg-clip-text text-transparent mb-6">
+          <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-700 bg-clip-text text-transparent mb-6">
             Complete Your Purchase
           </h1>
-          <p className="text-xl text-neural-600">
+          <p className="text-xl text-slate-500">
             You're about to purchase access to{' '}
-            <span className="font-semibold text-brand-600">{agentName}</span>
+            <span className="font-semibold text-blue-600">{agentName}</span>
           </p>
         </div>
 
@@ -192,14 +192,14 @@ function PaymentContent() {
                 Payment Method
               </label>
               <div className="space-y-3">
-                <label className="flex items-center space-x-3 p-3 border-2 rounded-lg hover:bg-gray-50 cursor-pointer border-brand-600">
+                <label className="flex items-center space-x-3 p-3 border-2 rounded-lg hover:bg-gray-50 cursor-pointer border-blue-600">
                   <input
                     type="radio"
                     name="payment"
                     value="card"
                     checked={paymentMethod === 'card'}
                     onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="text-brand-600"
+                    className="text-blue-600"
                   />
                   <span className="text-2xl">💳</span>
                   <span className="font-medium">Credit/Debit Card</span>
@@ -211,7 +211,7 @@ function PaymentContent() {
                     value="paypal"
                     checked={paymentMethod === 'paypal'}
                     onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="text-brand-600"
+                    className="text-blue-600"
                     disabled
                   />
                   <span className="text-2xl">🅿️</span>
@@ -233,7 +233,7 @@ function PaymentContent() {
                       <label className="block text-xs font-medium text-blue-800 mb-1">
                         Full Name
                       </label>
-                      <div className="bg-white px-3 py-2 rounded border border-blue-200 text-sm font-semibold text-brand-600">
+                      <div className="bg-white px-3 py-2 rounded border border-blue-200 text-sm font-semibold text-blue-600">
                         {userInfo?.name || 'Loading...'}
                       </div>
                     </div>
@@ -241,7 +241,7 @@ function PaymentContent() {
                       <label className="block text-xs font-medium text-blue-800 mb-1">
                         Email Address
                       </label>
-                      <div className="bg-white px-3 py-2 rounded border border-blue-200 text-sm font-semibold text-brand-600">
+                      <div className="bg-white px-3 py-2 rounded border border-blue-200 text-sm font-semibold text-blue-600">
                         {userInfo?.email || 'Loading...'}
                       </div>
                     </div>
@@ -263,7 +263,7 @@ function PaymentContent() {
                     placeholder="1234 5678 9012 3456"
                     maxLength={19}
                     onChange={handleCardNumberChange}
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-lg font-mono"
+                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg font-mono"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -277,7 +277,7 @@ function PaymentContent() {
                       placeholder="MM/YY"
                       maxLength={5}
                       onChange={handleExpiryChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-lg font-mono"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg font-mono"
                     />
                   </div>
                   <div>
@@ -290,7 +290,7 @@ function PaymentContent() {
                       placeholder="123"
                       maxLength={3}
                       onChange={handleCVVChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-lg font-mono"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-lg font-mono"
                     />
                   </div>
                 </div>
@@ -309,7 +309,7 @@ function PaymentContent() {
                         ref={billingNameRef}
                         type="text"
                         placeholder="John Doe"
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       />
                     </div>
                     <div>
@@ -319,7 +319,7 @@ function PaymentContent() {
                       <input
                         type="text"
                         placeholder="123 Main Street"
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       />
                     </div>
                     <div>
@@ -329,7 +329,7 @@ function PaymentContent() {
                       <input
                         type="text"
                         placeholder="Apartment, suite, etc."
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
@@ -340,7 +340,7 @@ function PaymentContent() {
                         <input
                           type="text"
                           placeholder="New York"
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                         />
                       </div>
                       <div>
@@ -350,7 +350,7 @@ function PaymentContent() {
                         <input
                           type="text"
                           placeholder="NY"
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                         />
                       </div>
                     </div>
@@ -362,14 +362,14 @@ function PaymentContent() {
                         <input
                           type="text"
                           placeholder="10001"
-                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500"
+                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                         />
                       </div>
                       <div>
                         <label className="block text-sm font-medium text-gray-700 mb-2">
                           Country
                         </label>
-                        <select className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+                        <select className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
                           <option value="US">United States</option>
                           <option value="CA">Canada</option>
                           <option value="GB">United Kingdom</option>
@@ -436,7 +436,7 @@ function PaymentContent() {
               <div className="border-t pt-4">
                 <div className="flex justify-between items-center text-lg font-bold">
                   <span>Total:</span>
-                  <span className="text-brand-600">${billing.amount} USD</span>
+                  <span className="text-blue-600">${billing.amount} USD</span>
                 </div>
               </div>
             </div>
@@ -473,10 +473,10 @@ function PaymentContent() {
             <button
               onClick={handlePayment}
               disabled={loading}
-              className={`w-full py-4 px-6 rounded-lg font-semibold text-slate-900 dark:text-white transition-colors ${
+              className={`w-full py-4 px-6 rounded-lg font-semibold text-white transition-colors ${
                 loading
                   ? 'bg-gray-400 cursor-not-allowed'
-                  : 'bg-brand-600 hover:bg-brand-700'
+                  : 'bg-blue-600 hover:bg-blue-700'
               }`}
             >
               {loading ? (
@@ -509,7 +509,7 @@ function PaymentContent() {
                 </p>
                 <Link
                   href="/legal/terms-of-service"
-                  className="text-xs font-semibold text-brand-600 hover:text-brand-700 transition-colors inline-flex items-center"
+                  className="text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors inline-flex items-center"
                 >
                   Read More →
                 </Link>
@@ -570,7 +570,7 @@ function PaymentContent() {
 
             <p className="text-xs text-gray-500 text-center mt-6">
               Questions? Contact us at{' '}
-              <span className="font-semibold text-brand-600">
+              <span className="font-semibold text-blue-600">
                 support@onelastai.co
               </span>
             </p>
@@ -583,14 +583,14 @@ function PaymentContent() {
             href={`/subscribe?agent=${encodeURIComponent(
               agentName
             )}&slug=${agentSlug}`}
-            className="text-brand-600 hover:text-brand-700 transition-colors"
+            className="text-blue-600 hover:text-blue-700 transition-colors"
           >
             ← Back to Plan Selection
           </Link>
           <span className="text-gray-400">|</span>
           <Link
             href="https://onelastai.co/agents"
-            className="text-brand-600 hover:text-brand-700 transition-colors"
+            className="text-blue-600 hover:text-blue-700 transition-colors"
           >
             Back to All Agents →
           </Link>
@@ -606,7 +606,7 @@ export default function PaymentPage() {
       fallback={
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-600 mx-auto mb-4"></div>
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
             <p>Loading payment details...</p>
           </div>
         </div>

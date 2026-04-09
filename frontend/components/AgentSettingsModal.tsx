@@ -173,7 +173,7 @@ export default function AgentSettingsModal({
     <div className="fixed inset-0 z-50 overflow-y-auto">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-400 dark:bg-black/60 backdrop-blur-sm transition-opacity duration-300"
+        className="fixed inset-0 bg-slate-400 backdrop-blur-sm transition-opacity duration-300"
         onClick={handleClose}
       />
 
@@ -183,7 +183,7 @@ export default function AgentSettingsModal({
           {/* Header */}
           <div className="flex items-center justify-between border-b border-gray-200 bg-gradient-to-r from-gray-50 to-gray-100 px-6 py-4">
             <div className="flex items-center space-x-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-purple-600 text-slate-900 dark:text-white">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-r from-blue-500 to-purple-600 text-slate-900">
                 <Cog6ToothIcon className="h-5 w-5" />
               </div>
               <div>
@@ -766,7 +766,7 @@ export default function AgentSettingsModal({
                 disabled={!hasUnsavedChanges || isSaving}
                 className={`px-6 py-2 rounded-lg font-medium transition-all duration-200 flex items-center space-x-2 ${
                   hasUnsavedChanges && !isSaving
-                    ? 'bg-blue-600 text-slate-900 dark:text-white hover:bg-blue-700 shadow-sm'
+                    ? 'bg-blue-600 text-slate-900 hover:bg-blue-700 shadow-sm'
                     : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                 }`}
               >

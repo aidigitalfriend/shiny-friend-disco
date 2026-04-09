@@ -133,21 +133,21 @@ export default function RevenuePage() {
       {data && (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <div className="flex items-center gap-2 mb-2">
                 <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><DollarSign className="w-4 h-4 text-white" /></div>
                 <span className="text-xs text-slate-400">Total Revenue</span>
               </div>
               <p className="text-3xl font-bold text-green-600">${(data.summary.totalRevenue / 100).toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
             </div>
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <div className="flex items-center gap-2 mb-2">
                 <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><CreditCard className="w-4 h-4 text-white" /></div>
                 <span className="text-xs text-slate-400">Transactions</span>
               </div>
               <p className="text-3xl font-bold text-slate-700">{data.summary.transactionCount}</p>
             </div>
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <div className="flex items-center gap-2 mb-2">
                 <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><TrendingUp className="w-4 h-4 text-white" /></div>
                 <span className="text-xs text-slate-400">Avg Amount</span>
@@ -159,7 +159,7 @@ export default function RevenuePage() {
           {/* Revenue by Type — Charts */}
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
             {/* Pie Chart */}
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <h3 className="text-sm font-medium text-slate-700 mb-4 flex items-center gap-2">
                 <Package className="w-4 h-4 text-blue-500" /> Revenue Distribution
               </h3>
@@ -180,7 +180,7 @@ export default function RevenuePage() {
             </div>
 
             {/* Bar Chart */}
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <h3 className="text-sm font-medium text-slate-700 mb-4">Revenue by Type</h3>
               {data.byType.length > 0 ? (
                 <div className="h-64">
@@ -201,7 +201,7 @@ export default function RevenuePage() {
           </div>
 
           {/* Recent Transactions */}
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden">
+          <div className="relative glass-card overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-100">
               <h3 className="text-sm font-medium text-slate-700">Recent Transactions</h3>
             </div>

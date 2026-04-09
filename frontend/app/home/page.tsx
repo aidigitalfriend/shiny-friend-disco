@@ -44,7 +44,7 @@ export default function HomePage() {
       <AgentCardsMarquee />
 
       {/* Real-time Analytics Section - Image Left */}
-      <section className="section-padding bg-gradient-to-br from-teal-900 via-cyan-900 to-neural-800 text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-teal-900 via-cyan-900 to-slate-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-teal-500 rounded-full filter blur-3xl animate-pulse"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-cyan-500 rounded-full filter blur-3xl"></div>
@@ -110,7 +110,7 @@ export default function HomePage() {
       </section>
 
       {/* Enterprise Security Section - Image Right */}
-      <section className="section-padding bg-gradient-to-br from-slate-900 via-zinc-900 to-neural-800 text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-slate-900 via-zinc-900 to-slate-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-slate-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-zinc-500 rounded-full filter blur-3xl animate-pulse"></div>
@@ -176,7 +176,7 @@ export default function HomePage() {
       </section>
 
       {/* Environment Configuration Section - Image Left */}
-      <section className="section-padding bg-gradient-to-br from-orange-900 via-amber-900 to-neural-800 text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-orange-900 via-amber-900 to-slate-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-orange-500 rounded-full filter blur-3xl animate-pulse"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-amber-500 rounded-full filter blur-3xl"></div>
@@ -245,7 +245,7 @@ export default function HomePage() {
       <AIShowcaseSection />
 
       {/* Canvas Builder Section - AI App Generator */}
-      <section className="section-padding bg-gradient-to-br from-neural-900 via-indigo-900 to-neural-800 text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-slate-900 via-indigo-900 to-slate-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-indigo-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500 rounded-full filter blur-3xl"></div>
@@ -344,7 +344,7 @@ export default function HomePage() {
               </div>
             </div>
             <div className="relative">
-              <div className="bg-slate-100 dark:bg-[#1e1e2e] rounded-2xl shadow-2xl overflow-hidden border border-white/10">
+              <div className="bg-slate-100[#1e1e2e] rounded-2xl shadow-2xl overflow-hidden border border-white/10">
                 <div className="flex items-center gap-2 px-4 py-3 bg-[#161622] border-b border-white/5">
                   <div className="flex gap-1.5">
                     <div className="w-3 h-3 rounded-full bg-red-400"></div>
@@ -407,7 +407,7 @@ export default function HomePage() {
       </section>
 
       {/* AI Data Generator Section - Mirror layout of Canvas */}
-      <section className="section-padding bg-gradient-to-br from-emerald-900 via-green-900 to-neural-800 text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-emerald-900 via-green-900 to-slate-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500 rounded-full filter blur-3xl animate-pulse"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-green-500 rounded-full filter blur-3xl"></div>
@@ -489,7 +489,7 @@ export default function HomePage() {
       <CommunityStats />
 
       {/* FAQ Section - Image Left, Content Right */}
-      <section className="section-padding bg-gradient-to-br from-violet-900 via-purple-900 to-neural-800 text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-violet-900 via-purple-900 to-slate-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-violet-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500 rounded-full filter blur-3xl animate-pulse"></div>
@@ -556,7 +556,7 @@ export default function HomePage() {
       </section>
 
       {/* News Section - Content Left, Image Right */}
-      <section className="section-padding bg-gradient-to-br from-amber-900 via-orange-900 to-neural-800 text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-amber-900 via-orange-900 to-slate-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-amber-500 rounded-full filter blur-3xl animate-pulse"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-orange-500 rounded-full filter blur-3xl"></div>
@@ -631,7 +631,7 @@ export default function HomePage() {
       </section>
 
       {/* Integration Partners Section - Image Left, Content Right */}
-      <section className="section-padding bg-gradient-to-br from-cyan-900 via-teal-900 to-neural-800 text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-cyan-900 via-teal-900 to-slate-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-cyan-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-teal-500 rounded-full filter blur-3xl animate-pulse"></div>
@@ -698,7 +698,7 @@ export default function HomePage() {
       </section>
 
       {/* Feature Roadmap Section - Content Left, Image Right */}
-      <section className="section-padding bg-gradient-to-br from-rose-900 via-pink-900 to-neural-800 text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-rose-900 via-pink-900 to-slate-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-rose-500 rounded-full filter blur-3xl animate-pulse"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-pink-500 rounded-full filter blur-3xl"></div>
@@ -772,7 +772,7 @@ export default function HomePage() {
       </section>
 
       {/* Trust & Security Section - Image Left, Content Right */}
-      <section className="section-padding bg-gradient-to-br from-slate-900 via-gray-900 to-neural-800 text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-slate-900 via-gray-900 to-slate-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-slate-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-gray-500 rounded-full filter blur-3xl animate-pulse"></div>
@@ -841,7 +841,7 @@ export default function HomePage() {
       <NewsletterSection />
 
       {/* Pricing Section - Image Left, Content Right */}
-      <section className="section-padding bg-gradient-to-br from-blue-900 via-indigo-900 to-neural-800 text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 left-0 w-96 h-96 bg-blue-500 rounded-full filter blur-3xl"></div>
           <div className="absolute bottom-0 right-0 w-96 h-96 bg-indigo-500 rounded-full filter blur-3xl animate-pulse"></div>
@@ -919,7 +919,7 @@ export default function HomePage() {
       </section>
 
       {/* Why Choose Us Section - Content Left, Image Right */}
-      <section className="section-padding bg-gradient-to-br from-fuchsia-900 via-purple-900 to-neural-800 text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-fuchsia-900 via-purple-900 to-slate-800 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
           <div className="absolute top-0 right-0 w-96 h-96 bg-fuchsia-500 rounded-full filter blur-3xl animate-pulse"></div>
           <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-500 rounded-full filter blur-3xl"></div>
@@ -991,10 +991,10 @@ export default function HomePage() {
       </section>
 
       {/* CTA Section - Image Left, Content Right */}
-      <section className="section-padding bg-gradient-to-br from-neural-900 via-neural-800 to-neural-900 text-white overflow-hidden relative">
+      <section className="section-padding bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white overflow-hidden relative">
         <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 left-0 w-96 h-96 bg-brand-500 rounded-full filter blur-3xl"></div>
-          <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent-500 rounded-full filter blur-3xl animate-pulse"></div>
+          <div className="absolute top-0 left-0 w-96 h-96 bg-blue-500 rounded-full filter blur-3xl"></div>
+          <div className="absolute bottom-0 right-0 w-96 h-96 bg-indigo-500 rounded-full filter blur-3xl animate-pulse"></div>
         </div>
         <div className="container-custom relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
@@ -1007,7 +1007,7 @@ export default function HomePage() {
                 sizes="(max-width: 768px) 100vw, 50vw"
                 className="rounded-2xl shadow-2xl border border-white/10 object-cover"
               />
-              <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-gradient-to-br from-brand-500 to-accent-600 rounded-2xl flex items-center justify-center shadow-xl">
+              <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-xl">
                 <span className="text-4xl">✨</span>
               </div>
             </div>
@@ -1016,13 +1016,13 @@ export default function HomePage() {
             <div>
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 leading-tight">
                 Ready to Transform
-                <span className="bg-gradient-to-r from-brand-400 to-accent-400 bg-clip-text text-transparent"> Your Workflow?</span>
+                <span className="bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent"> Your Workflow?</span>
               </h2>
               <p className="text-xl text-gray-300 mb-8 leading-relaxed">
                 Join thousands of professionals who trust our AI platform for their most important work. Start your journey today.
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
-                <Link href="/contact" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-brand-600 hover:bg-brand-700 text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-brand-500/30 group">
+                <Link href="/contact" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl transition-all hover:shadow-lg hover:shadow-blue-500/30 group">
                   Contact Us
                   <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />

@@ -146,11 +146,11 @@ export default function HealthPage() {
 
           {/* Key Metrics */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <div className="flex items-center gap-2 mb-3"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Clock className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Uptime</span></div>
               <p className="text-xl font-bold text-slate-800">{formatUptime(data.uptime)}</p>
             </div>
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <div className="flex items-center gap-2 mb-3">
                 {(() => { const s = dbLatencyStatus(data.database.latency); return <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><s.icon className="w-4 h-4 text-white" /></div>; })()}
                 <span className="text-xs text-slate-500">DB Latency</span>
@@ -158,12 +158,12 @@ export default function HealthPage() {
               <p className={`text-xl font-bold ${data.database.latency < 50 ? 'text-green-600' : data.database.latency < 200 ? 'text-yellow-600' : 'text-red-600'}`}>{data.database.latency}ms</p>
               <p className="text-[10px] text-slate-400 mt-0.5">{dbLatencyStatus(data.database.latency).label}</p>
             </div>
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <div className="flex items-center gap-2 mb-3"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Cpu className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Node.js</span></div>
               <p className="text-xl font-bold text-slate-800">{data.nodeVersion}</p>
               <p className="text-[10px] text-slate-400 mt-0.5">{data.platform}</p>
             </div>
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <div className="flex items-center gap-2 mb-3"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Activity className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-500">Heap Usage</span></div>
               <p className="text-xl font-bold text-slate-800">{((data.memory.heapUsed / data.memory.heapTotal) * 100).toFixed(1)}%</p>
               <p className="text-[10px] text-slate-400 mt-0.5">{data.memory.heapUsed} MB / {data.memory.heapTotal} MB</p>
@@ -173,7 +173,7 @@ export default function HealthPage() {
           {/* Memory & Latency History Charts */}
           {history.length > 1 && (
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-              <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+              <div className="relative glass-card p-5">
                 <h3 className="text-sm font-medium text-slate-800 mb-4 flex items-center gap-2">
                   <HardDrive className="w-4 h-4 text-cyan-500" /> Memory Usage Over Time (MB)
                 </h3>
@@ -200,7 +200,7 @@ export default function HealthPage() {
                   </ResponsiveContainer>
                 </div>
               </div>
-              <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+              <div className="relative glass-card p-5">
                 <h3 className="text-sm font-medium text-slate-800 mb-4 flex items-center gap-2">
                   <Database className="w-4 h-4 text-green-500" /> DB Latency Over Time (ms)
                 </h3>
@@ -220,7 +220,7 @@ export default function HealthPage() {
           )}
 
           {/* Memory Breakdown */}
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+          <div className="relative glass-card p-5">
             <h3 className="text-sm font-medium text-slate-800 flex items-center gap-2 mb-4">
               <HardDrive className="w-4 h-4 text-cyan-500" /> Memory Breakdown
             </h3>

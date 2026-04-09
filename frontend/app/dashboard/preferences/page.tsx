@@ -235,7 +235,7 @@ export default function PreferencesPage() {
   ];
 
   const colors = [
-    { id: 'brand', name: 'Brand Blue', color: 'bg-brand-500' },
+    { id: 'brand', name: 'Brand Blue', color: 'bg-blue-500' },
     { id: 'blue', name: 'Ocean Blue', color: 'bg-blue-500' },
     { id: 'green', name: 'Forest Green', color: 'bg-green-500' },
     { id: 'purple', name: 'Royal Purple', color: 'bg-purple-500' },
@@ -254,19 +254,19 @@ export default function PreferencesPage() {
   // Show loading state
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-neural-50 to-white flex items-center justify-center">
+      <div className="min-h-screen bg-gradient-to-br from-slate-50 to-white flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500 mx-auto mb-4"></div>
-          <p className="text-neural-600">Loading your preferences...</p>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+          <p className="text-slate-500">Loading your preferences...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
+      <section className="relative py-20 md:py-28 bg-gradient-to-r from-blue-600 to-indigo-600 text-white overflow-hidden">
         {/* Decorative Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -279,16 +279,16 @@ export default function PreferencesPage() {
           </svg>
         </div>
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
             <Cog6ToothIcon className="w-10 h-10" />
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">Preferences</h1>
-          <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto mb-8">
+          <p className="text-xl text-white/90 max-w-2xl mx-auto mb-8">
             Customize your experience and interface settings
           </p>
           <Link
             href="/dashboard"
-            className="inline-flex items-center bg-white text-brand-600 px-8 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-all shadow-lg"
+            className="inline-flex items-center bg-white text-blue-600 px-8 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-all shadow-lg"
           >
             Back to Dashboard
           </Link>
@@ -300,8 +300,8 @@ export default function PreferencesPage() {
         <div className="container-custom">
           <div className="flex items-center justify-end space-x-4">
             {saving && (
-              <div className="flex items-center text-brand-600">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-brand-500 mr-2"></div>
+              <div className="flex items-center text-blue-600">
+                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500 mr-2"></div>
                 <span className="text-sm">Saving...</span>
               </div>
             )}
@@ -329,10 +329,10 @@ export default function PreferencesPage() {
         <div className="container-custom max-w-4xl">
           <div className="space-y-8">
             {/* Appearance Settings */}
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
+            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
               <div className="flex items-center mb-6">
-                <PaintBrushIcon className="w-6 h-6 text-brand-500 mr-3" />
-                <h3 className="text-xl font-semibold text-neural-900">
+                <PaintBrushIcon className="w-6 h-6 text-blue-500 mr-3" />
+                <h3 className="text-xl font-semibold text-slate-800">
                   Appearance
                 </h3>
               </div>
@@ -340,7 +340,7 @@ export default function PreferencesPage() {
               <div className="space-y-6">
                 {/* Theme Mode */}
                 <div>
-                  <h4 className="font-medium text-neural-900 mb-3">
+                  <h4 className="font-medium text-slate-800 mb-3">
                     Theme Mode
                   </h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -350,19 +350,19 @@ export default function PreferencesPage() {
                         onClick={() => updatePreference('theme', theme.id)}
                         className={`p-4 border-2 rounded-lg cursor-pointer transition-colors ${
                           preferences.theme === theme.id
-                            ? 'border-brand-500 bg-brand-50'
-                            : 'border-neural-200 hover:border-neural-300'
+                            ? 'border-blue-500 bg-blue-50'
+                            : 'border-white/80 hover:border-white/60'
                         }`}
                       >
                         <div className="flex items-center mb-2">
                           {theme.icon && (
                             <theme.icon className="w-5 h-5 mr-2" />
                           )}
-                          <h5 className="font-medium text-neural-900">
+                          <h5 className="font-medium text-slate-800">
                             {theme.name}
                           </h5>
                         </div>
-                        <p className="text-sm text-neural-600">
+                        <p className="text-sm text-slate-500">
                           {theme.description}
                         </p>
                       </div>
@@ -372,13 +372,13 @@ export default function PreferencesPage() {
 
                 {/* Language Selection */}
                 <div>
-                  <h4 className="font-medium text-neural-900 mb-3">Language</h4>
+                  <h4 className="font-medium text-slate-800 mb-3">Language</h4>
                   <select
                     value={(preferences.language as any)?.primary || 'en'}
                     onChange={(e) =>
                       updatePreference('language.primary', e.target.value)
                     }
-                    className="w-full px-3 py-2 border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full px-3 py-2 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     {languages.map((lang) => (
                       <option key={lang.code} value={lang.code}>
@@ -390,13 +390,13 @@ export default function PreferencesPage() {
 
                 {/* Timezone */}
                 <div>
-                  <h4 className="font-medium text-neural-900 mb-3">Timezone</h4>
+                  <h4 className="font-medium text-slate-800 mb-3">Timezone</h4>
                   <select
                     value={preferences.timezone || 'UTC'}
                     onChange={(e) =>
                       updatePreference('timezone', e.target.value)
                     }
-                    className="w-full px-3 py-2 border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
+                    className="w-full px-3 py-2 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="UTC">UTC</option>
                     <option value="America/New_York">Eastern Time</option>
@@ -412,23 +412,23 @@ export default function PreferencesPage() {
             </div>
 
             {/* Notification Settings */}
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
+            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
               <div className="flex items-center mb-6">
-                <BellIcon className="w-6 h-6 text-brand-500 mr-3" />
-                <h3 className="text-xl font-semibold text-neural-900">
+                <BellIcon className="w-6 h-6 text-blue-500 mr-3" />
+                <h3 className="text-xl font-semibold text-slate-800">
                   Notifications
                 </h3>
               </div>
 
               <div className="space-y-6">
                 {/* Email Notifications */}
-                <div className="border border-neural-100 rounded-lg p-6">
+                <div className="border border-white/80 rounded-lg p-6">
                   <div className="flex items-center justify-between mb-4">
                     <div>
-                      <h4 className="font-medium text-neural-900">
+                      <h4 className="font-medium text-slate-800">
                         Email Notifications
                       </h4>
-                      <p className="text-sm text-neural-600">
+                      <p className="text-sm text-slate-500">
                         Receive updates and alerts via email
                       </p>
                     </div>
@@ -444,14 +444,14 @@ export default function PreferencesPage() {
                         }
                         className="sr-only peer"
                       />
-                      <div className="w-11 h-6 bg-neural-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neural-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+                      <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/60 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                     </label>
                   </div>
 
                   {preferences.notifications.email.enabled && (
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-sm font-medium text-neural-700 mb-2">
+                        <label className="block text-sm font-medium text-slate-600 mb-2">
                           Frequency
                         </label>
                         <select
@@ -462,7 +462,7 @@ export default function PreferencesPage() {
                               e.target.value
                             )
                           }
-                          className="w-full p-3 border border-neural-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                          className="w-full p-3 border border-white/80 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                         >
                           <option value="immediate">Immediate</option>
                           <option value="daily">Daily Digest</option>
@@ -471,7 +471,7 @@ export default function PreferencesPage() {
                       </div>
 
                       <div>
-                        <label className="block text-sm font-medium text-neural-700 mb-3">
+                        <label className="block text-sm font-medium text-slate-600 mb-3">
                           Notification Types
                         </label>
                         <div className="space-y-3">
@@ -482,7 +482,7 @@ export default function PreferencesPage() {
                               key={type}
                               className="flex items-center justify-between"
                             >
-                              <span className="text-sm text-neural-700 capitalize">
+                              <span className="text-sm text-slate-600 capitalize">
                                 {type === 'system' && 'System Updates'}
                                 {type === 'security' && 'Security Alerts'}
                                 {type === 'updates' && 'Product Updates'}
@@ -502,7 +502,7 @@ export default function PreferencesPage() {
                                   }
                                   className="sr-only peer"
                                 />
-                                <div className="w-9 h-5 bg-neural-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neural-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-600"></div>
+                                <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/60 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
                               </label>
                             </div>
                           ))}
@@ -513,13 +513,13 @@ export default function PreferencesPage() {
                 </div>
 
                 {/* Push Notifications */}
-                <div className="border border-neural-100 rounded-lg p-6">
+                <div className="border border-white/80 rounded-lg p-6">
                   <div className="flex items-center justify-between mb-4">
                     <div>
-                      <h4 className="font-medium text-neural-900">
+                      <h4 className="font-medium text-slate-800">
                         Push Notifications
                       </h4>
-                      <p className="text-sm text-neural-600">
+                      <p className="text-sm text-slate-500">
                         Receive instant notifications on your device
                       </p>
                     </div>
@@ -535,7 +535,7 @@ export default function PreferencesPage() {
                         }
                         className="sr-only peer"
                       />
-                      <div className="w-11 h-6 bg-neural-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neural-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+                      <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/60 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                     </label>
                   </div>
 
@@ -543,10 +543,10 @@ export default function PreferencesPage() {
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
                         <div>
-                          <h5 className="font-medium text-neural-900">
+                          <h5 className="font-medium text-slate-800">
                             Quiet Hours
                           </h5>
-                          <p className="text-sm text-neural-600">
+                          <p className="text-sm text-slate-500">
                             Disable notifications during specified hours
                           </p>
                         </div>
@@ -564,14 +564,14 @@ export default function PreferencesPage() {
                             }
                             className="sr-only peer"
                           />
-                          <div className="w-9 h-5 bg-neural-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neural-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-brand-600"></div>
+                          <div className="w-9 h-5 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/60 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-blue-600"></div>
                         </label>
                       </div>
 
                       {preferences.notifications.push.quiet.enabled && (
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-sm font-medium text-neural-700 mb-2">
+                            <label className="block text-sm font-medium text-slate-600 mb-2">
                               From
                             </label>
                             <input
@@ -583,11 +583,11 @@ export default function PreferencesPage() {
                                   e.target.value
                                 )
                               }
-                              className="w-full p-3 border border-neural-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                              className="w-full p-3 border border-white/80 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                             />
                           </div>
                           <div>
-                            <label className="block text-sm font-medium text-neural-700 mb-2">
+                            <label className="block text-sm font-medium text-slate-600 mb-2">
                               To
                             </label>
                             <input
@@ -599,7 +599,7 @@ export default function PreferencesPage() {
                                   e.target.value
                                 )
                               }
-                              className="w-full p-3 border border-neural-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                              className="w-full p-3 border border-white/80 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                             />
                           </div>
                         </div>
@@ -611,17 +611,17 @@ export default function PreferencesPage() {
             </div>
 
             {/* Language & Region */}
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
+            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
               <div className="flex items-center mb-6">
-                <GlobeAltIcon className="w-6 h-6 text-brand-500 mr-3" />
-                <h3 className="text-xl font-semibold text-neural-900">
+                <GlobeAltIcon className="w-6 h-6 text-blue-500 mr-3" />
+                <h3 className="text-xl font-semibold text-slate-800">
                   Language & Region
                 </h3>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                  <label className="block text-sm font-medium text-neural-700 mb-2">
+                  <label className="block text-sm font-medium text-slate-600 mb-2">
                     Primary Language
                   </label>
                   <select
@@ -629,7 +629,7 @@ export default function PreferencesPage() {
                     onChange={(e) =>
                       updatePreference('language.primary', e.target.value)
                     }
-                    className="w-full p-3 border border-neural-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                    className="w-full p-3 border border-white/80 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
                     {languages.map((lang) => (
                       <option key={lang.code} value={lang.code}>
@@ -640,7 +640,7 @@ export default function PreferencesPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-neural-700 mb-2">
+                  <label className="block text-sm font-medium text-slate-600 mb-2">
                     Secondary Language
                   </label>
                   <select
@@ -648,7 +648,7 @@ export default function PreferencesPage() {
                     onChange={(e) =>
                       updatePreference('language.secondary', e.target.value)
                     }
-                    className="w-full p-3 border border-neural-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                    className="w-full p-3 border border-white/80 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                   >
                     <option value="">None</option>
                     {languages.map((lang) => (
@@ -663,10 +663,10 @@ export default function PreferencesPage() {
               <div className="mt-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="font-medium text-neural-900">
+                    <h4 className="font-medium text-slate-800">
                       Auto-detect Language
                     </h4>
-                    <p className="text-sm text-neural-600">
+                    <p className="text-sm text-slate-500">
                       Automatically detect content language
                     </p>
                   </div>
@@ -682,17 +682,17 @@ export default function PreferencesPage() {
                       }
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-neural-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neural-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+                    <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/60 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                   </label>
                 </div>
               </div>
             </div>
 
             {/* Accessibility */}
-            <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
+            <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
               <div className="flex items-center mb-6">
-                <EyeIcon className="w-6 h-6 text-brand-500 mr-3" />
-                <h3 className="text-xl font-semibold text-neural-900">
+                <EyeIcon className="w-6 h-6 text-blue-500 mr-3" />
+                <h3 className="text-xl font-semibold text-slate-800">
                   Accessibility
                 </h3>
               </div>
@@ -719,8 +719,8 @@ export default function PreferencesPage() {
                 }).map(([key, { title, description }]) => (
                   <div key={key} className="flex items-center justify-between">
                     <div>
-                      <h4 className="font-medium text-neural-900">{title}</h4>
-                      <p className="text-sm text-neural-600">{description}</p>
+                      <h4 className="font-medium text-slate-800">{title}</h4>
+                      <p className="text-sm text-slate-500">{description}</p>
                     </div>
                     <label className="relative inline-flex items-center cursor-pointer">
                       <input
@@ -734,7 +734,7 @@ export default function PreferencesPage() {
                         }
                         className="sr-only peer"
                       />
-                      <div className="w-11 h-6 bg-neural-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neural-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600"></div>
+                      <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/60 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
                     </label>
                   </div>
                 ))}

@@ -134,9 +134,9 @@ const sections = [
 
 export default function SupportHelpCenter() {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Help Center</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -149,21 +149,21 @@ export default function SupportHelpCenter() {
       <div className="container-custom section-padding">
         {/* Quick Access Stats */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100">
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
             <div className="grid grid-cols-4 gap-4">
               <Link
                 href="/support/faqs"
-                className="text-center p-4 bg-brand-50 rounded-lg hover:bg-brand-100 transition-colors cursor-pointer"
+                className="text-center p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors cursor-pointer"
               >
                 <div className="text-2xl mb-1">❓</div>
-                <div className="text-sm font-semibold text-brand-600">FAQs</div>
+                <div className="text-sm font-semibold text-blue-600">FAQs</div>
               </Link>
               <Link
                 href="/docs"
-                className="text-center p-4 bg-accent-50 rounded-lg hover:bg-accent-100 transition-colors cursor-pointer"
+                className="text-center p-4 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-colors cursor-pointer"
               >
                 <div className="text-2xl mb-1">📚</div>
-                <div className="text-sm font-semibold text-accent-600">Docs</div>
+                <div className="text-sm font-semibold text-indigo-600">Docs</div>
               </Link>
               <Link
                 href="/support/live-support"
@@ -186,7 +186,7 @@ export default function SupportHelpCenter() {
         {/* Sections */}
         {sections.map((section) => (
           <div key={section.category} className="mb-16">
-            <h2 className="text-2xl font-bold text-neural-800 mb-8 pb-4 border-b border-neural-200">
+            <h2 className="text-2xl font-bold text-slate-700 mb-8 pb-4 border-b border-white/80">
               {section.category}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -194,19 +194,19 @@ export default function SupportHelpCenter() {
                 <Link
                   key={card.title}
                   href={card.href}
-                  className="group bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300 block h-full"
+                  className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300 block h-full"
                 >
                   <div
                     className={`w-12 h-12 rounded-xl bg-gradient-to-br ${card.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}
                   >
-                    <card.icon className="w-6 h-6 text-slate-900 dark:text-white" />
+                    <card.icon className="w-6 h-6 text-white" />
                   </div>
 
-                  <h3 className="text-lg font-bold text-neural-800 mb-2 group-hover:text-brand-600 transition-colors">
+                  <h3 className="text-lg font-bold text-slate-700 mb-2 group-hover:text-blue-600 transition-colors">
                     {card.title}
                   </h3>
 
-                  <p className="text-sm text-neural-600 leading-relaxed mb-4">
+                  <p className="text-sm text-slate-500 leading-relaxed mb-4">
                     {card.description}
                   </p>
 
@@ -215,15 +215,15 @@ export default function SupportHelpCenter() {
                     {card.features.map((feature) => (
                       <div
                         key={feature}
-                        className="flex items-center gap-2 text-xs text-neural-500"
+                        className="flex items-center gap-2 text-xs text-slate-400"
                       >
-                        <span className="w-1.5 h-1.5 bg-brand-400 rounded-full"></span>
+                        <span className="w-1.5 h-1.5 bg-blue-400 rounded-full"></span>
                         {feature}
                       </div>
                     ))}
                   </div>
 
-                  <div className="flex items-center text-brand-600 text-sm font-semibold group-hover:translate-x-2 transition-transform">
+                  <div className="flex items-center text-blue-600 text-sm font-semibold group-hover:translate-x-2 transition-transform">
                     Learn More <ArrowRight className="w-4 h-4 ml-1" />
                   </div>
                 </Link>
@@ -234,7 +234,7 @@ export default function SupportHelpCenter() {
 
         {/* CTA Section */}
         <div className="max-w-4xl mx-auto mt-16">
-          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
+          <div className="bg-gradient-to-r from-blue-600 to-indigo-500 rounded-2xl p-8 md:p-12 text-center text-white">
             <h2 className="text-3xl font-bold mb-4">Still Need Help?</h2>
             <p className="text-lg opacity-90 mb-8">
               Can't find what you're looking for? Our dedicated support team is
@@ -243,13 +243,13 @@ export default function SupportHelpCenter() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/support/contact-us"
-                className="btn-primary bg-white text-brand-600 hover:bg-neural-50"
+                className="btn-primary bg-white text-blue-600 hover:bg-transparent"
               >
                 Contact Support
               </Link>
               <Link
                 href="/support/live-support"
-                className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-brand-600"
+                className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-blue-600"
               >
                 Start Live Chat
               </Link>

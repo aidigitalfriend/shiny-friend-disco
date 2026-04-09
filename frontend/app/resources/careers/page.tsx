@@ -238,9 +238,9 @@ export default function CareersPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Join Our Team</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -253,40 +253,40 @@ export default function CareersPage() {
       <section className="section-padding">
         <div className="container-custom max-w-4xl">
           <div className="mb-16">
-            <h2 className="text-4xl font-bold text-center mb-8 text-neural-800">Why Work With Us?</h2>
+            <h2 className="text-4xl font-bold text-center mb-8 text-slate-700">Why Work With Us?</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100 hover:shadow-md transition-all">
+              <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 hover:shadow-md transition-all">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
                     <Users className="w-6 h-6 text-blue-600" />
                   </div>
-                  <h3 className="text-xl font-bold text-neural-800">Collaborative Culture</h3>
+                  <h3 className="text-xl font-bold text-slate-700">Collaborative Culture</h3>
                 </div>
-                <p className="text-neural-600">
+                <p className="text-slate-500">
                   Work with a talented team that values innovation, transparency, and mutual support.
                 </p>
               </div>
 
-              <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100 hover:shadow-md transition-all">
+              <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 hover:shadow-md transition-all">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
                     <TrendingUp className="w-6 h-6 text-green-600" />
                   </div>
-                  <h3 className="text-xl font-bold text-neural-800">Growth Opportunities</h3>
+                  <h3 className="text-xl font-bold text-slate-700">Growth Opportunities</h3>
                 </div>
-                <p className="text-neural-600">
+                <p className="text-slate-500">
                   Fast-growing company with clear career paths and continuous learning opportunities.
                 </p>
               </div>
 
-              <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100 hover:shadow-md transition-all">
+              <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 hover:shadow-md transition-all">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
                     <Briefcase className="w-6 h-6 text-purple-600" />
                   </div>
-                  <h3 className="text-xl font-bold text-neural-800">Flexible Work</h3>
+                  <h3 className="text-xl font-bold text-slate-700">Flexible Work</h3>
                 </div>
-                <p className="text-neural-600">
+                <p className="text-slate-500">
                   Remote and hybrid options with flexible schedules to support work-life balance.
                 </p>
               </div>
@@ -298,64 +298,64 @@ export default function CareersPage() {
       {/* Job Listings */}
       <section className="section-padding">
         <div className="container-custom max-w-5xl">
-          <h2 className="text-4xl font-bold text-center mb-12 text-neural-800">Open Positions</h2>
+          <h2 className="text-4xl font-bold text-center mb-12 text-slate-700">Open Positions</h2>
           <div className="space-y-6">
             {jobListings.map((job) => (
               <div
                 key={job.id}
-                className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100 hover:shadow-lg hover:border-blue-200 transition-all"
+                className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 hover:-translate-y-1 transition-all"
               >
                 <div className="flex items-start justify-between gap-6 mb-6">
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
-                      <div className="text-brand-600">
+                      <div className="text-blue-600">
                         {job.icon}
                       </div>
-                      <h3 className="text-2xl font-bold text-neural-800">{job.title}</h3>
+                      <h3 className="text-2xl font-bold text-slate-700">{job.title}</h3>
                     </div>
-                    <p className="text-neural-600 font-semibold mb-3">{job.department}</p>
-                    <div className="flex flex-wrap gap-4 text-sm text-neural-600 mb-4">
+                    <p className="text-slate-500 font-semibold mb-3">{job.department}</p>
+                    <div className="flex flex-wrap gap-4 text-sm text-slate-500 mb-4">
                       <div className="flex items-center gap-1">
-                        <MapPin className="w-4 h-4 text-brand-600" />
+                        <MapPin className="w-4 h-4 text-blue-600" />
                         {job.location}
                       </div>
                       <div className="flex items-center gap-1">
-                        <Clock className="w-4 h-4 text-brand-600" />
+                        <Clock className="w-4 h-4 text-blue-600" />
                         {job.type}
                       </div>
                       <div className="flex items-center gap-1">
-                        <Briefcase className="w-4 h-4 text-brand-600" />
+                        <Briefcase className="w-4 h-4 text-blue-600" />
                         {job.experience}
                       </div>
                     </div>
                   </div>
                   <Link
                     href={`/resources/apply-job?position=${encodeURIComponent(job.title)}&id=${job.id}`}
-                    className="px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white font-bold rounded-lg hover:shadow-lg transition-all transform hover:scale-105 whitespace-nowrap"
+                    className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-lg hover:shadow-lg transition-all transform hover:scale-105 whitespace-nowrap"
                   >
                     Apply Now
                   </Link>
                 </div>
 
-                <p className="text-neural-700 mb-6 leading-relaxed">{job.description}</p>
+                <p className="text-slate-600 mb-6 leading-relaxed">{job.description}</p>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6 pb-6 border-b border-neural-200">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-6 pb-6 border-b border-white/80">
                   <div>
-                    <h4 className="font-bold text-neural-800 mb-3">Requirements</h4>
+                    <h4 className="font-bold text-slate-700 mb-3">Requirements</h4>
                     <ul className="space-y-2">
                       {job.requirements.map((req, idx) => (
-                        <li key={idx} className="flex items-start gap-2 text-neural-700">
-                          <span className="text-brand-600 font-bold mt-0.5">▸</span>
+                        <li key={idx} className="flex items-start gap-2 text-slate-600">
+                          <span className="text-blue-600 font-bold mt-0.5">▸</span>
                           <span>{req}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
                   <div>
-                    <h4 className="font-bold text-neural-800 mb-3">Benefits</h4>
+                    <h4 className="font-bold text-slate-700 mb-3">Benefits</h4>
                     <ul className="space-y-2">
                       {job.benefits.map((benefit, idx) => (
-                        <li key={idx} className="flex items-start gap-2 text-neural-700">
+                        <li key={idx} className="flex items-start gap-2 text-slate-600">
                           <span className="text-green-600 font-bold mt-0.5">✓</span>
                           <span>{benefit}</span>
                         </li>
@@ -367,11 +367,11 @@ export default function CareersPage() {
                 <div className="flex gap-3">
                   <Link
                     href={`/resources/apply-job?position=${encodeURIComponent(job.title)}&id=${job.id}`}
-                    className="flex-1 px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white font-bold rounded-lg hover:shadow-lg transition-all text-center"
+                    className="flex-1 px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-lg hover:shadow-lg transition-all text-center"
                   >
                     Apply Now
                   </Link>
-                  <button className="px-6 py-3 border-2 border-neural-300 text-neural-800 font-bold rounded-lg hover:border-brand-600 hover:text-brand-600 transition-all">
+                  <button className="px-6 py-3 border-2 border-white/60 text-slate-700 font-bold rounded-lg hover:border-blue-600 hover:text-blue-600 transition-all">
                     Save Job
                   </button>
                 </div>
@@ -382,7 +382,7 @@ export default function CareersPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom max-w-2xl text-center">
           <h2 className="text-3xl font-bold mb-4">Don't see your role?</h2>
           <p className="text-lg opacity-90 mb-8">
@@ -390,7 +390,7 @@ export default function CareersPage() {
           </p>
           <Link
             href="/support/contact-us"
-            className="inline-flex items-center px-8 py-4 bg-white text-brand-600 font-bold rounded-lg hover:shadow-lg transition-all transform hover:scale-105"
+            className="inline-flex items-center px-8 py-4 bg-white text-blue-600 font-bold rounded-lg hover:shadow-lg transition-all transform hover:scale-105"
           >
             Get In Touch
           </Link>

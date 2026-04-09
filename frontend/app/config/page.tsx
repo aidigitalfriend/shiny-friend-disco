@@ -198,7 +198,7 @@ function CopyButton({ text }: { text: string }) {
   return (
     <button
       onClick={handleCopy}
-      className="p-2 text-neural-500 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition-colors"
+      className="p-2 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
       title="Copy to clipboard"
     >
       {copied ? (
@@ -212,22 +212,22 @@ function CopyButton({ text }: { text: string }) {
 
 export default function ConfigSetupPage() {
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom">
           <div className="mb-6">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-slate-900 dark:text-white/80 hover:text-slate-900 dark:hover:text-white transition-colors text-sm"
+              className="inline-flex items-center gap-2 text-white/80 hover:text-slate-900 transition-colors text-sm"
             >
               <ChevronLeft className="w-4 h-4" />
               Back to Home
             </Link>
           </div>
           <div className="text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-300 dark:bg-white/20 mb-6">
-              <Settings className="w-8 h-8 text-slate-900 dark:text-white" />
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
+              <Settings className="w-8 h-8 text-white" />
             </div>
             <h1 className="text-4xl md:text-5xl font-bold mb-4">
               Environment Configuration
@@ -243,31 +243,31 @@ export default function ConfigSetupPage() {
       <div className="container-custom section-padding">
         {/* Quick Stats */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100">
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
             <div className="grid grid-cols-4 gap-4">
-              <div className="text-center p-4 bg-brand-50 rounded-lg">
-                <div className="text-2xl font-bold text-brand-600">
+              <div className="text-center p-4 bg-blue-50 rounded-lg">
+                <div className="text-2xl font-bold text-blue-600">
                   {envVarSections.length}
                 </div>
-                <div className="text-xs text-neural-600">Categories</div>
+                <div className="text-xs text-slate-500">Categories</div>
               </div>
-              <div className="text-center p-4 bg-accent-50 rounded-lg">
-                <div className="text-2xl font-bold text-accent-600">
+              <div className="text-center p-4 bg-indigo-50 rounded-lg">
+                <div className="text-2xl font-bold text-indigo-600">
                   {totalVars}
                 </div>
-                <div className="text-xs text-neural-600">Variables</div>
+                <div className="text-xs text-slate-500">Variables</div>
               </div>
               <div className="text-center p-4 bg-green-50 rounded-lg">
                 <div className="text-2xl font-bold text-green-600">
                   {requiredVars}
                 </div>
-                <div className="text-xs text-neural-600">Required</div>
+                <div className="text-xs text-slate-500">Required</div>
               </div>
               <div className="text-center p-4 bg-purple-50 rounded-lg">
                 <div className="text-2xl font-bold text-purple-600">
                   {totalVars - requiredVars}
                 </div>
-                <div className="text-xs text-neural-600">Optional</div>
+                <div className="text-xs text-slate-500">Optional</div>
               </div>
             </div>
           </div>
@@ -275,18 +275,18 @@ export default function ConfigSetupPage() {
 
         {/* Quick Setup Card */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl shadow-sm border border-neural-100 overflow-hidden">
-            <div className="flex items-center gap-3 p-6 border-b border-neural-100">
+          <div className="glass-card overflow-hidden">
+            <div className="flex items-center gap-3 p-6 border-b border-white/80">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center">
-                <Zap className="w-5 h-5 text-slate-900 dark:text-white" />
+                <Zap className="w-5 h-5 text-white" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-neural-800">
+                <h2 className="text-lg font-bold text-slate-700">
                   Quick Setup
                 </h2>
-                <p className="text-sm text-neural-600">
+                <p className="text-sm text-slate-500">
                   Copy this template to your{' '}
-                  <code className="bg-neural-100 px-2 py-0.5 rounded text-brand-600 text-xs font-mono">
+                  <code className="bg-white/40 px-2 py-0.5 rounded text-blue-600 text-xs font-mono">
                     .env.local
                   </code>{' '}
                   file
@@ -297,7 +297,7 @@ export default function ConfigSetupPage() {
               </div>
             </div>
             <div className="p-6">
-              <pre className="bg-neural-50 text-neural-700 p-4 rounded-xl text-xs overflow-x-auto border border-neural-100 font-mono leading-relaxed max-h-64 overflow-y-auto">
+              <pre className="bg-transparent text-slate-600 p-4 rounded-xl text-xs overflow-x-auto border border-white/80 font-mono leading-relaxed max-h-64 overflow-y-auto">
                 <code>{generateEnvTemplate()}</code>
               </pre>
             </div>
@@ -311,9 +311,9 @@ export default function ConfigSetupPage() {
               <div
                 className={`w-10 h-10 rounded-xl bg-gradient-to-br ${section.color} flex items-center justify-center`}
               >
-                <section.icon className="w-5 h-5 text-slate-900 dark:text-white" />
+                <section.icon className="w-5 h-5 text-white" />
               </div>
-              <h2 className="text-2xl font-bold text-neural-800">
+              <h2 className="text-2xl font-bold text-slate-700">
                 {section.title}
               </h2>
               <span
@@ -322,7 +322,7 @@ export default function ConfigSetupPage() {
                 {section.vars.length} vars
               </span>
             </div>
-            <p className="text-neural-600 mb-6 ml-[52px]">
+            <p className="text-slate-500 mb-6 ml-[52px]">
               {section.description}
             </p>
 
@@ -330,14 +330,14 @@ export default function ConfigSetupPage() {
               {section.vars.map((envVar, varIndex) => (
                 <div
                   key={varIndex}
-                  className="group bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300"
+                  className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300"
                 >
                   <div className="flex items-start justify-between mb-3">
                     <div className="flex items-center gap-2 flex-wrap">
                       <div
                         className={`w-8 h-8 rounded-lg bg-gradient-to-br ${section.color} flex items-center justify-center group-hover:scale-110 transition-transform`}
                       >
-                        <KeyRound className="w-4 h-4 text-slate-900 dark:text-white" />
+                        <KeyRound className="w-4 h-4 text-white" />
                       </div>
                       {envVar.required && (
                         <span className="text-xs bg-red-100 text-red-600 px-2 py-1 rounded-full font-medium">
@@ -350,16 +350,16 @@ export default function ConfigSetupPage() {
                     />
                   </div>
 
-                  <code className="text-sm font-mono text-brand-600 font-semibold block mb-2 break-all">
+                  <code className="text-sm font-mono text-blue-600 font-semibold block mb-2 break-all">
                     {envVar.name}
                   </code>
 
-                  <p className="text-sm text-neural-600 mb-3">
+                  <p className="text-sm text-slate-500 mb-3">
                     {envVar.description}
                   </p>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-neural-400 font-mono bg-neural-50 px-2 py-1 rounded">
+                    <span className="text-xs text-slate-400 font-mono bg-transparent px-2 py-1 rounded">
                       {envVar.example}
                     </span>
                     {envVar.link && (
@@ -367,7 +367,7 @@ export default function ConfigSetupPage() {
                         href={envVar.link}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs text-brand-600 hover:text-brand-700 transition-colors inline-flex items-center gap-1 font-medium"
+                        className="text-xs text-blue-600 hover:text-blue-700 transition-colors inline-flex items-center gap-1 font-medium"
                       >
                         Get Key
                         <ExternalLink className="w-3 h-3" />
@@ -382,12 +382,12 @@ export default function ConfigSetupPage() {
 
         {/* Important Notes */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl shadow-sm border border-neural-100 overflow-hidden">
-            <div className="flex items-center gap-3 p-6 border-b border-neural-100">
+          <div className="glass-card overflow-hidden">
+            <div className="flex items-center gap-3 p-6 border-b border-white/80">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-yellow-500 flex items-center justify-center">
-                <AlertTriangle className="w-5 h-5 text-slate-900 dark:text-white" />
+                <AlertTriangle className="w-5 h-5 text-white" />
               </div>
-              <h2 className="text-lg font-bold text-neural-800">
+              <h2 className="text-lg font-bold text-slate-700">
                 Important Notes
               </h2>
             </div>
@@ -428,7 +428,7 @@ export default function ConfigSetupPage() {
                         {i + 1}
                       </span>
                     </div>
-                    <p className="text-sm text-neural-700">
+                    <p className="text-sm text-slate-600">
                       {note.highlight ? (
                         <>
                           Variables with{' '}
@@ -450,57 +450,57 @@ export default function ConfigSetupPage() {
 
         {/* File Structure */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl shadow-sm border border-neural-100 overflow-hidden">
-            <div className="flex items-center gap-3 p-6 border-b border-neural-100">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center">
-                <FolderOpen className="w-5 h-5 text-slate-900 dark:text-white" />
+          <div className="glass-card overflow-hidden">
+            <div className="flex items-center gap-3 p-6 border-b border-white/80">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center">
+                <FolderOpen className="w-5 h-5 text-white" />
               </div>
-              <h2 className="text-lg font-bold text-neural-800">
+              <h2 className="text-lg font-bold text-slate-700">
                 File Structure
               </h2>
             </div>
             <div className="p-6">
-              <p className="text-sm text-neural-600 mb-4">
+              <p className="text-sm text-slate-500 mb-4">
                 Create these files in your project root:
               </p>
-              <div className="bg-neural-50 rounded-xl border border-neural-100 p-5 font-mono text-sm space-y-2">
+              <div className="bg-transparent rounded-xl border border-white/80 p-5 font-mono text-sm space-y-2">
                 <div className="flex items-center gap-2">
-                  <FolderOpen className="w-4 h-4 text-brand-500" />
-                  <span className="font-semibold text-neural-800">
+                  <FolderOpen className="w-4 h-4 text-blue-500" />
+                  <span className="font-semibold text-slate-700">
                     /frontend/
                   </span>
                 </div>
                 <div className="flex items-center gap-2 pl-6">
                   <FileCode className="w-4 h-4 text-green-500" />
-                  <span className="text-neural-700">.env.local</span>
-                  <span className="text-neural-400 text-xs ml-2">
+                  <span className="text-slate-600">.env.local</span>
+                  <span className="text-slate-400 text-xs ml-2">
                     Your actual API keys (DO NOT COMMIT)
                   </span>
                 </div>
                 <div className="flex items-center gap-2 pl-6">
                   <FileCode className="w-4 h-4 text-blue-500" />
-                  <span className="text-neural-700">.env.example</span>
-                  <span className="text-neural-400 text-xs ml-2">
+                  <span className="text-slate-600">.env.example</span>
+                  <span className="text-slate-400 text-xs ml-2">
                     Template file (safe to commit)
                   </span>
                 </div>
                 <div className="flex items-center gap-2 mt-3">
-                  <FolderOpen className="w-4 h-4 text-brand-500" />
-                  <span className="font-semibold text-neural-800">
+                  <FolderOpen className="w-4 h-4 text-blue-500" />
+                  <span className="font-semibold text-slate-700">
                     /backend/
                   </span>
                 </div>
                 <div className="flex items-center gap-2 pl-6">
                   <FileCode className="w-4 h-4 text-green-500" />
-                  <span className="text-neural-700">.env.local</span>
-                  <span className="text-neural-400 text-xs ml-2">
+                  <span className="text-slate-600">.env.local</span>
+                  <span className="text-slate-400 text-xs ml-2">
                     Backend environment variables
                   </span>
                 </div>
                 <div className="flex items-center gap-2 pl-6">
                   <FileCode className="w-4 h-4 text-blue-500" />
-                  <span className="text-neural-700">.env.example</span>
-                  <span className="text-neural-400 text-xs ml-2">
+                  <span className="text-slate-600">.env.example</span>
+                  <span className="text-slate-400 text-xs ml-2">
                     Backend template file
                   </span>
                 </div>
@@ -511,7 +511,7 @@ export default function ConfigSetupPage() {
 
         {/* CTA Section */}
         <div className="max-w-4xl mx-auto mt-16">
-          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
+          <div className="bg-gradient-to-r from-blue-600 to-indigo-500 rounded-2xl p-8 md:p-12 text-center text-white">
             <h2 className="text-3xl font-bold mb-4">Ready to Get Started?</h2>
             <p className="text-lg opacity-90 mb-8">
               Once configured, explore our AI agents and powerful developer
@@ -520,14 +520,14 @@ export default function ConfigSetupPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="https://onelastai.co/agents"
-                className="btn-primary bg-white text-brand-600 hover:bg-neural-50 inline-flex items-center gap-2"
+                className="btn-primary bg-white text-blue-600 hover:bg-transparent inline-flex items-center gap-2"
               >
                 Explore AI Agents
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/tools"
-                className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-brand-600 inline-flex items-center gap-2"
+                className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-blue-600 inline-flex items-center gap-2"
               >
                 Developer Tools
                 <ArrowRight className="w-4 h-4" />

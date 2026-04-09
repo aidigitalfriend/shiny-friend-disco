@@ -75,9 +75,9 @@ export default function Legal() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Legal Information</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -94,25 +94,25 @@ export default function Legal() {
             <Link
               key={index}
               href={document.href}
-              className="group bg-white rounded-2xl p-8 shadow-sm border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300"
+              className="group bg-white rounded-2xl p-8 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300"
             >
               <div className="text-4xl mb-4">{document.icon}</div>
-              <h3 className="text-xl font-bold text-neural-800 mb-3 group-hover:text-brand-600 transition-colors">
+              <h3 className="text-xl font-bold text-slate-700 mb-3 group-hover:text-blue-600 transition-colors">
                 {document.title}
               </h3>
-              <p className="text-neural-600 mb-4 leading-relaxed">
+              <p className="text-slate-500 mb-4 leading-relaxed">
                 {document.description}
               </p>
-              <div className="text-sm text-neural-500 mb-4">
+              <div className="text-sm text-slate-400 mb-4">
                 Last updated: {document.lastUpdated}
               </div>
               <ul className="space-y-2">
                 {document.sections.map((section, sectionIndex) => (
                   <li
                     key={sectionIndex}
-                    className="text-sm text-neural-500 flex items-center"
+                    className="text-sm text-slate-400 flex items-center"
                   >
-                    <span className="w-1.5 h-1.5 bg-brand-400 rounded-full mr-3"></span>
+                    <span className="w-1.5 h-1.5 bg-blue-400 rounded-full mr-3"></span>
                     {section}
                   </li>
                 ))}
@@ -122,29 +122,29 @@ export default function Legal() {
         </div>
 
         {/* Compliance Information */}
-        <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100 mb-8">
-          <h2 className="text-2xl font-bold text-neural-800 mb-6 text-center">
+        <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 mb-8">
+          <h2 className="text-2xl font-bold text-slate-700 mb-6 text-center">
             Compliance & Standards
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div className="text-center">
               <div className="text-3xl mb-4">🛡️</div>
-              <h3 className="font-bold text-neural-800 mb-2">GDPR Compliant</h3>
-              <p className="text-sm text-neural-600">
+              <h3 className="font-bold text-slate-700 mb-2">GDPR Compliant</h3>
+              <p className="text-sm text-slate-500">
                 Full compliance with European data protection regulations.
               </p>
             </div>
             <div className="text-center">
               <div className="text-3xl mb-4">🔐</div>
-              <h3 className="font-bold text-neural-800 mb-2">SOC 2 Type II</h3>
-              <p className="text-sm text-neural-600">
+              <h3 className="font-bold text-slate-700 mb-2">SOC 2 Type II</h3>
+              <p className="text-sm text-slate-500">
                 Independently audited security and availability controls.
               </p>
             </div>
             <div className="text-center">
               <div className="text-3xl mb-4">📋</div>
-              <h3 className="font-bold text-neural-800 mb-2">ISO 27001</h3>
-              <p className="text-sm text-neural-600">
+              <h3 className="font-bold text-slate-700 mb-2">ISO 27001</h3>
+              <p className="text-sm text-slate-500">
                 International standard for information security management.
               </p>
             </div>
@@ -152,7 +152,7 @@ export default function Legal() {
         </div>
 
         {/* Contact Information */}
-        <div className="bg-gradient-to-r from-brand-600 to-accent-600 rounded-2xl p-8 text-slate-900 dark:text-white text-center">
+        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-8 text-white text-center">
           <h2 className="text-3xl font-bold mb-4">Legal Questions?</h2>
           <p className="text-lg mb-6 opacity-90">
             If you have questions about our legal policies or need clarification
@@ -160,7 +160,7 @@ export default function Legal() {
           </p>
           <Link
             href="/support/contact-us"
-            className="inline-flex items-center px-6 py-3 bg-white text-brand-600 font-semibold rounded-lg hover:bg-neural-50 transition-colors"
+            className="inline-flex items-center px-6 py-3 bg-white text-blue-600 font-semibold rounded-lg hover:bg-transparent transition-colors"
           >
             Contact Legal Team
           </Link>

@@ -47,13 +47,13 @@ export default function DnsPropagationPage() {
   const pct = total > 0 ? Math.round((propagated / total) * 100) : 0
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
           <div className="text-center">
-            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><Globe2 className="w-10 h-10 text-slate-900 dark:text-white" /></div></div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">DNS <span className="text-blue-100">Propagation</span></h1>
+            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><Globe2 className="w-10 h-10 text-white" /></div></div>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">DNS <span className="text-blue-100">Propagation</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Check DNS propagation across global servers</p>
           </div>
         </div>
@@ -64,18 +64,18 @@ export default function DnsPropagationPage() {
           <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5 space-y-4">
             <div className="flex gap-3">
               <input type="text" value={domain} onChange={e => setDomain(e.target.value)} onKeyDown={e => e.key === 'Enter' && check()} placeholder="example.com" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-              <button onClick={check} disabled={loading || !domain.trim()} className="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-lg font-semibold disabled:opacity-50 flex items-center gap-2 transition-colors">
+              <button onClick={check} disabled={loading || !domain.trim()} className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold disabled:opacity-50 flex items-center gap-2 transition-colors">
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Globe2 className="w-4 h-4" />}Check
               </button>
             </div>
             <div className="flex flex-wrap gap-2">
               {RECORD_TYPES.map(t => (
-                <button key={t} onClick={() => setRecordType(t)} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${recordType === t ? 'bg-brand-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>{t}</button>
+                <button key={t} onClick={() => setRecordType(t)} className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors ${recordType === t ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>{t}</button>
               ))}
             </div>
             <div className="flex flex-wrap gap-2">
               {SAMPLES.map(s => (
-                <button key={s} onClick={() => setDomain(s)} className="px-2.5 py-1 bg-gray-50 border border-gray-200 hover:border-brand-300 hover:bg-brand-50 rounded-lg text-xs text-gray-500">{s}</button>
+                <button key={s} onClick={() => setDomain(s)} className="px-2.5 py-1 bg-gray-50 border border-gray-200 hover:border-blue-300 hover:bg-blue-50 rounded-lg text-xs text-gray-500">{s}</button>
               ))}
             </div>
             {error && <p className="text-red-500 text-sm">{error}</p>}
@@ -116,7 +116,7 @@ export default function DnsPropagationPage() {
                         <div className="flex items-center gap-2">
                           <span className="text-xs text-gray-500">{p.records.length} record{p.records.length !== 1 ? 's' : ''}</span>
                           {p.records.length > 0 && (
-                            <button onClick={() => copy(p.records.join(', '), `srv-${i}`)} className="text-gray-400 hover:text-brand-600">
+                            <button onClick={() => copy(p.records.join(', '), `srv-${i}`)} className="text-gray-400 hover:text-blue-600">
                               {copied === `srv-${i}` ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
                             </button>
                           )}

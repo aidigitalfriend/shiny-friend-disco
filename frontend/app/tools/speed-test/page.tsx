@@ -77,13 +77,13 @@ export default function SpeedTestPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
-      <header className="bg-gradient-to-r from-brand-600 to-accent-600">
+      <header className="bg-gradient-to-r from-blue-600 to-indigo-600">
         <div className="container-custom py-8">
           <Link 
             href="/tools"
-            className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-6 transition-colors"
+            className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-6 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Network Tools
@@ -91,11 +91,11 @@ export default function SpeedTestPage() {
 
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <Zap className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <Zap className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">
               Internet <span className="text-pink-200">Speed Test</span>
             </h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">
@@ -112,7 +112,7 @@ export default function SpeedTestPage() {
           <div className="max-w-3xl mx-auto mb-12">
             <button
               onClick={handleSpeedTest}
-              className="w-full px-8 py-6 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 rounded-2xl font-semibold text-xl text-slate-900 dark:text-white transition-all flex items-center justify-center gap-3 shadow-lg shadow-pink-500/25 hover:shadow-pink-500/40"
+              className="w-full px-8 py-6 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 rounded-2xl font-semibold text-xl text-white transition-all flex items-center justify-center gap-3 shadow-lg shadow-pink-500/25 hover:shadow-pink-500/40"
             >
               <Play className="w-6 h-6" />
               Start Speed Test
@@ -227,7 +227,7 @@ export default function SpeedTestPage() {
             <div className="text-center">
               <button
                 onClick={handleSpeedTest}
-                className="px-8 py-3 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 rounded-xl font-semibold text-slate-900 dark:text-white transition-all inline-flex items-center gap-2 shadow-lg shadow-pink-500/25"
+                className="px-8 py-3 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 rounded-xl font-semibold text-white transition-all inline-flex items-center gap-2 shadow-lg shadow-pink-500/25"
               >
                 <Play className="w-5 h-5" />
                 Run Test Again

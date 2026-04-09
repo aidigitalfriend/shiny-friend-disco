@@ -270,7 +270,7 @@ export default function AdminSupportPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
+    <div className="min-h-screen text-slate-900">
       {/* Header */}
       <div className="border-b border-slate-100 bg-white/60 backdrop-blur-2xl sticky top-0 z-40">
         <div className="max-w-screen-2xl mx-auto px-6 py-4">
@@ -429,7 +429,7 @@ export default function AdminSupportPage() {
             {/* Ticket List */}
             <div className="flex-1 space-y-3">
               {tickets.length === 0 ? (
-                <div className="text-center py-12 relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80">
+                <div className="text-center py-12 relative glass-card">
                   <TicketIcon className="w-12 h-12 text-slate-400 mx-auto mb-4" />
                   <p className="text-slate-400">No tickets found</p>
                 </div>
@@ -494,7 +494,7 @@ export default function AdminSupportPage() {
 
             {/* Ticket Detail Panel */}
             {selectedTicket && (
-              <div className="w-[500px] relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 flex flex-col max-h-[calc(100vh-300px)] sticky top-40">
+              <div className="w-[500px] relative glass-card flex flex-col max-h-[calc(100vh-300px)] sticky top-40">
                 {/* Header */}
                 <div className="p-4 border-b border-slate-100 flex items-center justify-between">
                   <div>

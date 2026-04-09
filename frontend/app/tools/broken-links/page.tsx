@@ -49,13 +49,13 @@ export default function BrokenLinksPage() {
   const healthPct = data ? Math.round(((data.checkedLinks - data.brokenCount) / Math.max(data.checkedLinks, 1)) * 100) : 0
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
           <div className="text-center">
-            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><LinkIcon className="w-10 h-10 text-slate-900 dark:text-white" /></div></div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Broken Links <span className="text-blue-100">Checker</span></h1>
+            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><LinkIcon className="w-10 h-10 text-white" /></div></div>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Broken Links <span className="text-blue-100">Checker</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Scan any web page for broken and dead links</p>
           </div>
         </div>
@@ -66,15 +66,15 @@ export default function BrokenLinksPage() {
           {/* Input */}
           <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
             <div className="flex gap-3">
-              <input type="text" value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && check()} placeholder="https://example.com" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono focus:ring-2 focus:ring-brand-500 focus:border-transparent" />
-              <button onClick={() => check()} disabled={loading || !url.trim()} className="px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white rounded-lg font-semibold hover:opacity-90 disabled:opacity-50 flex items-center gap-2">
+              <input type="text" value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && check()} placeholder="https://example.com" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+              <button onClick={() => check()} disabled={loading || !url.trim()} className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:opacity-90 disabled:opacity-50 flex items-center gap-2">
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LinkIcon className="w-4 h-4" />}Scan
               </button>
             </div>
             <div className="flex items-center gap-2 mt-3 flex-wrap">
               <span className="text-xs text-gray-400">Try:</span>
               {SAMPLE_URLS.map(s => (
-                <button key={s} onClick={() => check(s)} className="text-xs px-2 py-1 bg-gray-100 hover:bg-brand-50 text-gray-600 hover:text-brand-600 rounded transition-colors font-mono">{s}</button>
+                <button key={s} onClick={() => check(s)} className="text-xs px-2 py-1 bg-gray-100 hover:bg-blue-50 text-gray-600 hover:text-blue-600 rounded transition-colors font-mono">{s}</button>
               ))}
             </div>
             {error && <p className="text-red-500 text-sm mt-3">{error}</p>}
@@ -87,15 +87,15 @@ export default function BrokenLinksPage() {
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-semibold text-gray-900">Link Health Score</h3>
                   <div className="flex items-center gap-2">
-                    <button onClick={() => copy(url, 'url')} className="p-2 text-gray-400 hover:text-brand-600"><Copy className="w-4 h-4" /></button>
-                    <button onClick={exportResults} className="p-2 text-gray-400 hover:text-brand-600"><Download className="w-4 h-4" /></button>
+                    <button onClick={() => copy(url, 'url')} className="p-2 text-gray-400 hover:text-blue-600"><Copy className="w-4 h-4" /></button>
+                    <button onClick={exportResults} className="p-2 text-gray-400 hover:text-blue-600"><Download className="w-4 h-4" /></button>
                   </div>
                 </div>
 
                 {/* Progress Bar */}
                 <div className="relative h-6 bg-gray-200 rounded-full overflow-hidden mb-4">
                   <div className={`h-full rounded-full transition-all duration-500 ${healthPct === 100 ? 'bg-green-500' : healthPct >= 80 ? 'bg-blue-500' : healthPct >= 50 ? 'bg-amber-500' : 'bg-red-500'}`} style={{ width: `${healthPct}%` }} />
-                  <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-slate-900 dark:text-white drop-shadow">{healthPct}% Healthy</span>
+                  <span className="absolute inset-0 flex items-center justify-center text-xs font-bold text-white drop-shadow">{healthPct}% Healthy</span>
                 </div>
 
                 {/* Stats Grid */}
@@ -125,7 +125,7 @@ export default function BrokenLinksPage() {
                   <h3 className="font-semibold text-gray-900">Link Results</h3>
                   <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-1">
                     {(['all', 'broken', 'ok'] as const).map(f => (
-                      <button key={f} onClick={() => setFilter(f)} className={`px-3 py-1 rounded-md text-sm font-medium transition-colors capitalize ${filter === f ? 'bg-white text-brand-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
+                      <button key={f} onClick={() => setFilter(f)} className={`px-3 py-1 rounded-md text-sm font-medium transition-colors capitalize ${filter === f ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
                         {f === 'broken' ? `Broken (${data.brokenCount})` : f === 'ok' ? `OK (${data.checkedLinks - data.brokenCount})` : `All (${data.results.length})`}
                       </button>
                     ))}
@@ -140,7 +140,7 @@ export default function BrokenLinksPage() {
                         <span className={`text-xs font-semibold px-2 py-0.5 rounded ${r.ok ? 'bg-green-100 text-green-700' : r.status >= 300 && r.status < 400 ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'}`}>
                           {r.status || 'ERR'}
                         </span>
-                        <button onClick={() => copy(r.url, `link-${i}`)} className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-brand-600">
+                        <button onClick={() => copy(r.url, `link-${i}`)} className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-blue-600">
                           {copied === `link-${i}` ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
                         </button>
                       </div>
@@ -173,7 +173,7 @@ export default function BrokenLinksPage() {
           {/* Info */}
           <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
             <button onClick={() => setShowInfo(!showInfo)} className="flex items-center gap-2 w-full text-left">
-              <Info className="w-4 h-4 text-brand-600" />
+              <Info className="w-4 h-4 text-blue-600" />
               <h3 className="font-semibold text-gray-900">About Broken Links</h3>
               <span className="ml-auto text-gray-400 text-sm">{showInfo ? '−' : '+'}</span>
             </button>

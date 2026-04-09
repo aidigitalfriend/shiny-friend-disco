@@ -26,8 +26,8 @@ export default function FeatureSection({
 }: FeatureSectionProps) {
   const backgroundClasses = {
     white: 'bg-white',
-    gray: 'bg-neural-50',
-    gradient: 'bg-gradient-to-br from-white via-brand-50 to-accent-50'
+    gray: 'bg-slate-50',
+    gradient: 'bg-gradient-to-br from-white via-blue-50 to-indigo-50'
   }
 
   const gridClasses = {
@@ -61,17 +61,17 @@ export default function FeatureSection({
             >
               {/* Feature Icon */}
               {feature.icon && (
-                <div className="mb-4 text-brand-500 group-hover:text-accent-500 transition-colors duration-300">
+                <div className="mb-4 text-blue-500 group-hover:text-indigo-500 transition-colors duration-300">
                   {feature.icon}
                 </div>
               )}
 
               {/* Feature Content */}
-              <h3 className="text-xl font-semibold text-neural-800 mb-3">
+              <h3 className="text-xl font-semibold text-slate-700 mb-3">
                 {feature.title}
               </h3>
               
-              <p className="text-neural-600 leading-relaxed mb-4">
+              <p className="text-slate-500 leading-relaxed mb-4">
                 {feature.description}
               </p>
 
@@ -79,7 +79,7 @@ export default function FeatureSection({
               {feature.link && (
                 <a 
                   href={feature.link.href}
-                  className="inline-flex items-center text-sm font-medium text-brand-600 hover:text-accent-500 transition-colors duration-200"
+                  className="inline-flex items-center text-sm font-medium text-blue-600 hover:text-indigo-500 transition-colors duration-200"
                 >
                   {feature.link.text}
                   <svg className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">

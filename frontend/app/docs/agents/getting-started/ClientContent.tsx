@@ -7,7 +7,7 @@ export default function GettingStartedContent() {
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Getting Started with Agents</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -83,7 +83,7 @@ export default function GettingStartedContent() {
               {/* Step 1 */}
               <div className="border-l-4 border-brand-500 pl-6 py-2">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="w-8 h-8 bg-brand-600 text-slate-900 dark:text-white rounded-full flex items-center justify-center font-bold text-sm">1</div>
+                  <div className="w-8 h-8 bg-brand-600 text-slate-900 rounded-full flex items-center justify-center font-bold text-sm">1</div>
                   <h3 className="text-xl font-bold text-neural-900">Create an Account</h3>
                 </div>
                 <p className="text-neural-600">
@@ -94,7 +94,7 @@ export default function GettingStartedContent() {
               {/* Step 2 */}
               <div className="border-l-4 border-brand-500 pl-6 py-2">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="w-8 h-8 bg-brand-600 text-slate-900 dark:text-white rounded-full flex items-center justify-center font-bold text-sm">2</div>
+                  <div className="w-8 h-8 bg-brand-600 text-slate-900 rounded-full flex items-center justify-center font-bold text-sm">2</div>
                   <h3 className="text-xl font-bold text-neural-900">Explore Available Agents</h3>
                 </div>
                 <p className="text-neural-600 mb-3">
@@ -113,7 +113,7 @@ export default function GettingStartedContent() {
               {/* Step 3 */}
               <div className="border-l-4 border-brand-500 pl-6 py-2">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="w-8 h-8 bg-brand-600 text-slate-900 dark:text-white rounded-full flex items-center justify-center font-bold text-sm">3</div>
+                  <div className="w-8 h-8 bg-brand-600 text-slate-900 rounded-full flex items-center justify-center font-bold text-sm">3</div>
                   <h3 className="text-xl font-bold text-neural-900">Start a Conversation</h3>
                 </div>
                 <p className="text-neural-600">
@@ -124,7 +124,7 @@ export default function GettingStartedContent() {
               {/* Step 4 */}
               <div className="border-l-4 border-brand-500 pl-6 py-2">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="w-8 h-8 bg-brand-600 text-slate-900 dark:text-white rounded-full flex items-center justify-center font-bold text-sm">4</div>
+                  <div className="w-8 h-8 bg-brand-600 text-slate-900 rounded-full flex items-center justify-center font-bold text-sm">4</div>
                   <h3 className="text-xl font-bold text-neural-900">Configure Settings (Optional)</h3>
                 </div>
                 <p className="text-neural-600">
@@ -135,7 +135,7 @@ export default function GettingStartedContent() {
               {/* Step 5 */}
               <div className="border-l-4 border-brand-500 pl-6 py-2">
                 <div className="flex items-center gap-3 mb-2">
-                  <div className="w-8 h-8 bg-brand-600 text-slate-900 dark:text-white rounded-full flex items-center justify-center font-bold text-sm">5</div>
+                  <div className="w-8 h-8 bg-brand-600 text-slate-900 rounded-full flex items-center justify-center font-bold text-sm">5</div>
                   <h3 className="text-xl font-bold text-neural-900">Integrate with Your Workflow</h3>
                 </div>
                 <p className="text-neural-600">

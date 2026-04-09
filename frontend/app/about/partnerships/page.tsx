@@ -97,7 +97,7 @@ export default function PartnershipsPage() {
   ]
 
   const PartnerCard = ({ partner }: { partner: { name: string; icon: string; description: string; details: string; color: string } }) => (
-    <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-2 transition-all duration-500 group">
+    <div className="relative glass-card overflow-hidden hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-2 transition-all duration-500 group">
       <div className={`h-1.5 bg-gradient-to-r ${partner.color} opacity-80`} />
       <div className="absolute inset-0 bg-gradient-to-br from-white/80 via-white/10 to-transparent pointer-events-none" />
       <div className="absolute top-0 left-0 right-0 h-1/2 bg-gradient-to-b from-white/60 to-transparent pointer-events-none" />
@@ -113,19 +113,19 @@ export default function PartnershipsPage() {
   )
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Our Partnerships</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto mb-8">
             Strategic alliances driving innovation in AI. Together with industry leaders, we&apos;re building the future of intelligent automation.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/support/contact-us" className="bg-white text-brand-600 hover:bg-gray-100 font-semibold py-3 px-6 rounded-lg transition-colors">
+            <Link href="/support/contact-us" className="bg-white text-blue-600 hover:bg-gray-100 font-semibold py-3 px-6 rounded-lg transition-colors">
               Become a Partner
             </Link>
-            <Link href="/about" className="border-2 border-white text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 font-semibold py-3 px-6 rounded-lg transition-colors">
+            <Link href="/about" className="border-2 border-white text-white hover:bg-slate-200 font-semibold py-3 px-6 rounded-lg transition-colors">
               About Us
             </Link>
           </div>
@@ -206,7 +206,7 @@ export default function PartnershipsPage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
             {benefits.map((benefit, idx) => (
-              <div key={idx} className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-2 transition-all duration-500">
+              <div key={idx} className="relative glass-card overflow-hidden hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-2 transition-all duration-500">
                 <div className={`h-1.5 bg-gradient-to-r ${benefit.color} opacity-80`} />
                 <div className="absolute inset-0 bg-gradient-to-br from-white/80 via-white/10 to-transparent pointer-events-none" />
                 <div className="relative p-8">
@@ -236,7 +236,7 @@ export default function PartnershipsPage() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 max-w-5xl mx-auto">
             {stats.map((stat, idx) => (
-              <div key={idx} className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-2 transition-all duration-500">
+              <div key={idx} className="relative glass-card overflow-hidden hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-2 transition-all duration-500">
                 <div className={`h-1.5 bg-gradient-to-r ${stat.color} opacity-80`} />
                 <div className="absolute inset-0 bg-gradient-to-br from-white/80 via-white/10 to-transparent pointer-events-none" />
                 <div className="relative p-8 text-center">
@@ -250,15 +250,15 @@ export default function PartnershipsPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 bg-gradient-to-r from-brand-600 to-accent-600">
-        <div className="container-custom max-w-3xl text-center text-slate-900 dark:text-white">
+      <section className="py-16 bg-gradient-to-r from-blue-600 to-indigo-600">
+        <div className="container-custom max-w-3xl text-center text-white">
           <h2 className="text-3xl font-bold mb-4">Interested in Partnering?</h2>
-          <p className="text-lg text-slate-900 dark:text-white/90 mb-8">
+          <p className="text-lg text-white/90 mb-8">
             We&apos;re always looking for innovative companies and consulting firms to partner with One Last AI.
           </p>
           <Link
             href="/support/contact-us"
-            className="inline-flex items-center px-8 py-3 bg-white text-brand-600 font-bold rounded-xl hover:shadow-lg transition-all transform hover:scale-105"
+            className="inline-flex items-center px-8 py-3 bg-white text-blue-600 font-bold rounded-xl hover:shadow-lg transition-all transform hover:scale-105"
           >
             Contact Partnership Team
           </Link>

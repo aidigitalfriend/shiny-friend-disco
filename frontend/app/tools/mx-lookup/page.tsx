@@ -214,20 +214,20 @@ export default function MxLookupPage() {
   const health = data ? getHealthScore(data.records) : null
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero */}
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <Mail className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <Mail className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">MX <span className="text-blue-100">Lookup</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">MX <span className="text-blue-100">Lookup</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Look up mail exchange records, detect providers, and analyze email configuration</p>
           </div>
         </div>
@@ -251,7 +251,7 @@ export default function MxLookupPage() {
               <button
                 onClick={() => lookup()}
                 disabled={loading || !domain.trim()}
-                className="px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white rounded-lg font-semibold hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
+                className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
                 Lookup
@@ -341,7 +341,7 @@ export default function MxLookupPage() {
               <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
                 <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
                   <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                    <Server className="w-5 h-5 text-brand-600" />
+                    <Server className="w-5 h-5 text-blue-600" />
                     MX Records for {data.domain}
                   </h3>
                   <div className="flex items-center gap-2">
@@ -428,7 +428,7 @@ export default function MxLookupPage() {
               {/* Compare Mode */}
               <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
                 <button onClick={() => setCompareMode(!compareMode)} className="flex items-center gap-2 text-lg font-semibold text-gray-900 w-full">
-                  <Globe className="w-5 h-5 text-brand-600" />
+                  <Globe className="w-5 h-5 text-blue-600" />
                   Compare with Another Domain
                   {compareMode ? <ChevronUp className="w-4 h-4 text-gray-400 ml-auto" /> : <ChevronDown className="w-4 h-4 text-gray-400 ml-auto" />}
                 </button>
@@ -447,7 +447,7 @@ export default function MxLookupPage() {
                       <button
                         onClick={() => lookup(compareDomain, true)}
                         disabled={compareLoading || !compareDomain.trim()}
-                        className="px-4 py-2.5 bg-brand-600 text-slate-900 dark:text-white rounded-lg text-sm font-medium hover:bg-brand-700 disabled:opacity-50 flex items-center gap-2"
+                        className="px-4 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2"
                       >
                         {compareLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
                         Compare

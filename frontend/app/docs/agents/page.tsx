@@ -73,30 +73,30 @@ export default function DocsAgents() {
 
   const getIconColor = (color: string) => {
     switch (color) {
-      case 'brand': return 'bg-brand-100 text-brand-600'
+      case 'brand': return 'bg-blue-100 text-blue-600'
       case 'purple': return 'bg-purple-100 text-purple-600'
-      case 'accent': return 'bg-accent-100 text-accent-600'
+      case 'accent': return 'bg-indigo-100 text-indigo-600'
       case 'green': return 'bg-green-100 text-green-600'
       case 'yellow': return 'bg-yellow-100 text-yellow-600'
       case 'orange': return 'bg-orange-100 text-orange-600'
-      default: return 'bg-brand-100 text-brand-600'
+      default: return 'bg-blue-100 text-blue-600'
     }
   }
 
   const getCategoryColor = (color: string) => {
     switch (color) {
-      case 'brand': return 'bg-brand-50 text-brand-700 border-brand-200'
+      case 'brand': return 'bg-blue-50 text-blue-700 border-blue-200'
       case 'purple': return 'bg-purple-50 text-purple-700 border-purple-200'
-      case 'accent': return 'bg-accent-50 text-accent-700 border-accent-200'
+      case 'accent': return 'bg-indigo-50 text-indigo-700 border-indigo-200'
       case 'green': return 'bg-green-50 text-green-700 border-green-200'
       case 'yellow': return 'bg-yellow-50 text-yellow-700 border-yellow-200'
       case 'orange': return 'bg-orange-50 text-orange-700 border-orange-200'
-      default: return 'bg-brand-50 text-brand-700 border-brand-200'
+      default: return 'bg-blue-50 text-blue-700 border-blue-200'
     }
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
       <div className="relative bg-gradient-to-br from-blue-600 via-cyan-600 to-teal-600 overflow-hidden">
         <div className="absolute inset-0 opacity-10">
@@ -107,10 +107,10 @@ export default function DocsAgents() {
         </div>
         <div className="container mx-auto px-4 py-16 relative z-10">
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="text-center">
-            <Link href="/docs" className="inline-flex items-center gap-2 text-blue-200 hover:text-slate-900 dark:hover:text-white mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
+            <Link href="/docs" className="inline-flex items-center gap-2 text-blue-200 hover:text-slate-900 mb-6 transition-colors"><ArrowLeft className="w-4 h-4" /> Back to Docs</Link>
             <div className="flex items-center justify-center gap-3 mb-6">
-              <div className="w-16 h-16 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><Bot className="w-10 h-10 text-slate-900 dark:text-white" /></div>
-              <h1 className="text-5xl md:text-6xl font-bold text-slate-900 dark:text-white">Agent Documentation</h1>
+              <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center"><Bot className="w-10 h-10 text-white" /></div>
+              <h1 className="text-5xl md:text-6xl font-bold text-white">Agent Documentation</h1>
             </div>
             <p className="text-xl text-blue-100 max-w-3xl mx-auto">
               Comprehensive guides and documentation for working with AI agents
@@ -126,7 +126,7 @@ export default function DocsAgents() {
           {agentDocs.map((doc, index) => {
             const IconComponent = doc.icon
             return (
-              <Link key={index} href={doc.href} className="group bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300">
+              <Link key={index} href={doc.href} className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300">
                 <div className="flex items-start gap-4 mb-4">
                   <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${getIconColor(doc.color)}`}>
                     <IconComponent className="w-6 h-6" />
@@ -135,15 +135,15 @@ export default function DocsAgents() {
                     {doc.category}
                   </span>
                 </div>
-                <h3 className="text-xl font-bold text-neural-900 mb-3 group-hover:text-brand-600 transition-colors">
+                <h3 className="text-xl font-bold text-slate-800 mb-3 group-hover:text-blue-600 transition-colors">
                   {doc.title}
                 </h3>
-                <p className="text-neural-600 leading-relaxed mb-4">
+                <p className="text-slate-500 leading-relaxed mb-4">
                   {doc.description}
                 </p>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-neural-500">📖 {doc.readTime} read</span>
-                  <ArrowRight className="w-5 h-5 text-brand-500 opacity-0 group-hover:opacity-100 transform translate-x-0 group-hover:translate-x-1 transition-all" />
+                  <span className="text-sm text-slate-400">📖 {doc.readTime} read</span>
+                  <ArrowRight className="w-5 h-5 text-blue-500 opacity-0 group-hover:opacity-100 transform translate-x-0 group-hover:translate-x-1 transition-all" />
                 </div>
               </Link>
             )
@@ -152,15 +152,15 @@ export default function DocsAgents() {
 
         {/* Available Agents */}
         <div className="mb-16">
-          <h2 className="text-3xl font-bold text-neural-900 mb-8 text-center">Available Agents</h2>
+          <h2 className="text-3xl font-bold text-slate-800 mb-8 text-center">Available Agents</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {availableAgents.map((agent, index) => (
-              <Link key={index} href={`https://chat.onelastai.co/agents/${agent.slug}`} className="group bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300">
+              <Link key={index} href={`https://chat.onelastai.co/agents/${agent.slug}`} className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300">
                 <div className="text-3xl mb-3">{agent.emoji}</div>
-                <h3 className="text-lg font-bold text-neural-900 mb-2 group-hover:text-brand-600 transition-colors">
+                <h3 className="text-lg font-bold text-slate-800 mb-2 group-hover:text-blue-600 transition-colors">
                   {agent.name}
                 </h3>
-                <p className="text-sm text-neural-500">
+                <p className="text-sm text-slate-400">
                   {agent.specialty}
                 </p>
               </Link>
@@ -169,18 +169,18 @@ export default function DocsAgents() {
         </div>
 
         {/* Quick Actions */}
-        <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100 text-center">
-          <h2 className="text-2xl font-bold text-neural-900 mb-4">Quick Actions</h2>
-          <p className="text-neural-600 mb-6">Ready to start building with AI agents?</p>
+        <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 text-center">
+          <h2 className="text-2xl font-bold text-slate-800 mb-4">Quick Actions</h2>
+          <p className="text-slate-500 mb-6">Ready to start building with AI agents?</p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="https://onelastai.co/agents" className="inline-flex items-center justify-center gap-2 bg-brand-600 text-slate-900 dark:text-white px-6 py-3 rounded-xl font-medium hover:bg-brand-700 transition-colors">
+            <Link href="https://onelastai.co/agents" className="inline-flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-blue-700 transition-colors">
               View All Agents
               <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link href="https://chat.onelastai.co/agents/random" className="inline-flex items-center justify-center gap-2 bg-accent-500 text-slate-900 dark:text-white px-6 py-3 rounded-xl font-medium hover:bg-accent-600 transition-colors">
+            <Link href="https://chat.onelastai.co/agents/random" className="inline-flex items-center justify-center gap-2 bg-indigo-500 text-white px-6 py-3 rounded-xl font-medium hover:bg-indigo-600 transition-colors">
               Try Random Agent
             </Link>
-            <Link href="/support" className="inline-flex items-center justify-center gap-2 bg-gray-100 text-neural-700 px-6 py-3 rounded-xl font-medium hover:bg-gray-200 transition-colors">
+            <Link href="/support" className="inline-flex items-center justify-center gap-2 bg-gray-100 text-slate-600 px-6 py-3 rounded-xl font-medium hover:bg-gray-200 transition-colors">
               Get Support
             </Link>
           </div>

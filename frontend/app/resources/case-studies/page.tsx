@@ -47,9 +47,9 @@ export default function CaseStudies() {
   const categories = ["All", "Customer Success", "ROI Analysis", "Implementation Stories", "Before & After"]
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Case Studies</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -67,8 +67,8 @@ export default function CaseStudies() {
               key={index}
               className={`px-6 py-2 rounded-full text-sm font-medium transition-colors ${
                 index === 0 
-                  ? 'bg-brand-600 text-slate-900 dark:text-white' 
-                  : 'bg-white text-neural-600 hover:bg-brand-50 hover:text-brand-600'
+                  ? 'bg-blue-600 text-white' 
+                  : 'bg-white text-slate-500 hover:bg-blue-50 hover:text-blue-600'
               }`}
             >
               {category}
@@ -79,19 +79,19 @@ export default function CaseStudies() {
         {/* Case Studies Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-16">
           {caseStudies.map((study, index) => (
-            <div key={index} className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100 hover:shadow-lg transition-all duration-300">
+            <div key={index} className="bg-white rounded-2xl p-8 shadow-sm border border-white/80 hover:shadow-lg transition-all duration-300">
               <div className="flex items-start justify-between mb-6">
                 <div className="text-4xl">{study.image}</div>
-                <span className="text-xs font-medium text-brand-600 bg-brand-50 px-3 py-1 rounded-full">
+                <span className="text-xs font-medium text-blue-600 bg-blue-50 px-3 py-1 rounded-full">
                   {study.category}
                 </span>
               </div>
               
-              <h3 className="text-xl font-bold text-neural-800 mb-3">
+              <h3 className="text-xl font-bold text-slate-700 mb-3">
                 {study.title}
               </h3>
               
-              <div className="flex items-center gap-4 text-sm text-neural-600 mb-4">
+              <div className="flex items-center gap-4 text-sm text-slate-500 mb-4">
                 <span className="font-medium">{study.industry}</span>
                 <span>•</span>
                 <span>{study.company}</span>
@@ -99,20 +99,20 @@ export default function CaseStudies() {
               
               <div className="space-y-4 mb-6">
                 <div>
-                  <h4 className="font-medium text-neural-800 mb-1">Challenge:</h4>
-                  <p className="text-sm text-neural-600">{study.challenge}</p>
+                  <h4 className="font-medium text-slate-700 mb-1">Challenge:</h4>
+                  <p className="text-sm text-slate-500">{study.challenge}</p>
                 </div>
                 <div>
-                  <h4 className="font-medium text-neural-800 mb-1">Solution:</h4>
-                  <p className="text-sm text-neural-600">{study.solution}</p>
+                  <h4 className="font-medium text-slate-700 mb-1">Solution:</h4>
+                  <p className="text-sm text-slate-500">{study.solution}</p>
                 </div>
               </div>
               
               <div>
-                <h4 className="font-medium text-neural-800 mb-3">Results:</h4>
+                <h4 className="font-medium text-slate-700 mb-3">Results:</h4>
                 <div className="grid grid-cols-2 gap-2">
                   {study.results.map((result, resultIndex) => (
-                    <div key={resultIndex} className="text-sm text-neural-600 flex items-center">
+                    <div key={resultIndex} className="text-sm text-slate-500 flex items-center">
                       <span className="w-1.5 h-1.5 bg-green-400 rounded-full mr-2"></span>
                       {result}
                     </div>
@@ -124,16 +124,16 @@ export default function CaseStudies() {
         </div>
 
         {/* CTA Section */}
-        <div className="bg-gradient-to-r from-brand-600 to-accent-600 rounded-2xl p-8 text-slate-900 dark:text-white text-center">
+        <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-8 text-white text-center">
           <h2 className="text-3xl font-bold mb-4">Ready to Write Your Success Story?</h2>
           <p className="text-lg mb-6 opacity-90">
             Join hundreds of organizations already transforming their operations with AI agents.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/support/book-consultation" className="px-6 py-3 bg-white text-brand-600 font-semibold rounded-lg hover:bg-neural-50 transition-colors">
+            <Link href="/support/book-consultation" className="px-6 py-3 bg-white text-blue-600 font-semibold rounded-lg hover:bg-transparent transition-colors">
               Schedule a Consultation
             </Link>
-            <Link href="/overview/pricing" className="px-6 py-3 border border-white text-slate-900 dark:text-white font-semibold rounded-lg hover:bg-white hover:text-brand-600 transition-colors">
+            <Link href="/overview/pricing" className="px-6 py-3 border border-white text-white font-semibold rounded-lg hover:bg-white hover:text-blue-600 transition-colors">
               View Pricing
             </Link>
           </div>

@@ -177,19 +177,19 @@ export default function PasswordGeneratorPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <KeyRound className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <KeyRound className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Password <span className="text-blue-100">Generator</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Password <span className="text-blue-100">Generator</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Generate passwords, passphrases & PINs with entropy analysis and crack-time estimation</p>
           </div>
         </div>
@@ -209,7 +209,7 @@ export default function PasswordGeneratorPage() {
                 )}
               </div>
               <div className="flex flex-col gap-2">
-                <button onClick={generate} className="p-3 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-xl transition-colors" title="Generate"><RefreshCw className="w-5 h-5" /></button>
+                <button onClick={generate} className="p-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl transition-colors" title="Generate"><RefreshCw className="w-5 h-5" /></button>
                 <button onClick={() => password && copy(password, 'main')} disabled={!password} className="p-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl transition-colors disabled:opacity-50" title="Copy">
                   {copied === 'main' ? <Check className="w-5 h-5 text-green-500" /> : <Copy className="w-5 h-5" />}
                 </button>
@@ -247,7 +247,7 @@ export default function PasswordGeneratorPage() {
             <h3 className="text-sm font-semibold text-gray-500 uppercase tracking-wider mb-3">Quick Presets</h3>
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2">
               {presets.map((p, i) => (
-                <button key={i} onClick={() => { applyPreset(p); }} className="p-3 rounded-xl border border-gray-200 hover:border-brand-300 hover:bg-brand-50 transition-all text-left">
+                <button key={i} onClick={() => { applyPreset(p); }} className="p-3 rounded-xl border border-gray-200 hover:border-blue-300 hover:bg-blue-50 transition-all text-left">
                   <div className="text-sm font-semibold text-gray-900">{p.label}</div>
                   <div className="text-[10px] text-gray-500 mt-0.5">{p.desc}</div>
                 </button>
@@ -267,7 +267,7 @@ export default function PasswordGeneratorPage() {
                     { id: 'passphrase' as const, label: 'Passphrase', icon: Layers, desc: 'Word-based' },
                     { id: 'pin' as const, label: 'PIN', icon: Hash, desc: 'Numbers only' },
                   ]).map(m => (
-                    <button key={m.id} onClick={() => { setMode(m.id); setLength(m.id === 'pin' ? 6 : m.id === 'passphrase' ? 4 : 16) }} className={`p-3 rounded-xl text-center transition-all ${mode === m.id ? 'ring-2 ring-brand-500 bg-brand-50' : 'border border-gray-200 hover:bg-gray-50'}`}>
+                    <button key={m.id} onClick={() => { setMode(m.id); setLength(m.id === 'pin' ? 6 : m.id === 'passphrase' ? 4 : 16) }} className={`p-3 rounded-xl text-center transition-all ${mode === m.id ? 'ring-2 ring-blue-500 bg-blue-50' : 'border border-gray-200 hover:bg-gray-50'}`}>
                       <m.icon className="w-5 h-5 mx-auto mb-1 text-gray-700" />
                       <div className="text-sm font-semibold">{m.label}</div>
                       <div className="text-[10px] text-gray-500">{m.desc}</div>
@@ -284,7 +284,7 @@ export default function PasswordGeneratorPage() {
                   </label>
                   <span className="text-sm font-mono text-gray-500">{length}</span>
                 </div>
-                <input type="range" min={mode === 'pin' ? 4 : mode === 'passphrase' ? 2 : 4} max={mode === 'pin' ? 12 : mode === 'passphrase' ? 10 : 128} value={length} onChange={(e) => setLength(parseInt(e.target.value))} className="w-full accent-brand-600" />
+                <input type="range" min={mode === 'pin' ? 4 : mode === 'passphrase' ? 2 : 4} max={mode === 'pin' ? 12 : mode === 'passphrase' ? 10 : 128} value={length} onChange={(e) => setLength(parseInt(e.target.value))} className="w-full accent-blue-600" />
                 <div className="flex justify-between text-xs text-gray-400">
                   <span>{mode === 'pin' ? 4 : mode === 'passphrase' ? 2 : 4}</span>
                   <span>{mode === 'pin' ? 12 : mode === 'passphrase' ? 10 : 128}</span>
@@ -302,8 +302,8 @@ export default function PasswordGeneratorPage() {
                       { key: 'numbers' as const, label: '0-9 Numbers', sample: '012' },
                       { key: 'symbols' as const, label: '!@# Symbols', sample: '!@#' },
                     ]).map(opt => (
-                      <label key={opt.key} className={`flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-colors ${options[opt.key] ? 'bg-brand-50 border border-brand-200' : 'bg-gray-50 border border-gray-200'}`}>
-                        <input type="checkbox" checked={options[opt.key]} onChange={(e) => setOptions(prev => ({ ...prev, [opt.key]: e.target.checked }))} className="rounded text-brand-600 focus:ring-brand-500" />
+                      <label key={opt.key} className={`flex items-center gap-2 p-2 rounded-lg cursor-pointer transition-colors ${options[opt.key] ? 'bg-blue-50 border border-blue-200' : 'bg-gray-50 border border-gray-200'}`}>
+                        <input type="checkbox" checked={options[opt.key]} onChange={(e) => setOptions(prev => ({ ...prev, [opt.key]: e.target.checked }))} className="rounded text-blue-600 focus:ring-blue-500" />
                         <div>
                           <span className="text-sm text-gray-700">{opt.label}</span>
                           <span className="text-xs text-gray-400 ml-1 font-mono">{opt.sample}</span>
@@ -321,14 +321,14 @@ export default function PasswordGeneratorPage() {
                     <label className="text-sm font-medium text-gray-700 mb-1 block">Separator</label>
                     <div className="flex gap-2">
                       {['-', '_', '.', ' ', ''].map(s => (
-                        <button key={s || 'none'} onClick={() => setSeparator(s)} className={`px-3 py-1.5 rounded-lg text-sm font-mono ${separator === s ? 'bg-brand-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+                        <button key={s || 'none'} onClick={() => setSeparator(s)} className={`px-3 py-1.5 rounded-lg text-sm font-mono ${separator === s ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
                           {s || 'none'}
                         </button>
                       ))}
                     </div>
                   </div>
                   <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" checked={capitalize} onChange={(e) => setCapitalize(e.target.checked)} className="rounded text-brand-600" />
+                    <input type="checkbox" checked={capitalize} onChange={(e) => setCapitalize(e.target.checked)} className="rounded text-blue-600" />
                     <span className="text-sm text-gray-700">Capitalize first letter</span>
                   </label>
                 </div>
@@ -337,17 +337,17 @@ export default function PasswordGeneratorPage() {
               {/* Advanced Options (password mode) */}
               {mode === 'password' && (
                 <div>
-                  <button onClick={() => setShowAdvanced(!showAdvanced)} className="text-sm text-brand-600 hover:text-brand-700 font-medium">
+                  <button onClick={() => setShowAdvanced(!showAdvanced)} className="text-sm text-blue-600 hover:text-blue-700 font-medium">
                     {showAdvanced ? '▼' : '▶'} Advanced Options
                   </button>
                   {showAdvanced && (
                     <div className="mt-3 space-y-3 bg-gray-50 rounded-lg p-4">
                       <label className="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" checked={options.excludeSimilar} onChange={(e) => setOptions(prev => ({ ...prev, excludeSimilar: e.target.checked }))} className="rounded text-brand-600" />
+                        <input type="checkbox" checked={options.excludeSimilar} onChange={(e) => setOptions(prev => ({ ...prev, excludeSimilar: e.target.checked }))} className="rounded text-blue-600" />
                         <span className="text-sm text-gray-700">Exclude similar chars <span className="font-mono text-gray-400">(l, 1, I, 0, O)</span></span>
                       </label>
                       <label className="flex items-center gap-2 cursor-pointer">
-                        <input type="checkbox" checked={options.excludeAmbiguous} onChange={(e) => setOptions(prev => ({ ...prev, excludeAmbiguous: e.target.checked }))} className="rounded text-brand-600" />
+                        <input type="checkbox" checked={options.excludeAmbiguous} onChange={(e) => setOptions(prev => ({ ...prev, excludeAmbiguous: e.target.checked }))} className="rounded text-blue-600" />
                         <span className="text-sm text-gray-700">Exclude ambiguous chars <span className="font-mono text-gray-400">{'{}[]()/\\\'"~'}</span></span>
                       </label>
                       <div>
@@ -363,7 +363,7 @@ export default function PasswordGeneratorPage() {
                 </div>
               )}
 
-              <button onClick={generate} className="w-full px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 hover:opacity-90 text-slate-900 dark:text-white rounded-xl transition-opacity font-semibold flex items-center justify-center gap-2">
+              <button onClick={generate} className="w-full px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:opacity-90 text-white rounded-xl transition-opacity font-semibold flex items-center justify-center gap-2">
                 <Sparkles className="w-4 h-4" />Generate {mode === 'passphrase' ? 'Passphrase' : mode === 'pin' ? 'PIN' : 'Password'}
               </button>
             </div>
@@ -376,7 +376,7 @@ export default function PasswordGeneratorPage() {
                 <div className="flex items-center gap-3 mb-3">
                   <label className="text-sm text-gray-600">Count:</label>
                   <input type="number" min={2} max={50} value={batchCount} onChange={(e) => setBatchCount(Math.min(50, Math.max(2, parseInt(e.target.value) || 2)))} className="w-20 bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-                  <button onClick={generateBatch} className="flex-1 px-4 py-2 bg-gray-800 hover:bg-gray-900 text-slate-900 dark:text-white rounded-lg text-sm font-medium flex items-center justify-center gap-2">
+                  <button onClick={generateBatch} className="flex-1 px-4 py-2 bg-gray-800 hover:bg-gray-900 text-white rounded-lg text-sm font-medium flex items-center justify-center gap-2">
                     <Zap className="w-4 h-4" />Generate {batchCount}
                   </button>
                 </div>
@@ -426,7 +426,7 @@ export default function PasswordGeneratorPage() {
 
               {/* Security Note */}
               <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
-                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2"><Shield className="w-4 h-4 text-brand-600" />Browser-Only Security</h3>
+                <h3 className="text-sm font-semibold text-gray-900 mb-2 flex items-center gap-2"><Shield className="w-4 h-4 text-blue-600" />Browser-Only Security</h3>
                 <p className="text-xs text-gray-600 leading-relaxed">All passwords are generated entirely in your browser using the Web Crypto API (crypto.getRandomValues). Nothing is transmitted to any server. Crack time estimates assume a hypothetical attacker performing 1 trillion guesses per second.</p>
               </div>
             </div>

@@ -189,16 +189,16 @@ export default function VideoPlayer({
       {onClose && (
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-20 p-2 rounded-full bg-slate-400 dark:bg-black/50 hover:bg-black/70 transition-colors"
+          className="absolute top-4 right-4 z-20 p-2 rounded-full bg-slate-400 hover:bg-black/70 transition-colors"
         >
-          <XMarkIcon className="w-5 h-5 text-slate-900 dark:text-white" />
+          <XMarkIcon className="w-5 h-5 text-slate-900" />
         </button>
       )}
       
       {/* Title overlay */}
       {title && showControls && (
         <div className="absolute top-0 left-0 right-0 z-10 p-4 bg-gradient-to-b from-black/70 to-transparent">
-          <h3 className="text-slate-900 dark:text-white font-medium">{title}</h3>
+          <h3 className="text-slate-900 font-medium">{title}</h3>
         </div>
       )}
       
@@ -212,7 +212,7 @@ export default function VideoPlayer({
       {/* Error state */}
       {error && (
         <div className="absolute inset-0 flex items-center justify-center bg-gray-900 z-10">
-          <div className="text-center text-slate-900 dark:text-white">
+          <div className="text-center text-slate-900">
             <XMarkIcon className="w-12 h-12 mx-auto mb-3 text-red-500" />
             <p className="text-lg font-medium">Failed to load video</p>
             <p className="text-sm text-gray-400 mt-1">{error}</p>
@@ -299,9 +299,9 @@ export default function VideoPlayer({
                 className="p-2 rounded-full hover:bg-white/20 transition-colors"
               >
                 {playing ? (
-                  <PauseIcon className="w-6 h-6 text-slate-900 dark:text-white" />
+                  <PauseIcon className="w-6 h-6 text-slate-900" />
                 ) : (
-                  <PlayIcon className="w-6 h-6 text-slate-900 dark:text-white" />
+                  <PlayIcon className="w-6 h-6 text-slate-900" />
                 )}
               </button>
               
@@ -311,7 +311,7 @@ export default function VideoPlayer({
                 className="p-2 rounded-full hover:bg-white/20 transition-colors"
                 title="Skip back 10s"
               >
-                <BackwardIcon className="w-5 h-5 text-slate-900 dark:text-white" />
+                <BackwardIcon className="w-5 h-5 text-slate-900" />
               </button>
               
               {/* Skip forward */}
@@ -320,7 +320,7 @@ export default function VideoPlayer({
                 className="p-2 rounded-full hover:bg-white/20 transition-colors"
                 title="Skip forward 10s"
               >
-                <ForwardIcon className="w-5 h-5 text-slate-900 dark:text-white" />
+                <ForwardIcon className="w-5 h-5 text-slate-900" />
               </button>
               
               {/* Volume */}
@@ -330,9 +330,9 @@ export default function VideoPlayer({
                   className="p-2 rounded-full hover:bg-white/20 transition-colors"
                 >
                   {muted || volume === 0 ? (
-                    <SpeakerXMarkIcon className="w-5 h-5 text-slate-900 dark:text-white" />
+                    <SpeakerXMarkIcon className="w-5 h-5 text-slate-900" />
                   ) : (
-                    <SpeakerWaveIcon className="w-5 h-5 text-slate-900 dark:text-white" />
+                    <SpeakerWaveIcon className="w-5 h-5 text-slate-900" />
                   )}
                 </button>
                 <input
@@ -355,7 +355,7 @@ export default function VideoPlayer({
               </div>
               
               {/* Time display */}
-              <span className="text-slate-900 dark:text-white text-sm font-mono">
+              <span className="text-slate-900 text-sm font-mono">
                 {formatTime(played * duration)} / {formatTime(duration)}
               </span>
             </div>
@@ -368,9 +368,9 @@ export default function VideoPlayer({
                 className="p-2 rounded-full hover:bg-white/20 transition-colors"
               >
                 {isFullscreen ? (
-                  <ArrowsPointingInIcon className="w-5 h-5 text-slate-900 dark:text-white" />
+                  <ArrowsPointingInIcon className="w-5 h-5 text-slate-900" />
                 ) : (
-                  <ArrowsPointingOutIcon className="w-5 h-5 text-slate-900 dark:text-white" />
+                  <ArrowsPointingOutIcon className="w-5 h-5 text-slate-900" />
                 )}
               </button>
             </div>
@@ -432,7 +432,7 @@ export function VideoThumbnail({
       
       {/* Duration badge */}
       {duration && (
-        <div className="absolute bottom-2 right-2 px-1.5 py-0.5 text-xs font-medium bg-slate-500 dark:bg-black/70 text-slate-900 dark:text-white rounded">
+        <div className="absolute bottom-2 right-2 px-1.5 py-0.5 text-xs font-medium bg-slate-500 text-slate-900 rounded">
           {formatTime(duration)}
         </div>
       )}
@@ -440,7 +440,7 @@ export function VideoThumbnail({
       {/* Title */}
       {title && (
         <div className="absolute bottom-0 left-0 right-0 p-2 bg-gradient-to-t from-black/70 to-transparent">
-          <p className="text-slate-900 dark:text-white text-sm truncate">{title}</p>
+          <p className="text-slate-900 text-sm truncate">{title}</p>
         </div>
       )}
     </div>

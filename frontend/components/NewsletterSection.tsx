@@ -72,16 +72,16 @@ export default function NewsletterSection() {
   }
 
   return (
-    <section className="section-padding bg-gradient-to-br from-brand-700 via-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden relative">
+    <section className="section-padding bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-600 text-slate-900 overflow-hidden relative">
       <div className="absolute inset-0 opacity-10">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-brand-400 rounded-full filter blur-3xl animate-pulse"></div>
-        <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent-400 rounded-full filter blur-3xl"></div>
+        <div className="absolute top-0 right-0 w-96 h-96 bg-blue-400 rounded-full filter blur-3xl animate-pulse"></div>
+        <div className="absolute bottom-0 left-0 w-96 h-96 bg-indigo-400 rounded-full filter blur-3xl"></div>
       </div>
       <div className="container-custom relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           {/* Left - Content */}
           <div>
-            <span className="inline-flex items-center gap-2 px-4 py-2 bg-slate-300 dark:bg-white/20 rounded-full text-slate-900 dark:text-white text-sm font-medium mb-6">
+            <span className="inline-flex items-center gap-2 px-4 py-2 bg-slate-300 rounded-full text-slate-900 text-sm font-medium mb-6">
               <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
               </svg>
@@ -89,9 +89,9 @@ export default function NewsletterSection() {
             </span>
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold mb-6 leading-tight">
               Stay
-              <span className="text-slate-900 dark:text-white/90"> Updated</span>
+              <span className="text-slate-900"> Updated</span>
             </h2>
-            <p className="text-lg text-slate-900 dark:text-white/80 mb-8 leading-relaxed">
+            <p className="text-lg text-slate-900 mb-8 leading-relaxed">
               Get the latest news, features, and tips delivered to your inbox every week. Join 5,000+ subscribers.
             </p>
             <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 mb-4">
@@ -106,7 +106,7 @@ export default function NewsletterSection() {
               <button 
                 type="submit"
                 disabled={status === 'loading'}
-                className="px-8 py-4 bg-white text-brand-600 font-bold rounded-xl hover:bg-neutral-100 transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                className="px-8 py-4 bg-white text-blue-600 font-bold rounded-xl hover:bg-neutral-100 transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
                 {status === 'loading' ? (
                   <>
@@ -145,7 +145,7 @@ export default function NewsletterSection() {
               </p>
             )}
             {status === 'idle' && (
-              <p className="text-sm text-slate-900 dark:text-white/60">
+              <p className="text-sm text-slate-900">
                 We respect your privacy. Unsubscribe at any time.
               </p>
             )}

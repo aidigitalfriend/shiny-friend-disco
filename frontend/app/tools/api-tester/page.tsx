@@ -219,23 +219,23 @@ export default function ApiTesterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
-      <header className="bg-gradient-to-r from-brand-600 to-accent-600">
+      <header className="bg-gradient-to-r from-blue-600 to-indigo-600">
         <div className="container-custom py-6">
           <Link 
             href="/tools"
-            className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-4 transition-colors"
+            className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-4 transition-colors"
           >
             <span></span>
             <span>Back to Network Tools</span>
           </Link>
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-              <Send className="w-7 h-7 text-slate-900 dark:text-white" />
+            <div className="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+              <Send className="w-7 h-7 text-white" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-slate-900 dark:text-white mb-2">API Tester</h1>
+              <h1 className="text-3xl font-bold text-white mb-2">API Tester</h1>
               <p className="text-blue-100">Professional API testing with presets and advanced options</p>
             </div>
           </div>

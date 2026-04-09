@@ -187,20 +187,20 @@ export default function WordCounterPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero */}
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <BarChart3 className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <BarChart3 className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Word <span className="text-blue-100">Counter</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Word <span className="text-blue-100">Counter</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Analyze text with word counts, readability scores, keyword density, and more</p>
           </div>
         </div>
@@ -232,7 +232,7 @@ export default function WordCounterPage() {
               <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-semibold text-gray-900 flex items-center gap-2">
-                    <Type className="w-4 h-4 text-brand-600" />
+                    <Type className="w-4 h-4 text-blue-600" />
                     Your Text
                   </h3>
                   <div className="flex items-center gap-2">
@@ -278,7 +278,7 @@ export default function WordCounterPage() {
                       key={tab.id}
                       onClick={() => setActiveTab(tab.id)}
                       className={`flex-1 px-3 py-3 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors
-                        ${activeTab === tab.id ? 'text-brand-600 border-b-2 border-brand-600 bg-brand-50/50' : 'text-gray-500 hover:text-gray-700'}`}
+                        ${activeTab === tab.id ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50/50' : 'text-gray-500 hover:text-gray-700'}`}
                     >
                       <tab.icon className="w-3.5 h-3.5" />
                       {tab.label}
@@ -337,7 +337,7 @@ export default function WordCounterPage() {
                                   <span className="text-xs text-gray-500">{k.count}× ({k.percentage}%)</span>
                                 </div>
                                 <div className="w-full bg-gray-100 rounded-full h-1.5">
-                                  <div className="bg-brand-500 h-1.5 rounded-full" style={{ width: `${Math.min(100, (k.count / stats.keywords[0].count) * 100)}%` }} />
+                                  <div className="bg-blue-500 h-1.5 rounded-full" style={{ width: `${Math.min(100, (k.count / stats.keywords[0].count) * 100)}%` }} />
                                 </div>
                               </div>
                             </div>
@@ -394,7 +394,7 @@ export default function WordCounterPage() {
 
               {/* Actions */}
               <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-4 space-y-2">
-                <button onClick={copy} disabled={!text} className="w-full px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium disabled:opacity-50">
+                <button onClick={copy} disabled={!text} className="w-full px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors flex items-center justify-center gap-2 text-sm font-medium disabled:opacity-50">
                   {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                   {copied ? 'Copied!' : 'Copy Analysis'}
                 </button>

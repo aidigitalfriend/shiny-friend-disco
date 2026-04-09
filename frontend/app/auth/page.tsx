@@ -10,7 +10,7 @@ import {
 
 export default function AuthPage() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       {/* Hero Section */}
       <div className="container mx-auto px-4 py-12">
         <div className="max-w-4xl mx-auto text-center">
@@ -34,7 +34,7 @@ export default function AuthPage() {
           {/* Authentication Options */}
           <div className="grid md:grid-cols-2 gap-8 max-w-2xl mx-auto mb-12">
             {/* Sign Up Card */}
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-8 hover:shadow-[0_12px_50px_rgba(0,0,0,0.12)] transition-all duration-300 hover:-translate-y-1">
+            <div className="relative glass-card p-8 hover:shadow-[0_12px_50px_rgba(0,0,0,0.12)] transition-all duration-300 hover:-translate-y-1">
               <div className="flex justify-center mb-6">
                 <div className="p-3 bg-gradient-to-r from-green-400 to-blue-500 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70">
                   <UserIcon className="w-8 h-8 text-white" />
@@ -60,7 +60,7 @@ export default function AuthPage() {
             </div>
 
             {/* Login Card */}
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-8 hover:shadow-[0_12px_50px_rgba(0,0,0,0.12)] transition-all duration-300 hover:-translate-y-1">
+            <div className="relative glass-card p-8 hover:shadow-[0_12px_50px_rgba(0,0,0,0.12)] transition-all duration-300 hover:-translate-y-1">
               <div className="flex justify-center mb-6">
                 <div className="p-3 bg-gradient-to-r from-purple-400 to-pink-500 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70">
                   <LockClosedIcon className="w-8 h-8 text-white" />
@@ -85,7 +85,7 @@ export default function AuthPage() {
           </div>
 
           {/* Features Preview */}
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-8 mb-8">
+          <div className="relative glass-card p-8 mb-8">
             <h3 className="text-2xl font-bold text-slate-700 mb-6">
               What you'll get with an account
             </h3>

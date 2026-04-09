@@ -99,19 +99,19 @@ export default function UserAgentPage() {
   const DeviceIcon = info?.mobile ? Smartphone : info?.touchscreen ? Tablet : Laptop
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <Monitor className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <Monitor className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">What Is My <span className="text-blue-100">User Agent</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">What Is My <span className="text-blue-100">User Agent</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">View your browser fingerprint, device info, and system details</p>
           </div>
         </div>
@@ -141,10 +141,10 @@ export default function UserAgentPage() {
               </div>
 
               {/* Device Summary Card */}
-              <div className="bg-gradient-to-r from-brand-50 to-accent-50 rounded-2xl border border-brand-200 p-6">
+              <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-2xl border border-blue-200 p-6">
                 <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 bg-white rounded-xl flex items-center justify-center shadow-sm border border-brand-200">
-                    <DeviceIcon className="w-7 h-7 text-brand-600" />
+                  <div className="w-14 h-14 bg-white rounded-xl flex items-center justify-center shadow-sm border border-blue-200">
+                    <DeviceIcon className="w-7 h-7 text-blue-600" />
                   </div>
                   <div>
                     <h2 className="text-xl font-bold text-gray-900">{info.browser} {info.version}</h2>
@@ -157,7 +157,7 @@ export default function UserAgentPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {/* Browser & Network */}
                 <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
-                  <h3 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2"><Monitor className="w-4 h-4 text-brand-600" />Browser & Network</h3>
+                  <h3 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2"><Monitor className="w-4 h-4 text-blue-600" />Browser & Network</h3>
                   <div className="space-y-2.5">
                     {[
                       { label: 'Browser', value: `${info.browser} ${info.version}` },
@@ -169,7 +169,7 @@ export default function UserAgentPage() {
                     ].map(row => (
                       <div key={row.label} className="flex items-center justify-between py-1.5 border-b border-gray-100 group cursor-pointer" onClick={() => copy(row.value, row.label)}>
                         <span className="text-sm text-gray-500">{row.label}</span>
-                        <span className="text-sm font-semibold text-gray-900 group-hover:text-brand-600 transition-colors">{row.value}</span>
+                        <span className="text-sm font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">{row.value}</span>
                       </div>
                     ))}
                   </div>
@@ -177,7 +177,7 @@ export default function UserAgentPage() {
 
                 {/* Device & Display */}
                 <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
-                  <h3 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2"><Laptop className="w-4 h-4 text-brand-600" />Device & Display</h3>
+                  <h3 className="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2"><Laptop className="w-4 h-4 text-blue-600" />Device & Display</h3>
                   <div className="space-y-2.5">
                     {[
                       { label: 'Platform', value: info.platform },
@@ -192,7 +192,7 @@ export default function UserAgentPage() {
                     ].map(row => (
                       <div key={row.label} className="flex items-center justify-between py-1.5 border-b border-gray-100 group cursor-pointer" onClick={() => copy(row.value, row.label)}>
                         <span className="text-sm text-gray-500">{row.label}</span>
-                        <span className="text-sm font-semibold text-gray-900 group-hover:text-brand-600 transition-colors">{row.value}</span>
+                        <span className="text-sm font-semibold text-gray-900 group-hover:text-blue-600 transition-colors">{row.value}</span>
                       </div>
                     ))}
                   </div>
@@ -211,7 +211,7 @@ export default function UserAgentPage() {
                       <div key={item.label} className="bg-gray-50 rounded-lg p-3 border border-gray-200">
                         <div className="flex items-center justify-between mb-1">
                           <span className="text-xs font-semibold text-gray-600">{item.label}</span>
-                          <button onClick={() => copy(item.ua, item.label)} className="text-xs text-brand-600 hover:text-brand-700 flex items-center gap-1">
+                          <button onClick={() => copy(item.ua, item.label)} className="text-xs text-blue-600 hover:text-blue-700 flex items-center gap-1">
                             {copied === item.label ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}Copy
                           </button>
                         </div>

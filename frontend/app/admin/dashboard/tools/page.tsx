@@ -84,26 +84,26 @@ export default function ToolsPage() {
       {data && (
         <>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Zap className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-400">Total Uses</span></div>
               <p className="text-2xl font-bold text-slate-700">{data.summary.totalUsage.toLocaleString()}</p>
             </div>
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Clock className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-400">Avg Latency</span></div>
               <p className="text-2xl font-bold text-slate-700">{data.summary.avgLatency}ms</p>
             </div>
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Zap className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-400">Tokens In</span></div>
               <p className="text-2xl font-bold text-slate-700">{data.summary.totalTokensInput.toLocaleString()}</p>
             </div>
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <div className="flex items-center gap-2 mb-2"><div className="w-8 h-8 rounded-xl bg-gradient-to-br from-pink-500 to-rose-500 flex items-center justify-center shadow-[0_4px_20px_rgba(0,0,0,0.15)] ring-4 ring-white/70"><Zap className="w-4 h-4 text-white" /></div><span className="text-xs text-slate-400">Tokens Out</span></div>
               <p className="text-2xl font-bold text-slate-700">{data.summary.totalTokensOutput.toLocaleString()}</p>
             </div>
           </div>
 
           {/* Usage Bar Chart */}
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+          <div className="relative glass-card p-5">
             <h3 className="text-sm font-medium text-slate-700 mb-4 flex items-center gap-2">
               <Wrench className="w-4 h-4 text-orange-500" /> Tool Usage Distribution
             </h3>
@@ -126,7 +126,7 @@ export default function ToolsPage() {
 
           {/* Latency Scatter */}
           {data.tools.length > 0 && (
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+            <div className="relative glass-card p-5">
               <h3 className="text-sm font-medium text-slate-700 mb-4 flex items-center gap-2">
                 <Clock className="w-4 h-4 text-blue-500" /> Usage vs Latency
               </h3>
@@ -146,7 +146,7 @@ export default function ToolsPage() {
           )}
 
           {/* Table */}
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden">
+          <div className="relative glass-card overflow-hidden">
             <div className="px-4 py-3 border-b border-slate-100">
               <h3 className="text-sm font-medium text-slate-700">Detailed Breakdown</h3>
             </div>

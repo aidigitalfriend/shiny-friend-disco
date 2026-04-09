@@ -52,13 +52,13 @@ export default function DnsHealthPage() {
   const scoreLabel = (s: number) => s >= 90 ? 'Excellent' : s >= 80 ? 'Good' : s >= 60 ? 'Fair' : s >= 40 ? 'Poor' : 'Critical'
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
           <div className="text-center">
-            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><Activity className="w-10 h-10 text-slate-900 dark:text-white" /></div></div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">DNS Health <span className="text-blue-100">Checker</span></h1>
+            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><Activity className="w-10 h-10 text-white" /></div></div>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">DNS Health <span className="text-blue-100">Checker</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Comprehensive DNS health and configuration analysis</p>
           </div>
         </div>
@@ -69,15 +69,15 @@ export default function DnsHealthPage() {
           {/* Input */}
           <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
             <div className="flex gap-3">
-              <input type="text" value={domain} onChange={(e) => setDomain(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && check()} placeholder="example.com" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono focus:ring-2 focus:ring-brand-500 focus:border-transparent" />
-              <button onClick={() => check()} disabled={loading || !domain.trim()} className="px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white rounded-lg font-semibold hover:opacity-90 disabled:opacity-50 flex items-center gap-2">
+              <input type="text" value={domain} onChange={(e) => setDomain(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && check()} placeholder="example.com" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
+              <button onClick={() => check()} disabled={loading || !domain.trim()} className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:opacity-90 disabled:opacity-50 flex items-center gap-2">
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Activity className="w-4 h-4" />}Check
               </button>
             </div>
             <div className="flex items-center gap-2 mt-3 flex-wrap">
               <span className="text-xs text-gray-400">Try:</span>
               {SAMPLE_DOMAINS.map(s => (
-                <button key={s} onClick={() => check(s)} className="text-xs px-2 py-1 bg-gray-100 hover:bg-brand-50 text-gray-600 hover:text-brand-600 rounded transition-colors font-mono">{s}</button>
+                <button key={s} onClick={() => check(s)} className="text-xs px-2 py-1 bg-gray-100 hover:bg-blue-50 text-gray-600 hover:text-blue-600 rounded transition-colors font-mono">{s}</button>
               ))}
             </div>
             {error && <p className="text-red-500 text-sm mt-3">{error}</p>}
@@ -90,8 +90,8 @@ export default function DnsHealthPage() {
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-semibold text-gray-900">{data.domain}</h3>
                   <div className="flex items-center gap-2">
-                    <button onClick={() => copy(JSON.stringify(data, null, 2), 'json')} className="p-2 text-gray-400 hover:text-brand-600"><Copy className="w-4 h-4" /></button>
-                    <button onClick={exportReport} className="p-2 text-gray-400 hover:text-brand-600"><Download className="w-4 h-4" /></button>
+                    <button onClick={() => copy(JSON.stringify(data, null, 2), 'json')} className="p-2 text-gray-400 hover:text-blue-600"><Copy className="w-4 h-4" /></button>
+                    <button onClick={exportReport} className="p-2 text-gray-400 hover:text-blue-600"><Download className="w-4 h-4" /></button>
                   </div>
                 </div>
 
@@ -169,7 +169,7 @@ export default function DnsHealthPage() {
                           {records.map((r: string, i: number) => (
                             <div key={i} className="flex items-center justify-between group">
                               <p className="font-mono text-xs text-gray-600 truncate flex-1 mr-2">{r}</p>
-                              <button onClick={() => copy(r, `rec-${type}-${i}`)} className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-brand-600 flex-shrink-0">
+                              <button onClick={() => copy(r, `rec-${type}-${i}`)} className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-blue-600 flex-shrink-0">
                                 {copied === `rec-${type}-${i}` ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
                               </button>
                             </div>
@@ -214,7 +214,7 @@ export default function DnsHealthPage() {
           {/* Info */}
           <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
             <button onClick={() => setShowInfo(!showInfo)} className="flex items-center gap-2 w-full text-left">
-              <Info className="w-4 h-4 text-brand-600" />
+              <Info className="w-4 h-4 text-blue-600" />
               <h3 className="font-semibold text-gray-900">About DNS Health</h3>
               <span className="ml-auto text-gray-400 text-sm">{showInfo ? '−' : '+'}</span>
             </button>

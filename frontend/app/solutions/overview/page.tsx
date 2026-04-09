@@ -33,14 +33,14 @@ export default function SolutionsOverview() {
   ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
       <div className="container-custom section-padding-lg">
         <div className="text-center max-w-4xl mx-auto mb-16">
-          <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-brand-600 via-accent-500 to-brand-700 bg-clip-text text-transparent mb-6">
+          <h1 className="text-5xl md:text-6xl font-bold bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-700 bg-clip-text text-transparent mb-6">
             AI Solutions
           </h1>
-          <p className="text-xl text-neural-600 leading-relaxed mb-8">
+          <p className="text-xl text-slate-500 leading-relaxed mb-8">
             Powerful AI solutions designed to transform your business operations, 
             enhance productivity, and drive innovation across your organization.
           </p>
@@ -62,30 +62,30 @@ export default function SolutionsOverview() {
             <Link
               key={solution.title}
               href={solution.link}
-              className="bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-neural-100 hover:border-brand-200 group"
+              className="bg-white rounded-2xl p-8 shadow-sm hover:shadow-xl transition-all duration-300 border border-white/80 hover:border-blue-200 group"
             >
               <div className="flex items-start gap-6">
-                <div className="text-4xl bg-gradient-to-r from-brand-100 to-accent-100 p-4 rounded-xl">
+                <div className="text-4xl bg-gradient-to-r from-blue-100 to-indigo-100 p-4 rounded-xl">
                   {solution.icon}
                 </div>
                 <div className="flex-1">
-                  <h3 className="text-2xl font-bold text-neural-800 mb-3 group-hover:text-brand-600 transition-colors">
+                  <h3 className="text-2xl font-bold text-slate-700 mb-3 group-hover:text-blue-600 transition-colors">
                     {solution.title}
                   </h3>
-                  <p className="text-neural-600 mb-4 leading-relaxed">
+                  <p className="text-slate-500 mb-4 leading-relaxed">
                     {solution.description}
                   </p>
                   <div className="flex flex-wrap gap-2 mb-4">
                     {solution.features.map((feature) => (
                       <span 
                         key={feature}
-                        className="px-3 py-1 text-sm bg-brand-50 text-brand-700 rounded-full"
+                        className="px-3 py-1 text-sm bg-blue-50 text-blue-700 rounded-full"
                       >
                         {feature}
                       </span>
                     ))}
                   </div>
-                  <div className="flex items-center text-brand-600 font-medium">
+                  <div className="flex items-center text-blue-600 font-medium">
                     Learn More
                     <svg className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
@@ -99,19 +99,19 @@ export default function SolutionsOverview() {
       </div>
 
       {/* CTA Section */}
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white py-16">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-16">
         <div className="container-custom text-center">
           <h2 className="text-3xl md:text-4xl font-bold mb-6">
             Ready to Transform Your Business?
           </h2>
-          <p className="text-xl text-brand-100 mb-8 max-w-2xl mx-auto">
+          <p className="text-xl text-blue-100 mb-8 max-w-2xl mx-auto">
             Join thousands of companies already using our AI solutions to drive growth and innovation.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="https://onelastai.co/agents" className="bg-white text-brand-600 px-8 py-4 rounded-lg font-medium hover:bg-brand-50 transition-colors">
+            <Link href="https://onelastai.co/agents" className="bg-white text-blue-600 px-8 py-4 rounded-lg font-medium hover:bg-blue-50 transition-colors">
               Explore AI Agents
             </Link>
-            <Link href="/support/contact-us" className="border-2 border-white text-slate-900 dark:text-white px-8 py-4 rounded-lg font-medium hover:bg-white hover:text-brand-600 transition-colors">
+            <Link href="/support/contact-us" className="border-2 border-white text-white px-8 py-4 rounded-lg font-medium hover:bg-white hover:text-blue-600 transition-colors">
               Contact Sales
             </Link>
           </div>

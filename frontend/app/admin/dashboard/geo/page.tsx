@@ -91,7 +91,7 @@ export default function GeoPage() {
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         {/* Countries Bar Chart */}
         {geoData && geoData.countries.length > 0 && (
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+          <div className="relative glass-card p-5">
             <h3 className="text-sm font-medium text-slate-800 flex items-center gap-2 mb-4">
               <Globe className="w-4 h-4 text-blue-500" /> Countries
             </h3>
@@ -111,7 +111,7 @@ export default function GeoPage() {
 
         {/* Cities Bar Chart */}
         {geoData && geoData.cities.length > 0 && (
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+          <div className="relative glass-card p-5">
             <h3 className="text-sm font-medium text-slate-800 mb-4">Top Cities</h3>
             <div className="h-72">
               <ResponsiveContainer width="100%" height="100%">
@@ -129,7 +129,7 @@ export default function GeoPage() {
 
         {/* Device Types Pie */}
         {deviceData && deviceData.devices.length > 0 && (
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+          <div className="relative glass-card p-5">
             <h3 className="text-sm font-medium text-slate-800 flex items-center gap-2 mb-4">
               <Smartphone className="w-4 h-4 text-pink-500" /> Device Types
             </h3>
@@ -148,7 +148,7 @@ export default function GeoPage() {
 
         {/* Browsers Pie */}
         {deviceData && deviceData.browsers.length > 0 && (
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+          <div className="relative glass-card p-5">
             <h3 className="text-sm font-medium text-slate-800 mb-4">Browsers</h3>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -166,7 +166,7 @@ export default function GeoPage() {
 
       {/* OS Bar Chart */}
       {deviceData && deviceData.os.length > 0 && (
-        <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+        <div className="relative glass-card p-5">
           <h3 className="text-sm font-medium text-slate-800 flex items-center gap-2 mb-4">
             <Cpu className="w-4 h-4 text-yellow-500" /> Operating Systems
           </h3>

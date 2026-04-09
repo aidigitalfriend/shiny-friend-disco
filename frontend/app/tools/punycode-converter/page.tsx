@@ -69,19 +69,19 @@ export default function PunycodeConverterPage() {
   const examples = mode === 'encode' ? ENCODE_SAMPLES : DECODE_SAMPLES
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <Globe className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <Globe className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Punycode <span className="text-blue-100">Converter</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Punycode <span className="text-blue-100">Converter</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Convert international domain names to and from Punycode (IDN)</p>
           </div>
         </div>
@@ -112,7 +112,7 @@ export default function PunycodeConverterPage() {
                 <label className="block text-sm font-semibold text-gray-700 mb-2">{mode === 'encode' ? 'Domain (Unicode/IDN)' : 'Domain (Punycode/ACE)'}</label>
                 <div className="flex gap-3">
                   <input type="text" value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleConvert()} placeholder={mode === 'encode' ? 'münchen.de' : 'xn--mnchen-3ya.de'} className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-                  <button onClick={handleConvert} className="px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white rounded-lg font-semibold hover:opacity-90 transition-opacity">Convert</button>
+                  <button onClick={handleConvert} className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:opacity-90 transition-opacity">Convert</button>
                 </div>
               </>
             ) : (
@@ -174,7 +174,7 @@ export default function PunycodeConverterPage() {
                     <span className="font-mono text-sm text-gray-700 flex-1 truncate">{r.input}</span>
                     <span className="text-gray-400">→</span>
                     <span className="font-mono text-sm text-gray-900 font-semibold flex-1 truncate">{r.output}</span>
-                    <button onClick={() => copy(r.output, `batch-${i}`)} className="text-gray-400 hover:text-brand-600 transition-colors">
+                    <button onClick={() => copy(r.output, `batch-${i}`)} className="text-gray-400 hover:text-blue-600 transition-colors">
                       {copied === `batch-${i}` ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
                     </button>
                   </div>

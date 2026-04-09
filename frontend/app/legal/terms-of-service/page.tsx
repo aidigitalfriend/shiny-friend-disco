@@ -16,14 +16,14 @@ interface ArticlePopupProps {
 
 function ArticlePopup({ article, onClose }: ArticlePopupProps) {
   return (
-    <div className="fixed inset-0 bg-slate-400 dark:bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
-      <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] shadow-2xl border border-neural-200 flex flex-col">
+    <div className="fixed inset-0 bg-slate-400 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
+      <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] shadow-2xl border border-white/80 flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-neural-200 bg-neural-50">
-          <h3 className="text-xl font-bold text-neural-900">{article.title}</h3>
+        <div className="flex items-center justify-between p-6 border-b border-white/80 bg-transparent">
+          <h3 className="text-xl font-bold text-slate-800">{article.title}</h3>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-neural-500 hover:text-neural-700"
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-slate-400 hover:text-slate-600"
           >
             <X size={20} />
           </button>
@@ -31,10 +31,10 @@ function ArticlePopup({ article, onClose }: ArticlePopupProps) {
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
-          <div className="text-neural-700 whitespace-pre-line leading-relaxed">
+          <div className="text-slate-600 whitespace-pre-line leading-relaxed">
             {article.content}
           </div>
-          <div className="pt-4 border-t border-neural-200">
+          <div className="pt-4 border-t border-white/80">
             <p className="text-sm text-blue-600 font-medium">
               Source: {article.source}
             </p>
@@ -42,10 +42,10 @@ function ArticlePopup({ article, onClose }: ArticlePopupProps) {
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-neural-200 bg-neural-50">
+        <div className="p-4 border-t border-white/80 bg-transparent">
           <button
             onClick={onClose}
-            className="w-full px-6 py-3 bg-blue-600 hover:bg-blue-700 text-slate-900 dark:text-white font-medium rounded-lg transition-colors"
+            className="w-full px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
           >
             Close
           </button>
@@ -127,9 +127,9 @@ Many services allow users to opt out of arbitration within a specified period (t
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Terms of Service</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -142,11 +142,11 @@ Many services allow users to opt out of arbitration within a specified period (t
       <div className="container-custom section-padding max-w-5xl">
         <div className="space-y-12">
           {/* Acceptance */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               1. Acceptance of Terms
             </h2>
-            <p className="text-neural-700 leading-relaxed mb-4">
+            <p className="text-slate-600 leading-relaxed mb-4">
               Welcome to One Last AI. By accessing or using our platform at{' '}
               <a
                 href="https://onelastai.co"
@@ -186,10 +186,10 @@ Many services allow users to opt out of arbitration within a specified period (t
                   size={24}
                 />
                 <div>
-                  <p className="text-neural-900 font-semibold mb-2">
+                  <p className="text-slate-800 font-semibold mb-2">
                     Important Notice
                   </p>
-                  <p className="text-neural-700">
+                  <p className="text-slate-600">
                     If you do not agree to these Terms, you may not access or
                     use our services. By creating an account or using our
                     platform, you confirm that you are at least 18 years old and
@@ -201,11 +201,11 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Service Description */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               2. Service Description
             </h2>
-            <p className="text-neural-700 mb-4">
+            <p className="text-slate-600 mb-4">
               One Last AI operates a multi-application AI development platform
               across <strong>onelastai.co</strong> and <strong>maula.dev</strong>,
               offering <strong>268 AI-powered tools</strong> across <strong>39 categories</strong>.
@@ -213,71 +213,71 @@ Many services allow users to opt out of arbitration within a specified period (t
             </p>
 
             <div className="space-y-4 mb-6">
-              <div className="bg-neural-50 rounded-xl p-5 border border-neural-200">
+              <div className="bg-transparent rounded-xl p-5 border border-white/80">
                 <h3 className="font-semibold text-blue-700 mb-2">🧠 Neural Chat &amp; Canvas App</h3>
-                <p className="text-neural-600 text-sm mb-1">
+                <p className="text-slate-500 text-sm mb-1">
                   Real-time AI chat with an in-conversation code overlay ("Canvas")
                   for generating, editing, previewing, and deploying full-stack web
                   applications — React, Next.js, HTML/CSS/JS, and more.
                 </p>
-                <p className="text-neural-500 text-xs">Accessible at: onelastai.co → Neural Chat → Canvas</p>
+                <p className="text-slate-400 text-xs">Accessible at: onelastai.co → Neural Chat → Canvas</p>
               </div>
-              <div className="bg-neural-50 rounded-xl p-5 border border-neural-200">
+              <div className="bg-transparent rounded-xl p-5 border border-white/80">
                 <h3 className="font-semibold text-blue-700 mb-2">🎨 Canvas Studio</h3>
-                <p className="text-neural-600 text-sm mb-1">
+                <p className="text-slate-500 text-sm mb-1">
                   Standalone browser-based IDE with a VS Code–like interface for
                   AI-assisted code generation, multi-file project management, live
                   preview, and one-click deployment to Vercel, Netlify, GitHub, or AWS.
                 </p>
-                <p className="text-neural-500 text-xs">Stack: React 19 · TypeScript · Vite 6 · Zustand · Monaco Editor</p>
+                <p className="text-slate-400 text-xs">Stack: React 19 · TypeScript · Vite 6 · Zustand · Monaco Editor</p>
               </div>
-              <div className="bg-neural-50 rounded-xl p-5 border border-neural-200">
+              <div className="bg-transparent rounded-xl p-5 border border-white/80">
                 <h3 className="font-semibold text-blue-700 mb-2">🎬 GenCraft Pro</h3>
-                <p className="text-neural-600 text-sm mb-1">
+                <p className="text-slate-500 text-sm mb-1">
                   AI creative studio for video generation, image creation,
                   audio synthesis (text-to-speech), and multi-model text completion.
                   All AI processing is handled through One Last AI&apos;s own platform API keys.
                 </p>
-                <p className="text-neural-500 text-xs">Accessible at: onelastai.co → /gen-craft-pro/</p>
+                <p className="text-slate-400 text-xs">Accessible at: onelastai.co → /gen-craft-pro/</p>
               </div>
-              <div className="bg-neural-50 rounded-xl p-5 border border-neural-200">
+              <div className="bg-transparent rounded-xl p-5 border border-white/80">
                 <h3 className="font-semibold text-blue-700 mb-2">✍️ Maula Editor (maula.dev)</h3>
-                <p className="text-neural-600 text-sm mb-1">
+                <p className="text-slate-500 text-sm mb-1">
                   Lightweight AI code editor focused on fast prototyping. Shares
                   the same backend (268 tools, 39 categories) with the primary
                   platform and uses the same credit system.
                 </p>
-                <p className="text-neural-500 text-xs">Stack: React 19 · TypeScript · Vite 6 · Zustand · Monaco Editor</p>
+                <p className="text-slate-400 text-xs">Stack: React 19 · TypeScript · Vite 6 · Zustand · Monaco Editor</p>
               </div>
             </div>
 
-            <h3 className="text-xl font-semibold mb-3 text-neural-900">2.1 AI Provider Network</h3>
-            <p className="text-neural-700 mb-3">
+            <h3 className="text-xl font-semibold mb-3 text-slate-800">2.1 AI Provider Network</h3>
+            <p className="text-slate-600 mb-3">
               Our services process your prompts and code through the following
               third-party AI providers. <strong>All API calls are made through One Last AI&apos;s own platform API keys</strong> on your behalf —
               you do not need accounts with any AI provider. Each provider has their own data handling policies:
             </p>
             <div className="overflow-x-auto mb-4">
-              <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+              <table className="w-full text-sm border-collapse border border-white/80 rounded-lg overflow-hidden">
                 <thead>
-                  <tr className="bg-neural-100 text-neural-900">
-                    <th className="text-left p-3 border border-neural-200 font-semibold">Provider</th>
-                    <th className="text-left p-3 border border-neural-200 font-semibold">Models Used</th>
-                    <th className="text-left p-3 border border-neural-200 font-semibold">Data Training Policy</th>
+                  <tr className="bg-white/40 text-slate-800">
+                    <th className="text-left p-3 border border-white/80 font-semibold">Provider</th>
+                    <th className="text-left p-3 border border-white/80 font-semibold">Models Used</th>
+                    <th className="text-left p-3 border border-white/80 font-semibold">Data Training Policy</th>
                   </tr>
                 </thead>
-                <tbody className="text-neural-700">
-                  <tr><td className="p-3 border border-neural-200">Anthropic</td><td className="p-3 border border-neural-200">Claude Sonnet 4, Opus 4, Haiku</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ Does NOT use API data for training</td></tr>
-                  <tr className="bg-neural-50"><td className="p-3 border border-neural-200">OpenAI</td><td className="p-3 border border-neural-200">GPT-4o, GPT-4o Mini, TTS, DALL·E 3</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ API data not used for training (API key tier)</td></tr>
-                  <tr><td className="p-3 border border-neural-200">Google</td><td className="p-3 border border-neural-200">Gemini 2.5 Pro, Gemini 2.5 Flash</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ Enterprise Cloud data processing terms</td></tr>
-                  <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Mistral AI</td><td className="p-3 border border-neural-200">Mistral Large, Codestral</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ GDPR-compliant; no API training</td></tr>
-                  <tr><td className="p-3 border border-neural-200">xAI</td><td className="p-3 border border-neural-200">Grok 3, Grok 3 Mini</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ Enterprise API terms; no training</td></tr>
-                  <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Groq</td><td className="p-3 border border-neural-200">LLaMA 3.3 70B (speed-optimized)</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ Inference only; no persistent storage</td></tr>
-                  <tr><td className="p-3 border border-neural-200">Cerebras</td><td className="p-3 border border-neural-200">LLaMA 3.3 70B (wafer-scale inference)</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ Inference only; no persistent storage</td></tr>
-                  <tr className="bg-neural-50"><td className="p-3 border border-neural-200">HuggingFace</td><td className="p-3 border border-neural-200">Open-source model inference</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ Inference API; enterprise terms</td></tr>
-                  <tr><td className="p-3 border border-neural-200">Ollama</td><td className="p-3 border border-neural-200">Local/self-hosted open-source models</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ Runs on our servers; data never leaves our infra</td></tr>
-                  <tr className="bg-neural-50"><td className="p-3 border border-neural-200">fal.ai / Minimax</td><td className="p-3 border border-neural-200">Video generation models</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ Processing only; no retention after generation</td></tr>
-                  <tr><td className="p-3 border border-neural-200">Azure AI Vision</td><td className="p-3 border border-neural-200">Image-to-code analysis</td><td className="p-3 border border-neural-200 text-green-700 font-medium">✅ Microsoft enterprise DPA; no training</td></tr>
+                <tbody className="text-slate-600">
+                  <tr><td className="p-3 border border-white/80">Anthropic</td><td className="p-3 border border-white/80">Claude Sonnet 4, Opus 4, Haiku</td><td className="p-3 border border-white/80 text-green-700 font-medium">✅ Does NOT use API data for training</td></tr>
+                  <tr className="bg-transparent"><td className="p-3 border border-white/80">OpenAI</td><td className="p-3 border border-white/80">GPT-4o, GPT-4o Mini, TTS, DALL·E 3</td><td className="p-3 border border-white/80 text-green-700 font-medium">✅ API data not used for training (API key tier)</td></tr>
+                  <tr><td className="p-3 border border-white/80">Google</td><td className="p-3 border border-white/80">Gemini 2.5 Pro, Gemini 2.5 Flash</td><td className="p-3 border border-white/80 text-green-700 font-medium">✅ Enterprise Cloud data processing terms</td></tr>
+                  <tr className="bg-transparent"><td className="p-3 border border-white/80">Mistral AI</td><td className="p-3 border border-white/80">Mistral Large, Codestral</td><td className="p-3 border border-white/80 text-green-700 font-medium">✅ GDPR-compliant; no API training</td></tr>
+                  <tr><td className="p-3 border border-white/80">xAI</td><td className="p-3 border border-white/80">Grok 3, Grok 3 Mini</td><td className="p-3 border border-white/80 text-green-700 font-medium">✅ Enterprise API terms; no training</td></tr>
+                  <tr className="bg-transparent"><td className="p-3 border border-white/80">Groq</td><td className="p-3 border border-white/80">LLaMA 3.3 70B (speed-optimized)</td><td className="p-3 border border-white/80 text-green-700 font-medium">✅ Inference only; no persistent storage</td></tr>
+                  <tr><td className="p-3 border border-white/80">Cerebras</td><td className="p-3 border border-white/80">LLaMA 3.3 70B (wafer-scale inference)</td><td className="p-3 border border-white/80 text-green-700 font-medium">✅ Inference only; no persistent storage</td></tr>
+                  <tr className="bg-transparent"><td className="p-3 border border-white/80">HuggingFace</td><td className="p-3 border border-white/80">Open-source model inference</td><td className="p-3 border border-white/80 text-green-700 font-medium">✅ Inference API; enterprise terms</td></tr>
+                  <tr><td className="p-3 border border-white/80">Ollama</td><td className="p-3 border border-white/80">Local/self-hosted open-source models</td><td className="p-3 border border-white/80 text-green-700 font-medium">✅ Runs on our servers; data never leaves our infra</td></tr>
+                  <tr className="bg-transparent"><td className="p-3 border border-white/80">fal.ai / Minimax</td><td className="p-3 border border-white/80">Video generation models</td><td className="p-3 border border-white/80 text-green-700 font-medium">✅ Processing only; no retention after generation</td></tr>
+                  <tr><td className="p-3 border border-white/80">Azure AI Vision</td><td className="p-3 border border-white/80">Image-to-code analysis</td><td className="p-3 border border-white/80 text-green-700 font-medium">✅ Microsoft enterprise DPA; no training</td></tr>
                 </tbody>
               </table>
             </div>
@@ -289,8 +289,8 @@ Many services allow users to opt out of arbitration within a specified period (t
               </p>
             </div>
 
-            <h3 className="text-xl font-semibold mb-3 text-neural-900">2.2 Credit-Based Billing</h3>
-            <p className="text-neural-700 mb-3">
+            <h3 className="text-xl font-semibold mb-3 text-slate-800">2.2 Credit-Based Billing</h3>
+            <p className="text-slate-600 mb-3">
               AI tool usage across our applications is metered via a <strong>credit system</strong>.
               Each AI request consumes credits based on the model, token count, and tool complexity.
               Credit balances, transaction history, and billing records are stored in your account.
@@ -298,62 +298,62 @@ Many services allow users to opt out of arbitration within a specified period (t
             </p>
 
             <div className="bg-blue-50 rounded-xl p-6 border border-blue-200 mb-4">
-              <h4 className="text-lg font-semibold text-neural-900 mb-3">Credit Packs (One-Time Purchase, No Subscription)</h4>
-              <p className="text-neural-700 text-sm mb-3">
+              <h4 className="text-lg font-semibold text-slate-800 mb-3">Credit Packs (One-Time Purchase, No Subscription)</h4>
+              <p className="text-slate-600 text-sm mb-3">
                 Credits are the universal currency for AI features. <strong>1 credit = $0.10 USD value.</strong>{' '}
                 Purchase credit packs and use them as you go — no subscriptions, no auto-renewal, only pay for what you use.
               </p>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                <table className="w-full text-sm border-collapse border border-white/80 rounded-lg overflow-hidden">
                   <thead>
-                    <tr className="bg-blue-100 text-neural-900">
-                      <th className="text-left p-3 border border-neural-200 font-semibold">Pack</th>
-                      <th className="text-left p-3 border border-neural-200 font-semibold">Credits</th>
-                      <th className="text-left p-3 border border-neural-200 font-semibold">Bonus</th>
-                      <th className="text-left p-3 border border-neural-200 font-semibold">Total</th>
-                      <th className="text-left p-3 border border-neural-200 font-semibold">Price (USD)</th>
+                    <tr className="bg-blue-100 text-slate-800">
+                      <th className="text-left p-3 border border-white/80 font-semibold">Pack</th>
+                      <th className="text-left p-3 border border-white/80 font-semibold">Credits</th>
+                      <th className="text-left p-3 border border-white/80 font-semibold">Bonus</th>
+                      <th className="text-left p-3 border border-white/80 font-semibold">Total</th>
+                      <th className="text-left p-3 border border-white/80 font-semibold">Price (USD)</th>
                     </tr>
                   </thead>
-                  <tbody className="text-neural-700">
-                    <tr><td className="p-3 border border-neural-200">Starter Pack</td><td className="p-3 border border-neural-200">10</td><td className="p-3 border border-neural-200">—</td><td className="p-3 border border-neural-200">10</td><td className="p-3 border border-neural-200 font-semibold">$5</td></tr>
-                    <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Pro Pack</td><td className="p-3 border border-neural-200">50</td><td className="p-3 border border-neural-200">+5</td><td className="p-3 border border-neural-200">55</td><td className="p-3 border border-neural-200 font-semibold">$20</td></tr>
-                    <tr><td className="p-3 border border-neural-200">Power Pack</td><td className="p-3 border border-neural-200">100</td><td className="p-3 border border-neural-200">+15</td><td className="p-3 border border-neural-200">115</td><td className="p-3 border border-neural-200 font-semibold">$35</td></tr>
-                    <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Enterprise Pack</td><td className="p-3 border border-neural-200">500</td><td className="p-3 border border-neural-200">+100</td><td className="p-3 border border-neural-200">600</td><td className="p-3 border border-neural-200 font-semibold">$150</td></tr>
+                  <tbody className="text-slate-600">
+                    <tr><td className="p-3 border border-white/80">Starter Pack</td><td className="p-3 border border-white/80">10</td><td className="p-3 border border-white/80">—</td><td className="p-3 border border-white/80">10</td><td className="p-3 border border-white/80 font-semibold">$5</td></tr>
+                    <tr className="bg-transparent"><td className="p-3 border border-white/80">Pro Pack</td><td className="p-3 border border-white/80">50</td><td className="p-3 border border-white/80">+5</td><td className="p-3 border border-white/80">55</td><td className="p-3 border border-white/80 font-semibold">$20</td></tr>
+                    <tr><td className="p-3 border border-white/80">Power Pack</td><td className="p-3 border border-white/80">100</td><td className="p-3 border border-white/80">+15</td><td className="p-3 border border-white/80">115</td><td className="p-3 border border-white/80 font-semibold">$35</td></tr>
+                    <tr className="bg-transparent"><td className="p-3 border border-white/80">Enterprise Pack</td><td className="p-3 border border-white/80">500</td><td className="p-3 border border-white/80">+100</td><td className="p-3 border border-white/80">600</td><td className="p-3 border border-white/80 font-semibold">$150</td></tr>
                   </tbody>
                 </table>
               </div>
             </div>
 
             <div className="bg-green-50 rounded-xl p-6 border border-green-200 mb-4">
-              <h4 className="text-lg font-semibold text-neural-900 mb-3">Credit Costs Per AI Action</h4>
-              <p className="text-neural-700 text-sm mb-3">
+              <h4 className="text-lg font-semibold text-slate-800 mb-3">Credit Costs Per AI Action</h4>
+              <p className="text-slate-600 text-sm mb-3">
                 Actual credit consumption varies based on prompt length, model complexity, and output size. Approximate costs:
               </p>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                <table className="w-full text-sm border-collapse border border-white/80 rounded-lg overflow-hidden">
                   <thead>
-                    <tr className="bg-green-100 text-neural-900">
-                      <th className="text-left p-3 border border-neural-200 font-semibold">AI Action</th>
-                      <th className="text-left p-3 border border-neural-200 font-semibold">Approx. Cost</th>
+                    <tr className="bg-green-100 text-slate-800">
+                      <th className="text-left p-3 border border-white/80 font-semibold">AI Action</th>
+                      <th className="text-left p-3 border border-white/80 font-semibold">Approx. Cost</th>
                     </tr>
                   </thead>
-                  <tbody className="text-neural-700">
-                    <tr><td className="p-3 border border-neural-200">Chat Message (standard)</td><td className="p-3 border border-neural-200">~0.01–0.15 credits</td></tr>
-                    <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Chat Message (advanced / long context)</td><td className="p-3 border border-neural-200">~0.15–0.75 credits</td></tr>
-                    <tr><td className="p-3 border border-neural-200">Code Generation (per request)</td><td className="p-3 border border-neural-200">~0.03–0.50 credits</td></tr>
-                    <tr className="bg-neural-50"><td className="p-3 border border-neural-200">AI Image Generation (HD)</td><td className="p-3 border border-neural-200">~0.80 credits</td></tr>
-                    <tr><td className="p-3 border border-neural-200">AI Video Generation</td><td className="p-3 border border-neural-200">5–8 credits</td></tr>
-                    <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Text-to-Speech</td><td className="p-3 border border-neural-200">~0.15 per 1K characters</td></tr>
-                    <tr><td className="p-3 border border-neural-200">Image-to-Code Analysis</td><td className="p-3 border border-neural-200">~0.10–0.30 credits</td></tr>
-                    <tr className="bg-neural-50"><td className="p-3 border border-neural-200">Web Search &amp; Deep Research</td><td className="p-3 border border-neural-200">~0.05–0.20 credits</td></tr>
+                  <tbody className="text-slate-600">
+                    <tr><td className="p-3 border border-white/80">Chat Message (standard)</td><td className="p-3 border border-white/80">~0.01–0.15 credits</td></tr>
+                    <tr className="bg-transparent"><td className="p-3 border border-white/80">Chat Message (advanced / long context)</td><td className="p-3 border border-white/80">~0.15–0.75 credits</td></tr>
+                    <tr><td className="p-3 border border-white/80">Code Generation (per request)</td><td className="p-3 border border-white/80">~0.03–0.50 credits</td></tr>
+                    <tr className="bg-transparent"><td className="p-3 border border-white/80">AI Image Generation (HD)</td><td className="p-3 border border-white/80">~0.80 credits</td></tr>
+                    <tr><td className="p-3 border border-white/80">AI Video Generation</td><td className="p-3 border border-white/80">5–8 credits</td></tr>
+                    <tr className="bg-transparent"><td className="p-3 border border-white/80">Text-to-Speech</td><td className="p-3 border border-white/80">~0.15 per 1K characters</td></tr>
+                    <tr><td className="p-3 border border-white/80">Image-to-Code Analysis</td><td className="p-3 border border-white/80">~0.10–0.30 credits</td></tr>
+                    <tr className="bg-transparent"><td className="p-3 border border-white/80">Web Search &amp; Deep Research</td><td className="p-3 border border-white/80">~0.05–0.20 credits</td></tr>
                   </tbody>
                 </table>
               </div>
             </div>
 
-            <div className="bg-neural-50 rounded-xl p-6 border border-neural-200 mb-4">
-              <h4 className="text-lg font-semibold text-neural-900 mb-3">Credit Policies</h4>
-              <ul className="list-disc pl-6 text-neural-700 space-y-2 text-sm">
+            <div className="bg-transparent rounded-xl p-6 border border-white/80 mb-4">
+              <h4 className="text-lg font-semibold text-slate-800 mb-3">Credit Policies</h4>
+              <ul className="list-disc pl-6 text-slate-600 space-y-2 text-sm">
                 <li><strong>Credits never expire.</strong> Purchase once and use at your own pace.</li>
                 <li><strong>Each app has its own credit balance.</strong> Credits purchased for Neural Chat can only be used in Neural Chat, credits for Canvas Studio only in Canvas Studio, etc.</li>
                 <li><strong>Credits are non-refundable</strong> once purchased. See our No Refund Policy (Section 3.3).</li>
@@ -364,43 +364,43 @@ Many services allow users to opt out of arbitration within a specified period (t
             </div>
 
             <div className="bg-purple-50 rounded-xl p-6 border border-purple-200 mb-6">
-              <h4 className="text-lg font-semibold text-neural-900 mb-3">Apps Using Credit-Based Billing</h4>
-              <p className="text-neural-700 text-sm mb-3">
+              <h4 className="text-lg font-semibold text-slate-800 mb-3">Apps Using Credit-Based Billing</h4>
+              <p className="text-slate-600 text-sm mb-3">
                 The following applications use the credit system for AI feature access:
               </p>
               <div className="overflow-x-auto">
-                <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                <table className="w-full text-sm border-collapse border border-white/80 rounded-lg overflow-hidden">
                   <thead>
-                    <tr className="bg-purple-100 text-neural-900">
-                      <th className="text-left p-3 border border-neural-200 font-semibold">Application</th>
-                      <th className="text-left p-3 border border-neural-200 font-semibold">Description</th>
-                      <th className="text-left p-3 border border-neural-200 font-semibold">Key AI Features</th>
+                    <tr className="bg-purple-100 text-slate-800">
+                      <th className="text-left p-3 border border-white/80 font-semibold">Application</th>
+                      <th className="text-left p-3 border border-white/80 font-semibold">Description</th>
+                      <th className="text-left p-3 border border-white/80 font-semibold">Key AI Features</th>
                     </tr>
                   </thead>
-                  <tbody className="text-neural-700">
-                    <tr><td className="p-3 border border-neural-200 font-medium">Neural Chat</td><td className="p-3 border border-neural-200">AI conversational assistant with 18 personalities</td><td className="p-3 border border-neural-200">Chat, voice calls, TTS, image gen, web search, deep research</td></tr>
-                    <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Canvas Studio</td><td className="p-3 border border-neural-200">AI app builder &amp; code generator at apps.onelastai.co</td><td className="p-3 border border-neural-200">Code generation, live preview, Sandpack runtime, image-to-code, video gen, deployment</td></tr>
-                    <tr><td className="p-3 border border-neural-200 font-medium">GenCraft Pro</td><td className="p-3 border border-neural-200">AI full-stack app builder with dual editors</td><td className="p-3 border border-neural-200">Full app generation, Monaco/CodeMirror editors, 40+ languages, deploy to 5 platforms</td></tr>
-                    <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Maula Editor</td><td className="p-3 border border-neural-200">Full cloud IDE at maula.dev with in-browser runtime</td><td className="p-3 border border-neural-200">268 AI tools, AI copilot, terminal, in-browser Node.js, Git, collaboration</td></tr>
+                  <tbody className="text-slate-600">
+                    <tr><td className="p-3 border border-white/80 font-medium">Neural Chat</td><td className="p-3 border border-white/80">AI conversational assistant with 18 personalities</td><td className="p-3 border border-white/80">Chat, voice calls, TTS, image gen, web search, deep research</td></tr>
+                    <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Canvas Studio</td><td className="p-3 border border-white/80">AI app builder &amp; code generator at apps.onelastai.co</td><td className="p-3 border border-white/80">Code generation, live preview, Sandpack runtime, image-to-code, video gen, deployment</td></tr>
+                    <tr><td className="p-3 border border-white/80 font-medium">GenCraft Pro</td><td className="p-3 border border-white/80">AI full-stack app builder with dual editors</td><td className="p-3 border border-white/80">Full app generation, Monaco/CodeMirror editors, 40+ languages, deploy to 5 platforms</td></tr>
+                    <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Maula Editor</td><td className="p-3 border border-white/80">Full cloud IDE at maula.dev with in-browser runtime</td><td className="p-3 border border-white/80">268 AI tools, AI copilot, terminal, in-browser Node.js, Git, collaboration</td></tr>
                   </tbody>
                 </table>
               </div>
-              <p className="text-neural-500 text-xs mt-3">
+              <p className="text-slate-400 text-xs mt-3">
                 Note: GenCraft Pro also offers subscription-based access plans (🎁 50% OFF Welcome Gift: $7/week (was $14), $19/month (was $38), $120/year (was $240)).
                 AI Agent access uses per-agent pricing (🎁 50% OFF Welcome Gift: $1/day, $5/week (was $10), $15/month (was $30), $150/year (was $300) per agent).
                 The credit system is separate from these subscription/per-agent pricing models.
               </p>
             </div>
 
-            <h3 className="text-xl font-semibold mb-3 text-neural-900">2.3 Sandbox Code Execution</h3>
-            <p className="text-neural-700 mb-3">
+            <h3 className="text-xl font-semibold mb-3 text-slate-800">2.3 Sandbox Code Execution</h3>
+            <p className="text-slate-600 mb-3">
               Code generated through Canvas Studio and Canvas App may be executed
               in isolated AWS ECS Fargate sandbox containers. Each session receives
               a dedicated container with no network access to internal systems.
               You are solely responsible for any code you choose to execute or deploy.
             </p>
 
-            <p className="text-neural-500 mt-4 text-sm">
+            <p className="text-slate-400 mt-4 text-sm">
               We reserve the right to modify, suspend, or discontinue any aspect
               of our services at any time without notice.
             </p>
@@ -413,15 +413,15 @@ Many services allow users to opt out of arbitration within a specified period (t
             </h2>
 
             <div className="bg-white rounded-xl p-6 mb-6 border border-blue-200 shadow-sm">
-              <h3 className="text-2xl font-bold text-neural-900 mb-3">
+              <h3 className="text-2xl font-bold text-slate-800 mb-3">
                 💵 $1 Daily Trial
               </h3>
-              <p className="text-neural-700 mb-4">
+              <p className="text-slate-600 mb-4">
                 New users can access our platform for just{' '}
                 <strong className="text-blue-600">$1.00 USD per day</strong>.
                 This low-cost trial gives you full access to:
               </p>
-              <ul className="list-disc pl-6 text-neural-700 space-y-2">
+              <ul className="list-disc pl-6 text-slate-600 space-y-2">
                 <li>All AI agents and personalities</li>
                 <li>Developer tools and network utilities</li>
                 <li>Voice interaction features</li>
@@ -432,17 +432,17 @@ Many services allow users to opt out of arbitration within a specified period (t
 
             <div className="space-y-4">
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   3.1 One-Time Purchase Terms
                 </h3>
-                <ul className="list-disc pl-6 text-neural-700 space-y-2">
+                <ul className="list-disc pl-6 text-slate-600 space-y-2">
                   <li>Access begins immediately upon payment</li>
                   <li>
-                    <strong className="text-neural-900">NO auto-renewal</strong> -
+                    <strong className="text-slate-800">NO auto-renewal</strong> -
                     you're charged only once per purchase
                   </li>
                   <li>You may cancel access at any time (no refund)</li>
-                  <li>Choose from $1/day, <span className="line-through text-neural-400">$10</span> $5/week, <span className="line-through text-neural-400">$30</span> $15/month, or <span className="line-through text-neural-400">$300</span> $150/year per agent — 🎁 50% OFF Welcome Gift</li>
+                  <li>Choose from $1/day, <span className="line-through text-slate-400">$10</span> $5/week, <span className="line-through text-slate-400">$30</span> $15/month, or <span className="line-through text-slate-400">$300</span> $150/year per agent — 🎁 50% OFF Welcome Gift</li>
                   <li>
                     Access expires automatically at the end of your chosen
                     period
@@ -453,11 +453,11 @@ Many services allow users to opt out of arbitration within a specified period (t
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   3.2 Payment Methods
                 </h3>
-                <p className="text-neural-700 mb-2">We accept:</p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-1">
+                <p className="text-slate-600 mb-2">We accept:</p>
+                <ul className="list-disc pl-6 text-slate-600 space-y-1">
                   <li>
                     Credit/Debit cards (Visa, MasterCard, American Express)
                   </li>
@@ -470,15 +470,15 @@ Many services allow users to opt out of arbitration within a specified period (t
                 <h3 className="text-xl font-semibold mb-3 text-amber-700">
                   3.3 No Refund Policy
                 </h3>
-                <p className="text-neural-700 mb-3">
-                  <strong className="text-neural-900">
+                <p className="text-slate-600 mb-3">
+                  <strong className="text-slate-800">
                     All payments are final and non-refundable.
                   </strong>{' '}
                   Given the low-cost nature of our service ($1 per day) and
                   immediate access to platform features, we do not offer refunds
                   for any reason.
                 </p>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   For detailed refund policy information, see our{' '}
                   <a
                     href="/legal/payments-refunds"
@@ -493,18 +493,18 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Account Responsibilities */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               4. Account Responsibilities
             </h2>
 
             <div className="space-y-4">
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   4.1 Account Security
                 </h3>
-                <p className="text-neural-700 mb-2">You are responsible for:</p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-2">
+                <p className="text-slate-600 mb-2">You are responsible for:</p>
+                <ul className="list-disc pl-6 text-slate-600 space-y-2">
                   <li>Maintaining the confidentiality of your password</li>
                   <li>All activities that occur under your account</li>
                   <li>Notifying us immediately of unauthorized access</li>
@@ -522,7 +522,7 @@ Many services allow users to opt out of arbitration within a specified period (t
 
                 <div className="bg-blue-50 rounded-xl p-4 border border-blue-200 mt-4">
                   <h4 className="font-semibold text-blue-800 mb-2">🔒 Security Measures</h4>
-                  <p className="text-neural-700 text-sm">
+                  <p className="text-slate-600 text-sm">
                     Accounts are protected by a three-tier lockout policy:
                     5 failed attempts → 15 min lock, 10 → 24 hr lock, 20 → permanent
                     lock pending manual review. Passwords are hashed with bcrypt/scrypt
@@ -533,13 +533,13 @@ Many services allow users to opt out of arbitration within a specified period (t
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   4.2 Age Requirement
                 </h3>
                 <div className="bg-red-50 rounded-xl p-4 border border-red-200">
-                  <p className="text-neural-700">
+                  <p className="text-slate-600">
                     You must be at least{' '}
-                    <strong className="text-neural-900">18 years old</strong> to
+                    <strong className="text-slate-800">18 years old</strong> to
                     create an account and use our services. We do not knowingly
                     collect information from minors.
                   </p>
@@ -547,13 +547,13 @@ Many services allow users to opt out of arbitration within a specified period (t
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   4.3 Account Termination
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   We may suspend or terminate your account if you:
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-1 mt-2">
+                <ul className="list-disc pl-6 text-slate-600 space-y-1 mt-2">
                   <li>Violate these Terms of Service</li>
                   <li>Engage in fraudulent or illegal activity</li>
                   <li>Abuse or misuse our services</li>
@@ -564,110 +564,110 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Acceptable Use */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               5. Acceptable Use Policy
             </h2>
-            <p className="text-neural-700 mb-4">You agree NOT to:</p>
+            <p className="text-slate-600 mb-4">You agree NOT to:</p>
 
             <div className="space-y-3">
               <div className="bg-red-50 rounded-xl p-4 border border-red-200">
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   ❌ Use our services for illegal purposes or to violate any
                   laws
                 </p>
               </div>
               <div className="bg-red-50 rounded-xl p-4 border border-red-200">
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   ❌ Harass, abuse, threaten, or harm others
                 </p>
               </div>
               <div className="bg-red-50 rounded-xl p-4 border border-red-200">
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   ❌ Generate or distribute malicious content, malware, or spam
                 </p>
               </div>
               <div className="bg-red-50 rounded-xl p-4 border border-red-200">
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   ❌ Attempt to hack, reverse engineer, or compromise our
                   systems
                 </p>
               </div>
               <div className="bg-red-50 rounded-xl p-4 border border-red-200">
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   ❌ Scrape, crawl, or collect data without authorization
                 </p>
               </div>
               <div className="bg-red-50 rounded-xl p-4 border border-red-200">
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   ❌ Impersonate others or provide false information
                 </p>
               </div>
               <div className="bg-red-50 rounded-xl p-4 border border-red-200">
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   ❌ Share account credentials or resell access
                 </p>
               </div>
               <div className="bg-red-50 rounded-xl p-4 border border-red-200">
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   ❌ Generate content that infringes intellectual property
                   rights
                 </p>
               </div>
               <div className="bg-red-50 rounded-xl p-4 border border-red-200">
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   ❌ Use services to create deepfakes or misleading content
                   without disclosure
                 </p>
               </div>
               <div className="bg-red-50 rounded-xl p-4 border border-red-200">
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   ❌ Deploy malicious, illegal, or resource-abusive code through
                   Canvas Studio, Canvas App, or sandbox execution environments
                 </p>
               </div>
               <div className="bg-red-50 rounded-xl p-4 border border-red-200">
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   ❌ Use stored deploy tokens (Vercel, Netlify, GitHub, AWS) to
                   deploy content that violates these Terms or the host platform's
                   terms of service
                 </p>
               </div>
               <div className="bg-red-50 rounded-xl p-4 border border-red-200">
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   ❌ Attempt to escape sandbox container isolation or access
                   internal platform infrastructure
                 </p>
               </div>
               <div className="bg-red-50 rounded-xl p-4 border border-red-200">
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   ❌ Overload our systems or interfere with other users' access
                 </p>
               </div>
             </div>
 
-            <p className="text-neural-500 mt-4 text-sm">
+            <p className="text-slate-400 mt-4 text-sm">
               Violation of this policy may result in immediate account
               suspension or termination without refund.
             </p>
           </section>
 
           {/* Intellectual Property */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               6. Intellectual Property Rights
             </h2>
 
             <div className="space-y-4">
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   6.1 Our IP
                 </h3>
-                <p className="text-neural-700 mb-2">
+                <p className="text-slate-600 mb-2">
                   All platform content, features, and functionality are owned by
                   One Last AI and protected by:
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-1">
+                <ul className="list-disc pl-6 text-slate-600 space-y-1">
                   <li>Copyright laws</li>
                   <li>Trademark laws</li>
                   <li>Patent laws</li>
@@ -677,14 +677,14 @@ Many services allow users to opt out of arbitration within a specified period (t
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   6.2 Your Content
                 </h3>
-                <p className="text-neural-700 mb-2">
+                <p className="text-slate-600 mb-2">
                   You retain full ownership of all content you submit. By using our
                   services, you grant us only the minimum rights necessary to operate:
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-2">
+                <ul className="list-disc pl-6 text-slate-600 space-y-2">
                   <li>
                     A worldwide, non-exclusive license to use your content <strong>solely</strong> to
                     provide the requested services to you
@@ -706,13 +706,13 @@ Many services allow users to opt out of arbitration within a specified period (t
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   6.3 AI-Generated Content
                 </h3>
-                <p className="text-neural-700 mb-2">
+                <p className="text-slate-600 mb-2">
                   Content generated by our AI agents:
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-2">
+                <ul className="list-disc pl-6 text-slate-600 space-y-2">
                   <li>
                     You receive a non-exclusive license to use AI-generated
                     outputs for personal and commercial purposes
@@ -741,10 +741,10 @@ Many services allow users to opt out of arbitration within a specified period (t
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   6.4 DMCA Compliance
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   We respect intellectual property rights and comply with the{' '}
                   <button
                     onClick={() => setSelectedArticle(articles.dmca)}
@@ -754,7 +754,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                   </button>
                   .
                 </p>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   To file a copyright infringement notice, email:{' '}
                   <a
                     href="mailto:dmca@onelastai.co"
@@ -774,14 +774,14 @@ Many services allow users to opt out of arbitration within a specified period (t
             </h2>
 
             <div className="bg-white rounded-xl p-6 mb-6 border border-green-200 shadow-sm">
-              <h3 className="text-xl font-bold text-neural-900 mb-3">
+              <h3 className="text-xl font-bold text-slate-800 mb-3">
                 🛡️ What We Send to AI Providers
               </h3>
-              <p className="text-neural-700 mb-4">
+              <p className="text-slate-600 mb-4">
                 When you use AI features, we send the following to the relevant
                 third-party provider:
               </p>
-              <ul className="list-disc pl-6 text-neural-700 space-y-2">
+              <ul className="list-disc pl-6 text-slate-600 space-y-2">
                 <li>
                   <strong>Sent:</strong> Your text prompts, code files in the
                   current project, and conversation history
@@ -795,10 +795,10 @@ Many services allow users to opt out of arbitration within a specified period (t
             </div>
 
             <div className="bg-white rounded-xl p-6 mb-6 border border-green-200 shadow-sm">
-              <h3 className="text-xl font-bold text-neural-900 mb-3">
+              <h3 className="text-xl font-bold text-slate-800 mb-3">
                 🔒 AI Training &amp; Data Usage Disclosure
               </h3>
-              <p className="text-neural-700 mb-3">
+              <p className="text-slate-600 mb-3">
                 <strong>We do not use your data to train AI models — ever.</strong>{' '}
                 Your prompts, code, conversations, and generated outputs are processed <strong>solely</strong> to
                 provide the requested service in real time. We do not retain, analyze, aggregate,
@@ -814,12 +814,12 @@ Many services allow users to opt out of arbitration within a specified period (t
                   <li>Allow any AI provider to use your data for their own training purposes</li>
                 </ul>
               </div>
-              <p className="text-neural-700 mb-3">
+              <p className="text-slate-600 mb-3">
                 <strong>All AI calls are made through One Last AI&apos;s own platform API keys.</strong> You never need an account with any AI provider.
                 Third-party AI providers may retain API request data per their own policies (typically 30 days or less for abuse monitoring) —
                 see their privacy policies and the provider table in Section 2.1 for details.
               </p>
-              <p className="text-neural-700">
+              <p className="text-slate-600">
                 Anthropic, our primary provider, does <strong>not</strong> use API data for model training.
                 OpenAI does <strong>not</strong> use API key-tier data for training. Groq and Cerebras are inference-only providers
                 with no persistent storage. Ollama runs locally on our servers with zero external data transfer.
@@ -828,10 +828,10 @@ Many services allow users to opt out of arbitration within a specified period (t
             </div>
 
             <div className="bg-white rounded-xl p-6 border border-green-200 shadow-sm">
-              <h3 className="text-xl font-bold text-neural-900 mb-3">
+              <h3 className="text-xl font-bold text-slate-800 mb-3">
                 ⚡ Agent Memory System
               </h3>
-              <p className="text-neural-700">
+              <p className="text-slate-600">
                 AI agents may store contextual memories (key preferences,
                 project context, coding patterns) to improve future
                 interactions. These memories are stored server-side in
@@ -843,7 +843,7 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Disclaimers */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               7. Disclaimers and Limitations
             </h2>
@@ -853,11 +853,11 @@ Many services allow users to opt out of arbitration within a specified period (t
                 <h3 className="text-xl font-semibold mb-3 text-amber-700">
                   7.1 "As Is" Service
                 </h3>
-                <p className="text-neural-700 mb-2">
+                <p className="text-slate-600 mb-2">
                   OUR SERVICES ARE PROVIDED "AS IS" AND "AS AVAILABLE" WITHOUT
                   WARRANTIES OF ANY KIND, INCLUDING:
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-1">
+                <ul className="list-disc pl-6 text-slate-600 space-y-1">
                   <li>
                     Accuracy, reliability, or completeness of AI-generated
                     content
@@ -869,14 +869,14 @@ Many services allow users to opt out of arbitration within a specified period (t
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   7.2 AI Limitations
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   AI systems may produce inaccurate, biased, or inappropriate
                   outputs. You acknowledge that:
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-2 mt-2">
+                <ul className="list-disc pl-6 text-slate-600 space-y-2 mt-2">
                   <li>AI responses may contain errors or hallucinations</li>
                   <li>You should verify important information independently</li>
                   <li>
@@ -890,15 +890,15 @@ Many services allow users to opt out of arbitration within a specified period (t
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   7.3 Limitation of Liability
                 </h3>
                 <div className="bg-red-50 rounded-xl p-6 border border-red-200">
-                  <p className="text-neural-700 mb-3">
+                  <p className="text-slate-600 mb-3">
                     TO THE MAXIMUM EXTENT PERMITTED BY LAW, ONE LAST AI SHALL
                     NOT BE LIABLE FOR:
                   </p>
-                  <ul className="list-disc pl-6 text-neural-700 space-y-2">
+                  <ul className="list-disc pl-6 text-slate-600 space-y-2">
                     <li>
                       Indirect, incidental, special, consequential, or punitive
                       damages
@@ -910,7 +910,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                     </li>
                     <li>Third-party actions or content</li>
                   </ul>
-                  <p className="text-neural-700 mt-4">
+                  <p className="text-slate-600 mt-4">
                     See{' '}
                     <button
                       onClick={() => setSelectedArticle(articles.liability)}
@@ -926,17 +926,17 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Dispute Resolution */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               8. Dispute Resolution
             </h2>
 
             <div className="space-y-4">
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   8.1 Informal Resolution
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   Before filing a claim, please contact us at{' '}
                   <a
                     href="mailto:legal@onelastai.co"
@@ -949,10 +949,10 @@ Many services allow users to opt out of arbitration within a specified period (t
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   8.2 Binding Arbitration
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   Any disputes arising from these Terms or our services shall be
                   resolved through binding{' '}
                   <button
@@ -963,7 +963,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                   </button>
                   , not in court.
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-2">
+                <ul className="list-disc pl-6 text-slate-600 space-y-2">
                   <li>
                     Arbitration under American Arbitration Association (AAA)
                     rules
@@ -975,16 +975,16 @@ Many services allow users to opt out of arbitration within a specified period (t
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   8.3 Governing Law
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   These Terms are governed by the laws of the State of California,
                   United States, without regard to conflict of law principles.
                 </p>
                 <div className="bg-blue-50 rounded-xl p-4 border border-blue-200 mt-3">
-                  <h4 className="text-sm font-semibold text-neural-900 mb-2">Regional Jurisdiction Notes</h4>
-                  <ul className="list-disc pl-6 text-neural-700 space-y-2 text-sm">
+                  <h4 className="text-sm font-semibold text-slate-800 mb-2">Regional Jurisdiction Notes</h4>
+                  <ul className="list-disc pl-6 text-slate-600 space-y-2 text-sm">
                     <li>
                       <strong>Thailand:</strong> Nothing in these Terms limits your rights under the
                       Personal Data Protection Act B.E. 2562 (2019). Data protection-related claims may
@@ -1009,20 +1009,20 @@ Many services allow users to opt out of arbitration within a specified period (t
           </section>
 
           {/* Changes to Terms */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               9. Changes to Terms
             </h2>
-            <p className="text-neural-700 mb-3">
+            <p className="text-slate-600 mb-3">
               We may update these Terms periodically. Significant changes will
               be communicated via:
             </p>
-            <ul className="list-disc pl-6 text-neural-700 space-y-2">
+            <ul className="list-disc pl-6 text-slate-600 space-y-2">
               <li>Email notification</li>
               <li>Prominent platform notice</li>
               <li>Updated "Last Modified" date</li>
             </ul>
-            <p className="text-neural-700 mt-4">
+            <p className="text-slate-600 mt-4">
               Continued use after changes constitutes acceptance of updated
               Terms.
             </p>
@@ -1030,12 +1030,12 @@ Many services allow users to opt out of arbitration within a specified period (t
 
           {/* Contact */}
           <section className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-8">
-            <h2 className="text-3xl font-bold mb-6 text-slate-900 dark:text-white">
+            <h2 className="text-3xl font-bold mb-6 text-white">
               10. Contact Information
             </h2>
             <div className="space-y-3 text-blue-100">
               <p>
-                <strong className="text-slate-900 dark:text-white">
+                <strong className="text-white">
                   One Last AI Legal Department
                 </strong>
               </p>
@@ -1043,7 +1043,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                 Legal:{' '}
                 <a
                   href="mailto:legal@onelastai.co"
-                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
+                  className="text-white hover:text-blue-200 underline"
                 >
                   legal@onelastai.co
                 </a>
@@ -1052,7 +1052,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                 Privacy:{' '}
                 <a
                   href="mailto:privacy@onelastai.co"
-                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
+                  className="text-white hover:text-blue-200 underline"
                 >
                   privacy@onelastai.co
                 </a>
@@ -1061,7 +1061,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                 Data Protection Officer:{' '}
                 <a
                   href="mailto:dpo@onelastai.co"
-                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
+                  className="text-white hover:text-blue-200 underline"
                 >
                   dpo@onelastai.co
                 </a>
@@ -1070,7 +1070,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                 Support:{' '}
                 <a
                   href="mailto:support@onelastai.co"
-                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
+                  className="text-white hover:text-blue-200 underline"
                 >
                   support@onelastai.co
                 </a>
@@ -1079,7 +1079,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                 DMCA:{' '}
                 <a
                   href="mailto:dmca@onelastai.co"
-                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
+                  className="text-white hover:text-blue-200 underline"
                 >
                   dmca@onelastai.co
                 </a>
@@ -1088,14 +1088,14 @@ Many services allow users to opt out of arbitration within a specified period (t
                 Websites:{' '}
                 <a
                   href="https://onelastai.co"
-                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
+                  className="text-white hover:text-blue-200 underline"
                 >
                   onelastai.co
                 </a>
                 {' '}•{' '}
                 <a
                   href="https://maula.dev"
-                  className="text-slate-900 dark:text-white hover:text-blue-200 underline"
+                  className="text-white hover:text-blue-200 underline"
                 >
                   maula.dev
                 </a>
@@ -1103,16 +1103,16 @@ Many services allow users to opt out of arbitration within a specified period (t
 
               <div className="mt-6 pt-6 border-t border-white/20 space-y-3">
                 <p className="text-sm text-blue-100">
-                  <strong className="text-slate-900 dark:text-white">Thailand PDPA:</strong>{' '}
-                  <a href="mailto:pdpa-th@onelastai.co" className="text-slate-900 dark:text-white underline">pdpa-th@onelastai.co</a>
+                  <strong className="text-white">Thailand PDPA:</strong>{' '}
+                  <a href="mailto:pdpa-th@onelastai.co" className="text-white underline">pdpa-th@onelastai.co</a>
                 </p>
                 <p className="text-sm text-blue-100">
-                  <strong className="text-slate-900 dark:text-white">Singapore PDPA:</strong>{' '}
-                  <a href="mailto:pdpa-sg@onelastai.co" className="text-slate-900 dark:text-white underline">pdpa-sg@onelastai.co</a>
+                  <strong className="text-white">Singapore PDPA:</strong>{' '}
+                  <a href="mailto:pdpa-sg@onelastai.co" className="text-white underline">pdpa-sg@onelastai.co</a>
                 </p>
                 <p className="text-sm text-blue-100">
-                  <strong className="text-slate-900 dark:text-white">UAE PDPL:</strong>{' '}
-                  <a href="mailto:pdpl-uae@onelastai.co" className="text-slate-900 dark:text-white underline">pdpl-uae@onelastai.co</a>
+                  <strong className="text-white">UAE PDPL:</strong>{' '}
+                  <a href="mailto:pdpl-uae@onelastai.co" className="text-white underline">pdpl-uae@onelastai.co</a>
                 </p>
               </div>
             </div>
@@ -1120,17 +1120,17 @@ Many services allow users to opt out of arbitration within a specified period (t
 
           {/* ═══════════════════ SecureTrace Terms ═══════════════════ */}
           <section id="securetrace-terms" className="scroll-mt-24">
-            <h2 className="text-2xl font-bold mb-4 text-neural-900">
+            <h2 className="text-2xl font-bold mb-4 text-slate-800">
               SecureTrace Device Protection — Terms
             </h2>
-            <p className="text-neural-700 mb-6 text-sm">
+            <p className="text-slate-600 mb-6 text-sm">
               These terms govern your use of the SecureTrace feature and apply in addition to
               the general Terms of Service above.
             </p>
 
-            <div className="space-y-5 text-sm text-neural-700">
+            <div className="space-y-5 text-sm text-slate-600">
               <div>
-                <h3 className="text-lg font-semibold mb-2 text-neural-900">Consent to Tracking</h3>
+                <h3 className="text-lg font-semibold mb-2 text-slate-800">Consent to Tracking</h3>
                 <p>
                   By registering your device (clicking &quot;Register Device&quot; in the opt-in popup), you
                   explicitly consent to storing a hashed fingerprint of your device. <strong>No location
@@ -1152,7 +1152,7 @@ Many services allow users to opt out of arbitration within a specified period (t
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold mb-2 text-neural-900">Lost-Device Report &amp; Verification</h3>
+                <h3 className="text-lg font-semibold mb-2 text-slate-800">Lost-Device Report &amp; Verification</h3>
                 <p>
                   To trigger tracking on a registered device, you must submit a lost-device report
                   that includes: your full name, email address, phone number, a government-issued ID
@@ -1164,7 +1164,7 @@ Many services allow users to opt out of arbitration within a specified period (t
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold mb-2 text-neural-900">One-Device License</h3>
+                <h3 className="text-lg font-semibold mb-2 text-slate-800">One-Device License</h3>
                 <p>
                   Each device may only be registered once with SecureTrace. The registration fingerprint
                   is hashed and cannot be reversed. If you replace your device, contact support to
@@ -1174,7 +1174,7 @@ Many services allow users to opt out of arbitration within a specified period (t
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold mb-2 text-neural-900">Remote Commands</h3>
+                <h3 className="text-lg font-semibold mb-2 text-slate-800">Remote Commands</h3>
                 <p>
                   When you mark a device as lost, you may issue remote commands including: triggering
                   an audible alarm, capturing a photo from the device camera, requesting an immediate
@@ -1185,7 +1185,7 @@ Many services allow users to opt out of arbitration within a specified period (t
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold mb-2 text-neural-900">Location Unlock Payment</h3>
+                <h3 className="text-lg font-semibold mb-2 text-slate-800">Location Unlock Payment</h3>
                 <p>
                   Precise GPS coordinates are protected behind a one-time payment. Payments are
                   non-refundable once location data has been viewed. All payment processing is
@@ -1195,7 +1195,7 @@ Many services allow users to opt out of arbitration within a specified period (t
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold mb-2 text-neural-900">Limitation of Liability</h3>
+                <h3 className="text-lg font-semibold mb-2 text-slate-800">Limitation of Liability</h3>
                 <p>
                   SecureTrace is provided as a supplementary recovery tool. We do not guarantee that
                   a lost device will be recovered using this service. We are not liable for any loss,
@@ -1206,7 +1206,7 @@ Many services allow users to opt out of arbitration within a specified period (t
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold mb-2 text-neural-900">Legal Compliance</h3>
+                <h3 className="text-lg font-semibold mb-2 text-slate-800">Legal Compliance</h3>
                 <p>
                   You represent and warrant that you are the lawful owner of the device being registered,
                   or have express written consent of the owner. Installing SecureTrace on a device

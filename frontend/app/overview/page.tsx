@@ -143,16 +143,16 @@ export default function OverviewPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero */}
-      <section className="py-20 bg-gradient-to-br from-brand-600 via-indigo-600 to-purple-700 text-slate-900 dark:text-white relative overflow-hidden">
+      <section className="py-20 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 text-white relative overflow-hidden">
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSA2MCAwIEwgMCAwIDAgNjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgyNTUsMjU1LDI1NSwwLjA1KSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-30" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-200 dark:bg-white/10 rounded-full text-sm font-medium mb-6 backdrop-blur-sm border border-white/20">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-200 rounded-full text-sm font-medium mb-6 backdrop-blur-sm border border-white/20">
               <Sparkles className="w-4 h-4" />
               Plans &amp; Pricing Overview
             </div>
@@ -165,13 +165,13 @@ export default function OverviewPage() {
               lock-in.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-6 text-sm">
-              <span className="flex items-center gap-2 bg-slate-200 dark:bg-white/10 rounded-full px-4 py-2">
+              <span className="flex items-center gap-2 bg-slate-200 rounded-full px-4 py-2">
                 <Shield className="w-4 h-4" /> Secure Stripe Payments
               </span>
-              <span className="flex items-center gap-2 bg-slate-200 dark:bg-white/10 rounded-full px-4 py-2">
+              <span className="flex items-center gap-2 bg-slate-200 rounded-full px-4 py-2">
                 <CreditCard className="w-4 h-4" /> No Auto-Renewal
               </span>
-              <span className="flex items-center gap-2 bg-slate-200 dark:bg-white/10 rounded-full px-4 py-2">
+              <span className="flex items-center gap-2 bg-slate-200 rounded-full px-4 py-2">
                 <Zap className="w-4 h-4" /> Instant Access
               </span>
             </div>
@@ -206,7 +206,7 @@ export default function OverviewPage() {
                     <div className="h-full bg-white rounded-2xl border-2 border-gray-100 hover:border-indigo-200 shadow-sm hover:shadow-xl transition-all duration-300 overflow-hidden">
                       {/* Card Header */}
                       <div
-                        className={`bg-gradient-to-br ${card.gradient} p-6 text-slate-900 dark:text-white`}
+                        className={`bg-gradient-to-br ${card.gradient} p-6 text-white`}
                       >
                         <div className="flex items-center gap-3 mb-3">
                           <div
@@ -216,7 +216,7 @@ export default function OverviewPage() {
                           </div>
                           <h3 className="text-2xl font-bold">{card.title}</h3>
                         </div>
-                        <p className="text-slate-900 dark:text-white/90 text-sm leading-relaxed">
+                        <p className="text-white/90 text-sm leading-relaxed">
                           {card.description}
                         </p>
                       </div>
@@ -476,7 +476,7 @@ export default function OverviewPage() {
       {/* CTA */}
       <section className="py-16 px-4">
         <div className="max-w-4xl mx-auto">
-          <div className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-10 text-center text-slate-900 dark:text-white shadow-2xl">
+          <div className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-10 text-center text-white shadow-2xl">
             <h2 className="text-3xl font-bold mb-4">Ready to get started?</h2>
             <p className="text-blue-100 text-lg mb-8 max-w-xl mx-auto">
               Choose a product above, or explore our AI agents and tools to find
@@ -492,7 +492,7 @@ export default function OverviewPage() {
               </Link>
               <Link
                 href="/support/contact-us"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-slate-200 dark:bg-white/10 text-slate-900 dark:text-white font-semibold rounded-xl hover:bg-white/20 transition border border-white/20 backdrop-blur-sm"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-slate-200 text-white font-semibold rounded-xl hover:bg-white/20 transition border border-white/20 backdrop-blur-sm"
               >
                 Contact Sales
                 <ArrowRight className="w-5 h-5" />

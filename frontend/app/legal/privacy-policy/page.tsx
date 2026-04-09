@@ -16,14 +16,14 @@ interface ArticlePopupProps {
 
 function ArticlePopup({ article, onClose }: ArticlePopupProps) {
   return (
-    <div className="fixed inset-0 bg-slate-400 dark:bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
-      <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] shadow-2xl border border-neural-200 flex flex-col">
+    <div className="fixed inset-0 bg-slate-400 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fadeIn">
+      <div className="bg-white rounded-2xl max-w-3xl w-full max-h-[85vh] shadow-2xl border border-white/80 flex flex-col">
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-neural-200 bg-neural-50">
-          <h3 className="text-xl font-bold text-neural-900">{article.title}</h3>
+        <div className="flex items-center justify-between p-6 border-b border-white/80 bg-transparent">
+          <h3 className="text-xl font-bold text-slate-800">{article.title}</h3>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-neural-500 hover:text-neural-700"
+            className="p-2 hover:bg-gray-100 rounded-lg transition-colors text-slate-400 hover:text-slate-600"
           >
             <X size={20} />
           </button>
@@ -31,10 +31,10 @@ function ArticlePopup({ article, onClose }: ArticlePopupProps) {
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-6 space-y-4">
-          <div className="text-neural-700 whitespace-pre-line leading-relaxed">
+          <div className="text-slate-600 whitespace-pre-line leading-relaxed">
             {article.content}
           </div>
-          <div className="pt-4 border-t border-neural-200">
+          <div className="pt-4 border-t border-white/80">
             <p className="text-sm text-blue-600 font-medium">
               Source: {article.source}
             </p>
@@ -42,10 +42,10 @@ function ArticlePopup({ article, onClose }: ArticlePopupProps) {
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-neural-200 bg-neural-50">
+        <div className="p-4 border-t border-white/80 bg-transparent">
           <button
             onClick={onClose}
-            className="w-full px-6 py-3 bg-blue-600 hover:bg-blue-700 text-slate-900 dark:text-white font-medium rounded-lg transition-colors"
+            className="w-full px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
           >
             Close
           </button>
@@ -361,9 +361,9 @@ Enforcement & Penalties:
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* ═══════════════════════ Hero Section ═══════════════════════ */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Privacy Policy</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto mb-6">
@@ -386,11 +386,11 @@ Enforcement & Penalties:
         <div className="space-y-12">
 
           {/* ───────────────── 1. Introduction ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               1. Introduction
             </h2>
-            <p className="text-neural-700 leading-relaxed mb-4">
+            <p className="text-slate-600 leading-relaxed mb-4">
               Welcome to One Last AI (&quot;we,&quot; &quot;our,&quot; or &quot;us&quot;). We operate a global
               AI platform that provides specialized AI personalities
               and services to users worldwide. This Privacy Policy explains how
@@ -412,11 +412,11 @@ Enforcement & Penalties:
               </a>
               ).
             </p>
-            <p className="text-neural-700 leading-relaxed mb-4">
+            <p className="text-slate-600 leading-relaxed mb-4">
               We are committed to protecting your privacy and complying with
               applicable data protection laws globally, including:
             </p>
-            <ul className="list-disc pl-6 text-neural-700 space-y-2">
+            <ul className="list-disc pl-6 text-slate-600 space-y-2">
               <li>
                 <button
                   onClick={() => setSelectedArticle(articles.gdpr)}
@@ -492,7 +492,7 @@ Enforcement & Penalties:
                 — United Arab Emirates
               </li>
             </ul>
-            <p className="text-neural-500 mt-4 text-sm">
+            <p className="text-slate-400 mt-4 text-sm">
               By using our services, you agree to the collection and use of
               information in accordance with this policy. If you do not agree
               with the terms of this policy, please do not access or use our
@@ -501,107 +501,107 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 2. Information We Collect ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               2. Information We Collect
             </h2>
 
             <div className="space-y-6">
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   2.1 Personal Information You Provide
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   Information you provide directly when creating an account,
                   using our services, or contacting us:
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-2">
+                <ul className="list-disc pl-6 text-slate-600 space-y-2">
                   <li>
-                    <strong className="text-neural-900">Identifiers:</strong>{' '}
+                    <strong className="text-slate-800">Identifiers:</strong>{' '}
                     Name, email address, username, password, phone number
                   </li>
                   <li>
-                    <strong className="text-neural-900">Profile Information:</strong>{' '}
+                    <strong className="text-slate-800">Profile Information:</strong>{' '}
                     Company name, job title, profile picture, bio
                   </li>
                   <li>
-                    <strong className="text-neural-900">Financial Information:</strong>{' '}
+                    <strong className="text-slate-800">Financial Information:</strong>{' '}
                     Billing address, payment method details (processed via Stripe; we do not store full card numbers)
                   </li>
                   <li>
-                    <strong className="text-neural-900">Communication Data:</strong>{' '}
+                    <strong className="text-slate-800">Communication Data:</strong>{' '}
                     Support tickets, feedback, chat conversations with AI agents, emails
                   </li>
                   <li>
-                    <strong className="text-neural-900">Content Data:</strong>{' '}
+                    <strong className="text-slate-800">Content Data:</strong>{' '}
                     Files, documents, images, code, and prompts submitted to AI agents
                   </li>
                   <li>
-                    <strong className="text-neural-900">Audio/Visual Data:</strong>{' '}
+                    <strong className="text-slate-800">Audio/Visual Data:</strong>{' '}
                     Voice recordings when using voice-chat features, uploaded images/screenshots
                   </li>
                   <li>
-                    <strong className="text-neural-900">Optional Profile Data:</strong>{' '}
+                    <strong className="text-slate-800">Optional Profile Data:</strong>{' '}
                     Preferred name, age, gender, nationality (for AI personalization and localization)
                   </li>
                   <li>
-                    <strong className="text-neural-900">User-Supplied Credentials (Encrypted):</strong>{' '}
+                    <strong className="text-slate-800">User-Supplied Credentials (Encrypted):</strong>{' '}
                     Deploy tokens (GitHub, Vercel, Netlify, AWS), API keys, and user secrets — all encrypted with AES-256-GCM at rest in PostgreSQL; never logged or included in AI prompts
                   </li>
                 </ul>
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   2.2 Information Collected Automatically
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   When you access or use our services, we automatically collect:
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-2">
+                <ul className="list-disc pl-6 text-slate-600 space-y-2">
                   <li>
-                    <strong className="text-neural-900">Usage Data:</strong>{' '}
+                    <strong className="text-slate-800">Usage Data:</strong>{' '}
                     Pages visited, features used, time spent, click patterns, interaction frequency, AI model used, token counts (input/output), request latency, credits consumed per request
                   </li>
                   <li>
-                    <strong className="text-neural-900">Device Information:</strong>{' '}
+                    <strong className="text-slate-800">Device Information:</strong>{' '}
                     IP address, browser type and version, operating system, device type (mobile/tablet/desktop), screen resolution, user-agent string
                   </li>
                   <li>
-                    <strong className="text-neural-900">Geolocation Data:</strong>{' '}
+                    <strong className="text-slate-800">Geolocation Data:</strong>{' '}
                     Approximate country and city derived from your IP address
                   </li>
                   <li>
-                    <strong className="text-neural-900">Cookies &amp; Tracking Technologies:</strong>{' '}
+                    <strong className="text-slate-800">Cookies &amp; Tracking Technologies:</strong>{' '}
                     Session cookies, authentication cookies, preference cookies (see Section 13)
                   </li>
                   <li>
-                    <strong className="text-neural-900">Performance Data:</strong>{' '}
+                    <strong className="text-slate-800">Performance Data:</strong>{' '}
                     API response times, page load times, error logs, crash reports, success/failure status
                   </li>
                   <li>
-                    <strong className="text-neural-900">Referral &amp; Marketing Data:</strong>{' '}
+                    <strong className="text-slate-800">Referral &amp; Marketing Data:</strong>{' '}
                     Referrer URL, UTM parameters (source, medium, campaign), search terms
                   </li>
                   <li>
-                    <strong className="text-neural-900">Session Tracking:</strong>{' '}
+                    <strong className="text-slate-800">Session Tracking:</strong>{' '}
                     Anonymous visitor ID (UUID), session start/end, page views per session, landing and exit pages
                   </li>
                   <li>
-                    <strong className="text-neural-900">Security Data:</strong>{' '}
+                    <strong className="text-slate-800">Security Data:</strong>{' '}
                     Login attempts, failed login counts, account lock level and lock-until timestamps (3-tier progressive lockout: 15 min → 24 hr → permanent)
                   </li>
                 </ul>
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   2.3 AI Interaction Data
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   When you interact with our AI agents, we collect:
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-2">
+                <ul className="list-disc pl-6 text-slate-600 space-y-2">
                   <li>Conversation history and context</li>
                   <li>Prompts, queries, and instructions submitted</li>
                   <li>AI-generated responses and outputs</li>
@@ -614,12 +614,12 @@ Enforcement & Penalties:
                 </ul>
 
                 <div className="bg-blue-50 rounded-xl p-5 border border-blue-200 mt-4">
-                  <h4 className="font-semibold text-neural-900 mb-2">Agent Memory System</h4>
-                  <p className="text-neural-700 text-sm mb-2">
+                  <h4 className="font-semibold text-slate-800 mb-2">Agent Memory System</h4>
+                  <p className="text-slate-600 text-sm mb-2">
                     Our AI agents can auto-save &quot;memories&quot; about your preferences, facts,
                     and interaction patterns to personalize your experience. These memories are:
                   </p>
-                  <ul className="list-disc pl-6 text-neural-700 text-sm space-y-1">
+                  <ul className="list-disc pl-6 text-slate-600 text-sm space-y-1">
                     <li>Stored in PostgreSQL with category tags (preference, fact, interaction, general)</li>
                     <li>User-scoped — never shared between users</li>
                     <li>Source-tracked: &quot;agent&quot; (auto-saved) or &quot;user&quot; (manually saved)</li>
@@ -629,29 +629,29 @@ Enforcement & Penalties:
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   2.4 Sensitive Personal Information
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   Under the CPRA, &quot;sensitive personal information&quot; includes
                   certain categories of data. We may process the following
                   sensitive PI only as necessary to provide our services:
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-2">
+                <ul className="list-disc pl-6 text-slate-600 space-y-2">
                   <li>
-                    <strong className="text-neural-900">Account credentials:</strong>{' '}
+                    <strong className="text-slate-800">Account credentials:</strong>{' '}
                     Username/email in combination with password (stored using bcrypt hashing)
                   </li>
                   <li>
-                    <strong className="text-neural-900">Precise geolocation:</strong>{' '}
+                    <strong className="text-slate-800">Precise geolocation:</strong>{' '}
                     We do NOT collect precise geolocation. Only approximate location from IP address.
                   </li>
                   <li>
-                    <strong className="text-neural-900">Contents of communications:</strong>{' '}
+                    <strong className="text-slate-800">Contents of communications:</strong>{' '}
                     Messages you send to AI agents and support
                   </li>
                 </ul>
-                <p className="text-neural-500 mt-3 text-sm">
+                <p className="text-slate-400 mt-3 text-sm">
                   We do not collect Social Security numbers, financial account
                   numbers, racial/ethnic origin, religious beliefs, biometric
                   data for identification, health data, or sexual orientation
@@ -662,24 +662,24 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 3. How We Use Your Information ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               3. How We Use Your Information
             </h2>
-            <p className="text-neural-700 mb-4">
+            <p className="text-slate-600 mb-4">
               We use collected information for the following purposes. Under the
               GDPR, each purpose is linked to a lawful basis for processing:
             </p>
 
             <div className="space-y-4">
-              <div className="bg-neural-50 rounded-xl p-6 border border-neural-200">
+              <div className="bg-transparent rounded-xl p-6 border border-white/80">
                 <h3 className="text-lg font-semibold mb-1 text-blue-700">
                   3.1 Service Delivery
                 </h3>
-                <p className="text-xs text-neural-500 mb-2">
+                <p className="text-xs text-slate-400 mb-2">
                   GDPR lawful basis: Performance of a contract (Art. 6(1)(b))
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-1">
+                <ul className="list-disc pl-6 text-slate-600 space-y-1">
                   <li>Provide access to AI agents and platform features</li>
                   <li>Process your requests and transactions</li>
                   <li>Maintain your account, preferences, and subscriptions</li>
@@ -688,14 +688,14 @@ Enforcement & Penalties:
                 </ul>
               </div>
 
-              <div className="bg-neural-50 rounded-xl p-6 border border-neural-200">
+              <div className="bg-transparent rounded-xl p-6 border border-white/80">
                 <h3 className="text-lg font-semibold mb-1 text-blue-700">
                   3.2 Platform Improvement
                 </h3>
-                <p className="text-xs text-neural-500 mb-2">
+                <p className="text-xs text-slate-400 mb-2">
                   GDPR lawful basis: Legitimate interests (Art. 6(1)(f))
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-1">
+                <ul className="list-disc pl-6 text-slate-600 space-y-1">
                   <li>Analyze usage patterns to improve AI accuracy and relevance</li>
                   <li>Train and enhance AI models (anonymized and aggregated data only)</li>
                   <li>Develop new features and services</li>
@@ -703,28 +703,28 @@ Enforcement & Penalties:
                 </ul>
               </div>
 
-              <div className="bg-neural-50 rounded-xl p-6 border border-neural-200">
+              <div className="bg-transparent rounded-xl p-6 border border-white/80">
                 <h3 className="text-lg font-semibold mb-1 text-blue-700">
                   3.3 Communication
                 </h3>
-                <p className="text-xs text-neural-500 mb-2">
+                <p className="text-xs text-slate-400 mb-2">
                   GDPR lawful basis: Legitimate interests (Art. 6(1)(f)) or Consent (Art. 6(1)(a)) for marketing
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-1">
+                <ul className="list-disc pl-6 text-slate-600 space-y-1">
                   <li>Send service-related updates and transactional notifications</li>
                   <li>Provide customer support and respond to inquiries</li>
                   <li>Send marketing communications (only with explicit opt-in consent; you can unsubscribe at any time)</li>
                 </ul>
               </div>
 
-              <div className="bg-neural-50 rounded-xl p-6 border border-neural-200">
+              <div className="bg-transparent rounded-xl p-6 border border-white/80">
                 <h3 className="text-lg font-semibold mb-1 text-blue-700">
                   3.4 Security &amp; Compliance
                 </h3>
-                <p className="text-xs text-neural-500 mb-2">
+                <p className="text-xs text-slate-400 mb-2">
                   GDPR lawful basis: Legal obligation (Art. 6(1)(c)) / Legitimate interests (Art. 6(1)(f))
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-1">
+                <ul className="list-disc pl-6 text-slate-600 space-y-1">
                   <li>Detect and prevent fraud, abuse, and unauthorized access</li>
                   <li>Enforce our Terms of Service</li>
                   <li>Comply with legal obligations, including tax and financial reporting</li>
@@ -735,7 +735,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 4. Data Sharing and Disclosure ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               4. Data Sharing and Disclosure
             </h2>
@@ -755,22 +755,22 @@ Enforcement & Penalties:
               </p>
             </div>
 
-            <p className="text-neural-700 mb-4">
+            <p className="text-slate-600 mb-4">
               We may disclose your information in the following limited circumstances:
             </p>
 
             <div className="space-y-4">
               <div>
-                <h3 className="text-lg font-semibold mb-2 text-neural-900">
+                <h3 className="text-lg font-semibold mb-2 text-slate-800">
                   4.1 Service Providers (Processors)
                 </h3>
-                <p className="text-neural-700 mb-2">
+                <p className="text-slate-600 mb-2">
                   We engage third-party service providers who process personal
                   information on our behalf under written contracts that restrict
                   their use of the data. Under the CCPA/CPRA, these disclosures
                   qualify as disclosures for a &quot;business purpose&quot;:
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-1">
+                <ul className="list-disc pl-6 text-slate-600 space-y-1">
                   <li><strong>Payment processing:</strong> Stripe (PCI DSS Level 1 compliant)</li>
                   <li><strong>Cloud hosting &amp; infrastructure:</strong> AWS (Amazon Web Services)</li>
                   <li><strong>Analytics:</strong> Internal analytics (self-hosted); no data sent to Google Analytics or third-party analytics</li>
@@ -799,15 +799,15 @@ Enforcement & Penalties:
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold mb-2 text-neural-900">
+                <h3 className="text-lg font-semibold mb-2 text-slate-800">
                   4.2 Legal Requirements
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   We may disclose personal information when required by law, subpoena,
                   or other legal process, or when we believe in good faith that
                   disclosure is necessary to:
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-1 mt-2">
+                <ul className="list-disc pl-6 text-slate-600 space-y-1 mt-2">
                   <li>Comply with applicable law, regulation, or legal process</li>
                   <li>Respond to lawful requests by public authorities, including national security or law enforcement</li>
                   <li>Protect our rights, property, or safety, or that of our users or the public</li>
@@ -816,10 +816,10 @@ Enforcement & Penalties:
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold mb-2 text-neural-900">
+                <h3 className="text-lg font-semibold mb-2 text-slate-800">
                   4.3 Business Transfers
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   In the event of a merger, acquisition, bankruptcy, reorganization,
                   or sale of all or a portion of our assets, your personal information
                   may be transferred as part of that transaction. We will notify you
@@ -830,10 +830,10 @@ Enforcement & Penalties:
               </div>
 
               <div>
-                <h3 className="text-lg font-semibold mb-2 text-neural-900">
+                <h3 className="text-lg font-semibold mb-2 text-slate-800">
                   4.4 With Your Consent
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   We may share information with third parties when you explicitly
                   consent to such sharing.
                 </p>
@@ -841,58 +841,58 @@ Enforcement & Penalties:
 
               {/* CCPA/CPRA disclosure table */}
               <div className="mt-4">
-                <h3 className="text-lg font-semibold mb-3 text-neural-900">
+                <h3 className="text-lg font-semibold mb-3 text-slate-800">
                   4.5 CCPA/CPRA Disclosure Table — Categories of PI Disclosed for Business Purposes (Preceding 12 Months)
                 </h3>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                  <table className="w-full text-sm border-collapse border border-white/80 rounded-lg overflow-hidden">
                     <thead>
-                      <tr className="bg-neural-100 text-neural-900">
-                        <th className="text-left p-3 border border-neural-200 font-semibold">Category of PI</th>
-                        <th className="text-left p-3 border border-neural-200 font-semibold">Disclosed To</th>
-                        <th className="text-left p-3 border border-neural-200 font-semibold">Purpose</th>
+                      <tr className="bg-white/40 text-slate-800">
+                        <th className="text-left p-3 border border-white/80 font-semibold">Category of PI</th>
+                        <th className="text-left p-3 border border-white/80 font-semibold">Disclosed To</th>
+                        <th className="text-left p-3 border border-white/80 font-semibold">Purpose</th>
                       </tr>
                     </thead>
-                    <tbody className="text-neural-700">
+                    <tbody className="text-slate-600">
                       <tr>
-                        <td className="p-3 border border-neural-200">A. Identifiers</td>
-                        <td className="p-3 border border-neural-200">Cloud host, email service, payment processor</td>
-                        <td className="p-3 border border-neural-200">Account management, billing, support</td>
+                        <td className="p-3 border border-white/80">A. Identifiers</td>
+                        <td className="p-3 border border-white/80">Cloud host, email service, payment processor</td>
+                        <td className="p-3 border border-white/80">Account management, billing, support</td>
                       </tr>
-                      <tr className="bg-neural-50">
-                        <td className="p-3 border border-neural-200">B. Customer records</td>
-                        <td className="p-3 border border-neural-200">Payment processor (Stripe)</td>
-                        <td className="p-3 border border-neural-200">Payment processing</td>
-                      </tr>
-                      <tr>
-                        <td className="p-3 border border-neural-200">D. Commercial information</td>
-                        <td className="p-3 border border-neural-200">Payment processor</td>
-                        <td className="p-3 border border-neural-200">Transaction processing, invoicing</td>
-                      </tr>
-                      <tr className="bg-neural-50">
-                        <td className="p-3 border border-neural-200">F. Internet activity</td>
-                        <td className="p-3 border border-neural-200">Internal analytics (self-hosted)</td>
-                        <td className="p-3 border border-neural-200">Service improvement, fraud detection</td>
+                      <tr className="bg-transparent">
+                        <td className="p-3 border border-white/80">B. Customer records</td>
+                        <td className="p-3 border border-white/80">Payment processor (Stripe)</td>
+                        <td className="p-3 border border-white/80">Payment processing</td>
                       </tr>
                       <tr>
-                        <td className="p-3 border border-neural-200">G. Geolocation (approx.)</td>
-                        <td className="p-3 border border-neural-200">Cloud host, analytics</td>
-                        <td className="p-3 border border-neural-200">Service delivery, localization</td>
+                        <td className="p-3 border border-white/80">D. Commercial information</td>
+                        <td className="p-3 border border-white/80">Payment processor</td>
+                        <td className="p-3 border border-white/80">Transaction processing, invoicing</td>
                       </tr>
-                      <tr className="bg-neural-50">
-                        <td className="p-3 border border-neural-200">H. Audio/visual (voice chat, images)</td>
-                        <td className="p-3 border border-neural-200">AI model providers, Azure AI Vision, fal.ai</td>
-                        <td className="p-3 border border-neural-200">Voice-to-text, AI interaction, image-to-code, video generation</td>
+                      <tr className="bg-transparent">
+                        <td className="p-3 border border-white/80">F. Internet activity</td>
+                        <td className="p-3 border border-white/80">Internal analytics (self-hosted)</td>
+                        <td className="p-3 border border-white/80">Service improvement, fraud detection</td>
                       </tr>
                       <tr>
-                        <td className="p-3 border border-neural-200">K. Inferences (agent memories)</td>
-                        <td className="p-3 border border-neural-200">Not disclosed to third parties</td>
-                        <td className="p-3 border border-neural-200">Internal AI personalization only</td>
+                        <td className="p-3 border border-white/80">G. Geolocation (approx.)</td>
+                        <td className="p-3 border border-white/80">Cloud host, analytics</td>
+                        <td className="p-3 border border-white/80">Service delivery, localization</td>
+                      </tr>
+                      <tr className="bg-transparent">
+                        <td className="p-3 border border-white/80">H. Audio/visual (voice chat, images)</td>
+                        <td className="p-3 border border-white/80">AI model providers, Azure AI Vision, fal.ai</td>
+                        <td className="p-3 border border-white/80">Voice-to-text, AI interaction, image-to-code, video generation</td>
+                      </tr>
+                      <tr>
+                        <td className="p-3 border border-white/80">K. Inferences (agent memories)</td>
+                        <td className="p-3 border border-white/80">Not disclosed to third parties</td>
+                        <td className="p-3 border border-white/80">Internal AI personalization only</td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
-                <p className="text-neural-500 text-xs mt-2">
+                <p className="text-slate-400 text-xs mt-2">
                   Categories C, E, I, J, L: Not collected. We have not sold or shared any category of PI in the preceding 12 months.
                 </p>
               </div>
@@ -900,21 +900,21 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 5. Data Retention ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               5. Data Retention
             </h2>
-            <p className="text-neural-700 mb-4">
+            <p className="text-slate-600 mb-4">
               In accordance with the GDPR principle of storage limitation
               (Art. 5(1)(e)) and the CPRA&apos;s data minimization requirements, we
               retain your information only for as long as reasonably necessary
               for the purposes for which it was collected:
             </p>
             <div className="bg-blue-50 rounded-xl p-5 border border-blue-200">
-              <p className="text-neural-700 mb-3">
-                <strong className="text-neural-900">Retention Periods:</strong>
+              <p className="text-slate-600 mb-3">
+                <strong className="text-slate-800">Retention Periods:</strong>
               </p>
-              <ul className="list-disc pl-6 text-neural-700 space-y-2">
+              <ul className="list-disc pl-6 text-slate-600 space-y-2">
                 <li>
                   <strong>Active accounts:</strong> Duration of account + 30 days
                   after deletion request (includes all associated data: projects, chat history, agent memories, credentials, usage logs, and files)
@@ -953,7 +953,7 @@ Enforcement & Penalties:
                 </li>
               </ul>
             </div>
-            <p className="text-neural-500 mt-4 text-sm">
+            <p className="text-slate-400 mt-4 text-sm">
               When data is no longer needed, we securely delete or anonymize it.
               Anonymized data that can no longer identify you may be retained
               indefinitely for statistical and research purposes.
@@ -961,46 +961,46 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 6. Your Privacy Rights (General) ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               6. Your Privacy Rights
             </h2>
-            <p className="text-neural-700 mb-4">
+            <p className="text-slate-600 mb-4">
               Regardless of your location, we extend the following rights to all users:
             </p>
 
             <div className="grid gap-4 md:grid-cols-2">
-              <div className="bg-neural-50 rounded-xl p-4 border border-neural-200">
+              <div className="bg-transparent rounded-xl p-4 border border-white/80">
                 <h3 className="font-semibold text-blue-700 mb-2">✓ Right to Access</h3>
-                <p className="text-neural-600 text-sm">Request a copy of your personal data we hold</p>
+                <p className="text-slate-500 text-sm">Request a copy of your personal data we hold</p>
               </div>
-              <div className="bg-neural-50 rounded-xl p-4 border border-neural-200">
+              <div className="bg-transparent rounded-xl p-4 border border-white/80">
                 <h3 className="font-semibold text-blue-700 mb-2">✓ Right to Rectification / Correction</h3>
-                <p className="text-neural-600 text-sm">Correct inaccurate or incomplete personal data</p>
+                <p className="text-slate-500 text-sm">Correct inaccurate or incomplete personal data</p>
               </div>
-              <div className="bg-neural-50 rounded-xl p-4 border border-neural-200">
+              <div className="bg-transparent rounded-xl p-4 border border-white/80">
                 <h3 className="font-semibold text-blue-700 mb-2">✓ Right to Erasure / Deletion</h3>
-                <p className="text-neural-600 text-sm">Request deletion of your personal data, subject to legal retention obligations</p>
+                <p className="text-slate-500 text-sm">Request deletion of your personal data, subject to legal retention obligations</p>
               </div>
-              <div className="bg-neural-50 rounded-xl p-4 border border-neural-200">
+              <div className="bg-transparent rounded-xl p-4 border border-white/80">
                 <h3 className="font-semibold text-blue-700 mb-2">✓ Right to Data Portability</h3>
-                <p className="text-neural-600 text-sm">Receive your data in a structured, machine-readable format (JSON or CSV)</p>
+                <p className="text-slate-500 text-sm">Receive your data in a structured, machine-readable format (JSON or CSV)</p>
               </div>
-              <div className="bg-neural-50 rounded-xl p-4 border border-neural-200">
+              <div className="bg-transparent rounded-xl p-4 border border-white/80">
                 <h3 className="font-semibold text-blue-700 mb-2">✓ Right to Object / Opt-Out</h3>
-                <p className="text-neural-600 text-sm">Object to processing of your personal data for certain purposes</p>
+                <p className="text-slate-500 text-sm">Object to processing of your personal data for certain purposes</p>
               </div>
-              <div className="bg-neural-50 rounded-xl p-4 border border-neural-200">
+              <div className="bg-transparent rounded-xl p-4 border border-white/80">
                 <h3 className="font-semibold text-blue-700 mb-2">✓ Right to Withdraw Consent</h3>
-                <p className="text-neural-600 text-sm">Withdraw consent at any time without affecting prior processing</p>
+                <p className="text-slate-500 text-sm">Withdraw consent at any time without affecting prior processing</p>
               </div>
             </div>
 
             <div className="mt-6 bg-blue-50 rounded-xl p-6 border border-blue-200">
-              <p className="text-neural-900 font-semibold mb-2">
+              <p className="text-slate-800 font-semibold mb-2">
                 How to Exercise Your Rights:
               </p>
-              <ul className="list-disc pl-6 text-neural-700 space-y-1">
+              <ul className="list-disc pl-6 text-slate-600 space-y-1">
                 <li>
                   <strong>Email:</strong>{' '}
                   <a href="mailto:privacy@onelastai.co" className="text-blue-600 hover:text-blue-700 underline">
@@ -1014,7 +1014,7 @@ Enforcement & Penalties:
                   <strong>Mailing address:</strong> One Last AI, Attn: Privacy Team (see Section 15)
                 </li>
               </ul>
-              <p className="text-neural-700 mt-3 text-sm">
+              <p className="text-slate-600 mt-3 text-sm">
                 We will verify your identity before processing any request. We respond
                 within <strong>30 days</strong> (GDPR) or <strong>45 days</strong> (CCPA/CPRA),
                 with extensions as permitted by law. We will not charge a fee for
@@ -1033,7 +1033,7 @@ Enforcement & Penalties:
                 7. GDPR Compliance (EU/EEA Users)
               </h2>
             </div>
-            <p className="text-neural-700 mb-6">
+            <p className="text-slate-600 mb-6">
               This section applies if you are located in the European Union (EU),
               European Economic Area (EEA), or the United Kingdom (UK), and
               supplements the information in the rest of this Privacy Policy per
@@ -1043,10 +1043,10 @@ Enforcement & Penalties:
             <div className="space-y-6">
               {/* 7.1 Data Controller */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   7.1 Data Controller
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   One Last AI is the data controller responsible for your personal
                   data. Our contact details are set out in Section 15 below.
                 </p>
@@ -1054,77 +1054,77 @@ Enforcement & Penalties:
 
               {/* 7.2 Lawful Bases */}
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   7.2 Lawful Bases for Processing (Article 6)
                 </h3>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                  <table className="w-full text-sm border-collapse border border-white/80 rounded-lg overflow-hidden">
                     <thead>
-                      <tr className="bg-green-50 text-neural-900">
-                        <th className="text-left p-3 border border-neural-200 font-semibold">Processing Activity</th>
-                        <th className="text-left p-3 border border-neural-200 font-semibold">Lawful Basis</th>
+                      <tr className="bg-green-50 text-slate-800">
+                        <th className="text-left p-3 border border-white/80 font-semibold">Processing Activity</th>
+                        <th className="text-left p-3 border border-white/80 font-semibold">Lawful Basis</th>
                       </tr>
                     </thead>
-                    <tbody className="text-neural-700">
+                    <tbody className="text-slate-600">
                       <tr>
-                        <td className="p-3 border border-neural-200">Creating &amp; maintaining your account</td>
-                        <td className="p-3 border border-neural-200">Performance of contract (Art. 6(1)(b))</td>
+                        <td className="p-3 border border-white/80">Creating &amp; maintaining your account</td>
+                        <td className="p-3 border border-white/80">Performance of contract (Art. 6(1)(b))</td>
                       </tr>
-                      <tr className="bg-neural-50">
-                        <td className="p-3 border border-neural-200">Providing AI agent services &amp; features</td>
-                        <td className="p-3 border border-neural-200">Performance of contract (Art. 6(1)(b))</td>
-                      </tr>
-                      <tr>
-                        <td className="p-3 border border-neural-200">AI code generation &amp; tool execution</td>
-                        <td className="p-3 border border-neural-200">Performance of contract (Art. 6(1)(b))</td>
-                      </tr>
-                      <tr className="bg-neural-50">
-                        <td className="p-3 border border-neural-200">Credit/billing management</td>
-                        <td className="p-3 border border-neural-200">Performance of contract (Art. 6(1)(b))</td>
+                      <tr className="bg-transparent">
+                        <td className="p-3 border border-white/80">Providing AI agent services &amp; features</td>
+                        <td className="p-3 border border-white/80">Performance of contract (Art. 6(1)(b))</td>
                       </tr>
                       <tr>
-                        <td className="p-3 border border-neural-200">Page view &amp; visitor session tracking</td>
-                        <td className="p-3 border border-neural-200">Legitimate interest (Art. 6(1)(f)) — analytics</td>
+                        <td className="p-3 border border-white/80">AI code generation &amp; tool execution</td>
+                        <td className="p-3 border border-white/80">Performance of contract (Art. 6(1)(b))</td>
                       </tr>
-                      <tr className="bg-neural-50">
-                        <td className="p-3 border border-neural-200">Security monitoring (login attempts, lockout)</td>
-                        <td className="p-3 border border-neural-200">Legitimate interest (Art. 6(1)(f)) — security</td>
-                      </tr>
-                      <tr>
-                        <td className="p-3 border border-neural-200">Processing payments &amp; billing</td>
-                        <td className="p-3 border border-neural-200">Performance of contract (Art. 6(1)(b))</td>
-                      </tr>
-                      <tr className="bg-neural-50">
-                        <td className="p-3 border border-neural-200">Sending transactional emails</td>
-                        <td className="p-3 border border-neural-200">Performance of contract (Art. 6(1)(b))</td>
+                      <tr className="bg-transparent">
+                        <td className="p-3 border border-white/80">Credit/billing management</td>
+                        <td className="p-3 border border-white/80">Performance of contract (Art. 6(1)(b))</td>
                       </tr>
                       <tr>
-                        <td className="p-3 border border-neural-200">Analytics &amp; service improvement</td>
-                        <td className="p-3 border border-neural-200">Legitimate interest (Art. 6(1)(f)) — improving our services</td>
+                        <td className="p-3 border border-white/80">Page view &amp; visitor session tracking</td>
+                        <td className="p-3 border border-white/80">Legitimate interest (Art. 6(1)(f)) — analytics</td>
                       </tr>
-                      <tr className="bg-neural-50">
-                        <td className="p-3 border border-neural-200">Fraud prevention &amp; security</td>
-                        <td className="p-3 border border-neural-200">Legitimate interest (Art. 6(1)(f)) — protecting our platform</td>
-                      </tr>
-                      <tr>
-                        <td className="p-3 border border-neural-200">Marketing communications</td>
-                        <td className="p-3 border border-neural-200">Consent (Art. 6(1)(a)) — opt-in only</td>
-                      </tr>
-                      <tr className="bg-neural-50">
-                        <td className="p-3 border border-neural-200">Optional profile data (age, gender, nationality)</td>
-                        <td className="p-3 border border-neural-200">Consent (Art. 6(1)(a))</td>
+                      <tr className="bg-transparent">
+                        <td className="p-3 border border-white/80">Security monitoring (login attempts, lockout)</td>
+                        <td className="p-3 border border-white/80">Legitimate interest (Art. 6(1)(f)) — security</td>
                       </tr>
                       <tr>
-                        <td className="p-3 border border-neural-200">Agent memory storage</td>
-                        <td className="p-3 border border-neural-200">Consent (Art. 6(1)(a)) — user can disable</td>
+                        <td className="p-3 border border-white/80">Processing payments &amp; billing</td>
+                        <td className="p-3 border border-white/80">Performance of contract (Art. 6(1)(b))</td>
                       </tr>
-                      <tr className="bg-neural-50">
-                        <td className="p-3 border border-neural-200">Tax/financial record-keeping</td>
-                        <td className="p-3 border border-neural-200">Legal obligation (Art. 6(1)(c))</td>
+                      <tr className="bg-transparent">
+                        <td className="p-3 border border-white/80">Sending transactional emails</td>
+                        <td className="p-3 border border-white/80">Performance of contract (Art. 6(1)(b))</td>
                       </tr>
                       <tr>
-                        <td className="p-3 border border-neural-200">Responding to legal requests</td>
-                        <td className="p-3 border border-neural-200">Legal obligation (Art. 6(1)(c))</td>
+                        <td className="p-3 border border-white/80">Analytics &amp; service improvement</td>
+                        <td className="p-3 border border-white/80">Legitimate interest (Art. 6(1)(f)) — improving our services</td>
+                      </tr>
+                      <tr className="bg-transparent">
+                        <td className="p-3 border border-white/80">Fraud prevention &amp; security</td>
+                        <td className="p-3 border border-white/80">Legitimate interest (Art. 6(1)(f)) — protecting our platform</td>
+                      </tr>
+                      <tr>
+                        <td className="p-3 border border-white/80">Marketing communications</td>
+                        <td className="p-3 border border-white/80">Consent (Art. 6(1)(a)) — opt-in only</td>
+                      </tr>
+                      <tr className="bg-transparent">
+                        <td className="p-3 border border-white/80">Optional profile data (age, gender, nationality)</td>
+                        <td className="p-3 border border-white/80">Consent (Art. 6(1)(a))</td>
+                      </tr>
+                      <tr>
+                        <td className="p-3 border border-white/80">Agent memory storage</td>
+                        <td className="p-3 border border-white/80">Consent (Art. 6(1)(a)) — user can disable</td>
+                      </tr>
+                      <tr className="bg-transparent">
+                        <td className="p-3 border border-white/80">Tax/financial record-keeping</td>
+                        <td className="p-3 border border-white/80">Legal obligation (Art. 6(1)(c))</td>
+                      </tr>
+                      <tr>
+                        <td className="p-3 border border-white/80">Responding to legal requests</td>
+                        <td className="p-3 border border-white/80">Legal obligation (Art. 6(1)(c))</td>
                       </tr>
                     </tbody>
                   </table>
@@ -1133,13 +1133,13 @@ Enforcement & Penalties:
 
               {/* 7.3 Data Subject Rights */}
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   7.3 Your Rights Under the GDPR (Articles 15–22)
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   In addition to the general rights in Section 6, GDPR provides the following specific rights:
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-2">
+                <ul className="list-disc pl-6 text-slate-600 space-y-2">
                   <li>
                     <strong>Right of Access (Art. 15):</strong> Obtain confirmation
                     of whether we process your data and receive a copy in a commonly
@@ -1180,15 +1180,15 @@ Enforcement & Penalties:
 
               {/* 7.4 Cross-Border Transfers */}
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   7.4 International Data Transfers (Chapter V)
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   Your data may be transferred to and processed in the United States
                   and other countries outside the EU/EEA. We ensure an adequate level
                   of protection through:
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-1">
+                <ul className="list-disc pl-6 text-slate-600 space-y-1">
                   <li>
                     <strong>Standard Contractual Clauses (SCCs)</strong> approved by the
                     European Commission (Commission Decision 2021/914)
@@ -1206,7 +1206,7 @@ Enforcement & Penalties:
                     where required by the Schrems II ruling (Case C-311/18)
                   </li>
                 </ul>
-                <p className="text-neural-500 text-sm mt-2">
+                <p className="text-slate-400 text-sm mt-2">
                   You may request a copy of the applicable SCCs by contacting{' '}
                   <a href="mailto:privacy@onelastai.co" className="text-blue-600 underline">privacy@onelastai.co</a>.
                 </p>
@@ -1214,10 +1214,10 @@ Enforcement & Penalties:
 
               {/* 7.5 DPO */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   7.5 Data Protection Officer
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   You may reach our Data Protection Officer at{' '}
                   <a href="mailto:dpo@onelastai.co" className="text-blue-600 hover:text-blue-700 underline">
                     dpo@onelastai.co
@@ -1227,10 +1227,10 @@ Enforcement & Penalties:
 
               {/* 7.6 Supervisory Authority */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   7.6 Right to Lodge a Complaint
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   If you believe your data protection rights have been violated,
                   you have the right to lodge a complaint with your local
                   supervisory authority. A list of EU Data Protection Authorities
@@ -1258,7 +1258,7 @@ Enforcement & Penalties:
                 8. CCPA &amp; CPRA Compliance (California Residents)
               </h2>
             </div>
-            <p className="text-neural-700 mb-6">
+            <p className="text-slate-600 mb-6">
               This section applies to California residents and supplements the rest
               of this Privacy Policy pursuant to the California Consumer Privacy Act
               of 2018 (Cal. Civ. Code §§ 1798.100–1798.199), as amended by the
@@ -1269,87 +1269,87 @@ Enforcement & Penalties:
             <div className="space-y-6">
               {/* 8.1 Categories of PI */}
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   8.1 Categories of Personal Information Collected (§ 1798.110)
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   In the preceding 12 months, we have collected the following
                   categories of personal information:
                 </p>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                  <table className="w-full text-sm border-collapse border border-white/80 rounded-lg overflow-hidden">
                     <thead>
-                      <tr className="bg-blue-50 text-neural-900">
-                        <th className="text-left p-3 border border-neural-200 font-semibold">Category</th>
-                        <th className="text-left p-3 border border-neural-200 font-semibold">Examples</th>
-                        <th className="text-center p-3 border border-neural-200 font-semibold">Collected?</th>
+                      <tr className="bg-blue-50 text-slate-800">
+                        <th className="text-left p-3 border border-white/80 font-semibold">Category</th>
+                        <th className="text-left p-3 border border-white/80 font-semibold">Examples</th>
+                        <th className="text-center p-3 border border-white/80 font-semibold">Collected?</th>
                       </tr>
                     </thead>
-                    <tbody className="text-neural-700">
+                    <tbody className="text-slate-600">
                       <tr>
-                        <td className="p-3 border border-neural-200 font-medium">A. Identifiers</td>
-                        <td className="p-3 border border-neural-200">Name, email, username, IP address, account name</td>
-                        <td className="p-3 border border-neural-200 text-center text-green-600 font-bold">Yes</td>
+                        <td className="p-3 border border-white/80 font-medium">A. Identifiers</td>
+                        <td className="p-3 border border-white/80">Name, email, username, IP address, account name</td>
+                        <td className="p-3 border border-white/80 text-center text-green-600 font-bold">Yes</td>
                       </tr>
-                      <tr className="bg-neural-50">
-                        <td className="p-3 border border-neural-200 font-medium">B. Customer records</td>
-                        <td className="p-3 border border-neural-200">Name, address, phone, payment information</td>
-                        <td className="p-3 border border-neural-200 text-center text-green-600 font-bold">Yes</td>
-                      </tr>
-                      <tr>
-                        <td className="p-3 border border-neural-200 font-medium">C. Protected classifications</td>
-                        <td className="p-3 border border-neural-200">Age, gender (optional profile fields)</td>
-                        <td className="p-3 border border-neural-200 text-center text-green-600 font-bold">Yes*</td>
-                      </tr>
-                      <tr className="bg-neural-50">
-                        <td className="p-3 border border-neural-200 font-medium">D. Commercial information</td>
-                        <td className="p-3 border border-neural-200">Purchase history, subscription plan, usage records</td>
-                        <td className="p-3 border border-neural-200 text-center text-green-600 font-bold">Yes</td>
+                      <tr className="bg-transparent">
+                        <td className="p-3 border border-white/80 font-medium">B. Customer records</td>
+                        <td className="p-3 border border-white/80">Name, address, phone, payment information</td>
+                        <td className="p-3 border border-white/80 text-center text-green-600 font-bold">Yes</td>
                       </tr>
                       <tr>
-                        <td className="p-3 border border-neural-200 font-medium">E. Biometric information</td>
-                        <td className="p-3 border border-neural-200">Fingerprints, voice prints, facial recognition data</td>
-                        <td className="p-3 border border-neural-200 text-center text-red-500 font-bold">No</td>
+                        <td className="p-3 border border-white/80 font-medium">C. Protected classifications</td>
+                        <td className="p-3 border border-white/80">Age, gender (optional profile fields)</td>
+                        <td className="p-3 border border-white/80 text-center text-green-600 font-bold">Yes*</td>
                       </tr>
-                      <tr className="bg-neural-50">
-                        <td className="p-3 border border-neural-200 font-medium">F. Internet / network activity</td>
-                        <td className="p-3 border border-neural-200">Browsing history, interactions with our platform, search queries</td>
-                        <td className="p-3 border border-neural-200 text-center text-green-600 font-bold">Yes</td>
-                      </tr>
-                      <tr>
-                        <td className="p-3 border border-neural-200 font-medium">G. Geolocation data</td>
-                        <td className="p-3 border border-neural-200">Approximate location from IP address</td>
-                        <td className="p-3 border border-neural-200 text-center text-green-600 font-bold">Yes</td>
-                      </tr>
-                      <tr className="bg-neural-50">
-                        <td className="p-3 border border-neural-200 font-medium">H. Audio / visual data</td>
-                        <td className="p-3 border border-neural-200">Voice recordings (voice chat), uploaded images/videos</td>
-                        <td className="p-3 border border-neural-200 text-center text-green-600 font-bold">Yes</td>
+                      <tr className="bg-transparent">
+                        <td className="p-3 border border-white/80 font-medium">D. Commercial information</td>
+                        <td className="p-3 border border-white/80">Purchase history, subscription plan, usage records</td>
+                        <td className="p-3 border border-white/80 text-center text-green-600 font-bold">Yes</td>
                       </tr>
                       <tr>
-                        <td className="p-3 border border-neural-200 font-medium">I. Professional / employment info</td>
-                        <td className="p-3 border border-neural-200">Job title, company name (optional profile fields)</td>
-                        <td className="p-3 border border-neural-200 text-center text-green-600 font-bold">Yes</td>
+                        <td className="p-3 border border-white/80 font-medium">E. Biometric information</td>
+                        <td className="p-3 border border-white/80">Fingerprints, voice prints, facial recognition data</td>
+                        <td className="p-3 border border-white/80 text-center text-red-500 font-bold">No</td>
                       </tr>
-                      <tr className="bg-neural-50">
-                        <td className="p-3 border border-neural-200 font-medium">J. Education information</td>
-                        <td className="p-3 border border-neural-200">Education records</td>
-                        <td className="p-3 border border-neural-200 text-center text-red-500 font-bold">No</td>
+                      <tr className="bg-transparent">
+                        <td className="p-3 border border-white/80 font-medium">F. Internet / network activity</td>
+                        <td className="p-3 border border-white/80">Browsing history, interactions with our platform, search queries</td>
+                        <td className="p-3 border border-white/80 text-center text-green-600 font-bold">Yes</td>
                       </tr>
                       <tr>
-                        <td className="p-3 border border-neural-200 font-medium">K. Inferences</td>
-                        <td className="p-3 border border-neural-200">Agent preferences, usage patterns, content interests</td>
-                        <td className="p-3 border border-neural-200 text-center text-green-600 font-bold">Yes</td>
+                        <td className="p-3 border border-white/80 font-medium">G. Geolocation data</td>
+                        <td className="p-3 border border-white/80">Approximate location from IP address</td>
+                        <td className="p-3 border border-white/80 text-center text-green-600 font-bold">Yes</td>
                       </tr>
-                      <tr className="bg-neural-50">
-                        <td className="p-3 border border-neural-200 font-medium">L. Sensitive PI (CPRA)</td>
-                        <td className="p-3 border border-neural-200">Account login credentials; contents of messages to AI agents</td>
-                        <td className="p-3 border border-neural-200 text-center text-green-600 font-bold">Yes*</td>
+                      <tr className="bg-transparent">
+                        <td className="p-3 border border-white/80 font-medium">H. Audio / visual data</td>
+                        <td className="p-3 border border-white/80">Voice recordings (voice chat), uploaded images/videos</td>
+                        <td className="p-3 border border-white/80 text-center text-green-600 font-bold">Yes</td>
+                      </tr>
+                      <tr>
+                        <td className="p-3 border border-white/80 font-medium">I. Professional / employment info</td>
+                        <td className="p-3 border border-white/80">Job title, company name (optional profile fields)</td>
+                        <td className="p-3 border border-white/80 text-center text-green-600 font-bold">Yes</td>
+                      </tr>
+                      <tr className="bg-transparent">
+                        <td className="p-3 border border-white/80 font-medium">J. Education information</td>
+                        <td className="p-3 border border-white/80">Education records</td>
+                        <td className="p-3 border border-white/80 text-center text-red-500 font-bold">No</td>
+                      </tr>
+                      <tr>
+                        <td className="p-3 border border-white/80 font-medium">K. Inferences</td>
+                        <td className="p-3 border border-white/80">Agent preferences, usage patterns, content interests</td>
+                        <td className="p-3 border border-white/80 text-center text-green-600 font-bold">Yes</td>
+                      </tr>
+                      <tr className="bg-transparent">
+                        <td className="p-3 border border-white/80 font-medium">L. Sensitive PI (CPRA)</td>
+                        <td className="p-3 border border-white/80">Account login credentials; contents of messages to AI agents</td>
+                        <td className="p-3 border border-white/80 text-center text-green-600 font-bold">Yes*</td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
-                <p className="text-neural-500 text-xs mt-2">
+                <p className="text-slate-400 text-xs mt-2">
                   *Category C: Only age and gender are collected as optional, user-provided profile fields for AI personalization; race, religion, and other protected classes are NOT collected.
                   *Category L: Sensitive PI is used only as necessary to provide the services you
                   requested. You may exercise the right to limit use of sensitive PI (see Section 8.2).
@@ -1358,13 +1358,13 @@ Enforcement & Penalties:
 
               {/* 8.2 Consumer Rights */}
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   8.2 Your Rights Under the CCPA/CPRA
                 </h3>
                 <div className="space-y-3">
                   <div className="bg-blue-50 rounded-lg p-4 border border-blue-100">
                     <h4 className="font-semibold text-blue-800 mb-1">Right to Know / Access (§ 1798.100, § 1798.110)</h4>
-                    <p className="text-neural-700 text-sm">
+                    <p className="text-slate-600 text-sm">
                       You may request that we disclose the categories and specific pieces
                       of personal information we have collected about you, the categories
                       of sources, the business or commercial purpose for collecting, and
@@ -1374,7 +1374,7 @@ Enforcement & Penalties:
                   </div>
                   <div className="bg-blue-50 rounded-lg p-4 border border-blue-100">
                     <h4 className="font-semibold text-blue-800 mb-1">Right to Delete (§ 1798.105)</h4>
-                    <p className="text-neural-700 text-sm">
+                    <p className="text-slate-600 text-sm">
                       You may request that we delete your personal information. We will
                       comply except where retention is necessary for completing the
                       transaction, detecting security incidents, complying with legal
@@ -1383,7 +1383,7 @@ Enforcement & Penalties:
                   </div>
                   <div className="bg-blue-50 rounded-lg p-4 border border-blue-100">
                     <h4 className="font-semibold text-blue-800 mb-1">Right to Correct (§ 1798.106 — CPRA)</h4>
-                    <p className="text-neural-700 text-sm">
+                    <p className="text-slate-600 text-sm">
                       You may request that we correct inaccurate personal information we
                       maintain about you, taking into account the nature and purposes of
                       processing.
@@ -1391,7 +1391,7 @@ Enforcement & Penalties:
                   </div>
                   <div className="bg-blue-50 rounded-lg p-4 border border-blue-100">
                     <h4 className="font-semibold text-blue-800 mb-1">Right to Opt-Out of Sale/Sharing (§ 1798.120)</h4>
-                    <p className="text-neural-700 text-sm">
+                    <p className="text-slate-600 text-sm">
                       You have the right to direct us not to sell or share your personal
                       information. <strong>We do not sell or share (as defined by the CCPA/CPRA)
                       your personal information.</strong> Therefore, no opt-out mechanism is required.
@@ -1401,7 +1401,7 @@ Enforcement & Penalties:
                   </div>
                   <div className="bg-blue-50 rounded-lg p-4 border border-blue-100">
                     <h4 className="font-semibold text-blue-800 mb-1">Right to Limit Use of Sensitive PI (§ 1798.121 — CPRA)</h4>
-                    <p className="text-neural-700 text-sm">
+                    <p className="text-slate-600 text-sm">
                       You may direct us to limit our use of your sensitive personal
                       information to that which is necessary to perform the services or
                       provide the goods you requested. We only use sensitive PI for
@@ -1411,7 +1411,7 @@ Enforcement & Penalties:
                   </div>
                   <div className="bg-blue-50 rounded-lg p-4 border border-blue-100">
                     <h4 className="font-semibold text-blue-800 mb-1">Right to Non-Discrimination (§ 1798.125)</h4>
-                    <p className="text-neural-700 text-sm">
+                    <p className="text-slate-600 text-sm">
                       We will not discriminate against you for exercising any of your
                       CCPA/CPRA rights. We will not: deny you services, charge different
                       prices, provide a different level or quality of services, or
@@ -1423,14 +1423,14 @@ Enforcement & Penalties:
 
               {/* 8.3 How to Submit Requests */}
               <div>
-                <h3 className="text-xl font-semibold mb-3 text-neural-900">
+                <h3 className="text-xl font-semibold mb-3 text-slate-800">
                   8.3 How to Submit a Verifiable Consumer Request
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   You (or an authorized agent acting on your behalf) may submit a
                   request by:
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-1">
+                <ul className="list-disc pl-6 text-slate-600 space-y-1">
                   <li>
                     Emailing{' '}
                     <a href="mailto:privacy@onelastai.co" className="text-blue-600 underline">
@@ -1440,13 +1440,13 @@ Enforcement & Penalties:
                   </li>
                   <li>Using the Privacy Controls in Dashboard → Preferences</li>
                 </ul>
-                <p className="text-neural-700 mt-3 text-sm">
+                <p className="text-slate-600 mt-3 text-sm">
                   We will verify your identity by matching information you provide
                   against our existing records. For requests from authorized agents,
                   we require a signed written authorization or power of attorney, and
                   we may still verify the consumer&apos;s identity directly.
                 </p>
-                <p className="text-neural-700 mt-2 text-sm">
+                <p className="text-slate-600 mt-2 text-sm">
                   <strong>Response timing:</strong> We will acknowledge receipt within
                   10 business days and respond substantively within 45 calendar days
                   from receipt. If we need additional time, we will inform you and may
@@ -1456,10 +1456,10 @@ Enforcement & Penalties:
 
               {/* 8.4 Financial Incentives */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   8.4 Financial Incentives
                 </h3>
-                <p className="text-neural-700 text-sm">
+                <p className="text-slate-600 text-sm">
                   We do not offer financial incentives, price differences, or service
                   differences in exchange for the retention or sale of personal information.
                 </p>
@@ -1467,10 +1467,10 @@ Enforcement & Penalties:
 
               {/* 8.5 Metrics */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   8.5 Metrics Disclosure
                 </h3>
-                <p className="text-neural-700 text-sm">
+                <p className="text-slate-600 text-sm">
                   Per CCPA/CPRA requirements, we will publish annual metrics on the
                   number of requests to know, delete, correct, and opt-out received,
                   complied with (in whole or in part), and denied, along with the
@@ -1490,7 +1490,7 @@ Enforcement & Penalties:
                 9. CalOPPA Compliance (California Online Privacy Protection Act)
               </h2>
             </div>
-            <p className="text-neural-700 mb-6">
+            <p className="text-slate-600 mb-6">
               Pursuant to the California Online Privacy Protection Act (Cal. Bus.
               &amp; Prof. Code §§ 22575–22579), we make the following disclosures:
             </p>
@@ -1498,10 +1498,10 @@ Enforcement & Penalties:
             <div className="space-y-6">
               {/* 9.1 Conspicuous Posting */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   9.1 Privacy Policy Accessibility
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   This Privacy Policy is conspicuously posted and accessible via the
                   &quot;Privacy Policy&quot; link in the footer of every page on{' '}
                   <a href="https://onelastai.co" className="text-blue-600 underline">onelastai.co</a>,
@@ -1512,10 +1512,10 @@ Enforcement & Penalties:
 
               {/* 9.2 PII Collected */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   9.2 Categories of Personally Identifiable Information
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   The categories of PII collected are described in Section 2 above.
                   The categories of third parties with whom PII may be shared are
                   described in Section 4 above.
@@ -1524,35 +1524,35 @@ Enforcement & Penalties:
 
               {/* 9.3 Review & Change */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   9.3 Process for Reviewing and Requesting Changes to Your PII (§ 22575(b)(2))
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   You may review, update, or request changes to your personally
                   identifiable information by:
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-1 mt-2">
+                <ul className="list-disc pl-6 text-slate-600 space-y-1 mt-2">
                   <li>Logging into your account and visiting Dashboard → Profile</li>
                   <li>Emailing <a href="mailto:privacy@onelastai.co" className="text-blue-600 underline">privacy@onelastai.co</a></li>
                 </ul>
-                <p className="text-neural-700 mt-2 text-sm">
+                <p className="text-slate-600 mt-2 text-sm">
                   We will process your request within 30 days.
                 </p>
               </div>
 
               {/* 9.4 DNT */}
               <div className="bg-amber-50 rounded-xl p-5 border border-amber-200">
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   9.4 Do Not Track (DNT) Disclosure (§ 22575(b)(5)–(6))
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   <strong>How we respond to DNT signals:</strong> Our services do
                   <strong> not</strong> currently respond to &quot;Do Not Track&quot; browser
                   signals, as there is no industry-standard technology for
                   recognizing or honoring DNT signals. We do not engage in
                   cross-site tracking.
                 </p>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   <strong>Third-party tracking:</strong> We do not allow third
                   parties to collect personally identifiable information about your
                   individual online activities over time and across different websites
@@ -1563,10 +1563,10 @@ Enforcement & Penalties:
 
               {/* 9.5 Effective Date & Changes */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   9.5 Effective Date and Changes (§ 22575(b)(3)–(4))
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   The effective date of this Privacy Policy is stated at the top of
                   this page. When we make material changes to this policy, we will
                   notify users via email and/or a prominent notice on our platform at
@@ -1578,11 +1578,11 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 10. PDPA Thailand Compliance ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-purple-600 to-indigo-600 bg-clip-text text-transparent">
               10. PDPA Thailand Compliance (Personal Data Protection Act B.E. 2562)
             </h2>
-            <p className="text-neural-700 mb-6">
+            <p className="text-slate-600 mb-6">
               If you are located in Thailand, the following provisions apply under the{' '}
               <button
                 onClick={() => setSelectedArticle(articles.pdpa_thailand)}
@@ -1596,10 +1596,10 @@ Enforcement & Penalties:
             <div className="space-y-6">
               {/* 10.1 Data Controller */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   10.1 Data Controller Information
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   One Last AI acts as the <strong>Data Controller</strong> for personal data
                   collected from users in Thailand. We determine the purposes and means of
                   processing your personal data in accordance with the PDPA.
@@ -1608,25 +1608,25 @@ Enforcement & Penalties:
 
               {/* 10.2 Lawful Bases */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   10.2 Lawful Bases for Processing (Section 24)
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   We process your personal data under the following lawful bases:
                 </p>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                  <table className="w-full text-sm border-collapse border border-white/80 rounded-lg overflow-hidden">
                     <thead>
-                      <tr className="bg-purple-50 text-neural-900">
-                        <th className="text-left p-3 border border-neural-200 font-semibold">Lawful Basis</th>
-                        <th className="text-left p-3 border border-neural-200 font-semibold">Processing Activity</th>
+                      <tr className="bg-purple-50 text-slate-800">
+                        <th className="text-left p-3 border border-white/80 font-semibold">Lawful Basis</th>
+                        <th className="text-left p-3 border border-white/80 font-semibold">Processing Activity</th>
                       </tr>
                     </thead>
-                    <tbody className="text-neural-700">
-                      <tr><td className="p-3 border border-neural-200 font-medium">Consent (Sec. 19)</td><td className="p-3 border border-neural-200">Marketing communications, optional analytics</td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Contract Performance (Sec. 24(3))</td><td className="p-3 border border-neural-200">Account creation, service delivery, payment processing, AI interactions</td></tr>
-                      <tr><td className="p-3 border border-neural-200 font-medium">Legal Obligation (Sec. 24(6))</td><td className="p-3 border border-neural-200">Tax records, fraud prevention, regulatory compliance</td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Legitimate Interest (Sec. 24(5))</td><td className="p-3 border border-neural-200">Security, service improvement, abuse prevention</td></tr>
+                    <tbody className="text-slate-600">
+                      <tr><td className="p-3 border border-white/80 font-medium">Consent (Sec. 19)</td><td className="p-3 border border-white/80">Marketing communications, optional analytics</td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Contract Performance (Sec. 24(3))</td><td className="p-3 border border-white/80">Account creation, service delivery, payment processing, AI interactions</td></tr>
+                      <tr><td className="p-3 border border-white/80 font-medium">Legal Obligation (Sec. 24(6))</td><td className="p-3 border border-white/80">Tax records, fraud prevention, regulatory compliance</td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Legitimate Interest (Sec. 24(5))</td><td className="p-3 border border-white/80">Security, service improvement, abuse prevention</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -1634,29 +1634,29 @@ Enforcement & Penalties:
 
               {/* 10.3 Your Rights Under PDPA Thailand */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   10.3 Your Rights Under PDPA Thailand (Sections 30–42)
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   As a data subject in Thailand, you have the following rights:
                 </p>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                  <table className="w-full text-sm border-collapse border border-white/80 rounded-lg overflow-hidden">
                     <thead>
-                      <tr className="bg-purple-50 text-neural-900">
-                        <th className="text-left p-3 border border-neural-200 font-semibold">Right</th>
-                        <th className="text-left p-3 border border-neural-200 font-semibold">Description</th>
+                      <tr className="bg-purple-50 text-slate-800">
+                        <th className="text-left p-3 border border-white/80 font-semibold">Right</th>
+                        <th className="text-left p-3 border border-white/80 font-semibold">Description</th>
                       </tr>
                     </thead>
-                    <tbody className="text-neural-700">
-                      <tr><td className="p-3 border border-neural-200 font-medium">Right to Access (Sec. 30)</td><td className="p-3 border border-neural-200">Request access to your personal data and a copy thereof</td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Right to Data Portability (Sec. 31)</td><td className="p-3 border border-neural-200">Receive your data in a structured, machine-readable format</td></tr>
-                      <tr><td className="p-3 border border-neural-200 font-medium">Right to Object (Sec. 32)</td><td className="p-3 border border-neural-200">Object to processing based on legitimate interests or public interest</td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Right to Erasure (Sec. 33)</td><td className="p-3 border border-neural-200">Request deletion or destruction of your personal data</td></tr>
-                      <tr><td className="p-3 border border-neural-200 font-medium">Right to Restrict Processing (Sec. 34)</td><td className="p-3 border border-neural-200">Request restriction of processing in certain circumstances</td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Right to Rectification (Sec. 36)</td><td className="p-3 border border-neural-200">Request correction of inaccurate or incomplete data</td></tr>
-                      <tr><td className="p-3 border border-neural-200 font-medium">Right to Withdraw Consent (Sec. 19)</td><td className="p-3 border border-neural-200">Withdraw consent at any time (does not affect prior lawful processing)</td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Right to Complain (Sec. 73)</td><td className="p-3 border border-neural-200">Lodge a complaint with the Personal Data Protection Committee (PDPC)</td></tr>
+                    <tbody className="text-slate-600">
+                      <tr><td className="p-3 border border-white/80 font-medium">Right to Access (Sec. 30)</td><td className="p-3 border border-white/80">Request access to your personal data and a copy thereof</td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Right to Data Portability (Sec. 31)</td><td className="p-3 border border-white/80">Receive your data in a structured, machine-readable format</td></tr>
+                      <tr><td className="p-3 border border-white/80 font-medium">Right to Object (Sec. 32)</td><td className="p-3 border border-white/80">Object to processing based on legitimate interests or public interest</td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Right to Erasure (Sec. 33)</td><td className="p-3 border border-white/80">Request deletion or destruction of your personal data</td></tr>
+                      <tr><td className="p-3 border border-white/80 font-medium">Right to Restrict Processing (Sec. 34)</td><td className="p-3 border border-white/80">Request restriction of processing in certain circumstances</td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Right to Rectification (Sec. 36)</td><td className="p-3 border border-white/80">Request correction of inaccurate or incomplete data</td></tr>
+                      <tr><td className="p-3 border border-white/80 font-medium">Right to Withdraw Consent (Sec. 19)</td><td className="p-3 border border-white/80">Withdraw consent at any time (does not affect prior lawful processing)</td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Right to Complain (Sec. 73)</td><td className="p-3 border border-white/80">Lodge a complaint with the Personal Data Protection Committee (PDPC)</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -1664,13 +1664,13 @@ Enforcement & Penalties:
 
               {/* 10.4 Cross-Border Transfers */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   10.4 Cross-Border Data Transfers (Section 28)
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   When your data is transferred outside Thailand to our servers, we ensure:
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-2">
+                <ul className="list-disc pl-6 text-slate-600 space-y-2">
                   <li>The destination country has adequate data protection standards as determined by the PDPC</li>
                   <li>Appropriate safeguards are in place (contractual clauses, binding corporate rules)</li>
                   <li>Where required, your explicit consent is obtained for specific transfers</li>
@@ -1680,10 +1680,10 @@ Enforcement & Penalties:
 
               {/* 10.5 Supervisory Authority */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   10.5 Supervisory Authority
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   The <strong>Personal Data Protection Committee (PDPC)</strong> under
                   the Ministry of Digital Economy and Society is Thailand&apos;s supervisory authority.
                   You may lodge a complaint with the PDPC if you believe your data protection rights
@@ -1695,11 +1695,11 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 11. PDPA Singapore Compliance ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-teal-600 to-emerald-600 bg-clip-text text-transparent">
               11. PDPA Singapore Compliance (Personal Data Protection Act 2012)
             </h2>
-            <p className="text-neural-700 mb-6">
+            <p className="text-slate-600 mb-6">
               If you are located in Singapore, the following provisions apply under the{' '}
               <button
                 onClick={() => setSelectedArticle(articles.pdpa_singapore)}
@@ -1713,32 +1713,32 @@ Enforcement & Penalties:
             <div className="space-y-6">
               {/* 11.1 Data Protection Obligations */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   11.1 Our Data Protection Obligations
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   As an organization processing personal data of Singapore residents, we comply
                   with the following obligations under the PDPA:
                 </p>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                  <table className="w-full text-sm border-collapse border border-white/80 rounded-lg overflow-hidden">
                     <thead>
-                      <tr className="bg-teal-50 text-neural-900">
-                        <th className="text-left p-3 border border-neural-200 font-semibold">Obligation</th>
-                        <th className="text-left p-3 border border-neural-200 font-semibold">How We Comply</th>
+                      <tr className="bg-teal-50 text-slate-800">
+                        <th className="text-left p-3 border border-white/80 font-semibold">Obligation</th>
+                        <th className="text-left p-3 border border-white/80 font-semibold">How We Comply</th>
                       </tr>
                     </thead>
-                    <tbody className="text-neural-700">
-                      <tr><td className="p-3 border border-neural-200 font-medium">Consent</td><td className="p-3 border border-neural-200">We obtain consent before collecting, using, or disclosing personal data</td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Purpose Limitation</td><td className="p-3 border border-neural-200">Data is used only for purposes stated in this policy</td></tr>
-                      <tr><td className="p-3 border border-neural-200 font-medium">Notification</td><td className="p-3 border border-neural-200">Users are informed of purposes before or at the time of collection</td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Access &amp; Correction</td><td className="p-3 border border-neural-200">Users can request access to and correction of their personal data</td></tr>
-                      <tr><td className="p-3 border border-neural-200 font-medium">Accuracy</td><td className="p-3 border border-neural-200">We make reasonable efforts to ensure data accuracy</td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Protection</td><td className="p-3 border border-neural-200">Reasonable security arrangements to protect personal data (TLS 1.2/1.3, AES-256)</td></tr>
-                      <tr><td className="p-3 border border-neural-200 font-medium">Retention Limitation</td><td className="p-3 border border-neural-200">Data is not retained longer than necessary for the purposes</td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Transfer Limitation</td><td className="p-3 border border-neural-200">Overseas transfers only to jurisdictions with comparable protection</td></tr>
-                      <tr><td className="p-3 border border-neural-200 font-medium">Data Breach Notification</td><td className="p-3 border border-neural-200">We notify PDPC and affected individuals of significant data breaches</td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Accountability</td><td className="p-3 border border-neural-200">We designate a Data Protection Officer and maintain compliance documentation</td></tr>
+                    <tbody className="text-slate-600">
+                      <tr><td className="p-3 border border-white/80 font-medium">Consent</td><td className="p-3 border border-white/80">We obtain consent before collecting, using, or disclosing personal data</td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Purpose Limitation</td><td className="p-3 border border-white/80">Data is used only for purposes stated in this policy</td></tr>
+                      <tr><td className="p-3 border border-white/80 font-medium">Notification</td><td className="p-3 border border-white/80">Users are informed of purposes before or at the time of collection</td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Access &amp; Correction</td><td className="p-3 border border-white/80">Users can request access to and correction of their personal data</td></tr>
+                      <tr><td className="p-3 border border-white/80 font-medium">Accuracy</td><td className="p-3 border border-white/80">We make reasonable efforts to ensure data accuracy</td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Protection</td><td className="p-3 border border-white/80">Reasonable security arrangements to protect personal data (TLS 1.2/1.3, AES-256)</td></tr>
+                      <tr><td className="p-3 border border-white/80 font-medium">Retention Limitation</td><td className="p-3 border border-white/80">Data is not retained longer than necessary for the purposes</td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Transfer Limitation</td><td className="p-3 border border-white/80">Overseas transfers only to jurisdictions with comparable protection</td></tr>
+                      <tr><td className="p-3 border border-white/80 font-medium">Data Breach Notification</td><td className="p-3 border border-white/80">We notify PDPC and affected individuals of significant data breaches</td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Accountability</td><td className="p-3 border border-white/80">We designate a Data Protection Officer and maintain compliance documentation</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -1746,13 +1746,13 @@ Enforcement & Penalties:
 
               {/* 11.2 Your Rights Under PDPA Singapore */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   11.2 Your Rights Under PDPA Singapore
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   As a data subject in Singapore, you have the right to:
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-2">
+                <ul className="list-disc pl-6 text-slate-600 space-y-2">
                   <li><strong>Access</strong> — Request access to personal data we hold about you</li>
                   <li><strong>Correction</strong> — Request correction of errors or omissions in your personal data</li>
                   <li><strong>Withdraw Consent</strong> — Withdraw consent for collection, use, or disclosure (with reasonable notice)</li>
@@ -1763,10 +1763,10 @@ Enforcement & Penalties:
 
               {/* 11.3 Do Not Call Registry */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   11.3 Do Not Call (DNC) Registry
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   We respect Singapore&apos;s national Do Not Call (DNC) Registry. We do <strong>not</strong> send
                   unsolicited marketing messages via voice calls, SMS, MMS, or fax. All marketing
                   communications are sent only with your explicit prior consent via email.
@@ -1775,10 +1775,10 @@ Enforcement & Penalties:
 
               {/* 11.4 Supervisory Authority */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   11.4 Supervisory Authority
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   The <strong>Personal Data Protection Commission (PDPC)</strong> is
                   Singapore&apos;s data protection authority. You may lodge a complaint with the
                   PDPC at{' '}
@@ -1789,11 +1789,11 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 12. UAE PDPL Compliance ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-orange-600 to-red-600 bg-clip-text text-transparent">
               12. UAE PDPL Compliance (Federal Decree-Law No. 45 of 2021)
             </h2>
-            <p className="text-neural-700 mb-6">
+            <p className="text-slate-600 mb-6">
               If you are located in the United Arab Emirates, the following provisions apply under the{' '}
               <button
                 onClick={() => setSelectedArticle(articles.uae_pdpl)}
@@ -1807,10 +1807,10 @@ Enforcement & Penalties:
             <div className="space-y-6">
               {/* 12.1 Data Controller */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   12.1 Data Controller Information
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   One Last AI acts as the <strong>Data Controller</strong> for personal data
                   collected from users in the UAE. We process your personal data in accordance
                   with the UAE PDPL and its Executive Regulations.
@@ -1819,25 +1819,25 @@ Enforcement & Penalties:
 
               {/* 12.2 Lawful Bases */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   12.2 Lawful Bases for Processing (Article 4)
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   We process your personal data under the following lawful bases:
                 </p>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                  <table className="w-full text-sm border-collapse border border-white/80 rounded-lg overflow-hidden">
                     <thead>
-                      <tr className="bg-orange-50 text-neural-900">
-                        <th className="text-left p-3 border border-neural-200 font-semibold">Lawful Basis</th>
-                        <th className="text-left p-3 border border-neural-200 font-semibold">Processing Activity</th>
+                      <tr className="bg-orange-50 text-slate-800">
+                        <th className="text-left p-3 border border-white/80 font-semibold">Lawful Basis</th>
+                        <th className="text-left p-3 border border-white/80 font-semibold">Processing Activity</th>
                       </tr>
                     </thead>
-                    <tbody className="text-neural-700">
-                      <tr><td className="p-3 border border-neural-200 font-medium">Consent (Art. 4(1))</td><td className="p-3 border border-neural-200">Marketing communications, optional features</td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Contract Performance (Art. 4(2))</td><td className="p-3 border border-neural-200">Account creation, service delivery, payment processing</td></tr>
-                      <tr><td className="p-3 border border-neural-200 font-medium">Legal Obligation (Art. 4(3))</td><td className="p-3 border border-neural-200">Compliance with UAE laws, tax requirements, fraud prevention</td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Legitimate Interest (Art. 4(5))</td><td className="p-3 border border-neural-200">Platform security, service improvement, abuse prevention</td></tr>
+                    <tbody className="text-slate-600">
+                      <tr><td className="p-3 border border-white/80 font-medium">Consent (Art. 4(1))</td><td className="p-3 border border-white/80">Marketing communications, optional features</td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Contract Performance (Art. 4(2))</td><td className="p-3 border border-white/80">Account creation, service delivery, payment processing</td></tr>
+                      <tr><td className="p-3 border border-white/80 font-medium">Legal Obligation (Art. 4(3))</td><td className="p-3 border border-white/80">Compliance with UAE laws, tax requirements, fraud prevention</td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Legitimate Interest (Art. 4(5))</td><td className="p-3 border border-white/80">Platform security, service improvement, abuse prevention</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -1845,28 +1845,28 @@ Enforcement & Penalties:
 
               {/* 12.3 Your Rights Under UAE PDPL */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   12.3 Your Rights Under UAE PDPL (Articles 13–18)
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   As a data subject in the UAE, you have the following rights:
                 </p>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                  <table className="w-full text-sm border-collapse border border-white/80 rounded-lg overflow-hidden">
                     <thead>
-                      <tr className="bg-orange-50 text-neural-900">
-                        <th className="text-left p-3 border border-neural-200 font-semibold">Right</th>
-                        <th className="text-left p-3 border border-neural-200 font-semibold">Description</th>
+                      <tr className="bg-orange-50 text-slate-800">
+                        <th className="text-left p-3 border border-white/80 font-semibold">Right</th>
+                        <th className="text-left p-3 border border-white/80 font-semibold">Description</th>
                       </tr>
                     </thead>
-                    <tbody className="text-neural-700">
-                      <tr><td className="p-3 border border-neural-200 font-medium">Right to Information (Art. 13)</td><td className="p-3 border border-neural-200">Be informed about how your data is processed</td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Right to Access (Art. 14)</td><td className="p-3 border border-neural-200">Request access to your personal data</td></tr>
-                      <tr><td className="p-3 border border-neural-200 font-medium">Right to Portability (Art. 15)</td><td className="p-3 border border-neural-200">Request transfer of your data in a structured format</td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Right to Object to Automated Decisions (Art. 16)</td><td className="p-3 border border-neural-200">Object to decisions based solely on automated processing including profiling</td></tr>
-                      <tr><td className="p-3 border border-neural-200 font-medium">Right to Correction/Erasure (Art. 17)</td><td className="p-3 border border-neural-200">Request correction of inaccurate data or erasure of personal data</td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Right to Restrict/Stop Processing (Art. 18)</td><td className="p-3 border border-neural-200">Request restriction or cessation of data processing</td></tr>
-                      <tr><td className="p-3 border border-neural-200 font-medium">Right to Withdraw Consent</td><td className="p-3 border border-neural-200">Withdraw consent at any time without affecting prior lawful processing</td></tr>
+                    <tbody className="text-slate-600">
+                      <tr><td className="p-3 border border-white/80 font-medium">Right to Information (Art. 13)</td><td className="p-3 border border-white/80">Be informed about how your data is processed</td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Right to Access (Art. 14)</td><td className="p-3 border border-white/80">Request access to your personal data</td></tr>
+                      <tr><td className="p-3 border border-white/80 font-medium">Right to Portability (Art. 15)</td><td className="p-3 border border-white/80">Request transfer of your data in a structured format</td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Right to Object to Automated Decisions (Art. 16)</td><td className="p-3 border border-white/80">Object to decisions based solely on automated processing including profiling</td></tr>
+                      <tr><td className="p-3 border border-white/80 font-medium">Right to Correction/Erasure (Art. 17)</td><td className="p-3 border border-white/80">Request correction of inaccurate data or erasure of personal data</td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Right to Restrict/Stop Processing (Art. 18)</td><td className="p-3 border border-white/80">Request restriction or cessation of data processing</td></tr>
+                      <tr><td className="p-3 border border-white/80 font-medium">Right to Withdraw Consent</td><td className="p-3 border border-white/80">Withdraw consent at any time without affecting prior lawful processing</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -1874,13 +1874,13 @@ Enforcement & Penalties:
 
               {/* 12.4 Cross-Border Transfers */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   12.4 Cross-Border Data Transfers (Article 22)
                 </h3>
-                <p className="text-neural-700 mb-3">
+                <p className="text-slate-600 mb-3">
                   When your data is transferred outside the UAE, we ensure compliance with Article 22:
                 </p>
-                <ul className="list-disc pl-6 text-neural-700 space-y-2">
+                <ul className="list-disc pl-6 text-slate-600 space-y-2">
                   <li>Transfers only to countries with adequate data protection levels as determined by the UAE Data Office</li>
                   <li>Standard Contractual Clauses approved by the UAE Data Office are in place</li>
                   <li>Where required, your explicit consent is obtained for specific international transfers</li>
@@ -1891,10 +1891,10 @@ Enforcement & Penalties:
 
               {/* 12.5 UAE Data Office */}
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">
                   12.5 UAE Data Office (Supervisory Authority)
                 </h3>
-                <p className="text-neural-700">
+                <p className="text-slate-600">
                   The <strong>UAE Data Office</strong>, established under the Executive Regulations
                   of the Federal Decree-Law No. 45 of 2021, is the competent supervisory authority.
                   You may lodge a complaint with the UAE Data Office if you believe your data
@@ -1905,7 +1905,7 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 13. AI-Specific Data Processing ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               13. AI-Specific Data Processing &amp; Training Disclosure
             </h2>
@@ -1951,46 +1951,46 @@ Enforcement & Penalties:
               </p>
             </div>
 
-            <h3 className="text-xl font-semibold mb-3 text-neural-900">What We Send to AI Providers</h3>
+            <h3 className="text-xl font-semibold mb-3 text-slate-800">What We Send to AI Providers</h3>
             <div className="overflow-x-auto mb-4">
-              <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+              <table className="w-full text-sm border-collapse border border-white/80 rounded-lg overflow-hidden">
                 <thead>
-                  <tr className="bg-neural-100 text-neural-900">
-                    <th className="text-left p-3 border border-neural-200 font-semibold">Data Type</th>
-                    <th className="text-center p-3 border border-neural-200 font-semibold">Sent?</th>
-                    <th className="text-left p-3 border border-neural-200 font-semibold">Purpose</th>
+                  <tr className="bg-white/40 text-slate-800">
+                    <th className="text-left p-3 border border-white/80 font-semibold">Data Type</th>
+                    <th className="text-center p-3 border border-white/80 font-semibold">Sent?</th>
+                    <th className="text-left p-3 border border-white/80 font-semibold">Purpose</th>
                   </tr>
                 </thead>
-                <tbody className="text-neural-700">
+                <tbody className="text-slate-600">
                   <tr>
-                    <td className="p-3 border border-neural-200">User text prompts</td>
-                    <td className="p-3 border border-neural-200 text-center text-green-600 font-bold">Yes</td>
-                    <td className="p-3 border border-neural-200">Generate AI response</td>
+                    <td className="p-3 border border-white/80">User text prompts</td>
+                    <td className="p-3 border border-white/80 text-center text-green-600 font-bold">Yes</td>
+                    <td className="p-3 border border-white/80">Generate AI response</td>
                   </tr>
-                  <tr className="bg-neural-50">
-                    <td className="p-3 border border-neural-200">Code files in current project</td>
-                    <td className="p-3 border border-neural-200 text-center text-green-600 font-bold">Yes</td>
-                    <td className="p-3 border border-neural-200">Contextual code generation</td>
-                  </tr>
-                  <tr>
-                    <td className="p-3 border border-neural-200">Conversation history</td>
-                    <td className="p-3 border border-neural-200 text-center text-green-600 font-bold">Yes</td>
-                    <td className="p-3 border border-neural-200">Multi-turn conversation context</td>
-                  </tr>
-                  <tr className="bg-neural-50">
-                    <td className="p-3 border border-neural-200">User email / name / password</td>
-                    <td className="p-3 border border-neural-200 text-center text-red-500 font-bold">No</td>
-                    <td className="p-3 border border-neural-200">Never included in AI prompts</td>
+                  <tr className="bg-transparent">
+                    <td className="p-3 border border-white/80">Code files in current project</td>
+                    <td className="p-3 border border-white/80 text-center text-green-600 font-bold">Yes</td>
+                    <td className="p-3 border border-white/80">Contextual code generation</td>
                   </tr>
                   <tr>
-                    <td className="p-3 border border-neural-200">User credentials / deploy tokens</td>
-                    <td className="p-3 border border-neural-200 text-center text-red-500 font-bold">No</td>
-                    <td className="p-3 border border-neural-200">Never accessible to AI layer</td>
+                    <td className="p-3 border border-white/80">Conversation history</td>
+                    <td className="p-3 border border-white/80 text-center text-green-600 font-bold">Yes</td>
+                    <td className="p-3 border border-white/80">Multi-turn conversation context</td>
                   </tr>
-                  <tr className="bg-neural-50">
-                    <td className="p-3 border border-neural-200">Payment information</td>
-                    <td className="p-3 border border-neural-200 text-center text-red-500 font-bold">No</td>
-                    <td className="p-3 border border-neural-200">Never accessible to AI layer</td>
+                  <tr className="bg-transparent">
+                    <td className="p-3 border border-white/80">User email / name / password</td>
+                    <td className="p-3 border border-white/80 text-center text-red-500 font-bold">No</td>
+                    <td className="p-3 border border-white/80">Never included in AI prompts</td>
+                  </tr>
+                  <tr>
+                    <td className="p-3 border border-white/80">User credentials / deploy tokens</td>
+                    <td className="p-3 border border-white/80 text-center text-red-500 font-bold">No</td>
+                    <td className="p-3 border border-white/80">Never accessible to AI layer</td>
+                  </tr>
+                  <tr className="bg-transparent">
+                    <td className="p-3 border border-white/80">Payment information</td>
+                    <td className="p-3 border border-white/80 text-center text-red-500 font-bold">No</td>
+                    <td className="p-3 border border-white/80">Never accessible to AI layer</td>
                   </tr>
                 </tbody>
               </table>
@@ -1998,58 +1998,58 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 14. Data Security ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               14. Data Security
             </h2>
-            <p className="text-neural-700 mb-4">
+            <p className="text-slate-600 mb-4">
               We implement industry-standard technical and organizational security
               measures to protect your information in accordance with GDPR
               Article 32 and reasonable security procedures required by the CCPA/CPRA:
             </p>
-            <ul className="list-disc pl-6 text-neural-700 space-y-2">
+            <ul className="list-disc pl-6 text-slate-600 space-y-2">
               <li>
-                <strong className="text-neural-900">Encryption:</strong> TLS 1.2/1.3
+                <strong className="text-slate-800">Encryption:</strong> TLS 1.2/1.3
                 encryption for all data in transit; AES-256-GCM application-level encryption
                 for user credentials (deploy tokens, API keys, user secrets); AWS EBS encryption at rest for database; AES-256 S3 server-side encryption for file storage with time-limited signed URLs
               </li>
               <li>
-                <strong className="text-neural-900">Authentication:</strong> bcrypt/scrypt
+                <strong className="text-slate-800">Authentication:</strong> bcrypt/scrypt
                 password hashing (never stored in plaintext), HTTP-only secure JWT session cookies (HMAC-SHA256 signed), optional 2FA
               </li>
               <li>
-                <strong className="text-neural-900">Access Controls:</strong>{' '}
+                <strong className="text-slate-800">Access Controls:</strong>{' '}
                 Role-based access control (RBAC), principle of least privilege, CORS restricted to onelastai.co and app domains
               </li>
               <li>
-                <strong className="text-neural-900">Monitoring &amp; Lockout:</strong>{' '}
+                <strong className="text-slate-800">Monitoring &amp; Lockout:</strong>{' '}
                 24/7 security monitoring, intrusion detection, per-IP rate limiting on AI and auth endpoints, 3-tier progressive account lockout (15 min → 24 hr → permanent) after failed login attempts
               </li>
               <li>
-                <strong className="text-neural-900">Infrastructure:</strong> AWS
+                <strong className="text-slate-800">Infrastructure:</strong> AWS
                 cloud infrastructure (ap-southeast-1 region) with isolated networks,
                 regular security patches, COOP/COEP headers for WebContainer
                 SharedArrayBuffer isolation
               </li>
               <li>
-                <strong className="text-neural-900">Credential Separation:</strong>{' '}
+                <strong className="text-slate-800">Credential Separation:</strong>{' '}
                 User-supplied API keys and deploy tokens are encrypted separately with
                 AES-256-GCM, never logged, and never included in AI prompts or server logs
               </li>
               <li>
-                <strong className="text-neural-900">Sandbox Isolation:</strong>{' '}
+                <strong className="text-slate-800">Sandbox Isolation:</strong>{' '}
                 User code execution runs in isolated AWS ECS Fargate containers (one per session)
               </li>
               <li>
-                <strong className="text-neural-900">Regular Audits:</strong>{' '}
+                <strong className="text-slate-800">Regular Audits:</strong>{' '}
                 Third-party security assessments and dependency vulnerability scanning
               </li>
               <li>
-                <strong className="text-neural-900">Data Backup:</strong> Regular
+                <strong className="text-slate-800">Data Backup:</strong> Regular
                 encrypted backups with tested disaster recovery procedures
               </li>
             </ul>
-            <p className="text-neural-500 mt-4 text-sm">
+            <p className="text-slate-400 mt-4 text-sm">
               While we strive to protect your data using commercially reasonable
               measures, no method of transmission over the Internet or electronic
               storage is 100% secure. In the event of a data breach, we will notify
@@ -2059,17 +2059,17 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 15. International Data Transfers ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               15. International Data Transfers
             </h2>
-            <p className="text-neural-700 mb-4">
+            <p className="text-slate-600 mb-4">
               As a global platform, we may transfer your data to countries outside
               your country of residence, including the United States. We ensure
               appropriate safeguards are in place as required by the GDPR (Chapter V)
               and other applicable laws:
             </p>
-            <ul className="list-disc pl-6 text-neural-700 space-y-2">
+            <ul className="list-disc pl-6 text-slate-600 space-y-2">
               <li>
                 Standard Contractual Clauses (SCCs) approved by the European
                 Commission
@@ -2082,19 +2082,19 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 16. Children's Privacy ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               16. Children&apos;s Privacy
             </h2>
             <div className="bg-red-50 rounded-xl p-6 border border-red-200">
-              <p className="text-neural-700 mb-3">
-                <strong className="text-neural-900">Age Restriction:</strong> Our
+              <p className="text-slate-600 mb-3">
+                <strong className="text-slate-800">Age Restriction:</strong> Our
                 services are NOT intended for individuals under 18 years of age. We
                 do not knowingly collect personal information from children under 13
                 (as defined by COPPA, 15 U.S.C. §§ 6501–6506) or under 16 (as
                 defined by GDPR Art. 8 and CCPA for &quot;minors&quot;).
               </p>
-              <p className="text-neural-700 mb-3">
+              <p className="text-slate-600 mb-3">
                 If you are a parent or guardian and believe your child has provided
                 us with personal information, please contact us immediately at{' '}
                 <a
@@ -2105,7 +2105,7 @@ Enforcement & Penalties:
                 </a>
                 . We will delete such information within 48 hours of verification.
               </p>
-              <p className="text-neural-700 text-sm">
+              <p className="text-slate-600 text-sm">
                 We do not have actual knowledge that we sell or share the personal
                 information of consumers under 16 years of age (CCPA § 1798.120(c)).
               </p>
@@ -2113,50 +2113,50 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 17. Cookies and Tracking ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               17. Cookies and Tracking Technologies
             </h2>
-            <p className="text-neural-700 mb-4">
+            <p className="text-slate-600 mb-4">
               We use cookies and similar technologies as follows:
             </p>
             <div className="overflow-x-auto mb-4">
-              <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+              <table className="w-full text-sm border-collapse border border-white/80 rounded-lg overflow-hidden">
                 <thead>
-                  <tr className="bg-neural-100 text-neural-900">
-                    <th className="text-left p-3 border border-neural-200 font-semibold">Cookie Type</th>
-                    <th className="text-left p-3 border border-neural-200 font-semibold">Purpose</th>
-                    <th className="text-left p-3 border border-neural-200 font-semibold">Duration</th>
-                    <th className="text-left p-3 border border-neural-200 font-semibold">Required?</th>
+                  <tr className="bg-white/40 text-slate-800">
+                    <th className="text-left p-3 border border-white/80 font-semibold">Cookie Type</th>
+                    <th className="text-left p-3 border border-white/80 font-semibold">Purpose</th>
+                    <th className="text-left p-3 border border-white/80 font-semibold">Duration</th>
+                    <th className="text-left p-3 border border-white/80 font-semibold">Required?</th>
                   </tr>
                 </thead>
-                <tbody className="text-neural-700">
+                <tbody className="text-slate-600">
                   <tr>
-                    <td className="p-3 border border-neural-200 font-medium">Essential</td>
-                    <td className="p-3 border border-neural-200">
+                    <td className="p-3 border border-white/80 font-medium">Essential</td>
+                    <td className="p-3 border border-white/80">
                       <span className="font-mono text-xs">neural_link_session</span> (JWT auth, 7 days),{' '}
                       <span className="font-mono text-xs">neural_token</span> (backup auth, session),{' '}
                       <span className="font-mono text-xs">session_id</span> (session linking)
                     </td>
-                    <td className="p-3 border border-neural-200">Session / 7 days</td>
-                    <td className="p-3 border border-neural-200">Yes</td>
+                    <td className="p-3 border border-white/80">Session / 7 days</td>
+                    <td className="p-3 border border-white/80">Yes</td>
                   </tr>
-                  <tr className="bg-neural-50">
-                    <td className="p-3 border border-neural-200 font-medium">Preference</td>
-                    <td className="p-3 border border-neural-200">Theme (dark mode), AI model/provider selection, display settings</td>
-                    <td className="p-3 border border-neural-200">1 year</td>
-                    <td className="p-3 border border-neural-200">No — opt-out</td>
+                  <tr className="bg-transparent">
+                    <td className="p-3 border border-white/80 font-medium">Preference</td>
+                    <td className="p-3 border border-white/80">Theme (dark mode), AI model/provider selection, display settings</td>
+                    <td className="p-3 border border-white/80">1 year</td>
+                    <td className="p-3 border border-white/80">No — opt-out</td>
                   </tr>
                   <tr>
-                    <td className="p-3 border border-neural-200 font-medium">Analytics</td>
-                    <td className="p-3 border border-neural-200">Page views, feature engagement, usage patterns (self-hosted — no Google Analytics)</td>
-                    <td className="p-3 border border-neural-200">1 year</td>
-                    <td className="p-3 border border-neural-200">No — opt-out</td>
+                    <td className="p-3 border border-white/80 font-medium">Analytics</td>
+                    <td className="p-3 border border-white/80">Page views, feature engagement, usage patterns (self-hosted — no Google Analytics)</td>
+                    <td className="p-3 border border-white/80">1 year</td>
+                    <td className="p-3 border border-white/80">No — opt-out</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p className="text-neural-700 mb-2">
+            <p className="text-slate-600 mb-2">
               We do <strong>not</strong> use third-party advertising cookies or tracking pixels.
               No third-party tracking cookies (Google Analytics, Facebook Pixel, etc.) are used.
               For detailed information including localStorage keys used by our sub-site applications,
@@ -2168,7 +2168,7 @@ Enforcement & Penalties:
                 Cookie Policy
               </a>.
             </p>
-            <p className="text-neural-500 text-sm">
+            <p className="text-slate-400 text-sm">
               Under GDPR, non-essential cookies require prior consent (ePrivacy
               Directive Art. 5(3) / &quot;Cookie Law&quot;). Under CalOPPA and CCPA, we
               disclose our cookie practices above.
@@ -2176,22 +2176,22 @@ Enforcement & Penalties:
           </section>
 
           {/* ───────────────── 18. Changes to This Policy ───────────────── */}
-          <section className="bg-white rounded-2xl p-8 border border-neural-200 shadow-lg">
+          <section className="bg-white rounded-2xl p-8 border border-white/80 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
               18. Changes to This Policy
             </h2>
-            <p className="text-neural-700 mb-3">
+            <p className="text-slate-600 mb-3">
               We may update this Privacy Policy periodically to reflect changes in
               our practices, legal requirements, or operational needs. When we make
               material changes:
             </p>
-            <ul className="list-disc pl-6 text-neural-700 space-y-1">
+            <ul className="list-disc pl-6 text-slate-600 space-y-1">
               <li>We will notify you via email (at the address associated with your account)</li>
               <li>We will post a prominent notice on our platform</li>
               <li>We will update the &quot;Last updated&quot; date at the top of this page</li>
               <li>For changes requiring consent under GDPR, we will obtain your renewed consent</li>
             </ul>
-            <p className="text-neural-700 mt-3 text-sm">
+            <p className="text-slate-600 mt-3 text-sm">
               We encourage you to review this Privacy Policy periodically. Your
               continued use of our services after the updated policy becomes effective
               constitutes acceptance of the changes, except where consent is required.
@@ -2200,43 +2200,43 @@ Enforcement & Penalties:
 
           {/* ───────────────── 19. Contact Us ───────────────── */}
           <section className="bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl p-8">
-            <h2 className="text-3xl font-bold mb-6 text-slate-900 dark:text-white">19. Contact Us</h2>
+            <h2 className="text-3xl font-bold mb-6 text-white">19. Contact Us</h2>
             <div className="space-y-4 text-blue-100">
               <div>
-                <p className="text-slate-900 dark:text-white font-semibold mb-1">Data Controller / Business:</p>
+                <p className="text-white font-semibold mb-1">Data Controller / Business:</p>
                 <p>One Last AI</p>
               </div>
               <div>
-                <p className="text-slate-900 dark:text-white font-semibold mb-1">Data Protection Officer (GDPR):</p>
+                <p className="text-white font-semibold mb-1">Data Protection Officer (GDPR):</p>
                 <p>
                   Email:{' '}
-                  <a href="mailto:dpo@onelastai.co" className="text-slate-900 dark:text-white hover:text-blue-200 underline">
+                  <a href="mailto:dpo@onelastai.co" className="text-white hover:text-blue-200 underline">
                     dpo@onelastai.co
                   </a>
                 </p>
               </div>
               <div>
-                <p className="text-slate-900 dark:text-white font-semibold mb-1">Privacy Team (General / CCPA Requests):</p>
+                <p className="text-white font-semibold mb-1">Privacy Team (General / CCPA Requests):</p>
                 <p>
                   Email:{' '}
-                  <a href="mailto:privacy@onelastai.co" className="text-slate-900 dark:text-white hover:text-blue-200 underline">
+                  <a href="mailto:privacy@onelastai.co" className="text-white hover:text-blue-200 underline">
                     privacy@onelastai.co
                   </a>
                 </p>
               </div>
               <div>
-                <p className="text-slate-900 dark:text-white font-semibold mb-1">General Support:</p>
+                <p className="text-white font-semibold mb-1">General Support:</p>
                 <p>
                   Email:{' '}
-                  <a href="mailto:support@onelastai.co" className="text-slate-900 dark:text-white hover:text-blue-200 underline">
+                  <a href="mailto:support@onelastai.co" className="text-white hover:text-blue-200 underline">
                     support@onelastai.co
                   </a>
                 </p>
               </div>
               <div>
-                <p className="text-slate-900 dark:text-white font-semibold mb-1">Website:</p>
+                <p className="text-white font-semibold mb-1">Website:</p>
                 <p>
-                  <a href="https://onelastai.co" className="text-slate-900 dark:text-white hover:text-blue-200 underline">
+                  <a href="https://onelastai.co" className="text-white hover:text-blue-200 underline">
                     https://onelastai.co
                   </a>
                 </p>
@@ -2244,38 +2244,38 @@ Enforcement & Penalties:
 
               <div className="mt-6 pt-6 border-t border-white/20 space-y-3">
                 <p className="text-sm text-blue-100">
-                  <strong className="text-slate-900 dark:text-white">EU/EEA Representative (GDPR Art. 27):</strong>{' '}
+                  <strong className="text-white">EU/EEA Representative (GDPR Art. 27):</strong>{' '}
                   For users in the European Union / EEA, you may contact our EU
                   representative regarding data protection matters at{' '}
-                  <a href="mailto:eu-rep@onelastai.co" className="text-slate-900 dark:text-white underline">eu-rep@onelastai.co</a>.
+                  <a href="mailto:eu-rep@onelastai.co" className="text-white underline">eu-rep@onelastai.co</a>.
                 </p>
                 <p className="text-sm text-blue-100">
-                  <strong className="text-slate-900 dark:text-white">UK Representative (UK GDPR):</strong>{' '}
+                  <strong className="text-white">UK Representative (UK GDPR):</strong>{' '}
                   For users in the United Kingdom, please contact{' '}
-                  <a href="mailto:uk-rep@onelastai.co" className="text-slate-900 dark:text-white underline">uk-rep@onelastai.co</a>.
+                  <a href="mailto:uk-rep@onelastai.co" className="text-white underline">uk-rep@onelastai.co</a>.
                 </p>
                 <p className="text-sm text-blue-100">
-                  <strong className="text-slate-900 dark:text-white">California Residents:</strong>{' '}
+                  <strong className="text-white">California Residents:</strong>{' '}
                   To exercise CCPA/CPRA rights, email{' '}
-                  <a href="mailto:privacy@onelastai.co" className="text-slate-900 dark:text-white underline">privacy@onelastai.co</a>{' '}
+                  <a href="mailto:privacy@onelastai.co" className="text-white underline">privacy@onelastai.co</a>{' '}
                   with subject &quot;CCPA Request&quot; or use in-app Privacy Controls.
                 </p>
                 <p className="text-sm text-blue-100">
-                  <strong className="text-slate-900 dark:text-white">Thailand PDPA Representative:</strong>{' '}
+                  <strong className="text-white">Thailand PDPA Representative:</strong>{' '}
                   For users in Thailand, please contact our PDPA representative at{' '}
-                  <a href="mailto:pdpa-th@onelastai.co" className="text-slate-900 dark:text-white underline">pdpa-th@onelastai.co</a>{' '}
+                  <a href="mailto:pdpa-th@onelastai.co" className="text-white underline">pdpa-th@onelastai.co</a>{' '}
                   with subject &quot;PDPA Thailand Request&quot;.
                 </p>
                 <p className="text-sm text-blue-100">
-                  <strong className="text-slate-900 dark:text-white">Singapore PDPA Representative:</strong>{' '}
+                  <strong className="text-white">Singapore PDPA Representative:</strong>{' '}
                   For users in Singapore, please contact our Data Protection Officer at{' '}
-                  <a href="mailto:pdpa-sg@onelastai.co" className="text-slate-900 dark:text-white underline">pdpa-sg@onelastai.co</a>{' '}
+                  <a href="mailto:pdpa-sg@onelastai.co" className="text-white underline">pdpa-sg@onelastai.co</a>{' '}
                   with subject &quot;PDPA Singapore Request&quot;.
                 </p>
                 <p className="text-sm text-blue-100">
-                  <strong className="text-slate-900 dark:text-white">UAE PDPL Representative:</strong>{' '}
+                  <strong className="text-white">UAE PDPL Representative:</strong>{' '}
                   For users in the United Arab Emirates, please contact our UAE data protection representative at{' '}
-                  <a href="mailto:pdpl-uae@onelastai.co" className="text-slate-900 dark:text-white underline">pdpl-uae@onelastai.co</a>{' '}
+                  <a href="mailto:pdpl-uae@onelastai.co" className="text-white underline">pdpl-uae@onelastai.co</a>{' '}
                   with subject &quot;UAE PDPL Request&quot;.
                 </p>
               </div>
@@ -2284,14 +2284,14 @@ Enforcement & Penalties:
 
           {/* ═══════════════════ SecureTrace Section ═══════════════════ */}
           <section id="securetrace" className="scroll-mt-24">
-            <h2 className="text-2xl font-bold mb-4 text-neural-900 flex items-center gap-2">
+            <h2 className="text-2xl font-bold mb-4 text-slate-800 flex items-center gap-2">
               <Shield size={22} className="text-green-600" />
               SecureTrace — Device Tracking &amp; Recovery
             </h2>
             <div className="my-4 p-4 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-900">
               <strong>Important:</strong> SecureTrace does <strong>NOT</strong> activate tracking when you register your device. Location data is only collected after (1) you file a lost-device report, (2) our security team verifies your identity, and (3) we manually enable tracking. Registration only stores a hashed device fingerprint.
             </div>
-            <p className="text-neural-700 mb-6">
+            <p className="text-slate-600 mb-6">
               SecureTrace is an optional device protection feature available as a standalone app and
               as an opt-in add-on within the One Last AI platform. This section describes exactly
               what data is collected, how it is used, and your rights regarding that data.
@@ -2299,34 +2299,34 @@ Enforcement & Penalties:
 
             <div className="space-y-6">
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">What SecureTrace Collects</h3>
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">What SecureTrace Collects</h3>
                 <div className="overflow-x-auto">
-                  <table className="w-full text-sm border-collapse border border-neural-200 rounded-lg overflow-hidden">
+                  <table className="w-full text-sm border-collapse border border-white/80 rounded-lg overflow-hidden">
                     <thead>
-                      <tr className="bg-green-50 text-neural-900">
-                        <th className="text-left p-3 border border-neural-200 font-semibold">Data Type</th>
-                        <th className="text-left p-3 border border-neural-200 font-semibold">Purpose</th>
-                        <th className="text-left p-3 border border-neural-200 font-semibold">Frequency</th>
+                      <tr className="bg-green-50 text-slate-800">
+                        <th className="text-left p-3 border border-white/80 font-semibold">Data Type</th>
+                        <th className="text-left p-3 border border-white/80 font-semibold">Purpose</th>
+                        <th className="text-left p-3 border border-white/80 font-semibold">Frequency</th>
                       </tr>
                     </thead>
-                    <tbody className="text-neural-700">
-                      <tr><td className="p-3 border border-neural-200 font-medium">GPS Coordinates (lat/lng)</td><td className="p-3 border border-neural-200">Device location for recovery — <strong>collected only AFTER security team manually activates tracking</strong></td><td className="p-3 border border-neural-200">Every 5 min (every 30s if marked lost) — <strong>never at registration</strong></td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Location Accuracy / Altitude</td><td className="p-3 border border-neural-200">Precision tracking</td><td className="p-3 border border-neural-200">With each GPS ping</td></tr>
-                      <tr><td className="p-3 border border-neural-200 font-medium">Battery Level</td><td className="p-3 border border-neural-200">Device health monitoring</td><td className="p-3 border border-neural-200">With each GPS ping</td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Network Type (WiFi / Mobile)</td><td className="p-3 border border-neural-200">Connectivity monitoring</td><td className="p-3 border border-neural-200">With each GPS ping</td></tr>
-                      <tr><td className="p-3 border border-neural-200 font-medium">Device Fingerprint (hashed)</td><td className="p-3 border border-neural-200">One-device licensing</td><td className="p-3 border border-neural-200">At registration only</td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">SIM Serial Hash</td><td className="p-3 border border-neural-200">SIM swap detection / theft alert</td><td className="p-3 border border-neural-200">On SIM state change</td></tr>
-                      <tr><td className="p-3 border border-neural-200 font-medium">Camera Image (on-demand)</td><td className="p-3 border border-neural-200">Silent photo on remote command only</td><td className="p-3 border border-neural-200">Only when owner issues command</td></tr>
-                      <tr className="bg-neural-50"><td className="p-3 border border-neural-200 font-medium">Device Model / OS</td><td className="p-3 border border-neural-200">Device identification</td><td className="p-3 border border-neural-200">At registration</td></tr>
-                      <tr><td className="p-3 border border-neural-200 font-medium">IP Address</td><td className="p-3 border border-neural-200">Security and abuse prevention</td><td className="p-3 border border-neural-200">With each API request</td></tr>
+                    <tbody className="text-slate-600">
+                      <tr><td className="p-3 border border-white/80 font-medium">GPS Coordinates (lat/lng)</td><td className="p-3 border border-white/80">Device location for recovery — <strong>collected only AFTER security team manually activates tracking</strong></td><td className="p-3 border border-white/80">Every 5 min (every 30s if marked lost) — <strong>never at registration</strong></td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Location Accuracy / Altitude</td><td className="p-3 border border-white/80">Precision tracking</td><td className="p-3 border border-white/80">With each GPS ping</td></tr>
+                      <tr><td className="p-3 border border-white/80 font-medium">Battery Level</td><td className="p-3 border border-white/80">Device health monitoring</td><td className="p-3 border border-white/80">With each GPS ping</td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Network Type (WiFi / Mobile)</td><td className="p-3 border border-white/80">Connectivity monitoring</td><td className="p-3 border border-white/80">With each GPS ping</td></tr>
+                      <tr><td className="p-3 border border-white/80 font-medium">Device Fingerprint (hashed)</td><td className="p-3 border border-white/80">One-device licensing</td><td className="p-3 border border-white/80">At registration only</td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">SIM Serial Hash</td><td className="p-3 border border-white/80">SIM swap detection / theft alert</td><td className="p-3 border border-white/80">On SIM state change</td></tr>
+                      <tr><td className="p-3 border border-white/80 font-medium">Camera Image (on-demand)</td><td className="p-3 border border-white/80">Silent photo on remote command only</td><td className="p-3 border border-white/80">Only when owner issues command</td></tr>
+                      <tr className="bg-transparent"><td className="p-3 border border-white/80 font-medium">Device Model / OS</td><td className="p-3 border border-white/80">Device identification</td><td className="p-3 border border-white/80">At registration</td></tr>
+                      <tr><td className="p-3 border border-white/80 font-medium">IP Address</td><td className="p-3 border border-white/80">Security and abuse prevention</td><td className="p-3 border border-white/80">With each API request</td></tr>
                     </tbody>
                   </table>
                 </div>
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">How SecureTrace Data Is Used</h3>
-                <ul className="list-disc list-inside text-neural-700 space-y-1 text-sm">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">How SecureTrace Data Is Used</h3>
+                <ul className="list-disc list-inside text-slate-600 space-y-1 text-sm">
                   <li>To enable the device owner to locate their device if it is lost or stolen.</li>
                   <li>To alert the device owner when a SIM card is replaced without authorization.</li>
                   <li>To allow the device owner to trigger a remote alarm, lock, or camera capture.</li>
@@ -2337,14 +2337,14 @@ Enforcement & Penalties:
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">Consent &amp; Opt-Out</h3>
-                <p className="text-neural-700 text-sm mb-3">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">Consent &amp; Opt-Out</h3>
+                <p className="text-slate-600 text-sm mb-3">
                   SecureTrace is <strong>entirely optional</strong>. You are prompted to register it when
                   first using the One Last AI platform. Clicking &quot;No thanks&quot; permanently opts you out.
                   Clicking &quot;Register Device&quot; stores <em>only</em> a hashed device fingerprint — no tracking occurs.
                 </p>
-                <p className="text-neural-700 text-sm">
-                  To revoke consent after registering, clear your browser&apos;s localStorage (key: <code className="bg-neural-100 px-1 py-0.5 rounded text-xs">sct_opted</code>, <code className="bg-neural-100 px-1 py-0.5 rounded text-xs">st_device_token</code>)
+                <p className="text-slate-600 text-sm">
+                  To revoke consent after registering, clear your browser&apos;s localStorage (key: <code className="bg-white/40 px-1 py-0.5 rounded text-xs">sct_opted</code>, <code className="bg-white/40 px-1 py-0.5 rounded text-xs">st_device_token</code>)
                   and contact us at{' '}
                   <a href="mailto:privacy@onelastai.co" className="text-blue-600 underline">privacy@onelastai.co</a>{' '}
                   to request deletion of your device record.
@@ -2352,24 +2352,24 @@ Enforcement & Penalties:
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">Manual Activation Process</h3>
-                <p className="text-neural-700 text-sm mb-3">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">Manual Activation Process</h3>
+                <p className="text-slate-600 text-sm mb-3">
                   Location tracking is <strong>never automatic</strong>. It follows a verified, multi-step activation process:
                 </p>
-                <ol className="list-decimal list-inside text-neural-700 space-y-1 text-sm">
+                <ol className="list-decimal list-inside text-slate-600 space-y-1 text-sm">
                   <li><strong>Device Registration</strong> — you opt in and a hashed fingerprint is stored. No tracking begins.</li>
                   <li><strong>Lost-Device Report</strong> — if your device is stolen, you submit a report including your name, contact information, a government-issued ID reference (hashed — never stored in plain text), and a description of the incident.</li>
                   <li><strong>Identity Verification</strong> — a member of our security team reviews your submission within 24 hours and verifies you are the registered owner.</li>
                   <li><strong>Manual Activation</strong> — only after successful verification does our team manually set the device to &quot;activated&quot;. This is the only way tracking starts.</li>
                 </ol>
-                <p className="text-neural-700 text-sm mt-3">
+                <p className="text-slate-600 text-sm mt-3">
                   You can check the status of your report at any time. If your report is rejected or you request deactivation, tracking stops immediately.
                 </p>
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">Data Retention</h3>
-                <ul className="list-disc list-inside text-neural-700 space-y-1 text-sm">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">Data Retention</h3>
+                <ul className="list-disc list-inside text-slate-600 space-y-1 text-sm">
                   <li><strong>Location history:</strong> 90 days rolling window, then automatically purged.</li>
                   <li><strong>Camera captures:</strong> 30 days, then purged.</li>
                   <li><strong>Device record:</strong> Retained while the device is registered. Deleted on request.</li>
@@ -2378,8 +2378,8 @@ Enforcement & Penalties:
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">Location Unlock Payment</h3>
-                <p className="text-neural-700 text-sm">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">Location Unlock Payment</h3>
+                <p className="text-slate-600 text-sm">
                   Precise GPS coordinates are hidden by default. To view the exact location of a registered
                   device, the registered owner must complete a one-time payment via Stripe. This payment
                   is processed securely and we do not store card details. Once unlocked, location data
@@ -2388,17 +2388,17 @@ Enforcement & Penalties:
               </div>
 
               <div>
-                <h3 className="text-xl font-semibold mb-2 text-neural-900">Native App (Android)</h3>
-                <p className="text-neural-700 text-sm mb-3">
+                <h3 className="text-xl font-semibold mb-2 text-slate-800">Native App (Android)</h3>
+                <p className="text-slate-600 text-sm mb-3">
                   The SecureTrace Android application operates as a background service. It requests the
                   following Android permissions:
                 </p>
-                <ul className="list-disc list-inside text-neural-700 space-y-1 text-sm">
-                  <li><code className="bg-neural-100 px-1 rounded text-xs">ACCESS_FINE_LOCATION</code> + <code className="bg-neural-100 px-1 rounded text-xs">ACCESS_BACKGROUND_LOCATION</code> — GPS tracking</li>
-                  <li><code className="bg-neural-100 px-1 rounded text-xs">CAMERA</code> — Remote camera capture (on-command only)</li>
-                  <li><code className="bg-neural-100 px-1 rounded text-xs">READ_PHONE_STATE</code> — SIM serial for swap detection</li>
-                  <li><code className="bg-neural-100 px-1 rounded text-xs">RECEIVE_BOOT_COMPLETED</code> — Restart tracking after device reboot</li>
-                  <li><code className="bg-neural-100 px-1 rounded text-xs">BIND_DEVICE_ADMIN</code> — Optional: prevents unauthorized uninstallation</li>
+                <ul className="list-disc list-inside text-slate-600 space-y-1 text-sm">
+                  <li><code className="bg-white/40 px-1 rounded text-xs">ACCESS_FINE_LOCATION</code> + <code className="bg-white/40 px-1 rounded text-xs">ACCESS_BACKGROUND_LOCATION</code> — GPS tracking</li>
+                  <li><code className="bg-white/40 px-1 rounded text-xs">CAMERA</code> — Remote camera capture (on-command only)</li>
+                  <li><code className="bg-white/40 px-1 rounded text-xs">READ_PHONE_STATE</code> — SIM serial for swap detection</li>
+                  <li><code className="bg-white/40 px-1 rounded text-xs">RECEIVE_BOOT_COMPLETED</code> — Restart tracking after device reboot</li>
+                  <li><code className="bg-white/40 px-1 rounded text-xs">BIND_DEVICE_ADMIN</code> — Optional: prevents unauthorized uninstallation</li>
                 </ul>
               </div>
             </div>

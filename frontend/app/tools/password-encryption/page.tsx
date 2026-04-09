@@ -131,19 +131,19 @@ export default function PasswordEncryptionPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <Lock className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <Lock className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Hash <span className="text-blue-100">Generator</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Hash <span className="text-blue-100">Generator</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Generate MD5, SHA-1, SHA-256, SHA-384 & SHA-512 hashes with security ratings</p>
           </div>
         </div>
@@ -179,7 +179,7 @@ export default function PasswordEncryptionPage() {
                   <option value={10000}>10,000 (PBKDF2-like)</option>
                 </select>
               </div>
-              <button onClick={hashAll} disabled={!input || loading} className="px-6 py-2.5 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white rounded-lg font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-2 shadow-lg shadow-brand-600/25">
+              <button onClick={hashAll} disabled={!input || loading} className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-2 shadow-lg shadow-blue-600/25">
                 {loading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Hash className="w-4 h-4" />}{loading ? 'Hashing...' : 'Generate All Hashes'}
               </button>
               {results.length > 0 && (
@@ -218,7 +218,7 @@ export default function PasswordEncryptionPage() {
           {/* Hash Comparison */}
           {results.length > 0 && (
             <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
-              <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2"><Shield className="w-4 h-4 text-brand-600" />Verify / Compare Hash</h3>
+              <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2"><Shield className="w-4 h-4 text-blue-600" />Verify / Compare Hash</h3>
               <input
                 placeholder="Paste a hash to verify against results..."
                 value={compareHash}

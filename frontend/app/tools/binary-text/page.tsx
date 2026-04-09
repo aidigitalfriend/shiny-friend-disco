@@ -126,19 +126,19 @@ export default function BinaryTextPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <Binary className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <Binary className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Number Base <span className="text-blue-100">Converter</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Number Base <span className="text-blue-100">Converter</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Convert between text and Binary, Hex, Octal, Decimal & Base64 with bit visualization</p>
           </div>
         </div>
@@ -151,15 +151,15 @@ export default function BinaryTextPage() {
             <div className="flex flex-wrap gap-3 items-center">
               <div className="flex gap-2">
                 {modes.map(m => (
-                  <button key={m.id} onClick={() => setMode(m.id)} className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${mode === m.id ? 'bg-brand-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
+                  <button key={m.id} onClick={() => setMode(m.id)} className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${mode === m.id ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>
                     {m.prefix && <span className="font-mono mr-1 opacity-60">{m.prefix}</span>}{m.label}
                   </button>
                 ))}
               </div>
               <div className="flex gap-2 ml-auto">
-                <button onClick={() => setDirection('encode')} className={`px-3 py-2 rounded-lg text-sm font-medium ${direction === 'encode' ? 'bg-green-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>Text → {mode}</button>
-                <button onClick={swap} className="p-2 text-gray-500 hover:text-brand-600 rounded-lg hover:bg-gray-100"><ArrowRightLeft className="w-4 h-4" /></button>
-                <button onClick={() => setDirection('decode')} className={`px-3 py-2 rounded-lg text-sm font-medium ${direction === 'decode' ? 'bg-blue-600 text-slate-900 dark:text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>{mode} → Text</button>
+                <button onClick={() => setDirection('encode')} className={`px-3 py-2 rounded-lg text-sm font-medium ${direction === 'encode' ? 'bg-green-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>Text → {mode}</button>
+                <button onClick={swap} className="p-2 text-gray-500 hover:text-blue-600 rounded-lg hover:bg-gray-100"><ArrowRightLeft className="w-4 h-4" /></button>
+                <button onClick={() => setDirection('decode')} className={`px-3 py-2 rounded-lg text-sm font-medium ${direction === 'decode' ? 'bg-blue-600 text-white' : 'bg-gray-100 text-gray-700 hover:bg-gray-200'}`}>{mode} → Text</button>
               </div>
             </div>
             <div className="flex flex-wrap gap-2 mt-3">
@@ -214,12 +214,12 @@ export default function BinaryTextPage() {
           {direction === 'encode' && input && (
             <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
               <button onClick={() => setShowAllFormats(!showAllFormats)} className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                <Braces className="w-4 h-4 text-brand-600" />{showAllFormats ? '▼' : '▶'} All Formats Simultaneously
+                <Braces className="w-4 h-4 text-blue-600" />{showAllFormats ? '▼' : '▶'} All Formats Simultaneously
               </button>
               {showAllFormats && allFormats && (
                 <div className="mt-4 space-y-3">
                   {allFormats.map(f => (
-                    <div key={f.id} className={`rounded-xl p-4 border ${f.id === mode ? 'bg-brand-50 border-brand-200' : 'bg-gray-50 border-gray-200'}`}>
+                    <div key={f.id} className={`rounded-xl p-4 border ${f.id === mode ? 'bg-blue-50 border-blue-200' : 'bg-gray-50 border-gray-200'}`}>
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-xs font-semibold text-gray-600 uppercase">{f.label} <span className="text-gray-400 font-normal">({f.desc})</span></span>
                         <button onClick={() => copy(f.output, `fmt-${f.id}`)} className="text-gray-400 hover:text-gray-600">
@@ -238,18 +238,18 @@ export default function BinaryTextPage() {
           {input && (direction === 'encode' ? input : output) && (
             <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
               <button onClick={() => setShowBitView(!showBitView)} className="text-sm font-semibold text-gray-700 flex items-center gap-2">
-                <BarChart3 className="w-4 h-4 text-brand-600" />{showBitView ? '▼' : '▶'} Byte-Level Visualization
+                <BarChart3 className="w-4 h-4 text-blue-600" />{showBitView ? '▼' : '▶'} Byte-Level Visualization
               </button>
               {showBitView && (
                 <div className="mt-4">
                   <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
                     {bitView.slice(0, 60).map((b, i) => (
-                      <div key={i} className="bg-gray-50 rounded-lg p-2 border border-gray-200 text-center hover:bg-brand-50 hover:border-brand-200 transition-colors">
+                      <div key={i} className="bg-gray-50 rounded-lg p-2 border border-gray-200 text-center hover:bg-blue-50 hover:border-blue-200 transition-colors">
                         <div className="text-lg font-bold text-gray-900">{b.char === ' ' ? '␣' : b.char}</div>
                         <div className="text-[10px] font-mono text-gray-500">{b.binary}</div>
                         <div className="flex justify-center gap-[1px] mt-1">
                           {b.binary.split('').map((bit, j) => (
-                            <div key={j} className={`w-1.5 h-3 rounded-sm ${bit === '1' ? 'bg-brand-500' : 'bg-gray-200'}`} />
+                            <div key={j} className={`w-1.5 h-3 rounded-sm ${bit === '1' ? 'bg-blue-500' : 'bg-gray-200'}`} />
                           ))}
                         </div>
                         <div className="text-[10px] font-mono text-gray-400 mt-0.5">0x{b.hex} ({b.code})</div>

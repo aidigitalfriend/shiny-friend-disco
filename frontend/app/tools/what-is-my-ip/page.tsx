@@ -80,13 +80,13 @@ export default function WhatIsMyIpPage() {
   const ipVersion = ipInfo?.ip?.includes(':') ? 'IPv6' : 'IPv4'
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
           <div className="text-center">
-            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><Globe className="w-10 h-10 text-slate-900 dark:text-white" /></div></div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">What Is <span className="text-blue-100">My IP</span></h1>
+            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg"><Globe className="w-10 h-10 text-white" /></div></div>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">What Is <span className="text-blue-100">My IP</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Your public IP address, location, ISP, and browser details</p>
           </div>
         </div>
@@ -96,7 +96,7 @@ export default function WhatIsMyIpPage() {
         <div className="max-w-3xl mx-auto space-y-6">
           {loading ? (
             <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-12 text-center">
-              <Loader2 className="w-8 h-8 animate-spin text-brand-600 mx-auto mb-4" />
+              <Loader2 className="w-8 h-8 animate-spin text-blue-600 mx-auto mb-4" />
               <p className="text-gray-600">Detecting your IP address...</p>
             </div>
           ) : error ? (
@@ -112,7 +112,7 @@ export default function WhatIsMyIpPage() {
                 <p className="text-4xl md:text-5xl font-bold text-gray-900 font-mono mb-2">{ipInfo.ip}</p>
                 <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium mb-4 ${ipVersion === 'IPv6' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>{ipVersion}</span>
                 <div className="flex items-center justify-center gap-3">
-                  <button onClick={() => copy(ipInfo.ip, 'ip')} className="px-5 py-2 bg-brand-600 hover:bg-brand-700 text-slate-900 dark:text-white rounded-lg transition-colors inline-flex items-center gap-2">
+                  <button onClick={() => copy(ipInfo.ip, 'ip')} className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors inline-flex items-center gap-2">
                     {copied === 'ip' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}{copied === 'ip' ? 'Copied!' : 'Copy IP'}
                   </button>
                   <button onClick={copyAll} className="px-5 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors inline-flex items-center gap-2">
@@ -128,7 +128,7 @@ export default function WhatIsMyIpPage() {
               {(ipInfo.city || ipInfo.org) && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
-                    <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><MapPin className="w-4 h-4 text-brand-600" />Location</h3>
+                    <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><MapPin className="w-4 h-4 text-blue-600" />Location</h3>
                     <div className="space-y-2.5">
                       {[
                         { label: 'City', value: ipInfo.city },
@@ -142,7 +142,7 @@ export default function WhatIsMyIpPage() {
                           <span className="text-sm text-gray-500">{row.label}</span>
                           <div className="flex items-center gap-1.5">
                             <span className="text-sm font-medium text-gray-900">{row.value}</span>
-                            <button onClick={() => copy(row.value!, `loc-${row.label}`)} className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-brand-600">
+                            <button onClick={() => copy(row.value!, `loc-${row.label}`)} className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-blue-600">
                               {copied === `loc-${row.label}` ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
                             </button>
                           </div>
@@ -152,7 +152,7 @@ export default function WhatIsMyIpPage() {
                   </div>
 
                   <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
-                    <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Wifi className="w-4 h-4 text-brand-600" />Network</h3>
+                    <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Wifi className="w-4 h-4 text-blue-600" />Network</h3>
                     <div className="space-y-2.5">
                       {[
                         { label: 'IP Address', value: ipInfo.ip },
@@ -164,7 +164,7 @@ export default function WhatIsMyIpPage() {
                           <span className="text-sm text-gray-500">{row.label}</span>
                           <div className="flex items-center gap-1.5">
                             <span className="text-sm font-medium text-gray-900 max-w-48 truncate">{row.value}</span>
-                            <button onClick={() => copy(row.value!, `net-${row.label}`)} className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-brand-600">
+                            <button onClick={() => copy(row.value!, `net-${row.label}`)} className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-blue-600">
                               {copied === `net-${row.label}` ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
                             </button>
                           </div>
@@ -177,14 +177,14 @@ export default function WhatIsMyIpPage() {
 
               {/* Browser Info */}
               <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
-                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Shield className="w-4 h-4 text-brand-600" />Browser & Device Info</h3>
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Shield className="w-4 h-4 text-blue-600" />Browser & Device Info</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6">
                   {Object.entries(browserInfo).map(([key, val]) => (
                     <div key={key} className="flex items-center justify-between py-1.5 border-b border-gray-100 group">
                       <span className="text-sm text-gray-500">{key}</span>
                       <div className="flex items-center gap-1.5">
                         <span className="text-sm font-medium text-gray-900 max-w-48 truncate">{val}</span>
-                        <button onClick={() => copy(val, `br-${key}`)} className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-brand-600">
+                        <button onClick={() => copy(val, `br-${key}`)} className="opacity-0 group-hover:opacity-100 text-gray-400 hover:text-blue-600">
                           {copied === `br-${key}` ? <Check className="w-3 h-3 text-green-500" /> : <Copy className="w-3 h-3" />}
                         </button>
                       </div>
@@ -196,7 +196,7 @@ export default function WhatIsMyIpPage() {
               {/* Info */}
               <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-5">
                 <button onClick={() => setShowInfo(!showInfo)} className="flex items-center gap-2 w-full text-left">
-                  <Info className="w-4 h-4 text-brand-600" />
+                  <Info className="w-4 h-4 text-blue-600" />
                   <h3 className="font-semibold text-gray-900">About Your IP Address</h3>
                   <span className="ml-auto text-gray-400 text-sm">{showInfo ? '−' : '+'}</span>
                 </button>

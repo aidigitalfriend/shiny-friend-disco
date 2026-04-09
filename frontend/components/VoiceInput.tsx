@@ -447,12 +447,12 @@ export const VoiceInput: React.FC<VoiceInputProps> = ({
           className={`
             relative p-4 rounded-full transition-all duration-300 flex items-center justify-center transform hover:scale-105
             ${state.isRecording 
-              ? 'bg-red-500 hover:bg-red-600 text-slate-900 dark:text-white shadow-lg shadow-red-500/50 ring-4 ring-red-200' 
+              ? 'bg-red-500 hover:bg-red-600 text-slate-900 shadow-lg shadow-red-500/50 ring-4 ring-red-200' 
               : state.isListening
-                ? 'bg-blue-600 hover:bg-blue-700 text-slate-900 dark:text-white shadow-lg shadow-blue-500/50 ring-4 ring-blue-200'
+                ? 'bg-blue-600 hover:bg-blue-700 text-slate-900 shadow-lg shadow-blue-500/50 ring-4 ring-blue-200'
                 : state.quotaRemaining <= 0
                   ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
-                  : 'bg-blue-500 hover:bg-blue-600 text-slate-900 dark:text-white shadow-md hover:shadow-lg'
+                  : 'bg-blue-500 hover:bg-blue-600 text-slate-900 shadow-md hover:shadow-lg'
             }
             ${disabled ? 'opacity-50 cursor-not-allowed transform-none' : ''}
           `}

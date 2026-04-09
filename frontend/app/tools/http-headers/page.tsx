@@ -181,19 +181,19 @@ export default function HttpHeadersPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <FileText className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <FileText className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">HTTP Headers <span className="text-blue-100">Analyzer</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">HTTP Headers <span className="text-blue-100">Analyzer</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Deep-inspect HTTP response headers with security scoring, performance analysis, and remediation tips</p>
           </div>
         </div>
@@ -205,7 +205,7 @@ export default function HttpHeadersPage() {
           <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
             <div className="flex gap-3">
               <input type="text" value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && check()} placeholder="https://example.com" className="flex-1 bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
-              <button onClick={check} disabled={loading || !url.trim()} className="px-6 py-3 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white rounded-lg font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-2">
+              <button onClick={check} disabled={loading || !url.trim()} className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 flex items-center gap-2">
                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Globe className="w-4 h-4" />}Analyze
               </button>
             </div>
@@ -249,7 +249,7 @@ export default function HttpHeadersPage() {
                 <div className="border-b border-gray-200 px-6 pt-4 flex flex-wrap items-center justify-between gap-3">
                   <div className="flex gap-1">
                     {tabs.map(t => (
-                      <button key={t.id} onClick={() => setTab(t.id)} className={`px-3 py-2.5 text-sm font-medium flex items-center gap-1.5 border-b-2 transition-colors ${tab === t.id ? 'border-brand-600 text-brand-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
+                      <button key={t.id} onClick={() => setTab(t.id)} className={`px-3 py-2.5 text-sm font-medium flex items-center gap-1.5 border-b-2 transition-colors ${tab === t.id ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'}`}>
                         <t.icon className="w-3.5 h-3.5" />{t.label}
                         {t.count != null && <span className="text-xs bg-gray-100 px-1.5 py-0.5 rounded">{t.count}</span>}
                       </button>
@@ -306,7 +306,7 @@ export default function HttpHeadersPage() {
               {/* Security Audit */}
               <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2"><Shield className="w-5 h-5 text-brand-600" />Security Audit</h3>
+                  <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2"><Shield className="w-5 h-5 text-blue-600" />Security Audit</h3>
                   <div className={`px-3 py-1 rounded-full text-sm font-bold ${scoreColor} ${securityScore >= 80 ? 'bg-green-50' : securityScore >= 50 ? 'bg-yellow-50' : 'bg-red-50'}`}>
                     {securityScore}/100 — {scoreLabel}
                   </div>
@@ -337,7 +337,7 @@ export default function HttpHeadersPage() {
 
               {/* Caching Analysis */}
               <div className="bg-white rounded-2xl border border-gray-200 shadow-lg p-6">
-                <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2 mb-4"><Clock className="w-5 h-5 text-brand-600" />Caching Analysis</h3>
+                <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2 mb-4"><Clock className="w-5 h-5 text-blue-600" />Caching Analysis</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {cachingHeaders.map(h => {
                     const entry = Object.entries(data.headers).find(([k]) => k.toLowerCase() === h)
@@ -364,7 +364,7 @@ export default function HttpHeadersPage() {
                 {history.map((h, i) => (
                   <div key={i} className="flex items-center gap-3 py-2 border-b border-gray-50 last:border-0">
                     <span className={`w-2 h-2 rounded-full ${h.status < 400 ? 'bg-green-500' : 'bg-red-500'}`} />
-                    <button onClick={() => { setUrl(h.url); }} className="font-mono text-sm text-gray-700 hover:text-brand-600 truncate text-left flex-1">{h.url}</button>
+                    <button onClick={() => { setUrl(h.url); }} className="font-mono text-sm text-gray-700 hover:text-blue-600 truncate text-left flex-1">{h.url}</button>
                     <span className="text-xs font-mono text-gray-400">{h.status}</span>
                     <span className={`text-xs font-bold ${h.score >= 80 ? 'text-green-600' : h.score >= 50 ? 'text-yellow-600' : 'text-red-600'}`}>{h.score}%</span>
                     <span className="text-xs text-gray-400">{new Date(h.timestamp).toLocaleTimeString()}</span>

@@ -258,22 +258,22 @@ export default function VisitorsPage() {
       {/* Summary Stats & Device Chart */}
       {tab === 'visitors' && visitors.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+          <div className="relative glass-card p-5">
             <p className="text-[10px] text-slate-400 uppercase tracking-wider">Total (this page)</p>
             <p className="text-2xl font-bold text-slate-700 mt-1">{visitors.length}</p>
             <p className="text-[10px] text-slate-400 mt-1">{pagination.total.toLocaleString()} total across all pages</p>
           </div>
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+          <div className="relative glass-card p-5">
             <p className="text-[10px] text-slate-400 uppercase tracking-wider">Active Now</p>
             <p className="text-2xl font-bold text-green-600 mt-1">{activeCount}</p>
             <p className="text-[10px] text-slate-400 mt-1">{goneCount} gone</p>
           </div>
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+          <div className="relative glass-card p-5">
             <p className="text-[10px] text-slate-400 uppercase tracking-wider">Registered</p>
             <p className="text-2xl font-bold text-blue-600 mt-1">{registeredCount}</p>
             <p className="text-[10px] text-slate-400 mt-1">{visitors.length - registeredCount} anonymous</p>
           </div>
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-5">
+          <div className="relative glass-card p-5">
             <p className="text-[10px] text-slate-400 uppercase tracking-wider mb-2">Devices</p>
             {deviceChartData.length > 0 && (
               <ResponsiveContainer width="100%" height={80}>
@@ -350,7 +350,7 @@ export default function VisitorsPage() {
 
       {/* Visitors Table */}
       {tab === 'visitors' && (
-        <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden">
+        <div className="relative glass-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
@@ -453,7 +453,7 @@ export default function VisitorsPage() {
 
       {/* Sessions Table */}
       {tab === 'sessions' && (
-        <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden">
+        <div className="relative glass-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>

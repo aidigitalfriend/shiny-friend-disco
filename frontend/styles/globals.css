@@ -50,7 +50,98 @@
   }
 }
 
-/* Global Design System - Addressing All UI/UX Issues */
+/* ==========================================
+   CRYSTAL FLOW GLASSMORPHISM — Global Design System
+   Premium fluid UI with glass cards, organic shapes
+   ========================================== */
+
+/* Fluid Background Shapes */
+.glass-bg-shapes {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  filter: blur(20px);
+  opacity: 0.6;
+}
+
+.glass-snake {
+  position: absolute;
+  border-radius: 100px;
+  filter: blur(40px);
+}
+
+.glass-snake-1 {
+  width: 800px;
+  height: 60px;
+  top: 20%;
+  left: -10%;
+  transform: rotate(-25deg);
+  background: linear-gradient(90deg, #38bdf8, #34d399, #60a5fa);
+}
+
+.glass-snake-2 {
+  width: 600px;
+  height: 80px;
+  bottom: 10%;
+  right: -5%;
+  transform: rotate(15deg);
+  background: linear-gradient(90deg, #60a5fa, #a855f7);
+}
+
+.glass-orb {
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.2) 0%, transparent 70%);
+}
+
+/* Glassmorphism Card */
+.glass-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.4);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 32px;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.05),
+    0 20px 25px -5px rgba(0, 0, 0, 0.03),
+    0 10px 10px -5px rgba(0, 0, 0, 0.02),
+    inset 0 2px 4px rgba(255, 255, 255, 0.8);
+  transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.glass-card:hover {
+  transform: translateY(-6px) scale(1.01);
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow:
+    0 30px 50px -12px rgba(56, 189, 248, 0.15),
+    inset 0 0 10px rgba(255, 255, 255, 1);
+}
+
+/* Glass Hero Banner */
+.glass-hero {
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+  color: #ffffff;
+}
+
+/* Status Pill */
+.status-pill {
+  background: linear-gradient(90deg, #0ea5e9, #2dd4bf);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 100px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
 @layer base {
   /* Reset and Base Styles */
   * {
@@ -64,40 +155,41 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    background-color: #f8fafc;
+    @apply text-slate-700;
     @apply leading-relaxed antialiased;
     overflow-x: hidden;
     max-width: 100vw;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
 
-  /* Typography Hierarchy - Fix #4: Visual Hierarchy */
+  /* Typography Hierarchy — Crystal Flow */
   h1 {
-    @apply text-4xl md:text-5xl lg:text-6xl font-bold text-neural-900 leading-tight;
-    @apply bg-gradient-to-r from-brand-600 via-accent-500 to-brand-700 bg-clip-text text-transparent;
+    @apply text-4xl md:text-5xl lg:text-6xl font-black text-slate-800 leading-tight tracking-tight;
   }
 
   h2 {
-    @apply text-2xl md:text-3xl lg:text-4xl font-semibold text-neural-800 leading-tight mb-4;
+    @apply text-2xl md:text-3xl lg:text-4xl font-bold text-slate-800 leading-tight mb-4;
   }
 
   h3 {
-    @apply text-xl md:text-2xl font-semibold text-neural-700 leading-snug mb-3;
+    @apply text-xl md:text-2xl font-bold text-slate-800 leading-snug mb-3;
   }
 
   h4 {
-    @apply text-lg md:text-xl font-medium text-neural-700 leading-snug mb-2;
+    @apply text-lg md:text-xl font-semibold text-slate-700 leading-snug mb-2;
   }
 
   p {
-    @apply text-base md:text-lg text-neural-600 leading-relaxed mb-4;
+    @apply text-base md:text-lg text-slate-500 leading-relaxed mb-4;
   }
 
   .text-subtitle {
-    @apply text-lg md:text-xl text-neural-500 font-normal leading-relaxed;
+    @apply text-lg md:text-xl text-slate-500 font-medium leading-relaxed;
   }
 
   .text-caption {
-    @apply text-sm text-neural-400 font-normal;
+    @apply text-sm text-slate-400 font-normal;
   }
 }
 
@@ -151,48 +243,67 @@
     @apply py-16 md:py-24 lg:py-32;
   }
 
-  /* Reusable Navigation - Fix #2: Consistent Navigation */
+  /* Reusable Navigation — Crystal Flow */
   .nav-link {
-    @apply text-neural-600 hover:text-brand-600 font-medium transition-colors duration-200;
-    @apply border-b-2 border-transparent hover:border-brand-400;
+    @apply text-slate-600 hover:text-blue-600 font-medium transition-colors duration-200;
+    @apply border-b-2 border-transparent hover:border-blue-400;
   }
 
   .nav-link-active {
-    @apply text-brand-600 border-b-2 border-brand-500;
+    @apply text-blue-600 border-b-2 border-blue-500;
   }
 
   .nav-mobile-link {
-    @apply block px-3 py-2 text-base font-medium text-neural-700 hover:text-brand-600;
-    @apply hover:bg-brand-50 rounded-md transition-colors duration-200;
+    @apply block px-3 py-2 text-base font-medium text-slate-700 hover:text-blue-600;
+    @apply hover:bg-blue-50 rounded-md transition-colors duration-200;
   }
 
-  /* Button System - Consistent CTAs */
+  /* Button System — Crystal Flow */
   .btn-primary {
-    @apply inline-flex items-center justify-center px-6 py-3 text-base font-semibold rounded-lg;
-    @apply bg-gradient-to-r from-brand-500 to-accent-500 text-white shadow-medium;
-    @apply hover:from-brand-600 hover:to-accent-600 hover:shadow-large;
-    @apply focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2;
-    @apply transition-all duration-300 transform hover:scale-105;
+    @apply inline-flex items-center justify-center px-6 py-3 text-base font-semibold rounded-2xl;
+    @apply bg-gradient-to-r from-blue-600 to-indigo-500 text-white;
+    box-shadow: 0 4px 20px -4px rgba(37, 99, 235, 0.35);
+    @apply hover:from-blue-700 hover:to-indigo-600;
+    @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2;
+    @apply transition-all duration-300 transform hover:scale-105 hover:-translate-y-0.5;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center px-6 py-3 text-base font-semibold rounded-lg;
-    @apply bg-white text-brand-600 border-2 border-brand-200 shadow-soft;
-    @apply hover:bg-brand-50 hover:border-brand-300 hover:shadow-medium;
-    @apply focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2;
+    @apply inline-flex items-center justify-center px-6 py-3 text-base font-semibold rounded-2xl;
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(12px);
+    @apply text-blue-600 border-2 border-white/80;
+    @apply hover:bg-white/70 hover:border-blue-200;
+    @apply focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2;
     @apply transition-all duration-200;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-md;
-    @apply text-neural-600 hover:text-brand-600 hover:bg-brand-50;
+    @apply inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-xl;
+    @apply text-slate-600 hover:text-blue-600 hover:bg-blue-50/50;
     @apply transition-colors duration-200;
   }
 
-  /* Card Components - Consistent Structure */
+  /* Card Components — Crystal Flow Glass */
   .card {
-    @apply bg-white rounded-xl shadow-soft border border-neural-100;
-    @apply hover:shadow-medium transition-shadow duration-300;
+    background: rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(20px) saturate(150%);
+    -webkit-backdrop-filter: blur(20px) saturate(150%);
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    border-radius: 32px;
+    box-shadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.05),
+      0 20px 25px -5px rgba(0, 0, 0, 0.03),
+      inset 0 2px 4px rgba(255, 255, 255, 0.8);
+    transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    background: rgba(255, 255, 255, 0.6);
+    box-shadow:
+      0 30px 50px -12px rgba(56, 189, 248, 0.12),
+      inset 0 0 10px rgba(255, 255, 255, 1);
   }
 
   .card-padding {
@@ -200,25 +311,37 @@
   }
 
   .card-header {
-    @apply border-b border-neural-100 pb-4 mb-6;
+    @apply border-b border-white/40 pb-4 mb-6;
   }
 
-  /* Stats Cards - Fix Spacing Issues */
+  /* Stats Cards — Crystal Flow */
   .stats-card {
-    @apply bg-white rounded-lg p-6 shadow-soft border border-neural-100;
-    @apply hover:shadow-medium transition-all duration-300 hover:scale-105;
+    background: rgba(255, 255, 255, 0.4);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    border-radius: 24px;
+    @apply p-6;
+    box-shadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.05),
+      inset 0 2px 4px rgba(255, 255, 255, 0.8);
+    @apply transition-all duration-500;
+  }
+
+  .stats-card:hover {
+    transform: translateY(-4px);
+    background: rgba(255, 255, 255, 0.6);
   }
 
   .stats-number {
-    @apply text-3xl md:text-4xl font-bold bg-gradient-to-r from-brand-600 to-accent-500;
-    @apply bg-clip-text text-transparent;
+    @apply text-3xl md:text-4xl font-black text-sky-600;
   }
 
   .stats-label {
-    @apply text-sm font-medium text-neural-500 uppercase tracking-wider;
+    @apply text-sm font-bold text-slate-400 uppercase tracking-wider;
   }
 
-  /* Hero Section Components - Fix #3: Hero Alignment */
+  /* Hero Section Components — Crystal Flow */
   .hero-container {
     @apply container-custom section-padding-lg text-center;
   }
@@ -239,39 +362,41 @@
     @apply grid-4-col max-w-4xl mx-auto;
   }
 
-  /* Agent Cards - Specific to AI Agent System */
+  /* Agent Cards — Crystal Flow */
   .agent-card {
     @apply card card-padding cursor-pointer;
-    @apply hover:border-brand-200 transition-all duration-300;
+    @apply transition-all duration-500;
     overflow: visible;
   }
 
   .agent-avatar {
-    @apply w-16 h-16 rounded-full bg-gradient-to-r from-brand-400 to-accent-400;
+    @apply w-16 h-16 rounded-full bg-gradient-to-r from-blue-400 to-indigo-400;
     @apply flex items-center justify-center text-white text-2xl font-bold mb-4;
     @apply group-hover:scale-110 transition-transform duration-300;
     flex-shrink: 0;
   }
 
   .agent-name {
-    @apply text-lg font-semibold text-neural-800 mb-2;
+    @apply text-lg font-semibold text-slate-800 mb-2;
     word-break: break-word;
     overflow-wrap: break-word;
   }
 
   .agent-description {
-    @apply text-sm text-neural-600 leading-relaxed;
+    @apply text-sm text-slate-500 leading-relaxed;
   }
 
-  /* Form Components - Consistent Styling */
+  /* Form Components — Crystal Flow */
   .form-input {
-    @apply block w-full px-4 py-3 text-base border border-neural-200 rounded-lg;
-    @apply focus:ring-2 focus:ring-brand-500 focus:border-brand-500;
-    @apply placeholder-neural-400 transition-colors duration-200;
+    @apply block w-full px-4 py-3 text-base rounded-xl;
+    background: rgba(255, 255, 255, 0.6);
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    @apply focus:ring-2 focus:ring-blue-500 focus:border-blue-500;
+    @apply placeholder-slate-400 transition-all duration-200;
   }
 
   .form-label {
-    @apply block text-sm font-medium text-neural-700 mb-2;
+    @apply block text-sm font-medium text-slate-500 mb-2;
   }
 
   /* Responsive Utilities - Fix #5: Responsive Design */
@@ -289,25 +414,25 @@
 }
 
 @layer utilities {
-  /* Color & Contrast - Fix #6: Color Handling */
+  /* Color & Contrast — Crystal Flow */
   .text-contrast-high {
-    @apply text-neural-900;
+    @apply text-slate-800;
   }
 
   .text-contrast-medium {
-    @apply text-neural-700;
+    @apply text-slate-600;
   }
 
   .text-contrast-low {
-    @apply text-neural-500;
+    @apply text-slate-400;
   }
 
   .bg-brand-gradient {
-    @apply bg-gradient-to-r from-brand-500 via-accent-500 to-brand-600;
+    @apply bg-gradient-to-r from-blue-600 via-indigo-500 to-blue-700;
   }
 
   .bg-neural-gradient {
-    @apply bg-gradient-to-br from-neural-50 via-white to-neural-100;
+    background: transparent;
   }
 
   /* Animation Utilities */
@@ -394,22 +519,22 @@ div.dark-theme {
 }
 
 /* ── Text Colors ──────────────────────────── */
-.dark-theme .text-neural-500 {
+.dark-theme .text-slate-500 {
   color: #8b95a5 !important;
 }
-.dark-theme .text-neural-600 {
+.dark-theme .text-slate-500 {
   color: #c9d1d9 !important;
 }
-.dark-theme .text-neural-700 {
+.dark-theme .text-slate-700 {
   color: #d1d5db !important;
 }
-.dark-theme .text-neural-800 {
+.dark-theme .text-slate-800 {
   color: #e5e7eb !important;
 }
-.dark-theme .text-neural-900 {
+.dark-theme .text-slate-900 {
   color: #f3f4f6 !important;
 }
-.dark-theme .text-neural-400 {
+.dark-theme .text-slate-400 {
   color: #6b7280 !important;
 }
 
@@ -433,8 +558,8 @@ div.dark-theme {
 }
 
 /* ── Borders ──────────────────────────────── */
-.dark-theme .border-neural-100,
-.dark-theme .border-neural-200,
+.dark-theme .border-slate-100,
+.dark-theme .border-slate-200,
 .dark-theme .border-gray-100,
 .dark-theme .border-gray-200 {
   border-color: rgba(255, 255, 255, 0.08) !important;
@@ -449,7 +574,7 @@ div.dark-theme {
 }
 
 /* ── Hover States ─────────────────────────── */
-.dark-theme .hover\:bg-brand-50:hover {
+.dark-theme .hover\:bg-blue-50:hover {
   background-color: rgba(139, 92, 246, 0.1) !important;
 }
 
@@ -459,18 +584,18 @@ div.dark-theme {
 }
 
 /* ── Brand Accent Backgrounds ─────────────── */
-.dark-theme .bg-brand-50 {
+.dark-theme .bg-blue-50 {
   background-color: rgba(139, 92, 246, 0.08) !important;
 }
 
 /* ── Brand gradient accents → violet-to-cyan ── */
-.dark-theme .from-brand-600,
-.dark-theme .from-brand-500 {
+.dark-theme .from-blue-600,
+.dark-theme .from-blue-500 {
   --tw-gradient-from: #8b5cf6 !important;
 }
-.dark-theme .to-accent-600,
-.dark-theme .to-accent-500,
-.dark-theme .via-accent-500 {
+.dark-theme .to-indigo-600,
+.dark-theme .to-indigo-500,
+.dark-theme .via-indigo-500 {
   --tw-gradient-to: #06b6d4 !important;
 }
 
@@ -548,24 +673,24 @@ div.dark-theme {
 }
 
 /* ── Chat Input Bar ───────────────────────── */
-.dark-theme .border-t.border-neural-100 {
+.dark-theme .border-t.border-slate-100 {
   border-top-color: rgba(255, 255, 255, 0.06) !important;
 }
 
 /* ── Quick Actions Panel ──────────────────── */
-.dark-theme .ring-1.ring-neural-200,
-.dark-theme .ring-1.ring-neural-100 {
+.dark-theme .ring-1.ring-slate-200,
+.dark-theme .ring-1.ring-slate-100 {
   --tw-ring-color: rgba(255, 255, 255, 0.1) !important;
 }
 
 /* ── Active brand buttons → violet gradient ── */
-.dark-theme .bg-gradient-to-r.from-brand-600.to-accent-600 {
+.dark-theme .bg-gradient-to-r.from-blue-600.to-indigo-600 {
   background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%) !important;
   box-shadow: 0 4px 16px -4px rgba(139, 92, 246, 0.3) !important;
 }
 
 /* ── Left sidebar header gradient → violet ── */
-.dark-theme .bg-gradient-to-br.from-brand-600.to-brand-700 {
+.dark-theme .bg-gradient-to-br.from-blue-600.to-blue-700 {
   background: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%) !important;
 }
 
@@ -589,12 +714,12 @@ div.dark-theme {
 }
 
 /* ── Chat message prose overrides (dark) ──── */
-.dark-theme .prose-p\:text-neural-600,
+.dark-theme .prose-p\:text-slate-500,
 .dark-theme .prose p {
   color: #9ca3af !important;
 }
 
-.dark-theme .prose-headings\:text-neural-800,
+.dark-theme .prose-headings\:text-slate-800,
 .dark-theme .prose h1,
 .dark-theme .prose h2,
 .dark-theme .prose h3,
@@ -602,25 +727,25 @@ div.dark-theme {
   color: #e5e7eb !important;
 }
 
-.dark-theme .prose-strong\:text-brand-600,
+.dark-theme .prose-strong\:text-blue-600,
 .dark-theme .prose strong,
-.dark-theme .prose strong.text-brand-600 {
+.dark-theme .prose strong.text-blue-600 {
   color: #a78bfa !important;
   -webkit-text-fill-color: #a78bfa !important;
   background: none !important;
 }
 
-.dark-theme .prose-a\:text-brand-600,
+.dark-theme .prose-a\:text-blue-600,
 .dark-theme .prose a {
   color: #22d3ee !important;
 }
 
-.dark-theme .prose-em\:text-neural-500,
+.dark-theme .prose-em\:text-slate-500,
 .dark-theme .prose em {
   color: #b4bcd0 !important;
 }
 
-.dark-theme .prose-li\:text-neural-600,
+.dark-theme .prose-li\:text-slate-500,
 .dark-theme .prose li {
   color: #c9d1d9 !important;
 }
@@ -669,16 +794,16 @@ div.dark-theme {
 }
 
 /* ── Typing indicator (dark) ──────────────── */
-.dark-theme .bg-brand-500 {
+.dark-theme .bg-blue-500 {
   background-color: #a78bfa !important;
 }
 
 /* ── Accent corner glows → violet/cyan ────── */
-.dark-theme .bg-brand-500\/3 {
+.dark-theme .bg-blue-500\/3 {
   background-color: rgba(139, 92, 246, 0.04) !important;
 }
 
-.dark-theme .bg-accent-500\/3 {
+.dark-theme .bg-indigo-500\/3 {
   background-color: rgba(6, 182, 212, 0.04) !important;
 }
 
@@ -1351,23 +1476,23 @@ div.dark-theme {
 }
 
 /* Neural background colors for dark hero */
-.bg-neural-950 {
+.bg-slate-950 {
   background-color: #0a0a0f !important;
 }
 
-.bg-neural-900 {
+.bg-slate-900 {
   background-color: #121218 !important;
 }
 
-.from-neural-950 {
+.from-slate-950 {
   --tw-gradient-from: #0a0a0f var(--tw-gradient-from-position);
 }
 
-.via-neural-900 {
+.via-slate-900 {
   --tw-gradient-via: #121218 var(--tw-gradient-via-position);
 }
 
-.to-neural-950 {
+.to-slate-950 {
   --tw-gradient-to: #0a0a0f var(--tw-gradient-to-position);
 }
 

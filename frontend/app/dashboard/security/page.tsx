@@ -639,9 +639,9 @@ use one of these codes to sign in.
   const lastPasswordChange = securityOverview?.lastPasswordChange;
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="relative py-20 md:py-28 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white overflow-hidden">
+      <section className="relative py-20 md:py-28 bg-gradient-to-r from-blue-600 to-indigo-600 text-white overflow-hidden">
         {/* Decorative Pattern */}
         <div className="absolute inset-0 opacity-10">
           <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
@@ -654,16 +654,16 @@ use one of these codes to sign in.
           </svg>
         </div>
         <div className="container-custom text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
+          <div className="inline-flex items-center justify-center w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl mb-6">
             <ShieldCheckIcon className="w-10 h-10" />
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold mb-6">Security Settings</h1>
-          <p className="text-xl text-slate-900 dark:text-white/90 max-w-2xl mx-auto mb-8">
+          <p className="text-xl text-white/90 max-w-2xl mx-auto mb-8">
             Manage your account security and privacy settings
           </p>
           <Link
             href="/dashboard"
-            className="inline-flex items-center bg-white text-brand-600 px-8 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-all shadow-lg"
+            className="inline-flex items-center bg-white text-blue-600 px-8 py-3 rounded-xl font-semibold hover:bg-gray-50 transition-all shadow-lg"
           >
             Back to Dashboard
           </Link>
@@ -688,7 +688,7 @@ use one of these codes to sign in.
           )}
 
           {fetchState.loading && !fetchState.error && (
-            <div className="mb-6 rounded-xl border border-brand-100 bg-brand-50/70 px-4 py-3 text-brand-800">
+            <div className="mb-6 rounded-xl border border-blue-100 bg-blue-50/70 px-4 py-3 text-blue-800">
               Syncing your latest security activity...
             </div>
           )}
@@ -696,7 +696,7 @@ use one of these codes to sign in.
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
             {/* Security Score */}
             <div className="lg:col-span-1">
-              <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100 text-center">
+              <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 text-center">
                 <div className="relative w-24 h-24 mx-auto mb-4">
                   <svg className="w-24 h-24 transform -rotate-90">
                     <circle
@@ -706,7 +706,7 @@ use one of these codes to sign in.
                       stroke="currentColor"
                       strokeWidth="8"
                       fill="transparent"
-                      className="text-neural-200"
+                      className="text-slate-200"
                     />
                     <circle
                       cx="48"
@@ -719,20 +719,20 @@ use one of these codes to sign in.
                       strokeDashoffset={`${
                         2 * Math.PI * 40 * (1 - securityScore / 100)
                       }`}
-                      className="text-brand-500"
+                      className="text-blue-500"
                     />
                   </svg>
                   <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-2xl font-bold text-neural-900">
+                    <span className="text-2xl font-bold text-slate-800">
                       {securityScore}%
                     </span>
                   </div>
                 </div>
 
-                <h3 className="text-lg font-semibold text-neural-900 mb-2">
+                <h3 className="text-lg font-semibold text-slate-800 mb-2">
                   Security Score
                 </h3>
-                <p className="text-sm text-neural-600 mb-4">
+                <p className="text-sm text-slate-500 mb-4">
                   Your account security rating
                 </p>
 
@@ -753,10 +753,10 @@ use one of these codes to sign in.
                           }`}
                         />
                         <div>
-                          <p className="text-xs font-medium text-neural-900">
+                          <p className="text-xs font-medium text-slate-800">
                             {rec.title}
                           </p>
-                          <p className="text-xs text-neural-600">
+                          <p className="text-xs text-slate-500">
                             {rec.description}
                           </p>
                         </div>
@@ -771,17 +771,17 @@ use one of these codes to sign in.
             <div className="lg:col-span-3">
               <div className="space-y-6">
                 {/* Password & Authentication */}
-                <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
+                <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
                   <div className="flex items-center mb-6">
-                    <KeyIcon className="w-6 h-6 text-brand-500 mr-3" />
-                    <h3 className="text-xl font-semibold text-neural-900">
+                    <KeyIcon className="w-6 h-6 text-blue-500 mr-3" />
+                    <h3 className="text-xl font-semibold text-slate-800">
                       Password & Authentication
                     </h3>
                   </div>
 
                   <div className="space-y-6">
                     {/* Change Password */}
-                    <div className="border border-neural-100 rounded-lg p-6">
+                    <div className="border border-white/80 rounded-lg p-6">
                       {message.text && (
                         <div
                           className={`mb-4 p-3 rounded-lg ${
@@ -798,10 +798,10 @@ use one of these codes to sign in.
 
                       <div className="flex items-center justify-between mb-4">
                         <div>
-                          <h4 className="font-medium text-neural-900">
+                          <h4 className="font-medium text-slate-800">
                             Password
                           </h4>
-                          <p className="text-sm text-neural-600">
+                          <p className="text-sm text-slate-500">
                             Last changed on {formatDate(lastPasswordChange)}
                           </p>
                         </div>
@@ -809,7 +809,7 @@ use one of these codes to sign in.
 
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                         <div>
-                          <label className="block text-sm font-medium text-neural-700 mb-2">
+                          <label className="block text-sm font-medium text-slate-600 mb-2">
                             Current Password
                           </label>
                           <div className="relative">
@@ -820,7 +820,7 @@ use one of these codes to sign in.
                               onChange={(e) =>
                                 setCurrentPassword(e.target.value)
                               }
-                              className="w-full p-3 pr-12 border border-neural-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                              className="w-full p-3 pr-12 border border-white/80 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                             />
                             <button
                               type="button"
@@ -828,15 +828,15 @@ use one of these codes to sign in.
                               className="absolute inset-y-0 right-0 pr-3 flex items-center"
                             >
                               {showPassword ? (
-                                <EyeSlashIcon className="w-5 h-5 text-neural-400" />
+                                <EyeSlashIcon className="w-5 h-5 text-slate-400" />
                               ) : (
-                                <EyeIcon className="w-5 h-5 text-neural-400" />
+                                <EyeIcon className="w-5 h-5 text-slate-400" />
                               )}
                             </button>
                           </div>
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-neural-700 mb-2">
+                          <label className="block text-sm font-medium text-slate-600 mb-2">
                             New Password
                           </label>
                           <input
@@ -844,11 +844,11 @@ use one of these codes to sign in.
                             placeholder="Enter new password"
                             value={newPassword}
                             onChange={(e) => setNewPassword(e.target.value)}
-                            className="w-full p-3 border border-neural-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                            className="w-full p-3 border border-white/80 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                           />
                         </div>
                         <div>
-                          <label className="block text-sm font-medium text-neural-700 mb-2">
+                          <label className="block text-sm font-medium text-slate-600 mb-2">
                             Confirm Password
                           </label>
                           <input
@@ -856,7 +856,7 @@ use one of these codes to sign in.
                             placeholder="Confirm new password"
                             value={confirmPassword}
                             onChange={(e) => setConfirmPassword(e.target.value)}
-                            className="w-full p-3 border border-neural-200 rounded-lg focus:ring-2 focus:ring-brand-500 focus:border-transparent"
+                            className="w-full p-3 border border-white/80 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                           />
                         </div>
                       </div>
@@ -871,13 +871,13 @@ use one of these codes to sign in.
                     </div>
 
                     {/* Two-Factor Authentication */}
-                    <div className="border border-neural-100 rounded-lg p-6">
+                    <div className="border border-white/80 rounded-lg p-6">
                       <div className="flex items-center justify-between mb-4">
                         <div>
-                          <h4 className="font-medium text-neural-900">
+                          <h4 className="font-medium text-slate-800">
                             Two-Factor Authentication
                           </h4>
-                          <p className="text-sm text-neural-600">
+                          <p className="text-sm text-slate-500">
                             Add an extra layer of security to your account
                           </p>
                         </div>
@@ -889,16 +889,16 @@ use one of these codes to sign in.
                             disabled={verifying2FA || setting2FA}
                             className="sr-only peer"
                           />
-                          <div className="w-11 h-6 bg-neural-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-brand-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-neural-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-brand-600 peer-disabled:opacity-50"></div>
+                          <div className="w-11 h-6 bg-slate-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-white/60 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600 peer-disabled:opacity-50"></div>
                         </label>
                       </div>
 
                       {/* Show QR code when setting up */}
                       {verifying2FA && showQRCode && qrCodeUrl && (
                         <div className="space-y-4 mt-4">
-                          <div className="p-6 bg-white border-2 border-brand-200 rounded-lg">
+                          <div className="p-6 bg-white border-2 border-blue-200 rounded-lg">
                             <div className="text-center">
-                              <div className="bg-white p-4 rounded-lg inline-block mb-4 border border-neural-200">
+                              <div className="bg-white p-4 rounded-lg inline-block mb-4 border border-white/80">
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
                                 <img
                                   src={qrCodeUrl}
@@ -908,22 +908,22 @@ use one of these codes to sign in.
                                   className="w-64 h-64"
                                 />
                               </div>
-                              <p className="text-sm text-neural-600 mb-2">
+                              <p className="text-sm text-slate-500 mb-2">
                                 Scan this QR code with your authenticator app
                               </p>
-                              <p className="text-xs text-neural-500 mb-4">
+                              <p className="text-xs text-slate-400 mb-4">
                                 (Google Authenticator, Authy, Microsoft
                                 Authenticator, etc.)
                               </p>
                               
                               {/* Manual Entry Code */}
                               {manualSecret && (
-                                <div className="mt-4 p-4 bg-neural-50 rounded-lg border border-neural-200">
-                                  <p className="text-sm font-medium text-neural-700 mb-2">
+                                <div className="mt-4 p-4 bg-transparent rounded-lg border border-white/80">
+                                  <p className="text-sm font-medium text-slate-600 mb-2">
                                     Can&apos;t scan? Enter this code manually:
                                   </p>
                                   <div className="flex items-center justify-center gap-2">
-                                    <code className="px-4 py-2 bg-white border border-neural-300 rounded-lg font-mono text-lg tracking-wider select-all">
+                                    <code className="px-4 py-2 bg-white border border-white/60 rounded-lg font-mono text-lg tracking-wider select-all">
                                       {manualSecret}
                                     </code>
                                     <button
@@ -931,10 +931,10 @@ use one of these codes to sign in.
                                         navigator.clipboard.writeText(manualSecret);
                                         setMessage({ type: 'success', text: 'Secret key copied to clipboard!' });
                                       }}
-                                      className="p-2 hover:bg-neural-100 rounded-lg transition-colors"
+                                      className="p-2 hover:bg-white/40 rounded-lg transition-colors"
                                       title="Copy to clipboard"
                                     >
-                                      <DocumentDuplicateIcon className="w-5 h-5 text-neural-600" />
+                                      <DocumentDuplicateIcon className="w-5 h-5 text-slate-500" />
                                     </button>
                                   </div>
                                 </div>
@@ -944,17 +944,17 @@ use one of these codes to sign in.
                           
                           {/* Backup Codes - Show immediately during setup */}
                           {backupCodes.length > 0 && (
-                            <div className="p-4 bg-amber-50 dark:bg-amber-900/30 border-2 border-amber-200 dark:border-amber-700 rounded-lg">
+                            <div className="p-4 bg-amber-50 border-2 border-amber-200 rounded-lg">
                               <div className="flex items-start mb-3">
-                                <ExclamationTriangleIcon className="w-5 h-5 text-amber-600 dark:text-amber-400 mr-2 mt-0.5 flex-shrink-0" />
+                                <ExclamationTriangleIcon className="w-5 h-5 text-amber-600 mr-2 mt-0.5 flex-shrink-0" />
                                 <div>
-                                  <p className="font-medium text-amber-900 dark:text-amber-200">Save Your Backup Codes</p>
-                                  <p className="text-sm text-amber-700 dark:text-amber-300">Store these codes in a safe place. Each code can only be used once.</p>
+                                  <p className="font-medium text-amber-900">Save Your Backup Codes</p>
+                                  <p className="text-sm text-amber-700">Store these codes in a safe place. Each code can only be used once.</p>
                                 </div>
                               </div>
                               <div className="grid grid-cols-2 gap-2 mb-3">
                                 {backupCodes.map((code, index) => (
-                                  <div key={index} className="px-3 py-2 bg-white dark:bg-neural-800 border border-amber-200 dark:border-amber-700 rounded font-mono text-sm text-center text-neural-900 dark:text-neural-100">
+                                  <div key={index} className="px-3 py-2 bg-white border border-amber-200 rounded font-mono text-sm text-center text-slate-800">
                                     {code}
                                   </div>
                                 ))}
@@ -975,7 +975,7 @@ use one of these codes to sign in.
 
                           <div className="space-y-3">
                             <div>
-                              <label className="block text-sm font-medium text-neural-700 mb-2">
+                              <label className="block text-sm font-medium text-slate-600 mb-2">
                                 Enter 6-Digit Verification Code
                               </label>
                               <input
@@ -990,7 +990,7 @@ use one of these codes to sign in.
                                 }
                                 placeholder="000000"
                                 maxLength={6}
-                                className="w-full px-4 py-3 text-center text-2xl font-mono tracking-widest bg-white border-2 border-neural-200 rounded-lg focus:border-brand-primary focus:ring-2 focus:ring-brand-primary/20"
+                                className="w-full px-4 py-3 text-center text-2xl font-mono tracking-widest bg-white border-2 border-white/80 rounded-lg focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20"
                               />
                             </div>
                             <button
@@ -1041,14 +1041,14 @@ use one of these codes to sign in.
                           )}
 
                           {showBackupCodes && backupCodes.length > 0 && (
-                            <div className="p-6 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
+                            <div className="p-6 bg-yellow-50 rounded-lg border border-yellow-200">
                               <div className="flex items-start mb-4">
-                                <ExclamationTriangleIcon className="w-5 h-5 text-yellow-600 dark:text-yellow-400 mr-2 flex-shrink-0 mt-0.5" />
+                                <ExclamationTriangleIcon className="w-5 h-5 text-yellow-600 mr-2 flex-shrink-0 mt-0.5" />
                                 <div>
-                                  <p className="font-medium text-yellow-900 dark:text-yellow-200">
+                                  <p className="font-medium text-yellow-900">
                                     Save these backup codes
                                   </p>
-                                  <p className="text-sm text-yellow-700 dark:text-yellow-300">
+                                  <p className="text-sm text-yellow-700">
                                     Store them in a safe place. Each code can
                                     only be used once.
                                   </p>
@@ -1056,16 +1056,16 @@ use one of these codes to sign in.
                               </div>
 
                               {/* Backup codes grid with clear visibility */}
-                              <div className="grid grid-cols-2 gap-3 bg-white dark:bg-neural-800 p-4 rounded-lg border border-neural-200 dark:border-neural-600 mb-4">
+                              <div className="grid grid-cols-2 gap-3 bg-white p-4 rounded-lg border border-white/80 mb-4">
                                 {backupCodes.map((code, index) => (
                                   <div
                                     key={index}
-                                    className="flex items-center justify-between p-3 bg-neural-50 dark:bg-neural-700 rounded-lg border border-neural-100 dark:border-neural-600"
+                                    className="flex items-center justify-between p-3 bg-transparent rounded-lg border border-white/80"
                                   >
-                                    <span className="text-xs text-neural-500 dark:text-neural-400 mr-2">
+                                    <span className="text-xs text-slate-400 mr-2">
                                       {index + 1}.
                                     </span>
-                                    <code className="text-sm font-mono font-bold text-neural-900 dark:text-neural-100 tracking-wider select-all">
+                                    <code className="text-sm font-mono font-bold text-slate-800 tracking-wider select-all">
                                       {code}
                                     </code>
                                   </div>
@@ -1076,14 +1076,14 @@ use one of these codes to sign in.
                               <div className="flex gap-3">
                                 <button
                                   onClick={handleDownloadBackupCodes}
-                                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-brand-600 text-slate-900 dark:text-white rounded-lg hover:bg-brand-700 transition-colors font-medium"
+                                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
                                 >
                                   <ArrowDownTrayIcon className="w-5 h-5" />
                                   Download Codes
                                 </button>
                                 <button
                                   onClick={handleCopyBackupCodes}
-                                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-neural-100 dark:bg-neural-700 text-neural-700 dark:text-neural-200 rounded-lg hover:bg-neural-200 dark:hover:bg-neural-600 transition-colors font-medium"
+                                  className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-white/40 text-slate-600 rounded-lg hover:bg-slate-200 transition-colors font-medium"
                                 >
                                   <DocumentDuplicateIcon className="w-5 h-5" />
                                   Copy All
@@ -1098,11 +1098,11 @@ use one of these codes to sign in.
                 </div>
 
                 {/* Trusted Devices */}
-                <div className="bg-white dark:bg-neural-800 rounded-2xl p-8 shadow-sm border border-neural-100 dark:border-neural-700">
+                <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center">
-                      <ShieldCheckIcon className="w-6 h-6 text-brand-500 mr-3" />
-                      <h3 className="text-xl font-semibold text-neural-900 dark:text-neural-100">
+                      <ShieldCheckIcon className="w-6 h-6 text-blue-500 mr-3" />
+                      <h3 className="text-xl font-semibold text-slate-800">
                         Trusted Devices
                       </h3>
                     </div>
@@ -1133,30 +1133,30 @@ use one of these codes to sign in.
                           key={device.id}
                           className={`p-4 border rounded-lg ${
                             device.current
-                              ? 'border-brand-200 dark:border-brand-700 bg-brand-50 dark:bg-brand-900/30'
-                              : 'border-neural-100 dark:border-neural-700'
+                              ? 'border-blue-200 bg-blue-50'
+                              : 'border-white/80'
                           }`}
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center">
-                              <div className="p-2 bg-neural-100 dark:bg-neural-700 rounded-lg mr-4">
+                              <div className="p-2 bg-white/40 rounded-lg mr-4">
                                 {getDeviceIcon(device.type)}
                               </div>
                               <div>
                                 <div className="flex items-center">
-                                  <h4 className="font-medium text-neural-900 dark:text-neural-100">
+                                  <h4 className="font-medium text-slate-800">
                                     {device.name}
                                   </h4>
                                   {device.current && (
-                                    <span className="ml-2 px-2 py-1 text-xs bg-brand-100 dark:bg-brand-800 text-brand-700 dark:text-brand-300 rounded-full">
+                                    <span className="ml-2 px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded-full">
                                       Current
                                     </span>
                                   )}
                                 </div>
-                                <p className="text-sm text-neural-600 dark:text-neural-400">
+                                <p className="text-sm text-slate-500">
                                   {device.browser} • {device.location}
                                 </p>
-                                <p className="text-xs text-neural-500 dark:text-neural-500">
+                                <p className="text-xs text-slate-400">
                                   Last seen {formatDateTime(device.lastSeen)}
                                 </p>
                               </div>
@@ -1177,11 +1177,11 @@ use one of these codes to sign in.
                 </div>
 
                 {/* Active Sessions */}
-                <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
+                <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center">
-                      <ComputerDesktopIcon className="w-6 h-6 text-brand-500 mr-3" />
-                      <h3 className="text-xl font-semibold text-neural-900">
+                      <ComputerDesktopIcon className="w-6 h-6 text-blue-500 mr-3" />
+                      <h3 className="text-xl font-semibold text-slate-800">
                         Active Sessions
                       </h3>
                     </div>
@@ -1207,30 +1207,30 @@ use one of these codes to sign in.
                           key={session.id}
                           className={`p-4 border rounded-lg ${
                             session.isCurrent
-                              ? 'border-brand-200 bg-brand-50'
-                              : 'border-neural-100'
+                              ? 'border-blue-200 bg-blue-50'
+                              : 'border-white/80'
                           }`}
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center">
-                              <div className="p-2 bg-neural-100 rounded-lg mr-4">
+                              <div className="p-2 bg-white/40 rounded-lg mr-4">
                                 <ComputerDesktopIcon className="w-5 h-5" />
                               </div>
                               <div>
                                 <div className="flex items-center">
-                                  <h4 className="font-medium text-neural-900">
+                                  <h4 className="font-medium text-slate-800">
                                     {session.browser} • {session.device}
                                   </h4>
                                   {session.isCurrent && (
-                                    <span className="ml-2 px-2 py-1 text-xs bg-brand-100 text-brand-700 rounded-full">
+                                    <span className="ml-2 px-2 py-1 text-xs bg-blue-100 text-blue-700 rounded-full">
                                       Current
                                     </span>
                                   )}
                                 </div>
-                                <p className="text-sm text-neural-600">
+                                <p className="text-sm text-slate-500">
                                   IP: {session.ipAddress}
                                 </p>
-                                <p className="text-xs text-neural-500">
+                                <p className="text-xs text-slate-400">
                                   Last active:{' '}
                                   {formatDateTime(session.lastActivity)}
                                 </p>
@@ -1252,11 +1252,11 @@ use one of these codes to sign in.
                 </div>
 
                 {/* Login History */}
-                <div className="bg-white rounded-2xl p-8 shadow-sm border border-neural-100">
+                <div className="bg-white rounded-2xl p-8 shadow-sm border border-white/80">
                   <div className="flex items-center justify-between mb-6">
                     <div className="flex items-center">
-                      <ClockIcon className="w-6 h-6 text-brand-500 mr-3" />
-                      <h3 className="text-xl font-semibold text-neural-900">
+                      <ClockIcon className="w-6 h-6 text-blue-500 mr-3" />
+                      <h3 className="text-xl font-semibold text-slate-800">
                         Login History
                       </h3>
                     </div>
@@ -1272,20 +1272,20 @@ use one of these codes to sign in.
                     <div className="overflow-x-auto">
                       <table className="w-full">
                         <thead>
-                          <tr className="border-b border-neural-100">
-                            <th className="text-left py-3 text-sm font-medium text-neural-700">
+                          <tr className="border-b border-white/80">
+                            <th className="text-left py-3 text-sm font-medium text-slate-600">
                               Date & Time
                             </th>
-                            <th className="text-left py-3 text-sm font-medium text-neural-700">
+                            <th className="text-left py-3 text-sm font-medium text-slate-600">
                               Device
                             </th>
-                            <th className="text-left py-3 text-sm font-medium text-neural-700">
+                            <th className="text-left py-3 text-sm font-medium text-slate-600">
                               Location
                             </th>
-                            <th className="text-left py-3 text-sm font-medium text-neural-700">
+                            <th className="text-left py-3 text-sm font-medium text-slate-600">
                               Status
                             </th>
-                            <th className="text-left py-3 text-sm font-medium text-neural-700">
+                            <th className="text-left py-3 text-sm font-medium text-slate-600">
                               IP Address
                             </th>
                           </tr>
@@ -1304,15 +1304,15 @@ use one of these codes to sign in.
                             loginHistory.map((login) => (
                               <tr
                                 key={login.id}
-                                className="border-b border-neural-50"
+                                className="border-b border-slate-50"
                               >
-                                <td className="py-4 text-sm text-neural-900">
+                                <td className="py-4 text-sm text-slate-800">
                                   {formatDateTime(login.date)}
                                 </td>
-                                <td className="py-4 text-sm text-neural-600">
+                                <td className="py-4 text-sm text-slate-500">
                                   {login.device}
                                 </td>
-                                <td className="py-4 text-sm text-neural-600">
+                                <td className="py-4 text-sm text-slate-500">
                                   {login.location}
                                 </td>
                                 <td className="py-4">
@@ -1331,7 +1331,7 @@ use one of these codes to sign in.
                                       login.status.slice(1)}
                                   </span>
                                 </td>
-                                <td className="py-4 text-sm text-neural-600 font-mono">
+                                <td className="py-4 text-sm text-slate-500 font-mono">
                                   {login.ip}
                                 </td>
                               </tr>
@@ -1343,7 +1343,7 @@ use one of these codes to sign in.
                   )}
 
                   {!showLoginHistory && loginHistory.length > 0 && (
-                    <p className="text-sm text-neural-500">
+                    <p className="text-sm text-slate-400">
                       {loginHistory.length} login records • Click &quot;View
                       All&quot; to see history
                     </p>

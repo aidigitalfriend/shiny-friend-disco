@@ -87,7 +87,7 @@ export default function SecureTraceInstallPopup({ onClose }: Props) {
   }
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center p-4 bg-slate-500 dark:bg-black/70 backdrop-blur-sm animate-in fade-in duration-300">
+    <div className="fixed inset-0 z-[9999] flex items-end sm:items-center justify-center p-4 bg-slate-500 backdrop-blur-sm animate-in fade-in duration-300">
       <div className="w-full max-w-md bg-[#080d08] border border-green-900/50 rounded-2xl shadow-2xl shadow-green-950/30 overflow-hidden animate-in slide-in-from-bottom-4 duration-300">
 
         {/* Header */}

@@ -134,7 +134,7 @@ function VerifyEmailContent() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="min-h-screen flex flex-col">
       {/* Hero Banner – compact */}
       <section className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -164,7 +164,7 @@ function VerifyEmailContent() {
           )}
 
           {/* Verification Card */}
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 p-6">
+          <div className="relative glass-card p-6">
             <div className="text-center mb-5">
               <Link href="/" className="inline-block mb-2">
                 <Image
@@ -300,7 +300,7 @@ function VerifyEmailContent() {
 export default function VerifyEmailPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
           <p className="text-slate-500">Loading...</p>

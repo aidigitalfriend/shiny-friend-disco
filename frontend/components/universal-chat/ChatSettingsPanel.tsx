@@ -175,7 +175,7 @@ export default function ChatSettingsPanel({
   const panelContent = (
     <>
       {/* ── AI ENGINE STATUS ──────────────────────────────── */}
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 rounded-2xl p-5 text-white">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-5 text-white">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center">
             <CpuChipIcon className="w-6 h-6 text-white" />
@@ -192,22 +192,22 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* ── ENGINE DETAILS (collapsible) ──────────────────── */}
-      <div className="bg-white rounded-2xl shadow-sm border border-neural-100 overflow-hidden">
+      <div className="bg-white rounded-2xl shadow-sm border border-white/80 overflow-hidden">
         <button
           onClick={() => setShowEngineState(!showEngineState)}
-          className="flex items-center gap-2 w-full px-5 py-3 hover:bg-neural-50 transition-colors"
+          className="flex items-center gap-2 w-full px-5 py-3 hover:bg-slate-50 transition-colors"
         >
-          <SignalIcon className="w-4 h-4 text-brand-500" />
-          <span className="text-sm font-semibold text-neural-700">
+          <SignalIcon className="w-4 h-4 text-blue-500" />
+          <span className="text-sm font-semibold text-slate-600">
             Engine Details
           </span>
           <div className="flex-1" />
-          <span className="text-xs text-neural-400">
+          <span className="text-xs text-slate-400">
             {showEngineState ? '▾' : '▸'}
           </span>
         </button>
         {showEngineState && (
-          <div className="px-5 pb-4 space-y-2.5 border-t border-neural-100 pt-3">
+          <div className="px-5 pb-4 space-y-2.5 border-t border-white/80 pt-3">
             {[
               { label: 'Status', value: 'Active', accent: false },
               {
@@ -227,9 +227,9 @@ export default function ChatSettingsPanel({
                 key={row.label}
                 className="flex items-center justify-between"
               >
-                <span className="text-sm text-neural-500">{row.label}</span>
+                <span className="text-sm text-slate-400">{row.label}</span>
                 <span
-                  className={`text-sm font-medium ${row.accent ? 'text-brand-600' : 'text-neural-800'}`}
+                  className={`text-sm font-medium ${row.accent ? 'text-blue-600' : 'text-slate-700'}`}
                 >
                   {row.value}
                 </span>
@@ -240,14 +240,14 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* ── SYSTEM PROMPT ─────────────────────────────────── */}
-      <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-5">
+      <div className="bg-white rounded-2xl shadow-sm border border-white/80 p-5">
         <div className="flex items-center justify-between mb-3">
-          <h4 className="text-sm font-semibold text-neural-700">
+          <h4 className="text-sm font-semibold text-slate-600">
             System Prompt
           </h4>
           <button
             onClick={() => setPromptReadOnly(!promptReadOnly)}
-            className="flex items-center gap-1.5 text-xs font-medium text-neural-400 hover:text-brand-600 transition-colors"
+            className="flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-blue-600 transition-colors"
           >
             {promptReadOnly ? (
               <EyeSlashIcon className="w-3.5 h-3.5" />
@@ -266,30 +266,30 @@ export default function ChatSettingsPanel({
           readOnly={promptReadOnly}
           rows={4}
           className={`w-full px-4 py-3 rounded-xl text-sm leading-relaxed resize-none transition-all
-            bg-neural-50 border border-neural-200 text-neural-700
-            ${promptReadOnly ? 'opacity-70 cursor-default' : 'focus:border-brand-400 focus:ring-2 focus:ring-brand-100 cursor-text opacity-100'}
+            bg-slate-50 border border-white/80 text-slate-600
+            ${promptReadOnly ? 'opacity-70 cursor-default' : 'focus:border-blue-400 focus:ring-2 focus:ring-blue-100 cursor-text opacity-100'}
           `}
           placeholder="Custom instructions for the agent..."
         />
       </div>
 
       {/* ── PRESETS ────────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-5">
-        <h4 className="text-sm font-semibold text-neural-700 mb-3">Presets</h4>
+      <div className="bg-white rounded-2xl shadow-sm border border-white/80 p-5">
+        <h4 className="text-sm font-semibold text-slate-600 mb-3">Presets</h4>
         <div className="grid grid-cols-1 gap-2">
           {Object.entries(NEURAL_PRESETS).map(([key, preset]) => {
             const Icon = preset.icon;
             const isActive = activePreset === key;
             const gradient =
-              PRESET_COLORS[key] || 'from-brand-500 to-accent-500';
+              PRESET_COLORS[key] || 'from-blue-500 to-indigo-500';
             return (
               <button
                 key={key}
                 onClick={() => applyPreset(key)}
                 className={`group flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border transition-all duration-200 text-left ${
                   isActive
-                    ? 'border-brand-300 bg-brand-50 shadow-sm'
-                    : 'border-neural-100 bg-white hover:shadow-sm hover:border-brand-200'
+                    ? 'border-blue-300 bg-blue-50 shadow-sm'
+                    : 'border-white/80 bg-white hover:shadow-sm hover:border-blue-200'
                 }`}
               >
                 <div
@@ -298,7 +298,7 @@ export default function ChatSettingsPanel({
                   <Icon className="w-4 h-4 text-white" />
                 </div>
                 <span
-                  className={`text-xs font-semibold ${isActive ? 'text-brand-600' : 'text-neural-700 group-hover:text-brand-600'} transition-colors`}
+                  className={`text-xs font-semibold ${isActive ? 'text-blue-600' : 'text-slate-600 group-hover:text-blue-600'} transition-colors`}
                 >
                   {preset.name}
                 </span>
@@ -309,10 +309,10 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* ── TEMPERATURE ───────────────────────────────────── */}
-      <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-5">
+      <div className="bg-white rounded-2xl shadow-sm border border-white/80 p-5">
         <div className="flex items-center justify-between mb-3">
-          <h4 className="text-sm font-semibold text-neural-700">Temperature</h4>
-          <span className="text-sm font-bold text-brand-600">
+          <h4 className="text-sm font-semibold text-slate-600">Temperature</h4>
+          <span className="text-sm font-bold text-blue-600">
             {settings.temperature.toFixed(1)}
           </span>
         </div>
@@ -326,9 +326,9 @@ export default function ChatSettingsPanel({
             onUpdateSettings({ temperature: parseFloat(e.target.value) })
           }
           title="Adjust temperature"
-          className="w-full h-2 rounded-full appearance-none cursor-pointer bg-neural-200 accent-brand-500"
+          className="w-full h-2 rounded-full appearance-none cursor-pointer bg-slate-200 accent-blue-500"
         />
-        <div className="flex justify-between text-xs text-neural-400 mt-2">
+        <div className="flex justify-between text-xs text-slate-400 mt-2">
           <span>Precise</span>
           <span>Balanced</span>
           <span>Creative</span>
@@ -336,10 +336,10 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* ── MAX TOKENS ────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-5">
+      <div className="bg-white rounded-2xl shadow-sm border border-white/80 p-5">
         <div className="flex items-center justify-between mb-3">
-          <h4 className="text-sm font-semibold text-neural-700">Max Tokens</h4>
-          <span className="text-sm font-bold text-brand-600">
+          <h4 className="text-sm font-semibold text-slate-600">Max Tokens</h4>
+          <span className="text-sm font-bold text-blue-600">
             {settings.maxTokens.toLocaleString()}
           </span>
         </div>
@@ -353,9 +353,9 @@ export default function ChatSettingsPanel({
             onUpdateSettings({ maxTokens: parseInt(e.target.value) })
           }
           title="Adjust max tokens"
-          className="w-full h-2 rounded-full appearance-none cursor-pointer bg-neural-200 accent-brand-500"
+          className="w-full h-2 rounded-full appearance-none cursor-pointer bg-slate-200 accent-blue-500"
         />
-        <div className="flex justify-between text-xs text-neural-400 mt-2">
+        <div className="flex justify-between text-xs text-slate-400 mt-2">
           <span>Short</span>
           <span>Standard</span>
           <span>Extended</span>
@@ -363,8 +363,8 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* ── RESPONSE STYLE ────────────────────────────────── */}
-      <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-5">
-        <h4 className="text-sm font-semibold text-neural-700 mb-3">
+      <div className="bg-white rounded-2xl shadow-sm border border-white/80 p-5">
+        <h4 className="text-sm font-semibold text-slate-600 mb-3">
           Response Style
         </h4>
         <div className="grid grid-cols-3 gap-2">
@@ -388,8 +388,8 @@ export default function ChatSettingsPanel({
                 }}
                 className={`px-3 py-2 rounded-xl text-xs font-semibold capitalize transition-all duration-200 ${
                   isActive
-                    ? 'bg-brand-50 text-brand-600 border border-brand-300 shadow-sm'
-                    : 'bg-neural-50 text-neural-500 border border-neural-100 hover:border-brand-200 hover:text-brand-600'
+                    ? 'bg-blue-50 text-blue-600 border border-blue-300 shadow-sm'
+                    : 'bg-slate-50 text-slate-400 border border-white/80 hover:border-blue-200 hover:text-blue-600'
                 }`}
               >
                 {style}
@@ -400,21 +400,21 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* ── CONTEXT & AGENT INFO ──────────────────────────── */}
-      <div className="bg-white rounded-2xl shadow-sm border border-neural-100 p-5">
+      <div className="bg-white rounded-2xl shadow-sm border border-white/80 p-5">
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm text-neural-500">Context Memory</span>
+            <span className="text-sm text-slate-400">Context Memory</span>
             <div className="text-right">
-              <span className="text-sm font-bold text-accent-600">
+              <span className="text-sm font-bold text-indigo-600">
                 {Math.round(settings.maxTokens / 100)}
               </span>
-              <span className="text-xs text-neural-400 ml-1">msgs</span>
+              <span className="text-xs text-slate-400 ml-1">msgs</span>
             </div>
           </div>
-          <div className="border-t border-neural-100" />
+          <div className="border-t border-white/80" />
           <div className="flex items-center justify-between">
-            <span className="text-sm text-neural-500">Agent</span>
-            <span className="text-sm font-semibold text-neural-800">
+            <span className="text-sm text-slate-400">Agent</span>
+            <span className="text-sm font-semibold text-slate-700">
               {agentName}
             </span>
           </div>
@@ -439,18 +439,18 @@ export default function ChatSettingsPanel({
   // =========================================================================
   if (isLeftPanel) {
     return (
-      <div className="w-80 flex-shrink-0 flex flex-col h-full bg-gray-50 border-r border-neural-200 transition-all duration-300">
+      <div className="w-80 flex-shrink-0 flex flex-col h-full bg-gray-50 border-r border-white/80 transition-all duration-300">
         {/* Header */}
-        <div className="px-5 py-4 flex items-center justify-between flex-shrink-0 border-b border-neural-200 bg-white">
+        <div className="px-5 py-4 flex items-center justify-between flex-shrink-0 border-b border-white/80 bg-white">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center">
               <Cog6ToothIcon className="w-4 h-4 text-white" />
             </div>
-            <span className="text-sm font-bold text-neural-800">Settings</span>
+            <span className="text-sm font-bold text-slate-700">Settings</span>
           </div>
           <button
             onClick={onClose}
-            className="text-neural-400 hover:text-neural-700 hover:bg-neural-100 rounded-lg p-1.5 transition-all"
+            className="text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg p-1.5 transition-all"
             title="Close"
           >
             <XMarkIcon className="w-4 h-4" />
@@ -471,22 +471,22 @@ export default function ChatSettingsPanel({
   return (
     <div
       ref={panelRef}
-      className="absolute right-4 top-16 z-50 w-[380px] max-w-[calc(100vw-2rem)] rounded-2xl shadow-large border border-neural-200 overflow-hidden bg-gray-50"
+      className="absolute right-4 top-16 z-50 w-[380px] max-w-[calc(100vw-2rem)] rounded-2xl shadow-large border border-white/80 overflow-hidden bg-gray-50"
     >
       {/* Header */}
-      <div className="px-5 py-4 flex items-center justify-between bg-white border-b border-neural-200">
+      <div className="px-5 py-4 flex items-center justify-between bg-white border-b border-white/80">
         <div className="flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-accent-500 flex items-center justify-center">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center">
             <Cog6ToothIcon className="w-4.5 h-4.5 text-white" />
           </div>
           <div>
-            <h3 className="text-sm font-bold text-neural-800">Settings</h3>
-            <p className="text-xs text-neural-400">{agentName}</p>
+            <h3 className="text-sm font-bold text-slate-700">Settings</h3>
+            <p className="text-xs text-slate-400">{agentName}</p>
           </div>
         </div>
         <button
           onClick={onClose}
-          className="text-neural-400 hover:text-neural-700 hover:bg-neural-100 rounded-lg p-1.5 transition-all"
+          className="text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg p-1.5 transition-all"
           title="Close settings"
         >
           <XMarkIcon className="w-4 h-4" />
@@ -499,9 +499,9 @@ export default function ChatSettingsPanel({
       </div>
 
       {/* Footer */}
-      <div className="px-5 py-3 border-t border-neural-200 bg-white">
+      <div className="px-5 py-3 border-t border-white/80 bg-white">
         <div className="flex items-center justify-between">
-          <span className="text-xs text-neural-400">Auto-saved</span>
+          <span className="text-xs text-slate-400">Auto-saved</span>
           <div className="flex items-center gap-1.5">
             <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
             <span className="text-xs font-medium text-green-600">Online</span>

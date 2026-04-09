@@ -217,7 +217,7 @@ function EnhancedChatLayoutContent({
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
                 className={`p-1.5 rounded-lg transition-all ${
                   isMobileMenuOpen
-                    ? 'bg-brand-50 text-brand-600'
+                    ? 'bg-blue-50 text-blue-600'
                     : 'hover:bg-gray-100/50 text-gray-500'
                 }`}
                 title="Toggle menu"
@@ -233,7 +233,7 @@ function EnhancedChatLayoutContent({
             {/* Mobile Dropdown Menu - Icons only, vertical column */}
             {isMobileMenuOpen && (
               <div
-                className={`absolute top-[44px] right-2 z-50 rounded-xl shadow-xl border p-2 flex flex-col space-y-1 transition-all bg-white/95 border-neural-100 backdrop-blur-xl`}
+                className={`absolute top-[44px] right-2 z-50 rounded-xl shadow-xl border p-2 flex flex-col space-y-1 transition-all bg-white/95 border-white/80 backdrop-blur-xl`}
               >
                 {/* External Link */}
                 {externalUrl && (
@@ -242,10 +242,10 @@ function EnhancedChatLayoutContent({
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="w-10 h-10 rounded-xl flex items-center justify-center transition-all hover:bg-brand-50 ring-1 ring-neural-200"
+                    className="w-10 h-10 rounded-xl flex items-center justify-center transition-all hover:bg-blue-50 ring-1 ring-slate-200"
                     title="External"
                   >
-                    <ArrowTopRightOnSquareIcon className="w-5 h-5 text-neural-500" />
+                    <ArrowTopRightOnSquareIcon className="w-5 h-5 text-slate-400" />
                   </a>
                 )}
 
@@ -259,7 +259,7 @@ function EnhancedChatLayoutContent({
                     className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all ${
                       theme === 'neural'
                         ? 'bg-gradient-to-r from-violet-500 to-cyan-500 shadow-sm shadow-violet-500/20'
-                        : 'hover:bg-brand-50 ring-1 ring-neural-200'
+                        : 'hover:bg-blue-50 ring-1 ring-slate-200'
                     }`}
                     title={
                       theme === 'neural'
@@ -270,7 +270,7 @@ function EnhancedChatLayoutContent({
                     {theme === 'neural' ? (
                       <MoonIcon className="w-5 h-5 text-white" />
                     ) : (
-                      <SunIcon className="w-5 h-5 text-neural-500" />
+                      <SunIcon className="w-5 h-5 text-slate-400" />
                     )}
                   </button>
                 )}
@@ -281,10 +281,10 @@ function EnhancedChatLayoutContent({
                     handleSettingsToggle();
                     setIsMobileMenuOpen(false);
                   }}
-                  className="w-10 h-10 rounded-xl flex items-center justify-center transition-all hover:bg-brand-50 ring-1 ring-neural-200"
+                  className="w-10 h-10 rounded-xl flex items-center justify-center transition-all hover:bg-blue-50 ring-1 ring-slate-200"
                   title="Settings"
                 >
-                  <Cog6ToothIcon className="w-5 h-5 text-neural-500" />
+                  <Cog6ToothIcon className="w-5 h-5 text-slate-400" />
                 </button>
               </div>
             )}
@@ -397,8 +397,8 @@ function EnhancedChatLayoutContent({
       </div>
 
       {/* Corner accent effects */}
-      <div className="absolute top-0 left-0 w-64 h-64 bg-brand-500/3 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent-500/3 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute top-0 left-0 w-64 h-64 bg-blue-500/3 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 right-0 w-96 h-96 bg-indigo-500/3 rounded-full blur-3xl pointer-events-none" />
 
 
     </div>

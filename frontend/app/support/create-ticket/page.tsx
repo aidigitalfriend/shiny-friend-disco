@@ -159,9 +159,9 @@ export default function CreateTicketPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Create Support Ticket</h1>
           <p className="text-xl opacity-90 max-w-2xl mx-auto">
@@ -230,21 +230,21 @@ export default function CreateTicketPage() {
                 <h3 className="text-xl font-bold text-gray-900 mb-4">What Happens Next?</h3>
                 <div className="space-y-4">
                   <div className="flex items-start gap-4">
-                    <div className="flex-shrink-0 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-slate-900 dark:text-white text-sm font-bold">1</div>
+                    <div className="flex-shrink-0 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-bold">1</div>
                     <div>
                       <p className="font-semibold text-gray-900">Confirmation Email</p>
                       <p className="text-gray-600 text-sm">We&apos;ll send a confirmation email to {formData.email} with your ticket details.</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
-                    <div className="flex-shrink-0 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-slate-900 dark:text-white text-sm font-bold">2</div>
+                    <div className="flex-shrink-0 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-bold">2</div>
                     <div>
                       <p className="font-semibold text-gray-900">Team Review</p>
                       <p className="text-gray-600 text-sm">Our support team will review your ticket and assign it to the appropriate specialist.</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
-                    <div className="flex-shrink-0 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-slate-900 dark:text-white text-sm font-bold">3</div>
+                    <div className="flex-shrink-0 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-bold">3</div>
                     <div>
                       <p className="font-semibold text-gray-900">Support Response</p>
                       <p className="text-gray-600 text-sm">You&apos;ll receive updates via email. Track your ticket status anytime using your Ticket ID.</p>
@@ -258,10 +258,10 @@ export default function CreateTicketPage() {
                 <Link href="/support" className="flex-1 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition text-center">
                   Back to Support
                 </Link>
-                <button onClick={handleCreateAnother} className="flex-1 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-slate-900 dark:text-white rounded-xl font-semibold transition">
+                <button onClick={handleCreateAnother} className="flex-1 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold transition">
                   Create Another Ticket
                 </button>
-                <Link href="/support/help-center" className="flex-1 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-slate-900 dark:text-white rounded-xl font-semibold transition text-center">
+                <Link href="/support/help-center" className="flex-1 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold transition text-center">
                   Browse Help Center
                 </Link>
               </div>
@@ -540,7 +540,7 @@ export default function CreateTicketPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:from-gray-400 disabled:to-gray-500 text-slate-900 dark:text-white rounded-xl font-semibold transition-all transform hover:scale-[1.02] disabled:scale-100 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="w-full px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:from-gray-400 disabled:to-gray-500 text-white rounded-xl font-semibold transition-all transform hover:scale-[1.02] disabled:scale-100 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   {isSubmitting ? (
                     <>

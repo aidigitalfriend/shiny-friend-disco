@@ -12,6 +12,7 @@ import PerformanceInitializer from './components/PerformanceInitializer';
 import DeviceTrackerInitializer from './components/DeviceTrackerInitializer';
 import ServiceWorkerRegistration from '@/components/ServiceWorkerRegistration';
 import PWAInstallBanner from '@/components/PWAInstallBanner';
+import GlassBackground from '@/components/GlassBackground';
 import '@/styles/globals.css';
 // Syntax highlighting theme for code blocks
 import 'highlight.js/styles/github-dark.css';
@@ -172,6 +173,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
                 <RSCErrorBoundary>
                   {/* Global Splash Screen - Temporarily disabled */}
                   {/* <SplashScreenWrapper /> */}
+
+                  {/* Crystal Flow Glass Background */}
+                  <GlassBackground />
 
                   {/* Global Navigation - Fix #2: Consistent Navigation */}
                   <Header />

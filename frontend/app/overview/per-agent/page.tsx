@@ -88,15 +88,15 @@ export default function PerAgentPricingPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Header */}
-      <section className="py-16 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="py-16 bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
-            <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-200 dark:bg-white/10 rounded-full text-sm font-medium mb-6 backdrop-blur-sm">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-slate-200 rounded-full text-sm font-medium mb-6 backdrop-blur-sm">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
@@ -129,12 +129,12 @@ export default function PerAgentPricingPage() {
                 } transition-all bg-white`}
               >
                 {tier.recommended && (
-                  <div className="absolute top-0 right-0 bg-gradient-to-r from-indigo-500 to-purple-600 text-slate-900 dark:text-white px-4 py-1.5 text-xs font-bold rounded-bl-xl">
+                  <div className="absolute top-0 right-0 bg-gradient-to-r from-indigo-500 to-purple-600 text-white px-4 py-1.5 text-xs font-bold rounded-bl-xl">
                     MOST POPULAR
                   </div>
                 )}
 
-                <div className={`bg-gradient-to-br ${tier.color} p-6 text-slate-900 dark:text-white`}>
+                <div className={`bg-gradient-to-br ${tier.color} p-6 text-white`}>
                   <div className="flex items-center gap-3 mb-3">
                     <div className={`w-10 h-10 ${tier.iconBg} rounded-xl flex items-center justify-center`}>
                       <svg className={`w-5 h-5 ${tier.iconColor}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -143,7 +143,7 @@ export default function PerAgentPricingPage() {
                     </div>
                     <h3 className="text-2xl font-bold">{tier.name}</h3>
                   </div>
-                  <p className="text-slate-900 dark:text-white/90 text-sm">{tier.description}</p>
+                  <p className="text-white/90 text-sm">{tier.description}</p>
                 </div>
 
                 <div className="p-8">
@@ -206,7 +206,7 @@ export default function PerAgentPricingPage() {
                     href="https://onelastai.co/agents"
                     className={`block w-full text-center py-3.5 rounded-xl font-semibold transition-all ${
                       tier.recommended
-                        ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-slate-900 dark:text-white hover:from-indigo-700 hover:to-purple-700 shadow-lg shadow-indigo-500/30'
+                        ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white hover:from-indigo-700 hover:to-purple-700 shadow-lg shadow-indigo-500/30'
                         : 'bg-gray-100 text-gray-900 hover:bg-gray-200 border border-gray-200'
                     }`}
                   >
@@ -407,7 +407,7 @@ export default function PerAgentPricingPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5 }}
-            className="mt-16 p-10 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl text-center text-slate-900 dark:text-white shadow-2xl"
+            className="mt-16 p-10 bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 rounded-2xl text-center text-white shadow-2xl"
           >
             <h2 className="text-3xl font-bold mb-4">Ready to get started?</h2>
             <p className="mb-8 text-blue-100 text-lg max-w-xl mx-auto">
@@ -425,7 +425,7 @@ export default function PerAgentPricingPage() {
               </Link>
               <Link
                 href="/support/contact-us"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-slate-200 dark:bg-white/10 text-slate-900 dark:text-white font-semibold rounded-xl hover:bg-white/20 transition border border-white/20 backdrop-blur-sm"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-slate-200 text-white font-semibold rounded-xl hover:bg-white/20 transition border border-white/20 backdrop-blur-sm"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />

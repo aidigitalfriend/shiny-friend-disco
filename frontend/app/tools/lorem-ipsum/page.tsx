@@ -118,19 +118,19 @@ export default function LoremIpsumPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="bg-gradient-to-r from-brand-600 to-accent-600 py-12">
+    <div className="min-h-screen">
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-600 py-12">
         <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 dark:hover:text-white mb-8 transition-colors">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-blue-100 hover:text-slate-900 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 bg-slate-300 dark:bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
-                <Type className="w-10 h-10 text-slate-900 dark:text-white" />
+              <div className="w-20 h-20 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center shadow-lg">
+                <Type className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-slate-900 dark:text-white">Lorem Ipsum <span className="text-blue-100">Generator</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Lorem Ipsum <span className="text-blue-100">Generator</span></h1>
             <p className="text-xl text-blue-100 max-w-2xl mx-auto">Generate placeholder text in 4 styles with HTML, Markdown & plain text output</p>
           </div>
         </div>
@@ -141,7 +141,7 @@ export default function LoremIpsumPage() {
           {/* Text Style Chooser */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {(Object.entries(styleInfo) as [TextStyle, typeof styleInfo.classic][]).map(([key, info]) => (
-              <button key={key} onClick={() => setStyle(key)} className={`p-4 rounded-2xl border-2 text-left transition-all ${style === key ? 'border-brand-600 bg-brand-50 shadow-md' : 'border-gray-200 bg-white hover:border-gray-300'}`}>
+              <button key={key} onClick={() => setStyle(key)} className={`p-4 rounded-2xl border-2 text-left transition-all ${style === key ? 'border-blue-600 bg-blue-50 shadow-md' : 'border-gray-200 bg-white hover:border-gray-300'}`}>
                 <div className="text-2xl mb-1">{info.emoji}</div>
                 <div className="font-semibold text-gray-900 text-sm">{info.label}</div>
                 <div className="text-xs text-gray-500 mt-0.5">{info.desc}</div>
@@ -179,7 +179,7 @@ export default function LoremIpsumPage() {
                   <span className="text-sm text-gray-700">Start with &quot;Lorem ipsum...&quot;</span>
                 </label>
               </div>
-              <button onClick={generate} className="px-6 py-2.5 bg-gradient-to-r from-brand-600 to-accent-600 hover:opacity-90 text-slate-900 dark:text-white rounded-lg transition-all font-semibold flex items-center justify-center gap-2 shadow-lg shadow-brand-600/25">
+              <button onClick={generate} className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:opacity-90 text-white rounded-lg transition-all font-semibold flex items-center justify-center gap-2 shadow-lg shadow-blue-600/25">
                 <RefreshCw className="w-4 h-4" />Generate
               </button>
             </div>
@@ -219,7 +219,7 @@ export default function LoremIpsumPage() {
                 </div>
                 <div className="flex items-center gap-2">
                   {format === 'html' && (
-                    <button onClick={() => setShowHtml(!showHtml)} className={`px-3 py-1.5 text-xs rounded-lg flex items-center gap-1.5 ${showHtml ? 'bg-brand-100 text-brand-700' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+                    <button onClick={() => setShowHtml(!showHtml)} className={`px-3 py-1.5 text-xs rounded-lg flex items-center gap-1.5 ${showHtml ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
                       {showHtml ? <Code className="w-3 h-3" /> : <Eye className="w-3 h-3" />}{showHtml ? 'Source' : 'Preview'}
                     </button>
                   )}

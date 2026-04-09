@@ -118,12 +118,12 @@ export default function Security() {
   ]
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen">
       {/* Hero Section - matching tools page style */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-300 dark:bg-white/20 mb-6">
-            <Shield className="w-8 h-8 text-slate-900 dark:text-white" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
+            <Shield className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-4xl md:text-5xl font-bold mb-4">Security & Compliance</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto">
@@ -135,23 +135,23 @@ export default function Security() {
       <div className="container-custom section-padding">
         {/* Quick Stats */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100">
+          <div className="bg-white rounded-2xl p-6 shadow-sm border border-white/80">
             <div className="grid grid-cols-4 gap-4">
-              <div className="text-center p-4 bg-brand-50 rounded-lg">
-                <div className="text-2xl font-bold text-brand-600">AES-256</div>
-                <div className="text-xs text-neural-600">Encryption</div>
+              <div className="text-center p-4 bg-blue-50 rounded-lg">
+                <div className="text-2xl font-bold text-blue-600">AES-256</div>
+                <div className="text-xs text-slate-500">Encryption</div>
               </div>
               <div className="text-center p-4 bg-green-50 rounded-lg">
                 <div className="text-2xl font-bold text-green-600">99.99%</div>
-                <div className="text-xs text-neural-600">Uptime SLA</div>
+                <div className="text-xs text-slate-500">Uptime SLA</div>
               </div>
               <div className="text-center p-4 bg-purple-50 rounded-lg">
                 <div className="text-2xl font-bold text-purple-600">SOC 2</div>
-                <div className="text-xs text-neural-600">Certified</div>
+                <div className="text-xs text-slate-500">Certified</div>
               </div>
-              <div className="text-center p-4 bg-accent-50 rounded-lg">
-                <div className="text-2xl font-bold text-accent-600">24/7</div>
-                <div className="text-xs text-neural-600">Monitoring</div>
+              <div className="text-center p-4 bg-indigo-50 rounded-lg">
+                <div className="text-2xl font-bold text-indigo-600">24/7</div>
+                <div className="text-xs text-slate-500">Monitoring</div>
               </div>
             </div>
           </div>
@@ -161,28 +161,28 @@ export default function Security() {
         <div className="mb-16">
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center">
-              <Shield className="w-5 h-5 text-slate-900 dark:text-white" />
+              <Shield className="w-5 h-5 text-white" />
             </div>
-            <h2 className="text-2xl font-bold text-neural-800">Security Features</h2>
+            <h2 className="text-2xl font-bold text-slate-700">Security Features</h2>
             <span className="px-3 py-1 bg-blue-100 text-blue-700 text-sm font-medium rounded-full">
               {securityFeatures.length} areas
             </span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {securityFeatures.map((feature, index) => (
-              <div key={index} className="group bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300">
+              <div key={index} className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300">
                 <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${feature.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                  <feature.icon className="w-6 h-6 text-slate-900 dark:text-white" />
+                  <feature.icon className="w-6 h-6 text-white" />
                 </div>
-                <h3 className="text-lg font-bold text-neural-800 mb-2 group-hover:text-brand-600 transition-colors">
+                <h3 className="text-lg font-bold text-slate-700 mb-2 group-hover:text-blue-600 transition-colors">
                   {feature.title}
                 </h3>
-                <p className="text-sm text-neural-600 leading-relaxed mb-4">
+                <p className="text-sm text-slate-500 leading-relaxed mb-4">
                   {feature.description}
                 </p>
                 <ul className="space-y-2">
                   {feature.details.map((detail, detailIndex) => (
-                    <li key={detailIndex} className="text-sm text-neural-600 flex items-start">
+                    <li key={detailIndex} className="text-sm text-slate-500 flex items-start">
                       <span className="w-1.5 h-1.5 bg-green-400 rounded-full mr-2 mt-1.5 flex-shrink-0"></span>
                       <span>{detail}</span>
                     </li>
@@ -197,28 +197,28 @@ export default function Security() {
         <div className="mb-16">
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-500 flex items-center justify-center">
-              <FileCheck className="w-5 h-5 text-slate-900 dark:text-white" />
+              <FileCheck className="w-5 h-5 text-white" />
             </div>
-            <h2 className="text-2xl font-bold text-neural-800">Compliance Standards</h2>
+            <h2 className="text-2xl font-bold text-slate-700">Compliance Standards</h2>
             <span className="px-3 py-1 bg-emerald-100 text-emerald-700 text-sm font-medium rounded-full">
               {complianceStandards.length} certifications
             </span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {complianceStandards.map((standard, index) => (
-              <div key={index} className="group bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300">
+              <div key={index} className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300">
                 <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${standard.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
                   <span className="text-xl">{standard.icon}</span>
                 </div>
-                <h3 className="text-lg font-bold text-neural-800 mb-2 group-hover:text-brand-600 transition-colors">
+                <h3 className="text-lg font-bold text-slate-700 mb-2 group-hover:text-blue-600 transition-colors">
                   {standard.name}
                 </h3>
-                <p className="text-sm text-neural-600 leading-relaxed mb-4">
+                <p className="text-sm text-slate-500 leading-relaxed mb-4">
                   {standard.description}
                 </p>
                 <ul className="space-y-2">
                   {standard.features.map((feature, featureIndex) => (
-                    <li key={featureIndex} className="text-xs text-neural-600 flex items-center">
+                    <li key={featureIndex} className="text-xs text-slate-500 flex items-center">
                       <span className="w-1.5 h-1.5 bg-blue-400 rounded-full mr-2 flex-shrink-0"></span>
                       {feature}
                     </li>
@@ -233,23 +233,23 @@ export default function Security() {
         <div className="mb-16">
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
-              <Key className="w-5 h-5 text-slate-900 dark:text-white" />
+              <Key className="w-5 h-5 text-white" />
             </div>
-            <h2 className="text-2xl font-bold text-neural-800">Security Best Practices</h2>
+            <h2 className="text-2xl font-bold text-slate-700">Security Best Practices</h2>
             <span className="px-3 py-1 bg-purple-100 text-purple-700 text-sm font-medium rounded-full">
               Tips for you
             </span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {bestPractices.map((practice, index) => (
-              <div key={index} className="group bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-lg hover:border-brand-200 transition-all duration-300">
+              <div key={index} className="group bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:-translate-y-1 transition-all duration-300">
                 <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${practice.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                  <practice.icon className="w-6 h-6 text-slate-900 dark:text-white" />
+                  <practice.icon className="w-6 h-6 text-white" />
                 </div>
-                <h3 className="text-lg font-bold text-neural-800 mb-2 group-hover:text-brand-600 transition-colors">
+                <h3 className="text-lg font-bold text-slate-700 mb-2 group-hover:text-blue-600 transition-colors">
                   {practice.title}
                 </h3>
-                <p className="text-sm text-neural-600 leading-relaxed">
+                <p className="text-sm text-slate-500 leading-relaxed">
                   {practice.description}
                 </p>
               </div>
@@ -261,9 +261,9 @@ export default function Security() {
         <div className="mb-16">
           <div className="flex items-center gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-red-500 flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5 text-slate-900 dark:text-white" />
+              <AlertTriangle className="w-5 h-5 text-white" />
             </div>
-            <h2 className="text-2xl font-bold text-neural-800">Security FAQ</h2>
+            <h2 className="text-2xl font-bold text-slate-700">Security FAQ</h2>
           </div>
           <div className="max-w-4xl space-y-4">
             {[
@@ -292,9 +292,9 @@ export default function Security() {
                 a: "You can enable 2FA in your account settings. We support authenticator apps and SMS-based verification methods for maximum security."
               }
             ].map((faq, index) => (
-              <div key={index} className="bg-white rounded-2xl p-6 shadow-sm border border-neural-100 hover:shadow-md hover:border-brand-200 transition-all duration-300">
-                <h3 className="text-lg font-bold text-neural-800 mb-2">{faq.q}</h3>
-                <p className="text-sm text-neural-600 leading-relaxed">{faq.a}</p>
+              <div key={index} className="bg-white rounded-2xl p-6 shadow-sm border border-white/80 hover:shadow-md hover:border-blue-200 transition-all duration-300">
+                <h3 className="text-lg font-bold text-slate-700 mb-2">{faq.q}</h3>
+                <p className="text-sm text-slate-500 leading-relaxed">{faq.a}</p>
               </div>
             ))}
           </div>
@@ -302,12 +302,12 @@ export default function Security() {
 
         {/* Report Security Issue CTA */}
         <div className="max-w-4xl mx-auto mt-16 mb-16">
-          <div className="bg-gradient-to-r from-brand-600 to-accent-500 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
+          <div className="bg-gradient-to-r from-blue-600 to-indigo-500 rounded-2xl p-8 md:p-12 text-center text-white">
             <h2 className="text-3xl font-bold mb-4">Report a Security Issue</h2>
             <p className="text-lg opacity-90 mb-4">
               If you discover a security vulnerability, please report it responsibly to our security team.
             </p>
-            <div className="bg-slate-200 dark:bg-white/10 rounded-xl p-6 backdrop-blur-sm inline-block mb-6">
+            <div className="bg-slate-200 rounded-xl p-6 backdrop-blur-sm inline-block mb-6">
               <p className="text-sm mb-2 opacity-80">Security Email</p>
               <a href="mailto:security@onelastai.co" className="text-xl font-semibold hover:underline">
                 security@onelastai.co
@@ -321,16 +321,16 @@ export default function Security() {
 
         {/* Bottom CTA */}
         <div className="max-w-4xl mx-auto">
-          <div className="bg-neural-900 rounded-2xl p-8 md:p-12 text-center text-slate-900 dark:text-white">
+          <div className="bg-slate-900 rounded-2xl p-8 md:p-12 text-center text-white">
             <h2 className="text-3xl font-bold mb-4">Ready to Get Started?</h2>
-            <p className="text-lg text-neural-300 mb-8">
+            <p className="text-lg text-slate-300 mb-8">
               Your security is guaranteed. Start using our AI platform with confidence today.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/auth/signup" className="btn-primary bg-white text-brand-600 hover:bg-neural-50">
+              <Link href="/auth/signup" className="btn-primary bg-white text-blue-600 hover:bg-transparent">
                 Create Account
               </Link>
-              <Link href="/legal/privacy-policy" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-neural-900">
+              <Link href="/legal/privacy-policy" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-slate-800">
                 Privacy Policy
               </Link>
             </div>

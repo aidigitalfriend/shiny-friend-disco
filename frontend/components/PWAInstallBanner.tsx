@@ -44,12 +44,12 @@ export default function PWAInstallBanner() {
               className="absolute top-2 right-2 p-1.5 rounded-full hover:bg-white/20 transition-colors"
               aria-label="Dismiss install banner"
             >
-              <X size={16} className="text-slate-900 dark:text-white/70" />
+              <X size={16} className="text-slate-900" />
             </button>
 
             <div className="flex items-center gap-3">
               {/* App icon */}
-              <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-slate-200 dark:bg-white/10 backdrop-blur-sm flex items-center justify-center border border-white/20">
+              <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-slate-200 backdrop-blur-sm flex items-center justify-center border border-white/20">
                 <img
                   src="/icon-192x192.png"
                   alt="One Last AI"
@@ -61,7 +61,7 @@ export default function PWAInstallBanner() {
 
               {/* Text */}
               <div className="flex-1 min-w-0">
-                <h3 className="text-slate-900 dark:text-white font-semibold text-sm leading-tight">
+                <h3 className="text-slate-900 font-semibold text-sm leading-tight">
                   Install One Last AI
                 </h3>
                 <p className="text-indigo-200 text-xs mt-0.5 leading-snug">
@@ -96,20 +96,20 @@ export default function PWAInstallBanner() {
       {/* iOS Instructions Modal */}
       {showIOSInstructions && (
         <div
-          className="fixed inset-0 z-[10000] flex items-end sm:items-center justify-center bg-slate-400 dark:bg-black/60 backdrop-blur-sm"
+          className="fixed inset-0 z-[10000] flex items-end sm:items-center justify-center bg-slate-400 backdrop-blur-sm"
           onClick={() => setShowIOSInstructions(false)}
         >
           <div
-            className="bg-white dark:bg-slate-800 rounded-t-2xl sm:rounded-2xl w-full max-w-md mx-auto p-6 shadow-2xl animate-in slide-in-from-bottom duration-300"
+            className="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-md mx-auto p-6 shadow-2xl animate-in slide-in-from-bottom duration-300"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white">
+              <h3 className="text-lg font-bold text-gray-900">
                 Install One Last AI
               </h3>
               <button
                 onClick={() => setShowIOSInstructions(false)}
-                className="p-1 rounded-full hover:bg-gray-100 dark:hover:bg-slate-700"
+                className="p-1 rounded-full hover:bg-gray-100"
               >
                 <X size={20} className="text-gray-500" />
               </button>
@@ -118,14 +118,14 @@ export default function PWAInstallBanner() {
             <div className="space-y-5">
               {/* Step 1 */}
               <div className="flex items-start gap-3">
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
-                  <span className="text-indigo-600 dark:text-indigo-400 font-bold text-sm">1</span>
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center">
+                  <span className="text-indigo-600 font-bold text-sm">1</span>
                 </div>
                 <div>
-                  <p className="font-medium text-gray-900 dark:text-white text-sm">
+                  <p className="font-medium text-gray-900 text-sm">
                     Tap the Share button
                   </p>
-                  <p className="text-gray-500 dark:text-gray-400 text-xs mt-0.5">
+                  <p className="text-gray-500 text-xs mt-0.5">
                     Look for{' '}
                     <Share size={12} className="inline text-blue-500" />{' '}
                     at the bottom of Safari
@@ -135,14 +135,14 @@ export default function PWAInstallBanner() {
 
               {/* Step 2 */}
               <div className="flex items-start gap-3">
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
-                  <span className="text-indigo-600 dark:text-indigo-400 font-bold text-sm">2</span>
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center">
+                  <span className="text-indigo-600 font-bold text-sm">2</span>
                 </div>
                 <div>
-                  <p className="font-medium text-gray-900 dark:text-white text-sm">
+                  <p className="font-medium text-gray-900 text-sm">
                     Scroll down and tap &quot;Add to Home Screen&quot;
                   </p>
-                  <p className="text-gray-500 dark:text-gray-400 text-xs mt-0.5">
+                  <p className="text-gray-500 text-xs mt-0.5">
                     Look for{' '}
                     <Plus size={12} className="inline text-gray-500" />{' '}
                     Add to Home Screen
@@ -152,14 +152,14 @@ export default function PWAInstallBanner() {
 
               {/* Step 3 */}
               <div className="flex items-start gap-3">
-                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center">
-                  <span className="text-indigo-600 dark:text-indigo-400 font-bold text-sm">3</span>
+                <div className="flex-shrink-0 w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center">
+                  <span className="text-indigo-600 font-bold text-sm">3</span>
                 </div>
                 <div>
-                  <p className="font-medium text-gray-900 dark:text-white text-sm">
+                  <p className="font-medium text-gray-900 text-sm">
                     Tap &quot;Add&quot; to confirm
                   </p>
-                  <p className="text-gray-500 dark:text-gray-400 text-xs mt-0.5">
+                  <p className="text-gray-500 text-xs mt-0.5">
                     The app will appear on your Home Screen
                   </p>
                 </div>
@@ -171,7 +171,7 @@ export default function PWAInstallBanner() {
                 setShowIOSInstructions(false);
                 dismissBanner();
               }}
-              className="mt-6 w-full py-2.5 rounded-xl bg-indigo-600 text-slate-900 dark:text-white font-semibold text-sm hover:bg-indigo-500 transition-colors"
+              className="mt-6 w-full py-2.5 rounded-xl bg-indigo-600 text-slate-900 font-semibold text-sm hover:bg-indigo-500 transition-colors"
             >
               Got it!
             </button>

@@ -86,7 +86,7 @@ export default function TestimonialSection() {
           <h2 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-slate-100 via-blue-200 to-cyan-200 bg-clip-text text-transparent mb-4">
             Trusted by Industry Leaders
           </h2>
-          <p className="text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
+          <p className="text-lg text-slate-600 max-w-2xl mx-auto">
             See what our users have to say about transforming their workflows
           </p>
         </motion.div>
@@ -129,7 +129,7 @@ export default function TestimonialSection() {
                 </div>
 
                 {/* Quote Text */}
-                <blockquote className="text-slate-700 dark:text-slate-300 mb-8 text-lg leading-relaxed italic">
+                <blockquote className="text-slate-700 mb-8 text-lg leading-relaxed italic">
                   <span className="text-blue-400 font-bold text-2xl mr-2">"</span>
                   {testimonial.quote}
                   <span className="text-blue-400 font-bold text-2xl ml-2">"</span>
@@ -143,7 +143,7 @@ export default function TestimonialSection() {
                   <p className="font-bold text-slate-100 text-lg">
                     {testimonial.author}
                   </p>
-                  <p className="text-sm text-slate-600 dark:text-slate-400">
+                  <p className="text-sm text-slate-600">
                     {testimonial.role}, <span className="text-blue-400">{testimonial.company}</span>
                   </p>
                 </div>
@@ -165,7 +165,7 @@ export default function TestimonialSection() {
           transition={{ duration: 0.6, delay: 0.3 }}
           className="text-center mt-16"
         >
-          <p className="text-slate-600 dark:text-slate-400 mb-6">
+          <p className="text-slate-600 mb-6">
             Join 10,000+ companies transforming their business with One Last AI
           </p>
           <button className="relative inline-block group">
@@ -175,7 +175,7 @@ export default function TestimonialSection() {
               className="relative px-8 py-3 bg-slate-900 rounded-lg leading-none flex items-center divide-x divide-slate-600 hover:divide-blue-500 transition-all hover:shadow-xl hover:shadow-blue-500/30"
             >
               <span className="text-slate-100 group-hover:text-blue-300 pr-4">Join Community</span>
-              <span className="pl-4 text-slate-600 dark:text-slate-400 group-hover:text-blue-300">→</span>
+              <span className="pl-4 text-slate-600 group-hover:text-blue-300">→</span>
             </a>
           </button>
         </motion.div>

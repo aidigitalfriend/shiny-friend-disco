@@ -72,9 +72,9 @@ export default function ContactForm({ agentName, className = '', showTitle = tru
   }
 
   return (
-    <div className={`bg-white rounded-2xl p-8 shadow-sm border border-neural-100 ${className}`}>
+    <div className={`bg-white rounded-2xl p-8 shadow-sm border border-white/80 ${className}`}>
       {showTitle && (
-        <h3 className="text-2xl font-bold text-neural-800 mb-6">
+        <h3 className="text-2xl font-bold text-slate-700 mb-6">
           {agentName ? `Contact about ${agentName}` : 'Contact Us'}
         </h3>
       )}
@@ -97,42 +97,42 @@ export default function ContactForm({ agentName, className = '', showTitle = tru
       
       <form onSubmit={handleSubmit} className="space-y-6">
         <div>
-          <label className="block text-sm font-medium text-neural-700 mb-2">Name *</label>
+          <label className="block text-sm font-medium text-slate-600 mb-2">Name *</label>
           <input 
             type="text" 
             name="name"
             value={formData.name}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500" 
+            className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
           />
         </div>
         
         <div>
-          <label className="block text-sm font-medium text-neural-700 mb-2">Email *</label>
+          <label className="block text-sm font-medium text-slate-600 mb-2">Email *</label>
           <input 
             type="email" 
             name="email"
             value={formData.email}
             onChange={handleChange}
             required
-            className="w-full px-4 py-3 border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500" 
+            className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
           />
         </div>
         
         <div>
-          <label className="block text-sm font-medium text-neural-700 mb-2">Subject</label>
+          <label className="block text-sm font-medium text-slate-600 mb-2">Subject</label>
           <input 
             type="text" 
             name="subject"
             value={formData.subject}
             onChange={handleChange}
-            className="w-full px-4 py-3 border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500" 
+            className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
           />
         </div>
         
         <div>
-          <label className="block text-sm font-medium text-neural-700 mb-2">Message *</label>
+          <label className="block text-sm font-medium text-slate-600 mb-2">Message *</label>
           <textarea 
             rows={5} 
             name="message"
@@ -140,7 +140,7 @@ export default function ContactForm({ agentName, className = '', showTitle = tru
             onChange={handleChange}
             required
             placeholder={agentName ? `Tell us about your interest in the ${agentName} agent...` : 'How can we help you?'}
-            className="w-full px-4 py-3 border border-neural-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
           ></textarea>
         </div>
         

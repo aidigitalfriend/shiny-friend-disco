@@ -4,19 +4,19 @@ import Link from 'next/link'
 
 export default function AboutOverviewPage() {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="section-padding bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white">
+      <section className="section-padding bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
         <div className="container-custom text-center">
           <h1 className="text-4xl md:text-5xl font-bold mb-4">About One Last AI</h1>
           <p className="text-xl opacity-90 max-w-3xl mx-auto mb-8">
             Transforming businesses with emotionally intelligent, human-centric AI agents
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/about/team" className="bg-white text-brand-600 hover:bg-gray-100 font-semibold py-3 px-6 rounded-lg transition-colors">
+            <Link href="/about/team" className="bg-white text-blue-600 hover:bg-gray-100 font-semibold py-3 px-6 rounded-lg transition-colors">
               Meet the Team
             </Link>
-            <Link href="/about/partnerships" className="border-2 border-white text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-white/10 font-semibold py-3 px-6 rounded-lg transition-colors">
+            <Link href="/about/partnerships" className="border-2 border-white text-white hover:bg-slate-200 font-semibold py-3 px-6 rounded-lg transition-colors">
               Our Partners
             </Link>
           </div>
@@ -31,7 +31,7 @@ export default function AboutOverviewPage() {
           ))}
         </div>
         <div className="container-custom relative z-10 max-w-4xl">
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden">
+          <div className="relative glass-card overflow-hidden">
             <div className="h-1.5 bg-gradient-to-r from-amber-500 to-orange-600 opacity-80" />
             <div className="absolute inset-0 bg-gradient-to-br from-white/80 via-white/10 to-transparent pointer-events-none" />
             <div className="absolute top-0 left-0 right-0 h-1/2 bg-gradient-to-b from-white/60 to-transparent pointer-events-none" />
@@ -88,7 +88,7 @@ export default function AboutOverviewPage() {
           </div>
 
           {/* Intro Card */}
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden mb-8">
+          <div className="relative glass-card overflow-hidden mb-8">
             <div className="h-1.5 bg-gradient-to-r from-blue-500 to-indigo-600 opacity-80" />
             <div className="absolute inset-0 bg-gradient-to-br from-white/80 via-white/10 to-transparent pointer-events-none" />
             <div className="relative p-8">
@@ -107,7 +107,7 @@ export default function AboutOverviewPage() {
 
           {/* Mission & Why Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-2 transition-all duration-500">
+            <div className="relative glass-card overflow-hidden hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-2 transition-all duration-500">
               <div className="h-1.5 bg-gradient-to-r from-purple-500 to-indigo-600 opacity-80" />
               <div className="absolute inset-0 bg-gradient-to-br from-white/80 via-white/10 to-transparent pointer-events-none" />
               <div className="absolute top-0 left-0 right-0 h-1/2 bg-gradient-to-b from-white/60 to-transparent pointer-events-none" />
@@ -131,7 +131,7 @@ export default function AboutOverviewPage() {
               </div>
             </div>
 
-            <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-2 transition-all duration-500">
+            <div className="relative glass-card overflow-hidden hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-2 transition-all duration-500">
               <div className="h-1.5 bg-gradient-to-r from-emerald-500 to-green-600 opacity-80" />
               <div className="absolute inset-0 bg-gradient-to-br from-white/80 via-white/10 to-transparent pointer-events-none" />
               <div className="absolute top-0 left-0 right-0 h-1/2 bg-gradient-to-b from-white/60 to-transparent pointer-events-none" />
@@ -157,7 +157,7 @@ export default function AboutOverviewPage() {
           </div>
 
           {/* Royal AI Vision */}
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden mb-8">
+          <div className="relative glass-card overflow-hidden mb-8">
             <div className="h-1.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 opacity-80" />
             <div className="absolute inset-0 bg-gradient-to-br from-white/80 via-white/10 to-transparent pointer-events-none" />
             <div className="relative p-8 md:p-10">
@@ -190,7 +190,7 @@ export default function AboutOverviewPage() {
           </div>
 
           {/* Our Vision */}
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden mb-8">
+          <div className="relative glass-card overflow-hidden mb-8">
             <div className="h-1.5 bg-gradient-to-r from-blue-500 to-cyan-600 opacity-80" />
             <div className="absolute inset-0 bg-gradient-to-br from-white/80 via-white/10 to-transparent pointer-events-none" />
             <div className="relative p-8">
@@ -213,7 +213,7 @@ export default function AboutOverviewPage() {
               <h3 className="text-2xl md:text-3xl font-bold text-slate-700">Strategic Platforms Overview</h3>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-2 transition-all duration-500">
+              <div className="relative glass-card overflow-hidden hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-2 transition-all duration-500">
                 <div className="h-1.5 bg-gradient-to-r from-orange-500 to-red-600 opacity-80" />
                 <div className="absolute inset-0 bg-gradient-to-br from-white/80 via-white/10 to-transparent pointer-events-none" />
                 <div className="relative p-8">
@@ -230,7 +230,7 @@ export default function AboutOverviewPage() {
                 </div>
               </div>
 
-              <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-2 transition-all duration-500">
+              <div className="relative glass-card overflow-hidden hover:shadow-[0_20px_60px_rgba(0,0,0,0.14)] hover:-translate-y-2 transition-all duration-500">
                 <div className="h-1.5 bg-gradient-to-r from-purple-500 to-pink-600 opacity-80" />
                 <div className="absolute inset-0 bg-gradient-to-br from-white/80 via-white/10 to-transparent pointer-events-none" />
                 <div className="relative p-8">
@@ -250,7 +250,7 @@ export default function AboutOverviewPage() {
           </div>
 
           {/* Public Manifesto */}
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden mb-8">
+          <div className="relative glass-card overflow-hidden mb-8">
             <div className="h-1.5 bg-gradient-to-r from-pink-500 to-rose-600 opacity-80" />
             <div className="absolute inset-0 bg-gradient-to-br from-white/80 via-white/10 to-transparent pointer-events-none" />
             <div className="relative p-8">
@@ -281,7 +281,7 @@ export default function AboutOverviewPage() {
           </div>
 
           {/* Acknowledgments */}
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden">
+          <div className="relative glass-card overflow-hidden">
             <div className="h-1.5 bg-gradient-to-r from-amber-500 to-yellow-600 opacity-80" />
             <div className="absolute inset-0 bg-gradient-to-br from-white/80 via-white/10 to-transparent pointer-events-none" />
             <div className="relative p-8">
@@ -301,26 +301,26 @@ export default function AboutOverviewPage() {
       </section>
 
       {/* Core Values */}
-      <section className="py-16 bg-gradient-to-r from-brand-600 to-accent-600">
+      <section className="py-16 bg-gradient-to-r from-blue-600 to-indigo-600">
         <div className="container-custom relative z-10">
-          <div className="text-center mb-12 text-slate-900 dark:text-white">
+          <div className="text-center mb-12 text-white">
             <h2 className="text-3xl md:text-4xl font-bold">Our Core Values</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
             <div className="text-center bg-white/15 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
               <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">❤️</div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">Innovation</h3>
-              <p className="text-slate-900 dark:text-white/90">Continuously pushing the boundaries of what&apos;s possible with AI technology.</p>
+              <h3 className="text-xl font-bold text-white mb-3">Innovation</h3>
+              <p className="text-white/90">Continuously pushing the boundaries of what&apos;s possible with AI technology.</p>
             </div>
             <div className="text-center bg-white/15 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
               <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">🛡️</div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">Trust</h3>
-              <p className="text-slate-900 dark:text-white/90">Building secure, reliable, and transparent AI solutions you can depend on.</p>
+              <h3 className="text-xl font-bold text-white mb-3">Trust</h3>
+              <p className="text-white/90">Building secure, reliable, and transparent AI solutions you can depend on.</p>
             </div>
             <div className="text-center bg-white/15 backdrop-blur-sm rounded-2xl p-8 border border-white/20">
               <div className="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">⚡</div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">Excellence</h3>
-              <p className="text-slate-900 dark:text-white/90">Delivering exceptional experiences that exceed expectations every time.</p>
+              <h3 className="text-xl font-bold text-white mb-3">Excellence</h3>
+              <p className="text-white/90">Delivering exceptional experiences that exceed expectations every time.</p>
             </div>
           </div>
         </div>
@@ -334,7 +334,7 @@ export default function AboutOverviewPage() {
           ))}
         </div>
         <div className="container-custom relative z-10 max-w-3xl">
-          <div className="relative bg-white/60 backdrop-blur-2xl rounded-3xl shadow-[0_8px_40px_rgba(0,0,0,0.08),0_2px_8px_rgba(0,0,0,0.04)] border border-white/80 overflow-hidden">
+          <div className="relative glass-card overflow-hidden">
             <div className="h-1.5 bg-gradient-to-r from-blue-500 to-indigo-600 opacity-80" />
             <div className="absolute inset-0 bg-gradient-to-br from-white/80 via-white/10 to-transparent pointer-events-none" />
             <div className="relative p-10 md:p-12 text-center">
@@ -343,7 +343,7 @@ export default function AboutOverviewPage() {
               <p className="text-lg text-slate-500 mb-8 max-w-xl mx-auto">
                 We&apos;re hiring talented people who share our passion for AI innovation and human-centric technology.
               </p>
-              <Link href="/resources/careers" className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-brand-600 to-accent-600 text-slate-900 dark:text-white font-bold rounded-xl hover:shadow-xl shadow-lg transition-all transform hover:scale-105">
+              <Link href="/resources/careers" className="inline-flex items-center px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold rounded-xl hover:shadow-xl shadow-lg transition-all transform hover:scale-105">
                 View Careers
               </Link>
             </div>
