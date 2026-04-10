@@ -219,23 +219,31 @@ export default function ApiTesterPage() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
       {/* Header */}
-      <header className="neu-hero">
-        <div className="container-custom py-6">
+      <header className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
+        <div className="container-custom relative z-10 py-6">
           <Link 
             href="/tools"
-            className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-4 transition-colors"
+            className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-500 mb-4 transition-colors"
           >
             <span></span>
             <span>Back to Network Tools</span>
           </Link>
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 neu-hero-icon flex items-center justify-center shadow-lg">
+            <div className="w-16 h-16 rounded-2xl bg-white/30 backdrop-blur-sm border border-white/50 flex items-center justify-center shadow-lg">
               <Send className="w-7 h-7 text-white" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-white mb-2">API Tester</h1>
+              <h1 className="text-3xl font-bold font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-2">API Tester</h1>
               <p className="text-slate-500">Professional API testing with presets and advanced options</p>
             </div>
           </div>
@@ -248,10 +256,10 @@ export default function ApiTesterPage() {
           {/* Left Column - Configuration */}
           <div className="space-y-6">
             {/* Quick Presets */}
-            <div className="card-modern p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <h2 className="text-xl font-semibold mb-4">Quick Presets</h2>
               <select
-                className="input-modern w-full"
+                className="bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 w-full"
                 onChange={(e) => {
                   const preset = quickPresets[parseInt(e.target.value)]
                   if (preset) loadPreset(preset)
@@ -266,12 +274,12 @@ export default function ApiTesterPage() {
             </div>
 
             {/* URL and Method */}
-            <div className="card-modern p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <h2 className="text-xl font-semibold mb-4">Request</h2>
               <div className="space-y-4">
                 <div className="flex gap-2">
                   <select
-                    className="input-modern w-32"
+                    className="bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 w-32"
                     value={method}
                     onChange={(e) => setMethod(e.target.value)}
                   >
@@ -285,7 +293,7 @@ export default function ApiTesterPage() {
                   </select>
                   <input
                     type="text"
-                    className="input-modern flex-1"
+                    className="bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 flex-1"
                     placeholder="https://api.example.com/endpoint"
                     value={url}
                     onChange={(e) => setUrl(e.target.value)}
@@ -295,11 +303,11 @@ export default function ApiTesterPage() {
             </div>
 
             {/* Authentication */}
-            <div className="card-modern p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <h2 className="text-xl font-semibold mb-4">Authentication</h2>
               <div className="space-y-4">
                 <select
-                  className="input-modern w-full"
+                  className="bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 w-full"
                   value={authType}
                   onChange={(e) => setAuthType(e.target.value)}
                 >
@@ -312,7 +320,7 @@ export default function ApiTesterPage() {
                 {authType === 'bearer' && (
                   <input
                     type="text"
-                    className="input-modern w-full"
+                    className="bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 w-full"
                     placeholder="Token"
                     value={bearerToken}
                     onChange={(e) => setBearerToken(e.target.value)}
@@ -323,14 +331,14 @@ export default function ApiTesterPage() {
                   <div className="space-y-2">
                     <input
                       type="text"
-                      className="input-modern w-full"
+                      className="bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 w-full"
                       placeholder="Username"
                       value={basicUsername}
                       onChange={(e) => setBasicUsername(e.target.value)}
                     />
                     <input
                       type="password"
-                      className="input-modern w-full"
+                      className="bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 w-full"
                       placeholder="Password"
                       value={basicPassword}
                       onChange={(e) => setBasicPassword(e.target.value)}
@@ -342,14 +350,14 @@ export default function ApiTesterPage() {
                   <div className="space-y-2">
                     <input
                       type="text"
-                      className="input-modern w-full"
+                      className="bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 w-full"
                       placeholder="Header Name (e.g., X-API-Key)"
                       value={apiKeyHeader}
                       onChange={(e) => setApiKeyHeader(e.target.value)}
                     />
                     <input
                       type="text"
-                      className="input-modern w-full"
+                      className="bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 w-full"
                       placeholder="API Key Value"
                       value={apiKeyValue}
                       onChange={(e) => setApiKeyValue(e.target.value)}
@@ -360,7 +368,7 @@ export default function ApiTesterPage() {
             </div>
 
             {/* Query Parameters */}
-            <div className="card-modern p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-semibold">Query Parameters</h2>
                 <button
@@ -385,14 +393,14 @@ export default function ApiTesterPage() {
                       />
                       <input
                         type="text"
-                        className="input-modern flex-1"
+                        className="bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 flex-1"
                         placeholder="Key"
                         value={param.key}
                         onChange={(e) => updateQueryParam(param.id, 'key', e.target.value)}
                       />
                       <input
                         type="text"
-                        className="input-modern flex-1"
+                        className="bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 flex-1"
                         placeholder="Value"
                         value={param.value}
                         onChange={(e) => updateQueryParam(param.id, 'value', e.target.value)}
@@ -410,7 +418,7 @@ export default function ApiTesterPage() {
             </div>
 
             {/* Headers */}
-            <div className="card-modern p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-semibold">Headers</h2>
                 <button
@@ -435,14 +443,14 @@ export default function ApiTesterPage() {
                       />
                       <input
                         type="text"
-                        className="input-modern flex-1"
+                        className="bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 flex-1"
                         placeholder="Key"
                         value={header.key}
                         onChange={(e) => updateHeader(header.id, 'key', e.target.value)}
                       />
                       <input
                         type="text"
-                        className="input-modern flex-1"
+                        className="bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 flex-1"
                         placeholder="Value"
                         value={header.value}
                         onChange={(e) => updateHeader(header.id, 'value', e.target.value)}
@@ -461,12 +469,12 @@ export default function ApiTesterPage() {
 
             {/* Body */}
             {['POST', 'PUT', 'PATCH'].includes(method) && (
-              <div className="card-modern p-6">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-xl font-semibold">Body</h2>
                   <div className="flex gap-2">
                     <select
-                      className="input-modern text-sm"
+                      className="bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
                       value={bodyType}
                       onChange={(e) => setBodyType(e.target.value)}
                     >
@@ -486,7 +494,7 @@ export default function ApiTesterPage() {
                   </div>
                 </div>
                 <textarea
-                  className="input-modern w-full font-mono text-sm"
+                  className="bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl px-4 py-3 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 w-full font-mono text-sm"
                   rows={10}
                   placeholder={
                     bodyType === 'json' 
@@ -503,7 +511,7 @@ export default function ApiTesterPage() {
             <button
               onClick={handleSend}
               disabled={loading || !url.trim()}
-              className="btn-primary w-full flex items-center justify-center gap-2"
+              className="px-7 py-3 bg-gradient-to-r from-violet-500 to-purple-500 text-white font-bold rounded-xl hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300 hover:scale-105 w-full flex items-center justify-center gap-2"
             >
               {loading ? (
                 <>
@@ -521,7 +529,7 @@ export default function ApiTesterPage() {
 
           {/* Right Column - Response */}
           <div className="lg:sticky lg:top-6 lg:h-fit">
-            <div className="card-modern p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-xl font-semibold">Response</h2>
                 {response && (

@@ -223,11 +223,19 @@ export default function DomainReputationPage() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
       {/* Header */}
-      <div className="neu-hero">
+      <div className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
         <div className="container mx-auto px-4 py-6">
-          <Link href="/tools" className="inline-flex items-center text-slate-500 hover:text-slate-800 transition-colors mb-4">
+          <Link href="/tools" className="inline-flex items-center text-purple-600 hover:text-purple-500 transition-colors mb-4">
             <ArrowLeft className="w-4 h-4 mr-2" />Back to Network Tools
           </Link>
           <div className="flex items-center gap-3">
@@ -235,7 +243,7 @@ export default function DomainReputationPage() {
               <Shield className="w-8 h-8 text-white" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-white">Domain Reputation Scanner</h1>
+              <h1 className="text-3xl font-bold font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Domain Reputation Scanner</h1>
               <p className="text-slate-500 mt-1">Deep security analysis, threat detection &amp; reputation scoring</p>
             </div>
           </div>
@@ -263,7 +271,7 @@ export default function DomainReputationPage() {
         {activeTab === 'scan' && (
           <>
             {/* Search form */}
-            <div className="glass-card p-6 mb-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6 mb-6">
               <form onSubmit={handleScan} className="flex gap-3">
                 <input type="text" value={domain} onChange={e => setDomain(e.target.value)} placeholder="Enter domain (e.g., google.com)" className="flex-1 px-4 py-3 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-400" />
                 <button type="submit" disabled={state.isScanning || !domain.trim()} className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-lg font-medium shadow-lg shadow-blue-500/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2">
@@ -285,12 +293,12 @@ export default function DomainReputationPage() {
                 <div className={`bg-gradient-to-r ${riskColors[report.riskLevel] || riskColors.medium} rounded-2xl p-8 shadow-xl`}>
                   <div className="flex flex-col md:flex-row items-center gap-8">
                     <div className="flex-shrink-0">
-                      <div className="neu-hero-icon p-4">
+                      <div className="w-16 h-16 rounded-2xl bg-white/30 backdrop-blur-sm border border-white/50 flex items-center justify-center shadow-lg">
                         <ScoreRing score={report.overallScore} />
                       </div>
                     </div>
                     <div className="text-center md:text-left flex-1">
-                      <h2 className="text-2xl font-bold text-white mb-1">{report.domain}</h2>
+                      <h2 className="text-2xl font-bold font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-1">{report.domain}</h2>
                       <div className="text-white/90 text-lg capitalize mb-2">Risk Level: {report.riskLevel.replace('-', ' ')}</div>
                       <div className="flex items-center gap-1 md:justify-start justify-center mb-4">
                         {[...Array(5)].map((_, i) => (
@@ -318,7 +326,7 @@ export default function DomainReputationPage() {
                 </div>
 
                 {/* Category scores */}
-                <div className="glass-card p-6">
+                <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">Category Scores</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {(report.categories || []).map((cat, i) => (
@@ -329,7 +337,7 @@ export default function DomainReputationPage() {
 
                 {/* Threats */}
                 {report.threats.length > 0 && (
-                  <div className="glass-card p-6">
+                  <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
                     <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                       <AlertTriangle className="w-5 h-5 text-red-500" />
                       Threats Detected ({report.threats.length})
@@ -341,7 +349,7 @@ export default function DomainReputationPage() {
                 )}
 
                 {/* SSL & Technical - collapsible */}
-                <div className="glass-card overflow-hidden">
+                <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg overflow-hidden">
                   <button onClick={() => setShowDetails(!showDetails)} className="w-full flex items-center justify-between p-6 text-left hover:bg-gray-50 transition-colors">
                     <h3 className="text-lg font-semibold text-gray-900">Technical Details &amp; SSL</h3>
                     {showDetails ? <ChevronUp className="w-5 h-5 text-gray-400" /> : <ChevronDown className="w-5 h-5 text-gray-400" />}
@@ -401,7 +409,7 @@ export default function DomainReputationPage() {
 
                 {/* Recommendations */}
                 {(report.recommendations || []).length > 0 && (
-                  <div className="glass-card p-6">
+                  <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
                     <h3 className="text-lg font-semibold text-gray-900 mb-4">Recommendations</h3>
                     <div className="space-y-3">
                       {report.recommendations.map((rec, i) => (
@@ -421,7 +429,7 @@ export default function DomainReputationPage() {
 
                 {/* Blacklists */}
                 {(report.blacklists || []).length > 0 && (
-                  <div className="glass-card p-6">
+                  <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
                     <h3 className="text-lg font-semibold text-gray-900 mb-4">Blacklist Status</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                       {report.blacklists.map((bl, i) => (
@@ -441,7 +449,7 @@ export default function DomainReputationPage() {
 
             {/* Empty state */}
             {!report && !state.isScanning && (
-              <div className="glass-card p-8 text-center">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-8 text-center">
                 <Shield className="w-16 h-16 text-gray-300 mx-auto mb-4" />
                 <h3 className="text-xl font-semibold text-gray-700 mb-2">Enter a domain to scan</h3>
                 <p className="text-gray-500 max-w-md mx-auto">Get a comprehensive security analysis including SSL validation, DNS health, threat detection, blacklist checks, and reputation scoring.</p>
@@ -454,13 +462,13 @@ export default function DomainReputationPage() {
         {activeTab === 'history' && (
           <div className="space-y-4">
             {state.scanHistory.length === 0 ? (
-              <div className="glass-card p-8 text-center">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-8 text-center">
                 <History className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                 <p className="text-gray-500">No scan history yet. Scan a domain to get started.</p>
               </div>
             ) : (
               state.scanHistory.map(record => (
-                <div key={record.id} className="glass-card p-4 flex items-center justify-between">
+                <div key={record.id} className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-4 flex items-center justify-between">
                   <div className="flex items-center gap-4">
                     <div className={`w-12 h-12 rounded-lg flex items-center justify-center text-white font-bold ${record.score >= 60 ? 'bg-green-500' : record.score >= 40 ? 'bg-yellow-500' : 'bg-red-500'}`}>
                       {record.score}
@@ -483,13 +491,13 @@ export default function DomainReputationPage() {
         {activeTab === 'watchlist' && (
           <div className="space-y-4">
             {state.watchlist.length === 0 ? (
-              <div className="glass-card p-8 text-center">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-8 text-center">
                 <Eye className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                 <p className="text-gray-500">No domains in watchlist. Scan a domain and add it to your watchlist.</p>
               </div>
             ) : (
               state.watchlist.map(d => (
-                <div key={d} className="glass-card p-4 flex items-center justify-between">
+                <div key={d} className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-4 flex items-center justify-between">
                   <span className="font-medium text-gray-900 font-mono">{d}</span>
                   <div className="flex gap-2">
                     <button onClick={() => { setDomain(d); setActiveTab('scan'); scanDomain(d) }} className="px-3 py-1.5 text-sm bg-blue-50 text-blue-600 hover:bg-blue-100 rounded-lg transition-colors">Scan Now</button>
@@ -505,13 +513,13 @@ export default function DomainReputationPage() {
         {activeTab === 'alerts' && (
           <div className="space-y-4">
             {state.alerts.length === 0 ? (
-              <div className="glass-card p-8 text-center">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-8 text-center">
                 <Bell className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                 <p className="text-gray-500">No alerts. Alerts are generated when watchlist domain scores change significantly.</p>
               </div>
             ) : (
               state.alerts.map(alert => (
-                <div key={alert.id} className={`glass-card p-4 border ${alert.severity === 'high' ? 'border-red-200' : alert.severity === 'medium' ? 'border-yellow-200' : 'border-gray-200'}`}>
+                <div key={alert.id} className={`bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-4 border ${alert.severity === 'high' ? 'border-red-200' : alert.severity === 'medium' ? 'border-yellow-200' : 'border-gray-200'}`}>
                   <div className="flex items-start justify-between">
                     <div>
                       <div className="font-medium text-gray-900">{alert.title}</div>

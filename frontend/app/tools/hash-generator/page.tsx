@@ -54,14 +54,22 @@ export default function HashGeneratorPage(){
   }
 
   return (
-    <div className="min-h-screen">
-      <header className="neu-hero">
-        <div className="container-custom py-6">
-          <Link href="/tools" className="text-slate-500 hover:text-slate-800">← Back to Tools</Link>
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
+      <header className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
+        <div className="container-custom relative z-10 py-6">
+          <Link href="/tools" className="text-purple-600 hover:text-purple-500">← Back to Tools</Link>
           <div className="mt-3 flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-lg"><Hash className="w-6 h-6 text-white"/></div>
             <div>
-              <h1 className="text-2xl font-bold text-white">Hash Generator</h1>
+              <h1 className="text-2xl font-bold font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Hash Generator</h1>
               <p className="text-slate-500">Generate MD5, SHA-1, SHA-256, SHA-512 and optional HMAC (SHA-256)</p>
             </div>
           </div>
@@ -70,7 +78,7 @@ export default function HashGeneratorPage(){
 
       <main className="container-custom py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="glass-card p-4 lg:col-span-1">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-4 lg:col-span-1">
             <h2 className="font-semibold text-gray-900 mb-2">Input</h2>
             <textarea className="w-full h-40 font-mono text-sm bg-white border border-gray-300 rounded-lg p-3 text-gray-900 placeholder-gray-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent" value={text} onChange={(e)=>setText(e.target.value)} placeholder="Type or paste text"/>
             <div className="mt-3 flex items-center gap-3">
@@ -85,7 +93,7 @@ export default function HashGeneratorPage(){
 
           <div className="lg:col-span-2 space-y-3">
             {['MD5','SHA-1','SHA-256','SHA-512','HMAC-SHA256'].map(lbl => (
-              <div key={lbl} className="glass-card p-4 flex items-center justify-between">
+              <div key={lbl} className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-4 flex items-center justify-between">
                 <div>
                   <div className="text-sm text-gray-500">{lbl}</div>
                   <div className="font-mono text-gray-900 break-all">{results[lbl] || (loading ? 'Calculating…' : '—')}</div>

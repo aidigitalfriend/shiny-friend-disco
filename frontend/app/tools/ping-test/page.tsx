@@ -61,13 +61,21 @@ export default function PingTestPage() {
   const latencyColor = getLatencyColor(result?.avg)
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
       {/* Header */}
-      <header className="neu-hero">
-        <div className="container-custom py-8">
+      <header className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
+        <div className="container-custom relative z-10 py-8">
           <Link 
             href="/tools"
-            className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-6 transition-colors"
+            className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-500 mb-6 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Network Tools
@@ -75,11 +83,11 @@ export default function PingTestPage() {
 
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 neu-hero-icon flex items-center justify-center shadow-lg">
+              <div className="w-16 h-16 rounded-2xl bg-white/30 backdrop-blur-sm border border-white/50 flex items-center justify-center shadow-lg">
                 <Activity className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">
               Ping <span className="text-blue-200">Test</span>
             </h1>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">
@@ -136,7 +144,7 @@ export default function PingTestPage() {
         {result && (
           <div className="max-w-5xl mx-auto space-y-6">
             {/* Status Card */}
-            <div className="glass-card p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <div className="flex items-center justify-between flex-wrap gap-4">
                 <div>
                   <h2 className="text-xl font-bold text-gray-900 mb-2">Host Status</h2>
@@ -163,7 +171,7 @@ export default function PingTestPage() {
                 {/* Latency Stats */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                   {/* Average */}
-                  <div className="glass-card p-6">
+                  <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
                     <div className="flex items-center gap-3 mb-3">
                       <div className={`w-10 h-10 bg-${latencyColor}-100 rounded-lg flex items-center justify-center`}>
                         <Clock className={`w-5 h-5 text-${latencyColor}-600`} />
@@ -176,7 +184,7 @@ export default function PingTestPage() {
                   </div>
 
                   {/* Min */}
-                  <div className="glass-card p-6">
+                  <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
                         <Clock className="w-5 h-5 text-green-600" />
@@ -189,7 +197,7 @@ export default function PingTestPage() {
                   </div>
 
                   {/* Max */}
-                  <div className="glass-card p-6">
+                  <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
                     <div className="flex items-center gap-3 mb-3">
                       <div className="w-10 h-10 bg-red-100 rounded-lg flex items-center justify-center">
                         <Clock className="w-5 h-5 text-red-600" />
@@ -202,7 +210,7 @@ export default function PingTestPage() {
                   </div>
 
                   {/* Packet Loss */}
-                  <div className="glass-card p-6">
+                  <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
                     <div className="flex items-center gap-3 mb-3">
                       <div className={`w-10 h-10 ${result.packetLoss === 0 ? 'bg-green-100' : 'bg-red-100'} rounded-lg flex items-center justify-center`}>
                         <Activity className={`w-5 h-5 ${result.packetLoss === 0 ? 'text-green-600' : 'text-red-600'}`} />
@@ -216,7 +224,7 @@ export default function PingTestPage() {
                 </div>
 
                 {/* Performance Indicator */}
-                <div className="glass-card p-6">
+                <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">Performance Assessment</h3>
                   <div className="space-y-3">
                     {result.avg !== undefined && (
@@ -245,7 +253,7 @@ export default function PingTestPage() {
         {/* Info Section */}
         {!result && !loading && (
           <div className="max-w-3xl mx-auto mt-12">
-            <div className="glass-card p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">About Ping Test</h3>
               <div className="space-y-3 text-gray-600">
                 <p>Ping tests network connectivity by sending packets to a host and measuring response time. This tool helps you:</p>

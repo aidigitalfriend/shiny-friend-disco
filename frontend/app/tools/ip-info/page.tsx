@@ -511,7 +511,7 @@ export default function IPInfoPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen">
+      <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
         <div className="container mx-auto px-4 py-8">
           <div className="max-w-4xl mx-auto">
             <div className="text-center py-12">
@@ -536,7 +536,7 @@ export default function IPInfoPage() {
         />
       )}
       
-      <div className="min-h-screen">
+      <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
           {/* Header */}
@@ -566,7 +566,7 @@ export default function IPInfoPage() {
               <button
                 type="submit"
                 disabled={searchLoading || !manualIP.trim()}
-                className="btn-primary disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                className="px-7 py-3 bg-gradient-to-r from-violet-500 to-purple-500 text-white font-bold rounded-xl hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
               >
                 {searchLoading ? (
                   <Loader2 className="w-5 h-5 animate-spin" />
@@ -593,7 +593,7 @@ export default function IPInfoPage() {
           {ipData && (
             <>
               {/* IP Address Header */}
-              <div className="rounded-lg p-6 mb-8 text-white btn-primary !w-full !justify-between">
+              <div className="rounded-lg p-6 mb-8 text-white px-7 py-3 bg-gradient-to-r from-violet-500 to-purple-500 text-white font-bold rounded-xl hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300 hover:scale-105 !w-full !justify-between">
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="text-2xl font-bold mb-2">IP Address: {ipData.ip}</h2>
@@ -730,7 +730,7 @@ export default function IPInfoPage() {
                           href={openInGoogleMapsUrl(ipData.location.coordinates.lat, ipData.location.coordinates.lng)}
                           target="_blank"
                           rel="noreferrer"
-                          className="btn-primary"
+                          className="px-7 py-3 bg-gradient-to-r from-violet-500 to-purple-500 text-white font-bold rounded-xl hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300 hover:scale-105"
                         >
                           Open in Google Maps
                         </a>
@@ -749,7 +749,7 @@ export default function IPInfoPage() {
                             formattedAddress || getFallbackAddress() || undefined,
                             ipData.ip
                           )}
-                          className="btn-primary"
+                          className="px-7 py-3 bg-gradient-to-r from-violet-500 to-purple-500 text-white font-bold rounded-xl hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300 hover:scale-105"
                         >
                           Share Location
                         </button>

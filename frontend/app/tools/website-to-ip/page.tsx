@@ -66,13 +66,21 @@ export default function WebsiteToIpPage() {
   }
 
   return (
-    <div className="min-h-screen">
-      <div className="neu-hero py-12">
-        <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
+      <div className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
+        <div className="container-custom relative z-10">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-500 mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
           <div className="text-center">
-            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 neu-hero-icon flex items-center justify-center shadow-lg"><Globe className="w-10 h-10 text-white" /></div></div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Website to <span className="text-slate-500">IP Address</span></h1>
+            <div className="flex items-center justify-center mb-6"><div className="w-16 h-16 rounded-2xl bg-white/30 backdrop-blur-sm border border-white/50 flex items-center justify-center shadow-lg"><Globe className="w-10 h-10 text-white" /></div></div>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Website to <span className="text-slate-500">IP Address</span></h1>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">Resolve domain names to their IP addresses</p>
           </div>
         </div>
@@ -81,7 +89,7 @@ export default function WebsiteToIpPage() {
       <main className="container-custom py-8">
         <div className="max-w-3xl mx-auto space-y-6">
           {/* Mode Toggle */}
-          <div className="glass-card p-6">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
             <div className="flex items-center gap-2 bg-gray-100 rounded-lg p-1 w-fit mb-4">
               {(['single', 'batch'] as const).map(m => (
                 <button key={m} onClick={() => setMode(m)} className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors capitalize ${mode === m ? 'bg-white text-blue-600 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>{m}</button>
@@ -116,7 +124,7 @@ export default function WebsiteToIpPage() {
 
           {/* Single Result */}
           {mode === 'single' && data && (
-            <div className="glass-card p-6 space-y-4">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-gray-900">{data.domain}</h3>
                 <button onClick={exportResults} className="p-2 text-gray-400 hover:text-blue-600 transition-colors"><Download className="w-4 h-4" /></button>
@@ -159,7 +167,7 @@ export default function WebsiteToIpPage() {
 
           {/* Batch Results */}
           {mode === 'batch' && batchResults.length > 0 && (
-            <div className="glass-card p-6 space-y-3">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-gray-900">Batch Results ({batchResults.length})</h3>
                 <button onClick={exportResults} className="p-2 text-gray-400 hover:text-blue-600 transition-colors"><Download className="w-4 h-4" /></button>
@@ -185,7 +193,7 @@ export default function WebsiteToIpPage() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="glass-card p-5">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-5">
               <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Clock className="w-4 h-4 text-gray-400" />Lookup History</h3>
               <div className="space-y-1">
                 {history.map((h, i) => (
@@ -202,7 +210,7 @@ export default function WebsiteToIpPage() {
           )}
 
           {/* Info */}
-          <div className="glass-card p-5">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-5">
             <button onClick={() => setShowInfo(!showInfo)} className="flex items-center gap-2 w-full text-left">
               <Info className="w-4 h-4 text-blue-600" />
               <h3 className="font-semibold text-gray-900">About DNS Resolution</h3>

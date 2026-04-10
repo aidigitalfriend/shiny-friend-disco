@@ -89,19 +89,27 @@ export default function Ipv4ToIpv6Page() {
   ]
 
   return (
-    <div className="min-h-screen">
-      <div className="neu-hero py-12">
-        <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-8 transition-colors">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
+      <div className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
+        <div className="container-custom relative z-10">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-500 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 neu-hero-icon flex items-center justify-center shadow-lg">
+              <div className="w-16 h-16 rounded-2xl bg-white/30 backdrop-blur-sm border border-white/50 flex items-center justify-center shadow-lg">
                 <Network className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">IPv4 to <span className="text-slate-500">IPv6 Converter</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">IPv4 to <span className="text-slate-500">IPv6 Converter</span></h1>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">Convert IPv4 addresses to all IPv6 notations with batch support</p>
           </div>
         </div>
@@ -110,7 +118,7 @@ export default function Ipv4ToIpv6Page() {
       <main className="container-custom py-8">
         <div className="max-w-3xl mx-auto space-y-6">
           {/* Mode Toggle */}
-          <div className="glass-card p-6">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
             <div className="flex items-center justify-between mb-4">
               <div className="flex bg-gray-100 rounded-lg p-1">
                 {(['single', 'batch'] as const).map(m => (
@@ -151,7 +159,7 @@ export default function Ipv4ToIpv6Page() {
 
           {/* Single Result */}
           {mode === 'single' && result && (
-            <div className="glass-card p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold text-gray-900">All Representations of <span className="font-mono text-blue-600">{result.ipv4}</span></h3>
                 <button onClick={() => { const all = formats(result).map(f => `${f.label}: ${f.value}`).join('\n'); copy(all, 'all') }} className="text-xs text-blue-600 hover:text-blue-700 flex items-center gap-1">
@@ -177,7 +185,7 @@ export default function Ipv4ToIpv6Page() {
 
           {/* Batch Results */}
           {mode === 'batch' && batchResults.length > 0 && (
-            <div className="glass-card p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">Batch Results ({batchResults.length})</h3>
               <div className="space-y-3">
                 {batchResults.map((r, i) => (
@@ -208,7 +216,7 @@ export default function Ipv4ToIpv6Page() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="glass-card p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2"><Clock className="w-4 h-4" />Conversion History</h3>
               <div className="space-y-1.5">
                 {history.map((h, i) => (
@@ -222,7 +230,7 @@ export default function Ipv4ToIpv6Page() {
           )}
 
           {/* Info Panel */}
-          <div className="glass-card">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg">
             <button onClick={() => setShowInfo(!showInfo)} className="w-full flex items-center justify-between p-6">
               <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2"><Info className="w-4 h-4" />About IPv4 to IPv6 Conversion</h3>
               {showInfo ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}

@@ -95,19 +95,27 @@ export default function CreditCardCheckerPage() {
   }, [clean])
 
   return (
-    <div className="min-h-screen">
-      <div className="neu-hero py-12">
-        <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-8 transition-colors">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
+      <div className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
+        <div className="container-custom relative z-10">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-500 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 neu-hero-icon flex items-center justify-center shadow-lg">
+              <div className="w-16 h-16 rounded-2xl bg-white/30 backdrop-blur-sm border border-white/50 flex items-center justify-center shadow-lg">
                 <CreditCard className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Credit Card <span className="text-slate-500">Validator</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Credit Card <span className="text-slate-500">Validator</span></h1>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">Luhn algorithm validation with card type detection, BIN info & batch checking</p>
           </div>
         </div>
@@ -130,7 +138,7 @@ export default function CreditCardCheckerPage() {
           {tab === 'single' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="space-y-4">
-                <div className="glass-card p-5">
+                <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-5">
                   <label className="block text-sm font-semibold text-gray-700 mb-2">Card Number</label>
                   <input type="text" placeholder="4111 1111 1111 1111" value={cardNumber} onChange={e => setCardNumber(e.target.value)} onKeyDown={e => e.key === 'Enter' && addToHistory()} maxLength={23} className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 font-mono text-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
                   <button onClick={addToHistory} disabled={!clean} className="mt-3 w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium text-sm disabled:opacity-50 transition-colors">Validate</button>
@@ -178,7 +186,7 @@ export default function CreditCardCheckerPage() {
 
                 {/* BIN Info */}
                 {binInfo && (
-                  <div className="glass-card p-5">
+                  <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-5">
                     <h3 className="font-semibold text-gray-900 mb-3">BIN / IIN Info</h3>
                     <div className="space-y-2 text-sm">
                       {[
@@ -207,11 +215,11 @@ export default function CreditCardCheckerPage() {
           {/* Batch Validate */}
           {tab === 'batch' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="glass-card p-5">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-5">
                 <h3 className="font-semibold text-gray-900 mb-3">Card Numbers (one per line)</h3>
                 <textarea className="w-full h-64 font-mono text-sm bg-white border border-gray-300 rounded-lg p-3 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none" value={batchInput} onChange={e => setBatchInput(e.target.value)} placeholder={'4111111111111111\n5500000000000004\n378282246310005\n1234567890123456'} />
               </div>
-              <div className="glass-card p-5">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-5">
                 <div className="flex items-center justify-between mb-3">
                   <h3 className="font-semibold text-gray-900">Results ({batchResults.length})</h3>
                   {batchResults.length > 0 && (
@@ -238,7 +246,7 @@ export default function CreditCardCheckerPage() {
 
           {/* Test Cards */}
           {tab === 'testCards' && (
-            <div className="glass-card p-5">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-5">
               <h3 className="font-semibold text-gray-900 mb-1">Industry Standard Test Card Numbers</h3>
               <p className="text-sm text-gray-500 mb-4">These test numbers are commonly used in payment gateway testing. They pass Luhn validation but are not real cards.</p>
               <div className="space-y-2">
@@ -268,7 +276,7 @@ export default function CreditCardCheckerPage() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="glass-card p-5">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-5">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="font-semibold text-gray-900">Recent Checks ({history.length})</h3>
                 <button onClick={() => setHistory([])} className="text-xs text-gray-500 hover:text-red-500">Clear</button>
@@ -295,7 +303,7 @@ export default function CreditCardCheckerPage() {
               { icon: '📋', title: 'Batch Mode', desc: 'Validate multiple card numbers at once with detailed results.' },
               { icon: '🔒', title: '100% Client-Side', desc: 'All validation runs in your browser. No data is transmitted.' },
             ].map((f, i) => (
-              <div key={i} className="glass-card p-5">
+              <div key={i} className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-5">
                 <div className="text-2xl mb-2">{f.icon}</div>
                 <h4 className="font-semibold text-gray-900 mb-1">{f.title}</h4>
                 <p className="text-sm text-gray-600">{f.desc}</p>

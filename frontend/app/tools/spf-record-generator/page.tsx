@@ -67,19 +67,27 @@ export default function SpfRecordGeneratorPage() {
   }
 
   return (
-    <div className="min-h-screen">
-      <div className="neu-hero py-12">
-        <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-8 transition-colors">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
+      <div className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
+        <div className="container-custom relative z-10">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-500 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 neu-hero-icon flex items-center justify-center shadow-lg">
+              <div className="w-16 h-16 rounded-2xl bg-white/30 backdrop-blur-sm border border-white/50 flex items-center justify-center shadow-lg">
                 <ShieldCheck className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">SPF Record <span className="text-slate-500">Generator</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">SPF Record <span className="text-slate-500">Generator</span></h1>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">Generate SPF DNS records for email authentication</p>
           </div>
         </div>
@@ -88,7 +96,7 @@ export default function SpfRecordGeneratorPage() {
       <main className="container-custom py-8">
         <div className="max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="space-y-4">
-            <div className="glass-card p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <h3 className="text-sm font-semibold text-gray-700 mb-3">Quick Add Providers</h3>
               <div className="flex flex-wrap gap-2">
                 {PRESETS.map(p => (
@@ -97,7 +105,7 @@ export default function SpfRecordGeneratorPage() {
               </div>
             </div>
 
-            <div className="glass-card p-6 space-y-3">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6 space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-semibold text-gray-900">SPF Rules</h3>
                 <button onClick={addRule} className="text-sm text-blue-600 hover:text-blue-700 flex items-center gap-1"><Plus className="w-4 h-4" />Add</button>
@@ -120,7 +128,7 @@ export default function SpfRecordGeneratorPage() {
               ))}
             </div>
 
-            <div className="glass-card p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <label className="block text-sm font-medium text-gray-700 mb-2">Default Policy</label>
               <select value={allPolicy} onChange={(e) => setAllPolicy(e.target.value as typeof allPolicy)} className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-gray-900 text-sm focus:ring-2 focus:ring-blue-500">
                 <option value="~all">~all (Soft Fail — recommended for testing)</option>
@@ -143,7 +151,7 @@ export default function SpfRecordGeneratorPage() {
               </div>
             )}
 
-            <div className="glass-card p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-sm font-semibold text-gray-700">DNS Record</h3>
                 <button onClick={copy} className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors flex items-center gap-1.5 text-sm">
@@ -171,7 +179,7 @@ export default function SpfRecordGeneratorPage() {
             </div>
 
             {/* Info */}
-            <div className="glass-card">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg">
               <button onClick={() => setShowInfo(!showInfo)} className="w-full flex items-center justify-between p-6">
                 <h3 className="text-sm font-semibold text-gray-700 flex items-center gap-2"><Info className="w-4 h-4" />SPF Mechanism Reference</h3>
                 {showInfo ? <ChevronUp className="w-4 h-4 text-gray-400" /> : <ChevronDown className="w-4 h-4 text-gray-400" />}

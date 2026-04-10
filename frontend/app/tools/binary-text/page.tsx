@@ -126,19 +126,27 @@ export default function BinaryTextPage() {
   }
 
   return (
-    <div className="min-h-screen">
-      <div className="neu-hero py-12">
-        <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-8 transition-colors">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
+      <div className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
+        <div className="container-custom relative z-10">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-500 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 neu-hero-icon flex items-center justify-center shadow-lg">
+              <div className="w-16 h-16 rounded-2xl bg-white/30 backdrop-blur-sm border border-white/50 flex items-center justify-center shadow-lg">
                 <Binary className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Number Base <span className="text-slate-500">Converter</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Number Base <span className="text-slate-500">Converter</span></h1>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">Convert between text and Binary, Hex, Octal, Decimal & Base64 with bit visualization</p>
           </div>
         </div>
@@ -147,7 +155,7 @@ export default function BinaryTextPage() {
       <main className="container-custom py-8">
         <div className="max-w-5xl mx-auto space-y-6">
           {/* Mode Selector */}
-          <div className="glass-card p-6">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
             <div className="flex flex-wrap gap-3 items-center">
               <div className="flex gap-2">
                 {modes.map(m => (
@@ -171,7 +179,7 @@ export default function BinaryTextPage() {
 
           {/* Input / Output */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="glass-card p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <label className="block text-sm font-semibold text-gray-700 mb-2">Input</label>
               <textarea
                 className="w-full bg-white border border-gray-300 rounded-lg px-4 py-3 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none font-mono"
@@ -186,7 +194,7 @@ export default function BinaryTextPage() {
               </div>
             </div>
 
-            <div className="glass-card p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <div className="flex items-center justify-between mb-2">
                 <label className="text-sm font-semibold text-gray-700">Output ({mode})</label>
                 <div className="flex gap-1.5">
@@ -212,7 +220,7 @@ export default function BinaryTextPage() {
 
           {/* All Formats View */}
           {direction === 'encode' && input && (
-            <div className="glass-card p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <button onClick={() => setShowAllFormats(!showAllFormats)} className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                 <Braces className="w-4 h-4 text-blue-600" />{showAllFormats ? '▼' : '▶'} All Formats Simultaneously
               </button>
@@ -236,7 +244,7 @@ export default function BinaryTextPage() {
 
           {/* Bit Visualization */}
           {input && (direction === 'encode' ? input : output) && (
-            <div className="glass-card p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <button onClick={() => setShowBitView(!showBitView)} className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                 <BarChart3 className="w-4 h-4 text-blue-600" />{showBitView ? '▼' : '▶'} Byte-Level Visualization
               </button>
@@ -264,7 +272,7 @@ export default function BinaryTextPage() {
 
           {/* History */}
           {history.length > 0 && (
-            <div className="glass-card p-4">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-4">
               <div className="flex items-center justify-between mb-2">
                 <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">History</h4>
                 <button onClick={() => setHistory([])} className="text-xs text-gray-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
@@ -289,7 +297,7 @@ export default function BinaryTextPage() {
               { icon: '📊', title: 'Bit Visualization', desc: 'Interactive byte-level display with individual bit bars, hex values, and decimal codes for each character.' },
               { icon: '📋', title: 'All Formats View', desc: 'See all 5 encoding formats simultaneously. Copy any format individually. Export complete conversion report.' },
             ].map((f, i) => (
-              <div key={i} className="glass-card p-5">
+              <div key={i} className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-5">
                 <div className="text-2xl mb-2">{f.icon}</div>
                 <h4 className="font-semibold text-gray-900 mb-1">{f.title}</h4>
                 <p className="text-sm text-gray-600">{f.desc}</p>

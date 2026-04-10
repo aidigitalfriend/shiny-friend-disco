@@ -53,14 +53,22 @@ export default function ColorPickerPage(){
   const copy = async (text:string, label:string)=>{ await navigator.clipboard.writeText(text); setCopied(label); setTimeout(()=>setCopied(''),1200)}
 
   return (
-    <div className="min-h-screen">
-      <header className="neu-hero">
-        <div className="container-custom py-6">
-          <Link href="/tools" className="text-slate-500 hover:text-slate-800">← Back to Tools</Link>
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
+      <header className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
+        <div className="container-custom relative z-10 py-6">
+          <Link href="/tools" className="text-purple-600 hover:text-purple-500">← Back to Tools</Link>
           <div className="mt-3 flex items-center gap-3">
             <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-lg"><Palette className="w-6 h-6 text-white"/></div>
             <div>
-              <h1 className="text-2xl font-bold text-white">Color Picker</h1>
+              <h1 className="text-2xl font-bold font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Color Picker</h1>
               <p className="text-slate-500">Pick colors and convert between HEX, RGB, and HSL</p>
             </div>
           </div>
@@ -69,7 +77,7 @@ export default function ColorPickerPage(){
 
       <main className="container-custom py-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="glass-card p-4">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-4">
             <div className="flex items-center gap-4">
               <input type="color" value={hex} onChange={(e)=>setHex(e.target.value)} className="w-16 h-16 rounded-md bg-transparent"/>
               <div>
@@ -80,13 +88,13 @@ export default function ColorPickerPage(){
           </div>
 
           <div className="space-y-4">
-            <div className="glass-card p-4 flex items-center gap-3">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-4 flex items-center gap-3">
               <div className="w-20 text-sm text-gray-600">HEX</div>
               <input className="flex-1 bg-white border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" value={hex} onChange={(e)=>setHex(e.target.value)} />
               <button className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors flex items-center" onClick={()=>copy(hex,'hex')}>{copied==='hex'?<Check className="w-4 h-4 mr-1"/>:<Copy className="w-4 h-4 mr-1"/>}Copy</button>
             </div>
 
-            <div className="glass-card p-4 flex items-center gap-3 flex-wrap">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-4 flex items-center gap-3 flex-wrap">
               <div className="w-20 text-sm text-gray-600">RGB</div>
               <input className="w-24 bg-white border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" value={rgb.r} onChange={(e)=>setFromRgb(parseInt(e.target.value||'0'), rgb.g, rgb.b)} />
               <input className="w-24 bg-white border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" value={rgb.g} onChange={(e)=>setFromRgb(rgb.r, parseInt(e.target.value||'0'), rgb.b)} />
@@ -94,7 +102,7 @@ export default function ColorPickerPage(){
               <button className="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors flex items-center" onClick={()=>copy(`rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`,'rgb')}>{copied==='rgb'?<Check className="w-4 h-4 mr-1"/>:<Copy className="w-4 h-4 mr-1"/>}Copy</button>
             </div>
 
-            <div className="glass-card p-4 flex items-center gap-3 flex-wrap">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-4 flex items-center gap-3 flex-wrap">
               <div className="w-20 text-sm text-gray-600">HSL</div>
               <input className="w-24 bg-white border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" value={hsl.h} onChange={(e)=>setFromHsl(parseInt(e.target.value||'0'), hsl.s, hsl.l)} />
               <input className="w-24 bg-white border border-gray-300 rounded-lg px-3 py-2 text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent" value={hsl.s} onChange={(e)=>setFromHsl(hsl.h, parseInt(e.target.value||'0'), hsl.l)} />

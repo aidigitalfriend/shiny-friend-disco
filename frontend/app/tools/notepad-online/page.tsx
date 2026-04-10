@@ -193,19 +193,27 @@ export default function NotepadOnlinePage() {
   }, [activeTab.content])
 
   return (
-    <div className="min-h-screen">
-      <div className="neu-hero py-12">
-        <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-8 transition-colors">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
+      <div className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
+        <div className="container-custom relative z-10">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-500 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 neu-hero-icon flex items-center justify-center shadow-lg">
+              <div className="w-16 h-16 rounded-2xl bg-white/30 backdrop-blur-sm border border-white/50 flex items-center justify-center shadow-lg">
                 <FileEdit className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Notepad <span className="text-slate-500">Online</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Notepad <span className="text-slate-500">Online</span></h1>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">Multi-tab text editor with find/replace, themes, auto-save & Markdown preview</p>
           </div>
         </div>
@@ -214,7 +222,7 @@ export default function NotepadOnlinePage() {
       <main className="container-custom py-8">
         <div className="max-w-5xl mx-auto space-y-4">
           {/* Toolbar */}
-          <div className="glass-card p-3 flex flex-wrap items-center gap-2">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-3 flex flex-wrap items-center gap-2">
             <button onClick={saveAll} className="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors flex items-center gap-1.5 text-sm">
               <Save className="w-4 h-4" />{saveMsg || 'Save'}
             </button>
@@ -252,7 +260,7 @@ export default function NotepadOnlinePage() {
 
           {/* Find & Replace */}
           {showFind && (
-            <div className="glass-card shadow p-3 flex flex-wrap items-center gap-2">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg shadow p-3 flex flex-wrap items-center gap-2">
               <Search className="w-4 h-4 text-gray-400" />
               <input placeholder="Find..." value={findText} onChange={(e) => setFindText(e.target.value)} className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm w-48 focus:ring-2 focus:ring-blue-500 focus:border-transparent" />
               {findText && <span className="text-xs text-gray-500">{findCount} match{findCount !== 1 ? 'es' : ''}</span>}
@@ -311,7 +319,7 @@ export default function NotepadOnlinePage() {
           </div>
 
           {/* Status Bar */}
-          <div className="glass-card p-3 flex flex-wrap gap-4 text-xs text-gray-500 items-center">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-3 flex flex-wrap gap-4 text-xs text-gray-500 items-center">
             <span>{stats.words} words</span>
             <span className="text-gray-300">|</span>
             <span>{stats.chars} characters</span>

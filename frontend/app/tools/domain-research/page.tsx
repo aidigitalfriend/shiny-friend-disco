@@ -42,10 +42,18 @@ export default function DomainResearchPage() {
   }
 
   return (
-    <div className="min-h-screen">
-      <div className="neu-hero">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
+      <div className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
         <div className="container mx-auto px-4 py-6">
-          <Link href="/tools" className="inline-flex items-center text-slate-500 hover:text-slate-800 transition-colors mb-4">
+          <Link href="/tools" className="inline-flex items-center text-purple-600 hover:text-purple-500 transition-colors mb-4">
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Network Tools
           </Link>
@@ -54,7 +62,7 @@ export default function DomainResearchPage() {
               <Search className="w-8 h-8 text-white" />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-white">
+              <h1 className="text-3xl font-bold font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">
                 Domain Research Suite
               </h1>
               <p className="text-slate-500 mt-1">Comprehensive domain history and analysis</p>
@@ -64,7 +72,7 @@ export default function DomainResearchPage() {
       </div>
 
       <div className="container mx-auto px-4 py-8 max-w-4xl">
-        <div className="glass-card p-6 mb-6">
+        <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6 mb-6">
           <form onSubmit={handleResearch} className="space-y-4">
             <div>
               <label htmlFor="domain" className="block text-sm font-medium text-gray-700 mb-2">Domain Name</label>
@@ -95,7 +103,7 @@ export default function DomainResearchPage() {
 
         {data && (
           <div className="space-y-6">
-            <div className="glass-card p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <h3 className="text-xl font-semibold mb-4 text-gray-900">Domain Information</h3>
               <div className="space-y-3">
                 <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">

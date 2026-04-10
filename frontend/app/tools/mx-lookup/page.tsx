@@ -214,20 +214,28 @@ export default function MxLookupPage() {
   const health = data ? getHealthScore(data.records) : null
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
       {/* Hero */}
-      <div className="neu-hero py-12">
-        <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-8 transition-colors">
+      <div className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
+        <div className="container-custom relative z-10">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-500 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 neu-hero-icon flex items-center justify-center shadow-lg">
+              <div className="w-16 h-16 rounded-2xl bg-white/30 backdrop-blur-sm border border-white/50 flex items-center justify-center shadow-lg">
                 <Mail className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">MX <span className="text-slate-500">Lookup</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">MX <span className="text-slate-500">Lookup</span></h1>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">Look up mail exchange records, detect providers, and analyze email configuration</p>
           </div>
         </div>
@@ -236,7 +244,7 @@ export default function MxLookupPage() {
       <main className="container-custom py-8">
         <div className="max-w-5xl mx-auto">
           {/* Search */}
-          <div className="glass-card p-6 mb-6">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6 mb-6">
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="flex-1">
                 <input
@@ -284,7 +292,7 @@ export default function MxLookupPage() {
             <div className="space-y-6">
               {/* Health Score */}
               {health && (
-                <div className="glass-card p-6">
+                <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
                   <button
                     onClick={() => setShowAnalysis(!showAnalysis)}
                     className="w-full flex items-center justify-between"
@@ -338,7 +346,7 @@ export default function MxLookupPage() {
               )}
 
               {/* MX Records Table */}
-              <div className="glass-card p-6">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
                 <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
                   <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                     <Server className="w-5 h-5 text-blue-600" />
@@ -426,7 +434,7 @@ export default function MxLookupPage() {
               </div>
 
               {/* Compare Mode */}
-              <div className="glass-card p-6">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
                 <button onClick={() => setCompareMode(!compareMode)} className="flex items-center gap-2 text-lg font-semibold text-gray-900 w-full">
                   <Globe className="w-5 h-5 text-blue-600" />
                   Compare with Another Domain
@@ -490,7 +498,7 @@ export default function MxLookupPage() {
 
           {/* Lookup History */}
           {history.length > 0 && (
-            <div className="glass-card p-6 mt-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6 mt-6">
               <div className="flex items-center justify-between mb-4">
                 <h3 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                   <Clock className="w-5 h-5 text-gray-400" />
@@ -525,7 +533,7 @@ export default function MxLookupPage() {
               { icon: '🏥', title: 'Health Analysis', desc: 'Scores your email configuration for redundancy, failover, and best practices' },
               { icon: '📊', title: 'Export & Compare', desc: 'Export as JSON, CSV, or TXT. Compare MX records between two domains side-by-side' },
             ].map((f, i) => (
-              <div key={i} className="glass-card p-5">
+              <div key={i} className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-5">
                 <div className="text-2xl mb-2">{f.icon}</div>
                 <h4 className="font-semibold text-gray-900 mb-1">{f.title}</h4>
                 <p className="text-sm text-gray-600">{f.desc}</p>

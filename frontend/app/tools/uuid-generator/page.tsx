@@ -194,11 +194,19 @@ export default function UuidGeneratorPage() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
       {/* Header */}
-      <header className="neu-hero">
-        <div className="container-custom py-6">
-          <Link href="/tools" className="inline-flex items-center text-slate-500 hover:text-slate-800 gap-1 mb-3">
+      <header className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
+        <div className="container-custom relative z-10 py-6">
+          <Link href="/tools" className="inline-flex items-center text-purple-600 hover:text-purple-500 gap-1 mb-3">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="flex items-center gap-3">
@@ -206,7 +214,7 @@ export default function UuidGeneratorPage() {
               <Key className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-white">UUID Generator</h1>
+              <h1 className="text-2xl font-bold font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">UUID Generator</h1>
               <p className="text-slate-500">Generate, validate &amp; convert UUIDs (v1, v4, v7)</p>
             </div>
           </div>
@@ -233,7 +241,7 @@ export default function UuidGeneratorPage() {
         {activeTab === 'generate' && (
           <>
             {/* Controls */}
-            <div className="glass-card p-5 mb-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-5 mb-6">
               <div className="flex items-center gap-4 flex-wrap">
                 <div className="flex items-center gap-2">
                   <label className="text-sm text-gray-600 font-medium">Version</label>
@@ -285,7 +293,7 @@ export default function UuidGeneratorPage() {
             {/* UUID list */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
               {uuids.map((id, idx) => (
-                <div key={idx} className="glass-card p-3 flex items-center justify-between group hover:border-blue-200 transition-colors">
+                <div key={idx} className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-3 flex items-center justify-between group hover:border-blue-200 transition-colors">
                   <span className="font-mono text-sm text-gray-900 break-all flex-1 mr-2">{id}</span>
                   <button onClick={() => copySingle(id)} className="opacity-0 group-hover:opacity-100 transition-opacity text-gray-400 hover:text-blue-600 flex-shrink-0" title="Copy">
                     <Copy className="w-4 h-4" />
@@ -299,7 +307,7 @@ export default function UuidGeneratorPage() {
         {/* ─── VALIDATE TAB ─── */}
         {activeTab === 'validate' && (
           <div className="max-w-2xl mx-auto">
-            <div className="glass-card p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <h2 className="text-lg font-semibold text-gray-900 mb-4">Validate UUID</h2>
               <div className="space-y-4">
                 <div className="flex gap-2">
@@ -354,13 +362,13 @@ export default function UuidGeneratorPage() {
               </div>
             )}
             {history.length === 0 ? (
-              <div className="glass-card p-8 text-center">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-8 text-center">
                 <History className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                 <p className="text-gray-500">No generation history yet. Generate some UUIDs to see them here.</p>
               </div>
             ) : (
               history.map((entry, i) => (
-                <div key={i} className="glass-card p-4 flex items-center justify-between group">
+                <div key={i} className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-4 flex items-center justify-between group">
                   <div className="flex-1 min-w-0">
                     <span className="font-mono text-sm text-gray-900 break-all">{entry.uuid}</span>
                     <div className="flex gap-2 mt-1 text-xs text-gray-500">

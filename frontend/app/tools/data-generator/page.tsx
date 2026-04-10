@@ -526,11 +526,19 @@ export default function DataGeneratorPage() {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
       {/* Hero Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-8 transition-colors">
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
+        <div className="container-custom relative z-10">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-500 mb-8 transition-colors">
             ← Back to Tools
           </Link>
           <div className="flex items-center gap-4 mb-4">
@@ -559,7 +567,7 @@ export default function DataGeneratorPage() {
           {/* Left Panel - Template Selection */}
           <div className="lg:col-span-1 space-y-6">
             {/* Templates */}
-            <div className="glass-card p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <h2 className="text-lg font-semibold text-slate-700 mb-4 flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-yellow-500" />
                 Select Template
@@ -591,7 +599,7 @@ export default function DataGeneratorPage() {
             </div>
 
             {/* Configuration */}
-            <div className="glass-card p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <h2 className="text-lg font-semibold text-slate-700 mb-4 flex items-center gap-2">
                 <Hash className="w-5 h-5 text-blue-500" />
                 Configuration
@@ -686,7 +694,7 @@ export default function DataGeneratorPage() {
             </div>
 
             {/* Selected Template Info */}
-            <div className="glass-card p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <h3 className="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-3">
                 Template Fields
               </h3>
@@ -847,7 +855,7 @@ export default function DataGeneratorPage() {
             ].map((feature, idx) => (
               <div
                 key={idx}
-                className="p-6 glass-card hover:-translate-y-1 transition-all duration-300"
+                className="p-6 bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg hover:-translate-y-1 transition-all duration-300"
               >
                 <div className="text-3xl mb-3">{feature.icon}</div>
                 <h3 className="text-lg font-semibold text-slate-700 mb-2">
@@ -860,16 +868,23 @@ export default function DataGeneratorPage() {
 
           {/* CTA Section */}
           <div className="max-w-4xl mx-auto mt-16">
-            <div className="neu-hero rounded-2xl p-8 md:p-12 text-center">
+            <div className="relative py-14 overflow-hidden rounded-[2rem] mx-4 mb-8 rounded-2xl p-8 md:p-12 text-center" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            <div className="absolute -top-10 -left-10 w-56 h-56 bg-violet-300/30 rounded-full blur-3xl" />
+            <div className="absolute top-1/2 right-0 w-72 h-72 bg-purple-400/20 rounded-full blur-3xl" />
+            <div className="absolute -bottom-10 left-1/3 w-64 h-64 bg-fuchsia-300/20 rounded-full blur-3xl" />
+            <div className="absolute top-0 right-1/4 w-48 h-48 bg-indigo-300/20 rounded-full blur-3xl" />
+            <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+          </div>
               <h2 className="text-3xl font-bold mb-4">Explore More Tools</h2>
               <p className="text-lg opacity-90 mb-8">
                 Check out our full suite of developer and network tools to boost your productivity.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link href="/tools" className="btn-primary bg-white text-blue-600 hover:bg-transparent">
+                <Link href="/tools" className="px-7 py-3 bg-gradient-to-r from-violet-500 to-purple-500 text-white font-bold rounded-xl hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300 hover:scale-105 bg-white text-blue-600 hover:bg-transparent">
                   All Tools
                 </Link>
-                <Link href="https://onelastai.co/agents" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-blue-600">
+                <Link href="https://onelastai.co/agents" className="px-7 py-3 bg-gradient-to-r from-violet-500 to-purple-500 text-white font-bold rounded-xl hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300 hover:scale-105 border-2 border-white bg-transparent hover:bg-white hover:text-blue-600">
                   Explore AI Agents
                 </Link>
               </div>

@@ -80,13 +80,21 @@ export default function WhatIsMyIpPage() {
   const ipVersion = ipInfo?.ip?.includes(':') ? 'IPv6' : 'IPv4'
 
   return (
-    <div className="min-h-screen">
-      <div className="neu-hero py-12">
-        <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
+      <div className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
+        <div className="container-custom relative z-10">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-500 mb-8 transition-colors"><ArrowLeft className="w-4 h-4" />Back to Tools</Link>
           <div className="text-center">
-            <div className="flex items-center justify-center mb-6"><div className="w-20 h-20 neu-hero-icon flex items-center justify-center shadow-lg"><Globe className="w-10 h-10 text-white" /></div></div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">What Is <span className="text-slate-500">My IP</span></h1>
+            <div className="flex items-center justify-center mb-6"><div className="w-16 h-16 rounded-2xl bg-white/30 backdrop-blur-sm border border-white/50 flex items-center justify-center shadow-lg"><Globe className="w-10 h-10 text-white" /></div></div>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">What Is <span className="text-slate-500">My IP</span></h1>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">Your public IP address, location, ISP, and browser details</p>
           </div>
         </div>
@@ -95,7 +103,7 @@ export default function WhatIsMyIpPage() {
       <main className="container-custom py-8">
         <div className="max-w-3xl mx-auto space-y-6">
           {loading ? (
-            <div className="glass-card p-12 text-center">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-12 text-center">
               <Loader2 className="w-8 h-8 animate-spin text-blue-600 mx-auto mb-4" />
               <p className="text-gray-600">Detecting your IP address...</p>
             </div>
@@ -107,7 +115,7 @@ export default function WhatIsMyIpPage() {
           ) : ipInfo ? (
             <>
               {/* Big IP Display */}
-              <div className="glass-card p-8 text-center">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-8 text-center">
                 <p className="text-sm text-gray-500 mb-2">Your Public IP Address</p>
                 <p className="text-4xl md:text-5xl font-bold text-gray-900 font-mono mb-2">{ipInfo.ip}</p>
                 <span className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-medium mb-4 ${ipVersion === 'IPv6' ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'}`}>{ipVersion}</span>
@@ -127,7 +135,7 @@ export default function WhatIsMyIpPage() {
               {/* Location & ISP Details */}
               {(ipInfo.city || ipInfo.org) && (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="glass-card p-5">
+                  <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-5">
                     <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><MapPin className="w-4 h-4 text-blue-600" />Location</h3>
                     <div className="space-y-2.5">
                       {[
@@ -151,7 +159,7 @@ export default function WhatIsMyIpPage() {
                     </div>
                   </div>
 
-                  <div className="glass-card p-5">
+                  <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-5">
                     <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Wifi className="w-4 h-4 text-blue-600" />Network</h3>
                     <div className="space-y-2.5">
                       {[
@@ -176,7 +184,7 @@ export default function WhatIsMyIpPage() {
               )}
 
               {/* Browser Info */}
-              <div className="glass-card p-5">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-5">
                 <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2"><Shield className="w-4 h-4 text-blue-600" />Browser & Device Info</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6">
                   {Object.entries(browserInfo).map(([key, val]) => (
@@ -194,7 +202,7 @@ export default function WhatIsMyIpPage() {
               </div>
 
               {/* Info */}
-              <div className="glass-card p-5">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-5">
                 <button onClick={() => setShowInfo(!showInfo)} className="flex items-center gap-2 w-full text-left">
                   <Info className="w-4 h-4 text-blue-600" />
                   <h3 className="font-semibold text-gray-900">About Your IP Address</h3>

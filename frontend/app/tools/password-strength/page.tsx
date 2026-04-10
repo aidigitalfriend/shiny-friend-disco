@@ -125,19 +125,27 @@ export default function PasswordStrengthPage() {
   }
 
   return (
-    <div className="min-h-screen">
-      <div className="neu-hero py-12">
-        <div className="container-custom">
-          <Link href="/tools" className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-8 transition-colors">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
+      <div className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
+        <div className="container-custom relative z-10">
+          <Link href="/tools" className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-500 mb-8 transition-colors">
             <ArrowLeft className="w-4 h-4" />Back to Tools
           </Link>
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 neu-hero-icon flex items-center justify-center shadow-lg">
+              <div className="w-16 h-16 rounded-2xl bg-white/30 backdrop-blur-sm border border-white/50 flex items-center justify-center shadow-lg">
                 <ShieldCheck className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">Password <span className="text-slate-500">Strength Analyzer</span></h1>
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">Password <span className="text-slate-500">Strength Analyzer</span></h1>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">Deep analysis with entropy calculation, pattern detection & crack-time estimation</p>
           </div>
         </div>
@@ -146,7 +154,7 @@ export default function PasswordStrengthPage() {
       <main className="container-custom py-8">
         <div className="max-w-4xl mx-auto space-y-6">
           {/* Input */}
-          <div className="glass-card p-6">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
             <label className="block text-sm font-semibold text-gray-700 mb-2">Enter Password to Analyze</label>
             <div className="relative">
               <input
@@ -195,7 +203,7 @@ export default function PasswordStrengthPage() {
                   { label: 'Charset Size', value: result.poolSize.toString(), sub: 'Possible characters' },
                   { label: 'Length', value: `${password.length} chars`, sub: password.length >= 16 ? 'Excellent' : password.length >= 12 ? 'Good' : 'Needs more' },
                 ].map((s, i) => (
-                  <div key={i} className="glass-card p-4 text-center">
+                  <div key={i} className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-4 text-center">
                     <div className="text-lg font-bold text-gray-900">{s.value}</div>
                     <div className="text-xs text-gray-500">{s.label}</div>
                     <div className="text-[10px] text-gray-400 mt-0.5">{s.sub}</div>
@@ -204,7 +212,7 @@ export default function PasswordStrengthPage() {
               </div>
 
               {/* Character Distribution */}
-              <div className="glass-card p-6">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
                 <h3 className="text-sm font-semibold text-gray-700 mb-3">Character Distribution</h3>
                 <div className="flex rounded-full h-4 overflow-hidden mb-3">
                   {dist.map((d, i) => d.pct > 0 && <div key={i} className={`${d.color} transition-all`} style={{ width: `${d.pct}%` }} />)}
@@ -220,7 +228,7 @@ export default function PasswordStrengthPage() {
               </div>
 
               {/* Security Checks */}
-              <div className="glass-card p-6">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-semibold text-gray-900">Security Checks</h3>
                   <button onClick={exportReport} className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg text-xs flex items-center gap-1.5"><Download className="w-3 h-3" />Export Report</button>
@@ -257,7 +265,7 @@ export default function PasswordStrengthPage() {
 
               {/* History */}
               {history.length > 0 && (
-                <div className="glass-card p-4">
+                <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-4">
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Analysis History</h4>
                     <button onClick={() => setHistory([])} className="text-xs text-gray-400 hover:text-red-500"><Trash2 className="w-3.5 h-3.5" /></button>
@@ -278,7 +286,7 @@ export default function PasswordStrengthPage() {
           )}
 
           {/* Privacy notice */}
-          <div className="glass-card p-5 flex items-start gap-3">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-5 flex items-start gap-3">
             <ShieldCheck className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" />
             <div>
               <h3 className="text-sm font-semibold text-gray-900">100% Client-Side Analysis</h3>

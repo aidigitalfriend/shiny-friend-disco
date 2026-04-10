@@ -63,7 +63,7 @@ export default function DnsLookupPage() {
     if (!records || records.length === 0) return null
 
     return (
-      <div className="glass-card p-6">
+      <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
         <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
           <CheckCircle className="w-5 h-5 text-green-500" />
           {title} Records
@@ -97,13 +97,21 @@ export default function DnsLookupPage() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
       {/* Hero Header */}
-      <div className="neu-hero py-12">
-        <div className="container-custom">
+      <div className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
+        <div className="container-custom relative z-10">
           <Link 
             href="/tools"
-            className="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 mb-8 transition-colors"
+            className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-500 mb-8 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Network Tools
@@ -112,11 +120,11 @@ export default function DnsLookupPage() {
           {/* Header */}
           <div className="text-center">
             <div className="flex items-center justify-center mb-6">
-              <div className="w-20 h-20 neu-hero-icon flex items-center justify-center shadow-lg">
+              <div className="w-16 h-16 rounded-2xl bg-white/30 backdrop-blur-sm border border-white/50 flex items-center justify-center shadow-lg">
                 <Globe className="w-10 h-10 text-white" />
               </div>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 text-white">
+            <h1 className="text-4xl md:text-5xl font-bold mb-4 font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent">
               DNS <span className="text-slate-500">Lookup</span>
             </h1>
             <p className="text-xl text-slate-500 max-w-2xl mx-auto">
@@ -131,7 +139,7 @@ export default function DnsLookupPage() {
         {/* Search Form */}
         <div className="max-w-3xl mx-auto mb-12">
           <form onSubmit={handleLookup} className="relative">
-            <div className="relative glass-card p-2">
+            <div className="relative bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-2">
               <Globe className="absolute left-6 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" />
               <input
                 type="text"
@@ -191,7 +199,7 @@ export default function DnsLookupPage() {
 
             {/* SOA Record */}
             {result.records.SOA && (
-              <div className="glass-card p-6">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
                 <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
                   <CheckCircle className="w-5 h-5 text-green-500" />
                   SOA (Start of Authority) Record
@@ -212,7 +220,7 @@ export default function DnsLookupPage() {
         {/* Info Section */}
         {!result && !loading && (
           <div className="max-w-3xl mx-auto mt-12">
-            <div className="glass-card p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <h3 className="text-lg font-semibold text-gray-900 mb-4">About DNS Lookup</h3>
               <div className="space-y-3 text-gray-600">
                 <p>DNS (Domain Name System) translates human-readable domain names into IP addresses. This tool helps you:</p>
