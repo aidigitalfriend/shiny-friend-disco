@@ -329,18 +329,25 @@ export default function Security() {
 
         {/* Bottom CTA */}
         <div className="max-w-4xl mx-auto">
-          <div className="bg-slate-900 rounded-2xl p-8 md:p-12 text-center text-white">
-            <h2 className="text-3xl font-bold mb-4">Ready to Get Started?</h2>
-            <p className="text-lg text-slate-300 mb-8">
-              Your security is guaranteed. Start using our AI platform with confidence today.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/auth/signup" className="btn-primary bg-white text-blue-600 hover:bg-transparent">
-                Create Account
-              </Link>
-              <Link href="/legal/privacy-policy" className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-slate-800">
-                Privacy Policy
-              </Link>
+          <div className="relative py-14 overflow-hidden rounded-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+            <div className="absolute -top-20 -left-10 w-[160px] h-[450px] rotate-[25deg] rounded-[80px] bg-gradient-to-b from-white/60 via-purple-300/30 to-transparent backdrop-blur-sm border border-white/40" />
+            <div className="absolute -top-24 right-[10%] w-[140px] h-[500px] rotate-[-20deg] rounded-[80px] bg-gradient-to-b from-transparent via-violet-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
+            <div className="absolute -bottom-32 left-[30%] w-[120px] h-[400px] rotate-[35deg] rounded-[80px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30" />
+            <div className="absolute -bottom-16 -right-10 w-[180px] h-[420px] rotate-[-30deg] rounded-[80px] bg-gradient-to-t from-transparent via-indigo-300/25 to-white/60 backdrop-blur-sm border border-white/40" />
+            <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+            <div className="relative z-10 text-center px-8 md:px-12">
+              <h2 className="text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Ready to Get Started?</h2>
+              <p className="text-base md:text-lg text-slate-600 mb-8 leading-relaxed">
+                Your security is guaranteed. Start using our AI platform with confidence today.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Link href="/auth/signup" className="px-7 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold rounded-xl hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300 hover:scale-105">
+                  Create Account
+                </Link>
+                <Link href="/legal/privacy-policy" className="px-7 py-3 bg-white/50 border border-white/60 text-slate-700 font-bold rounded-xl hover:bg-white/70 transition-all duration-300 backdrop-blur-sm">
+                  Privacy Policy
+                </Link>
+              </div>
             </div>
           </div>
         </div>
