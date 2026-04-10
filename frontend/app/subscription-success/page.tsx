@@ -154,7 +154,7 @@ function SubscriptionSuccessContent() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-blue-500/20">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-500 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-purple-500/20">
             <Loader2 className="w-8 h-8 text-white animate-spin" />
           </div>
           <h2 className="text-xl font-bold text-slate-700 mb-2">
@@ -170,18 +170,26 @@ function SubscriptionSuccessContent() {
   if (verificationStatus === 'error') {
     return (
       <div className="min-h-screen">
-        <section className="section-padding neu-hero">
-          <div className="container-custom text-center">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
-              <AlertTriangle className="w-8 h-8 text-white" />
+        <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+          <div className="absolute -top-20 -right-10 w-[200px] h-[600px] rotate-[-25deg] rounded-[100px] bg-gradient-to-b from-white/60 via-violet-300/30 to-transparent backdrop-blur-sm border border-white/40" />
+          <div className="absolute -top-32 left-[12%] w-[180px] h-[700px] rotate-[22deg] rounded-[100px] bg-gradient-to-b from-transparent via-purple-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
+          <div className="absolute -bottom-40 right-[28%] w-[160px] h-[500px] rotate-[-32deg] rounded-[100px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30" />
+          <div className="absolute -bottom-20 -left-10 w-[220px] h-[550px] rotate-[28deg] rounded-[100px] bg-gradient-to-t from-transparent via-indigo-300/25 to-white/60 backdrop-blur-sm border border-white/40" />
+          <div className="absolute top-[12%] right-[48%] w-[120px] h-[400px] rotate-[-12deg] rounded-[80px] bg-gradient-to-b from-white/40 via-violet-200/20 to-white/30 backdrop-blur-sm border border-white/25" />
+          <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+          <div className="container-custom relative z-10 text-center">
+            <div className="max-w-3xl mx-auto bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl p-8 md:p-12 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
+              <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/30 backdrop-blur-sm mb-6 border border-white/50">
+                <AlertTriangle className="w-8 h-8 text-amber-600" />
+              </div>
+              <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">
+                Verification Failed
+              </h1>
+              <p className="text-xl text-slate-500 max-w-2xl mx-auto">
+                {errorMessage ||
+                  'We could not verify your subscription. Please try again or contact support.'}
+              </p>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4">
-              Verification Failed
-            </h1>
-            <p className="text-xl opacity-90 max-w-2xl mx-auto">
-              {errorMessage ||
-                'We could not verify your subscription. Please try again or contact support.'}
-            </p>
           </div>
         </section>
 
@@ -190,13 +198,13 @@ function SubscriptionSuccessContent() {
             <div className="flex flex-col sm:flex-row gap-4">
               <Link
                 href={dashboardHref}
-                className="flex-1 py-3 px-6 rounded-xl font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-500 hover:from-blue-700 hover:to-indigo-600 transition-all text-center shadow-lg shadow-blue-500/20"
+                className="flex-1 py-3 px-6 rounded-xl font-bold text-white bg-gradient-to-r from-violet-500 to-purple-500 hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300 hover:scale-105 text-center"
               >
                 Go to Dashboard
               </Link>
               <Link
                 href="/support/contact-us"
-                className="flex-1 py-3 px-6 rounded-xl font-semibold border-2 border-white/80 text-slate-600 hover:border-blue-300 hover:text-blue-600 transition-all text-center"
+                className="flex-1 py-3 px-6 rounded-xl font-bold bg-white/50 border border-white/60 text-slate-700 hover:bg-white/70 transition-all duration-300 backdrop-blur-sm text-center"
               >
                 Contact Support
               </Link>
@@ -211,18 +219,26 @@ function SubscriptionSuccessContent() {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white/20 mb-6 shadow-lg">
-            <CheckCircle className="w-10 h-10 text-white" />
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute -top-20 -right-10 w-[200px] h-[600px] rotate-[-25deg] rounded-[100px] bg-gradient-to-b from-white/60 via-violet-300/30 to-transparent backdrop-blur-sm border border-white/40" />
+        <div className="absolute -top-32 left-[12%] w-[180px] h-[700px] rotate-[22deg] rounded-[100px] bg-gradient-to-b from-transparent via-purple-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-40 right-[28%] w-[160px] h-[500px] rotate-[-32deg] rounded-[100px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-20 -left-10 w-[220px] h-[550px] rotate-[28deg] rounded-[100px] bg-gradient-to-t from-transparent via-indigo-300/25 to-white/60 backdrop-blur-sm border border-white/40" />
+        <div className="absolute top-[12%] right-[48%] w-[120px] h-[400px] rotate-[-12deg] rounded-[80px] bg-gradient-to-b from-white/40 via-violet-200/20 to-white/30 backdrop-blur-sm border border-white/25" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+        <div className="container-custom relative z-10 text-center">
+          <div className="max-w-3xl mx-auto bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl p-8 md:p-12 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
+            <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-white/30 backdrop-blur-sm mb-6 border border-white/50 shadow-lg">
+              <CheckCircle className="w-10 h-10 text-green-500" />
+            </div>
+            <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">
+              Subscription Confirmed!
+            </h1>
+            <p className="text-xl text-slate-500 max-w-2xl mx-auto">
+              You now have full access to{' '}
+              <span className="font-bold text-purple-700">{agentName}</span>
+            </p>
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            Subscription Confirmed!
-          </h1>
-          <p className="text-xl opacity-90 max-w-2xl mx-auto">
-            You now have full access to{' '}
-            <span className="font-bold text-white">{agentName}</span>
-          </p>
         </div>
       </section>
 
@@ -230,9 +246,9 @@ function SubscriptionSuccessContent() {
         {/* Subscription Details Card */}
         {subscriptionData?.subscription && (
           <div className="max-w-2xl mx-auto mb-10">
-            <div className="glass-card p-6">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
               <div className="flex items-center gap-3 mb-5">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-500 flex items-center justify-center">
                   <CreditCard className="w-5 h-5 text-white" />
                 </div>
                 <h3 className="text-lg font-bold text-slate-700">
@@ -281,7 +297,7 @@ function SubscriptionSuccessContent() {
 
         {/* What's Next Card */}
         <div className="max-w-2xl mx-auto mb-10">
-          <div className="glass-card p-8">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-8">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center">
                 <Sparkles className="w-5 h-5 text-white" />
@@ -312,7 +328,7 @@ function SubscriptionSuccessContent() {
                 ].map((item, i) => (
                   <div
                     key={i}
-                    className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-blue-50 transition-colors"
+                    className="flex items-center gap-4 p-4 bg-white/40 backdrop-blur-sm rounded-xl hover:bg-purple-50/50 transition-colors"
                   >
                     <div
                       className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center shrink-0`}
@@ -346,7 +362,7 @@ function SubscriptionSuccessContent() {
                 ].map((item, i) => (
                   <div
                     key={i}
-                    className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl hover:bg-blue-50 transition-colors"
+                    className="flex items-center gap-4 p-4 bg-white/40 backdrop-blur-sm rounded-xl hover:bg-purple-50/50 transition-colors"
                   >
                     <div
                       className={`w-10 h-10 rounded-xl bg-gradient-to-br ${item.color} flex items-center justify-center shrink-0`}
@@ -365,50 +381,57 @@ function SubscriptionSuccessContent() {
 
         {/* Action Buttons */}
         <div className="max-w-2xl mx-auto">
-          <div className="neu-hero rounded-2xl p-8 text-center">
-            <h2 className="text-2xl font-bold mb-2">Ready to get started?</h2>
-            <p className="opacity-90 mb-6">
-              Jump right in and start using your subscription.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link
-                href={dashboardHref}
-                className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold bg-white text-blue-600 hover:bg-transparent transition-all shadow-lg"
-              >
-                <LayoutDashboard className="w-5 h-5" />
-                Go to Dashboard
-              </Link>
-              {isCanvasBuild ? (
-                <a
-                  href="https://build.onelastai.co/"
-                  className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold border-2 border-white bg-transparent hover:bg-white hover:text-blue-600 transition-all"
+          <div className="relative py-14 overflow-hidden rounded-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+            <div className="absolute -top-16 -right-8 w-[140px] h-[400px] rotate-[-25deg] rounded-[80px] bg-gradient-to-b from-white/60 via-violet-300/30 to-transparent backdrop-blur-sm border border-white/40" />
+            <div className="absolute -top-20 left-[15%] w-[120px] h-[450px] rotate-[22deg] rounded-[80px] bg-gradient-to-b from-transparent via-purple-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
+            <div className="absolute -bottom-24 right-[30%] w-[100px] h-[350px] rotate-[-32deg] rounded-[80px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30" />
+            <div className="absolute -bottom-12 -left-6 w-[150px] h-[380px] rotate-[28deg] rounded-[80px] bg-gradient-to-t from-transparent via-indigo-300/25 to-white/60 backdrop-blur-sm border border-white/40" />
+            <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+            <div className="relative z-10 p-8 text-center">
+              <h2 className="text-2xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-2">Ready to get started?</h2>
+              <p className="text-slate-500 mb-6">
+                Jump right in and start using your subscription.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Link
+                  href={dashboardHref}
+                  className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-bold bg-gradient-to-r from-violet-500 to-purple-500 text-white hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300 hover:scale-105"
                 >
-                  <Sparkles className="w-5 h-5" />
-                  Open Canvas Build
-                  <ArrowRight className="w-4 h-4" />
-                </a>
-              ) : isGenCraftExperience ? (
-                <a
-                  href="https://studio.onelastai.co/"
-                  className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold border-2 border-white bg-transparent hover:bg-white hover:text-blue-600 transition-all"
-                >
-                  <Sparkles className="w-5 h-5" />
-                  Open GenCraft Pro
-                  <ArrowRight className="w-4 h-4" />
-                </a>
-              ) : (
-                <button
-                  onClick={handleAgentRedirect}
-                  disabled={!agentSlug}
-                  className={`inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-semibold border-2 border-white bg-transparent hover:bg-white hover:text-blue-600 transition-all ${
-                    agentSlug ? '' : 'opacity-60 cursor-not-allowed'
-                  }`}
-                >
-                  <MessageSquare className="w-5 h-5" />
-                  Open Agent Chat
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              )}
+                  <LayoutDashboard className="w-5 h-5" />
+                  Go to Dashboard
+                </Link>
+                {isCanvasBuild ? (
+                  <a
+                    href="https://build.onelastai.co/"
+                    className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-bold bg-white/50 border border-white/60 text-slate-700 hover:bg-white/70 transition-all duration-300 backdrop-blur-sm"
+                  >
+                    <Sparkles className="w-5 h-5" />
+                    Open Canvas Build
+                    <ArrowRight className="w-4 h-4" />
+                  </a>
+                ) : isGenCraftExperience ? (
+                  <a
+                    href="https://studio.onelastai.co/"
+                    className="inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-bold bg-white/50 border border-white/60 text-slate-700 hover:bg-white/70 transition-all duration-300 backdrop-blur-sm"
+                  >
+                    <Sparkles className="w-5 h-5" />
+                    Open GenCraft Pro
+                    <ArrowRight className="w-4 h-4" />
+                  </a>
+                ) : (
+                  <button
+                    onClick={handleAgentRedirect}
+                    disabled={!agentSlug}
+                    className={`inline-flex items-center justify-center gap-2 py-3 px-8 rounded-xl font-bold bg-white/50 border border-white/60 text-slate-700 hover:bg-white/70 transition-all duration-300 backdrop-blur-sm ${
+                      agentSlug ? '' : 'opacity-60 cursor-not-allowed'
+                    }`}
+                  >
+                    <MessageSquare className="w-5 h-5" />
+                    Open Agent Chat
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -430,7 +453,7 @@ export default function SubscriptionSuccessPage() {
       fallback={
         <div className="min-h-screen flex items-center justify-center">
           <div className="text-center">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-blue-500/20">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-purple-500 flex items-center justify-center mx-auto mb-6 shadow-lg shadow-purple-500/20">
               <Loader2 className="w-8 h-8 text-white animate-spin" />
             </div>
             <h2 className="text-xl font-bold text-slate-700 mb-2">
