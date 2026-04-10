@@ -528,19 +528,18 @@ export default function DataGeneratorPage() {
   return (
     <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
       {/* Hero Section */}
-      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
-          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
-          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
-          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
-          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
-        </div>
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute -top-20 -left-10 w-[200px] h-[600px] rotate-[25deg] rounded-[100px] bg-gradient-to-b from-white/60 via-purple-300/30 to-transparent backdrop-blur-sm border border-white/40" />
+        <div className="absolute -top-32 right-[10%] w-[180px] h-[700px] rotate-[-20deg] rounded-[100px] bg-gradient-to-b from-transparent via-violet-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-40 left-[30%] w-[160px] h-[500px] rotate-[35deg] rounded-[100px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-20 -right-10 w-[220px] h-[550px] rotate-[-30deg] rounded-[100px] bg-gradient-to-t from-transparent via-indigo-300/25 to-white/60 backdrop-blur-sm border border-white/40" />
+        <div className="absolute top-[10%] left-[45%] w-[120px] h-[400px] rotate-[15deg] rounded-[80px] bg-gradient-to-b from-white/40 via-purple-200/20 to-white/30 backdrop-blur-sm border border-white/25" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
         <div className="container-custom relative z-10">
           <Link href="/tools" className="inline-flex items-center gap-2 text-purple-600 hover:text-purple-500 mb-8 transition-colors">
             ← Back to Tools
           </Link>
+          <div className="max-w-3xl mx-auto bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl p-8 md:p-12 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
           <div className="flex items-center gap-4 mb-4">
             <div className="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center">
               <Database className="w-8 h-8 text-white" />
@@ -559,6 +558,7 @@ export default function DataGeneratorPage() {
             test data for your databases, APIs, and applications. Export as
             JSON, CSV, or SQL.
           </p>
+          </div>
         </div>
       </section>
 
@@ -868,25 +868,25 @@ export default function DataGeneratorPage() {
 
           {/* CTA Section */}
           <div className="max-w-4xl mx-auto mt-16">
-            <div className="relative py-14 overflow-hidden rounded-[2rem] mx-4 mb-8 rounded-2xl p-8 md:p-12 text-center" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <div className="absolute -top-10 -left-10 w-56 h-56 bg-violet-300/30 rounded-full blur-3xl" />
-            <div className="absolute top-1/2 right-0 w-72 h-72 bg-purple-400/20 rounded-full blur-3xl" />
-            <div className="absolute -bottom-10 left-1/3 w-64 h-64 bg-fuchsia-300/20 rounded-full blur-3xl" />
-            <div className="absolute top-0 right-1/4 w-48 h-48 bg-indigo-300/20 rounded-full blur-3xl" />
-            <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
-          </div>
-              <h2 className="text-3xl font-bold mb-4">Explore More Tools</h2>
-              <p className="text-lg opacity-90 mb-8">
-                Check out our full suite of developer and network tools to boost your productivity.
-              </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link href="/tools" className="px-7 py-3 bg-gradient-to-r from-violet-500 to-purple-500 text-white font-bold rounded-xl hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300 hover:scale-105 bg-white text-blue-600 hover:bg-transparent">
-                  All Tools
-                </Link>
-                <Link href="https://onelastai.co/agents" className="px-7 py-3 bg-gradient-to-r from-violet-500 to-purple-500 text-white font-bold rounded-xl hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300 hover:scale-105 border-2 border-white bg-transparent hover:bg-white hover:text-blue-600">
-                  Explore AI Agents
-                </Link>
+            <div className="relative py-14 overflow-hidden rounded-[2rem] mx-4 mb-8 p-8 md:p-12 text-center" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+              <div className="absolute -top-20 -left-10 w-[160px] h-[450px] rotate-[25deg] rounded-[80px] bg-gradient-to-b from-white/60 via-purple-300/30 to-transparent backdrop-blur-sm border border-white/40" />
+              <div className="absolute -top-24 right-[10%] w-[140px] h-[500px] rotate-[-20deg] rounded-[80px] bg-gradient-to-b from-transparent via-violet-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
+              <div className="absolute -bottom-32 left-[30%] w-[120px] h-[400px] rotate-[35deg] rounded-[80px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30" />
+              <div className="absolute -bottom-16 -right-10 w-[180px] h-[420px] rotate-[-30deg] rounded-[80px] bg-gradient-to-t from-transparent via-indigo-300/25 to-white/60 backdrop-blur-sm border border-white/40" />
+              <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+              <div className="relative z-10">
+                <h2 className="text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Explore More Tools</h2>
+                <p className="text-base md:text-lg text-slate-600 mb-8 leading-relaxed">
+                  Check out our full suite of developer and network tools to boost your productivity.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                  <Link href="/tools" className="px-7 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold rounded-xl hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300 hover:scale-105">
+                    All Tools
+                  </Link>
+                  <Link href="https://onelastai.co/agents" className="px-7 py-3 bg-white/50 border border-white/60 text-slate-700 font-bold rounded-xl hover:bg-white/70 transition-all duration-300 backdrop-blur-sm">
+                    Explore AI Agents
+                  </Link>
+                </div>
               </div>
             </div>
           </div>
