@@ -152,23 +152,17 @@ export default function Footer() {
   ]
 
   return (
-    <footer ref={footerRef} className="relative bg-[#e8edf5] border-t border-slate-300 w-full overflow-hidden">
-      {/* Background gradient orbs */}
+    <footer ref={footerRef} className="relative border-t border-white/40 w-full overflow-hidden" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+      {/* Glass Ribbons */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-blue-100/30 rounded-full blur-3xl"></div>
-        <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-purple-100/30 rounded-full blur-3xl"></div>
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[300px] bg-cyan-100/20 rounded-full blur-3xl"></div>
+        <div className="absolute -top-20 -left-10 w-[200px] h-[600px] rotate-[25deg] rounded-[100px] bg-gradient-to-b from-white/60 via-purple-300/30 to-transparent backdrop-blur-sm border border-white/40" />
+        <div className="absolute -top-32 right-[10%] w-[180px] h-[700px] rotate-[-20deg] rounded-[100px] bg-gradient-to-b from-transparent via-violet-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-40 left-[30%] w-[160px] h-[500px] rotate-[35deg] rounded-[100px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-20 -right-10 w-[220px] h-[550px] rotate-[-30deg] rounded-[100px] bg-gradient-to-t from-transparent via-indigo-300/25 to-white/60 backdrop-blur-sm border border-white/40" />
+        <div className="absolute top-[10%] left-[45%] w-[120px] h-[400px] rotate-[15deg] rounded-[80px] bg-gradient-to-b from-white/40 via-purple-200/20 to-white/30 backdrop-blur-sm border border-white/25" />
       </div>
-
-      {/* Grid pattern overlay */}
-      <div 
-        className="absolute inset-0 opacity-[0.02]"
-        style={{
-          backgroundImage: `linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
-                           linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)`,
-          backgroundSize: '40px 40px'
-        }}
-      />
+      {/* Chrome Sweep */}
+      <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
 
       {/* Main Footer - Clean 2-column grid */}
       <div className="relative z-10 container-custom py-12 px-4 sm:px-6 lg:px-8">
@@ -178,7 +172,7 @@ export default function Footer() {
           <div ref={brandRef}>
             <Link href="/home" className="flex items-center gap-3 mb-4 group">
               <div className="relative">
-                <div className="absolute inset-0 bg-blue-500/20 rounded-xl blur-xl group-hover:bg-blue-500/40 transition-all duration-300"></div>
+                <div className="absolute inset-0 bg-purple-500/20 rounded-xl blur-xl group-hover:bg-purple-500/40 transition-all duration-300"></div>
                 <Image
                   src="/images/logos/company-logo.png"
                   alt="One Last AI"
@@ -198,8 +192,8 @@ export default function Footer() {
 
           {/* Right Column: Navigation Links - Brand Theme Style */}
           <div ref={linksRef}>
-            <div className="bg-slate-100 backdrop-blur-md rounded-2xl p-6 border border-slate-300 shadow-lg hover:shadow-xl hover:border-blue-500/30 transition-all duration-300">
-              <h3 className="text-sm font-bold bg-gradient-to-r from-blue-400 via-indigo-400 to-blue-500 bg-clip-text text-transparent uppercase tracking-wider mb-5">Quick Links</h3>
+            <div className="bg-white/30 backdrop-blur-2xl rounded-2xl p-6 border border-white/50 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)] hover:shadow-[0_8px_40px_rgba(139,92,246,0.2)] transition-all duration-300">
+              <h3 className="text-sm font-bold bg-gradient-to-r from-purple-600 via-violet-500 to-indigo-600 bg-clip-text text-transparent uppercase tracking-wider mb-5">Quick Links</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-x-4 gap-y-3">
                 {footerLinks.map((link) => (
                   link.external ? (
@@ -208,18 +202,18 @@ export default function Footer() {
                       href={link.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex items-center text-green-400 hover:text-cyan-300 text-sm font-medium transition-all duration-300"
+                      className="group flex items-center text-green-600 hover:text-emerald-500 text-sm font-medium transition-all duration-300"
                     >
-                      <span className="w-0 group-hover:w-2 h-0.5 bg-gradient-to-r from-green-400 to-cyan-400 mr-0 group-hover:mr-2 transition-all duration-300 rounded-full"></span>
+                      <span className="w-0 group-hover:w-2 h-0.5 bg-gradient-to-r from-green-500 to-emerald-400 mr-0 group-hover:mr-2 transition-all duration-300 rounded-full"></span>
                       {link.name}
                     </a>
                   ) : (
                     <Link
                       key={link.name}
                       href={link.href}
-                      className="group flex items-center text-slate-600 hover:text-blue-600 text-sm font-medium transition-all duration-300"
+                      className="group flex items-center text-slate-600 hover:text-purple-700 text-sm font-medium transition-all duration-300"
                     >
-                      <span className="w-0 group-hover:w-2 h-0.5 bg-gradient-to-r from-blue-400 to-indigo-400 mr-0 group-hover:mr-2 transition-all duration-300 rounded-full"></span>
+                      <span className="w-0 group-hover:w-2 h-0.5 bg-gradient-to-r from-purple-500 to-indigo-500 mr-0 group-hover:mr-2 transition-all duration-300 rounded-full"></span>
                       {link.name}
                     </Link>
                   )
@@ -230,8 +224,8 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* CTA Banner - Sky Blue with 2-column layout: Email left, App badges right */}
-      <div ref={ctaRef} className="relative z-10 bg-[#4A9FD4] overflow-hidden">
+      {/* CTA Banner - Crystal Flow purple with 2-column layout: Email left, App badges right */}
+      <div ref={ctaRef} className="relative z-10 overflow-hidden" style={{ background: 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 30%, #5b21b6 50%, #7c3aed 75%, #8b5cf6 100%)' }}>
         <div className="relative container-custom py-5 px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 items-center gap-6">
             {/* Left: Email Subscription */}
@@ -242,12 +236,12 @@ export default function Footer() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email for early access"
-                  className="flex-1 px-4 py-3 rounded-lg bg-slate-300 backdrop-blur-sm border border-white/30 text-slate-900 placeholder-white/70 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-white text-sm transition-all duration-300"
+                  className="flex-1 px-4 py-3 rounded-lg bg-white/20 backdrop-blur-sm border border-white/30 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50 focus:border-white text-sm transition-all duration-300"
                   required
                 />
                 <button
                   type="submit"
-                  className="px-6 py-3 bg-white text-[#4A9FD4] rounded-lg font-bold hover:bg-white/90 transition-all duration-300 text-sm whitespace-nowrap shadow-lg hover:shadow-xl hover:scale-105"
+                  className="px-6 py-3 bg-white text-purple-700 rounded-lg font-bold hover:bg-white/90 transition-all duration-300 text-sm whitespace-nowrap shadow-lg hover:shadow-xl hover:scale-105"
                 >
                   Subscribe
                 </button>
@@ -277,13 +271,13 @@ export default function Footer() {
             <div className="flex flex-wrap gap-3 justify-center md:justify-end items-center">
               {/* App Store Badge */}
               <div className="relative group">
-                <div className="flex items-center gap-2 px-4 py-2.5 bg-slate-300 backdrop-blur-sm border border-white/30 rounded-lg hover:bg-white/30 transition-all duration-300 cursor-not-allowed">
-                  <svg className="w-6 h-6 text-slate-900" viewBox="0 0 24 24" fill="currentColor">
+                <div className="flex items-center gap-2 px-4 py-2.5 bg-white/20 backdrop-blur-sm border border-white/30 rounded-lg hover:bg-white/30 transition-all duration-300 cursor-not-allowed">
+                  <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M18.71 19.5C17.88 20.74 17 21.95 15.66 21.97C14.32 22 13.89 21.18 12.37 21.18C10.84 21.18 10.37 21.95 9.1 22C7.79 22.05 6.8 20.68 5.96 19.47C4.25 17 2.94 12.45 4.7 9.39C5.57 7.87 7.13 6.91 8.82 6.88C10.1 6.86 11.32 7.75 12.11 7.75C12.89 7.75 14.37 6.68 15.92 6.84C16.57 6.87 18.39 7.1 19.56 8.82C19.47 8.88 17.39 10.1 17.41 12.63C17.44 15.65 20.06 16.66 20.09 16.67C20.06 16.74 19.67 18.11 18.71 19.5ZM13 3.5C13.73 2.67 14.94 2.04 15.94 2C16.07 3.17 15.6 4.35 14.9 5.19C14.21 6.04 13.07 6.7 11.95 6.61C11.8 5.46 12.36 4.26 13 3.5Z"/>
                   </svg>
                   <div className="flex flex-col">
-                    <span className="text-[9px] text-slate-900 leading-tight">Download on the</span>
-                    <span className="text-sm font-semibold text-slate-900 leading-tight">App Store</span>
+                    <span className="text-[9px] text-white/80 leading-tight">Download on the</span>
+                    <span className="text-sm font-semibold text-white leading-tight">App Store</span>
                   </div>
                 </div>
                 <div className="absolute -top-2 -right-2 px-2 py-0.5 neu-icon rounded-full text-[9px] font-bold text-amber-600">
@@ -293,13 +287,13 @@ export default function Footer() {
 
               {/* Google Play Badge */}
               <div className="relative group">
-                <div className="flex items-center gap-2 px-4 py-2.5 bg-slate-300 backdrop-blur-sm border border-white/30 rounded-lg hover:bg-white/30 transition-all duration-300 cursor-not-allowed">
-                  <svg className="w-6 h-6 text-slate-900" viewBox="0 0 24 24" fill="currentColor">
+                  <div className="flex items-center gap-2 px-4 py-2.5 bg-white/20 backdrop-blur-sm border border-white/30 rounded-lg hover:bg-white/30 transition-all duration-300 cursor-not-allowed">
+                  <svg className="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M3.609 1.814L13.792 12 3.61 22.186a.996.996 0 0 1-.61-.92V2.734a1 1 0 0 1 .609-.92zm10.89 10.893l2.302 2.302-10.937 6.333 8.635-8.635zm3.199-3.198l2.807 1.626a1 1 0 0 1 0 1.73l-2.808 1.626L15.206 12l2.492-2.491zM5.864 2.658L16.8 8.99l-2.302 2.302-8.634-8.634z"/>
                   </svg>
                   <div className="flex flex-col">
-                    <span className="text-[9px] text-slate-900 leading-tight">GET IT ON</span>
-                    <span className="text-sm font-semibold text-slate-900 leading-tight">Google Play</span>
+                    <span className="text-[9px] text-white/80 leading-tight">GET IT ON</span>
+                    <span className="text-sm font-semibold text-white leading-tight">Google Play</span>
                   </div>
                 </div>
                 <div className="absolute -top-2 -right-2 px-2 py-0.5 neu-icon rounded-full text-[9px] font-bold text-amber-600">
