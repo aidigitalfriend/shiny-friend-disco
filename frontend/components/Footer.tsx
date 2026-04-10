@@ -131,6 +131,7 @@ export default function Footer() {
     { name: 'Demo', href: 'https://demo.onelastai.co' },
     { name: 'AI Lab', href: '/lab' },
     { name: 'Canvas', href: 'https://build.onelastai.co', external: true },
+    { name: 'Editor', href: 'https://editor.onelastai.co', external: true },
     { name: 'Apps', href: '/apps' },
     { name: 'Pricing', href: '/overview' },
     { name: 'Dashboard', href: '/dashboard/overview' },

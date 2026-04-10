@@ -74,6 +74,7 @@ export default function Header() {
     { name: 'AI Lab',       href: '/lab', icon: '⬡' },
     { name: 'AI Space',     href: 'https://studio.onelastai.co', icon: '◇' },
     { name: 'Canvas',       href: 'https://build.onelastai.co', external: true, icon: '▣' },
+    { name: 'Editor',       href: 'https://editor.onelastai.co', external: true, icon: '✎' },
     { name: 'Apps',          href: '/apps', icon: '⊞' },
   ];
 
