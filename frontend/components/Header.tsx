@@ -81,13 +81,13 @@ export default function Header() {
     const isActive = pathname === item.href || pathname?.startsWith(item.href + '/');
     const className = `group relative flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-300 active:scale-[0.97] overflow-hidden backdrop-blur-lg ${
       isActive
-        ? 'border-2 border-sky-300/70 text-sky-700 bg-white/70 shadow-[0_4px_20px_rgba(56,189,248,0.15),inset_0_2px_4px_rgba(255,255,255,0.9)]'
-        : 'border-2 border-white/70 bg-white/40 text-slate-600 hover:bg-white/70 hover:text-slate-800 hover:-translate-y-0.5 hover:shadow-[0_4px_20px_rgba(56,189,248,0.1),inset_0_2px_4px_rgba(255,255,255,0.8)]'
+        ? 'border-2 border-purple-300/70 text-purple-700 bg-white/70 shadow-[0_4px_20px_rgba(139,92,246,0.15),inset_0_2px_4px_rgba(255,255,255,0.9)]'
+        : 'border-2 border-white/70 bg-white/40 text-slate-600 hover:bg-white/70 hover:text-slate-800 hover:-translate-y-0.5 hover:shadow-[0_4px_20px_rgba(139,92,246,0.1),inset_0_2px_4px_rgba(255,255,255,0.8)]'
     }`;
 
     const content = (
       <>
-        {isActive && <div className="absolute inset-0 bg-gradient-to-r from-sky-50/60 to-indigo-50/40 rounded-2xl" />}
+        {isActive && <div className="absolute inset-0 bg-gradient-to-r from-purple-50/60 to-indigo-50/40 rounded-2xl" />}
         <span className={`text-sm ${isActive ? 'opacity-70' : 'opacity-35'}`}>{item.icon}</span>
         <span className="text-sm font-semibold tracking-wide relative">{item.name}</span>
         {item.external && (
@@ -127,8 +127,8 @@ export default function Header() {
         onClick={() => setMenuOpen(!menuOpen)}
         className={`fixed top-4 left-4 z-[200] w-12 h-12 rounded-2xl flex items-center justify-center transition-all duration-500 group overflow-hidden backdrop-blur-xl ${
           menuOpen
-            ? 'bg-white/70 border-2 border-sky-400/60 shadow-[0_4px_24px_rgba(56,189,248,0.3)] scale-110'
-            : 'bg-white/50 border-2 border-white/80 shadow-[0_8px_32px_rgba(0,0,0,0.08),inset_0_2px_4px_rgba(255,255,255,0.8)] hover:bg-white/70 hover:scale-105 hover:shadow-[0_8px_32px_rgba(56,189,248,0.15)]'
+            ? 'bg-white/70 border-2 border-purple-400/60 shadow-[0_4px_24px_rgba(139,92,246,0.3)] scale-110'
+            : 'bg-white/50 border-2 border-white/80 shadow-[0_8px_32px_rgba(0,0,0,0.08),inset_0_2px_4px_rgba(255,255,255,0.8)] hover:bg-white/70 hover:scale-105 hover:shadow-[0_8px_32px_rgba(139,92,246,0.15)]'
         }`}
         aria-label="Toggle menu"
       >
@@ -149,17 +149,22 @@ export default function Header() {
           menuOpen ? 'translate-x-0' : '-translate-x-full pointer-events-none'
         }`}
       >
-        {/* Glass panel background */}
-        <div className="absolute inset-0 bg-white/60 backdrop-blur-[28px] backdrop-saturate-150 border-r-2 border-white/80 shadow-[8px_0_40px_rgba(0,0,0,0.08)]" />
+        {/* Crystal Flow background */}
+        <div className="absolute inset-0 backdrop-blur-[28px] backdrop-saturate-150 border-r-2 border-white/80 shadow-[8px_0_40px_rgba(0,0,0,0.08)]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }} />
 
-        {/* Decorative gradient orbs inside slider */}
-        <div className="absolute top-20 -left-10 w-48 h-48 rounded-full bg-gradient-to-br from-sky-400/20 to-cyan-300/10 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-32 -right-8 w-40 h-40 rounded-full bg-gradient-to-br from-indigo-400/15 to-purple-300/10 blur-3xl pointer-events-none" />
+        {/* Glass Ribbons */}
+        <div className="absolute -top-16 -left-8 w-[120px] h-[360px] rotate-[25deg] rounded-[60px] bg-gradient-to-b from-white/60 via-purple-300/30 to-transparent backdrop-blur-sm border border-white/40 pointer-events-none" />
+        <div className="absolute -top-24 right-[5%] w-[100px] h-[420px] rotate-[-20deg] rounded-[60px] bg-gradient-to-b from-transparent via-violet-400/25 to-white/50 backdrop-blur-sm border border-white/30 pointer-events-none" />
+        <div className="absolute -bottom-28 left-[25%] w-[90px] h-[300px] rotate-[35deg] rounded-[60px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30 pointer-events-none" />
+        <div className="absolute -bottom-16 -right-6 w-[130px] h-[340px] rotate-[-30deg] rounded-[60px] bg-gradient-to-t from-transparent via-indigo-300/25 to-white/60 backdrop-blur-sm border border-white/40 pointer-events-none" />
+        <div className="absolute top-[15%] left-[40%] w-[70px] h-[240px] rotate-[15deg] rounded-[50px] bg-gradient-to-b from-white/40 via-purple-200/20 to-white/30 backdrop-blur-sm border border-white/25 pointer-events-none" />
+        {/* Chrome Sweep */}
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
 
         {/* Close button */}
         <button
           onClick={() => setMenuOpen(false)}
-          className="absolute top-5 right-5 z-[200] w-10 h-10 rounded-xl bg-white/50 backdrop-blur-lg border-2 border-white/80 text-slate-500 flex items-center justify-center hover:bg-white/80 hover:text-slate-800 hover:rotate-90 hover:shadow-[0_4px_20px_rgba(56,189,248,0.12)] transition-all duration-500 shadow-[0_2px_12px_rgba(0,0,0,0.06),inset_0_1px_2px_rgba(255,255,255,0.8)]"
+          className="absolute top-5 right-5 z-[200] w-10 h-10 rounded-xl bg-white/50 backdrop-blur-lg border-2 border-white/80 text-slate-500 flex items-center justify-center hover:bg-white/80 hover:text-slate-800 hover:rotate-90 hover:shadow-[0_4px_20px_rgba(139,92,246,0.12)] transition-all duration-500 shadow-[0_2px_12px_rgba(0,0,0,0.06),inset_0_1px_2px_rgba(255,255,255,0.8)]"
           aria-label="Close menu"
         >
           <svg className="w-4.5 h-4.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -196,7 +201,7 @@ export default function Header() {
                   <Link
                     href="/dashboard/overview"
                     onClick={() => setMenuOpen(false)}
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-sm font-semibold hover:from-sky-600 hover:to-indigo-600 hover:-translate-y-0.5 transition-all duration-300 active:scale-95 shadow-[0_4px_16px_rgba(56,189,248,0.3)]"
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-sm font-semibold hover:from-purple-700 hover:to-indigo-700 hover:-translate-y-0.5 transition-all duration-300 active:scale-95 shadow-[0_4px_16px_rgba(139,92,246,0.3)]"
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6z" /><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25z" /><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6z" /><path strokeLinecap="round" strokeLinejoin="round" d="M13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" /></svg>
                     Dashboard
@@ -221,7 +226,7 @@ export default function Header() {
                   <Link
                     href="/auth/signup"
                     onClick={() => setMenuOpen(false)}
-                    className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white text-sm font-semibold hover:from-sky-600 hover:to-indigo-600 hover:-translate-y-0.5 transition-all duration-300 active:scale-95 shadow-[0_4px_16px_rgba(56,189,248,0.3)]"
+                    className="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white text-sm font-semibold hover:from-purple-700 hover:to-indigo-700 hover:-translate-y-0.5 transition-all duration-300 active:scale-95 shadow-[0_4px_16px_rgba(139,92,246,0.3)]"
                   >
                     Get Started
                   </Link>
@@ -261,12 +266,12 @@ export default function Header() {
             </div>
             <span className="w-px h-3 bg-slate-200/60" />
             <div className="flex items-center gap-1.5">
-              <svg className="w-3 h-3 text-sky-400" viewBox="0 0 24 24" fill="currentColor"><path d="M16.309 9.313a1.12 1.12 0 0 0-.962-.085l-2.3.946L15.393.39A.466.466 0 0 0 15 0a.473.473 0 0 0-.42.228L7.6 11.986c-.14.222-.12.5.045.7a.69.69 0 0 0 .596.252l2.715-.372-1.477 5.605a.465.465 0 0 0 .253.529c.076.037.16.056.243.056a.47.47 0 0 0 .324-.126l6.5-6.06c.183-.17.24-.434.146-.67z"/></svg>
+              <svg className="w-3 h-3 text-purple-400" viewBox="0 0 24 24" fill="currentColor"><path d="M16.309 9.313a1.12 1.12 0 0 0-.962-.085l-2.3.946L15.393.39A.466.466 0 0 0 15 0a.473.473 0 0 0-.42.228L7.6 11.986c-.14.222-.12.5.045.7a.69.69 0 0 0 .596.252l2.715-.372-1.477 5.605a.465.465 0 0 0 .253.529c.076.037.16.056.243.056a.47.47 0 0 0 .324-.126l6.5-6.06c.183-.17.24-.434.146-.67z"/></svg>
               Protected
             </div>
             <span className="w-px h-3 bg-slate-200/60" />
             <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shadow-[0_0_6px_rgba(56,189,248,0.5)]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-purple-400 shadow-[0_0_6px_rgba(139,92,246,0.5)]" />
               v2.0
             </div>
           </div>
