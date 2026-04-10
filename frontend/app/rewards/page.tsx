@@ -79,26 +79,34 @@ export default function RewardsCenterPage() {
 
   return (
     <div className="min-h-screen">
-      {/* Hero Section - matching tools/security brand style */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/20 mb-6">
-            <Trophy className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Rewards Center</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto">
-            Earn points, unlock rewards, and level up your AI Agent experience
-          </p>
-          {/* Coming Soon Banner */}
-          <div className="bg-white/15 backdrop-blur-sm border border-white/25 rounded-xl p-4 max-w-xl mx-auto mt-6">
-            <div className="flex items-center justify-center gap-2 mb-1">
-              <Gift className="w-5 h-5 text-yellow-300" />
-              <span className="text-lg font-bold text-yellow-300">Coming Soon!</span>
-              <Gift className="w-5 h-5 text-yellow-300" />
+      {/* Hero Section - Crystal Flow Glassmorphism */}
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="absolute -top-20 -left-10 w-[200px] h-[600px] rotate-[25deg] rounded-[100px] bg-gradient-to-b from-white/60 via-purple-300/30 to-transparent backdrop-blur-sm border border-white/40" />
+        <div className="absolute -top-32 right-[10%] w-[180px] h-[700px] rotate-[-20deg] rounded-[100px] bg-gradient-to-b from-transparent via-violet-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-40 left-[30%] w-[160px] h-[500px] rotate-[35deg] rounded-[100px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30" />
+        <div className="absolute -bottom-20 -right-10 w-[220px] h-[550px] rotate-[-30deg] rounded-[100px] bg-gradient-to-t from-transparent via-indigo-300/25 to-white/60 backdrop-blur-sm border border-white/40" />
+        <div className="absolute top-[10%] left-[45%] w-[120px] h-[400px] rotate-[15deg] rounded-[80px] bg-gradient-to-b from-white/40 via-purple-200/20 to-white/30 backdrop-blur-sm border border-white/25" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/40 via-transparent to-white/20 pointer-events-none" />
+        <div className="container-custom relative z-10 text-center">
+          <div className="max-w-3xl mx-auto bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl p-8 md:p-12 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-white/40 backdrop-blur-sm border border-white/60 mb-6">
+              <Trophy className="w-8 h-8 text-purple-700" />
             </div>
-            <p className="text-sm text-white/90">
-              We&apos;re building an amazing rewards experience for you.
+            <h1 className="text-4xl md:text-5xl font-black mb-4 bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent leading-tight">Rewards Center</h1>
+            <p className="text-base md:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+              Earn points, unlock rewards, and level up your AI Agent experience
             </p>
+            {/* Coming Soon Banner */}
+            <div className="bg-purple-500/10 border border-purple-300/40 rounded-xl p-4 max-w-xl mx-auto mt-6">
+              <div className="flex items-center justify-center gap-2 mb-1">
+                <Gift className="w-5 h-5 text-purple-600" />
+                <span className="text-lg font-bold text-purple-700">Coming Soon!</span>
+                <Gift className="w-5 h-5 text-purple-600" />
+              </div>
+              <p className="text-sm text-slate-600">
+                We&apos;re building an amazing rewards experience for you.
+              </p>
+            </div>
           </div>
         </div>
       </section>
