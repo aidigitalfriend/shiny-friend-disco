@@ -145,7 +145,7 @@ export default function Header() {
 
       {/* ━━━ SLIDER MENU — slides from left, glass panel ━━━ */}
       <div
-        className={`fixed top-0 left-0 bottom-0 z-[190] w-full max-w-md flex flex-col transition-transform duration-600 ease-[cubic-bezier(0.4,0,0.2,1)] will-change-transform ${
+        className={`fixed top-0 left-0 bottom-0 z-[190] w-full max-w-md flex flex-col overflow-hidden transition-transform duration-600 ease-[cubic-bezier(0.4,0,0.2,1)] will-change-transform ${
           menuOpen ? 'translate-x-0' : '-translate-x-full pointer-events-none'
         }`}
       >
