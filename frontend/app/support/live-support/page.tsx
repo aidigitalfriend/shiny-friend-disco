@@ -453,9 +453,9 @@ export default function LiveSupportPage() {
   // LOGIN PROMPT
   if (!auth.state.isAuthenticated) {
     return (
-      <div className="min-h-screen neu-page-bg flex items-center justify-center p-4">
+      <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
         <div className="max-w-sm w-full">
-          <div className="glass-card p-8 text-center">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-8 text-center">
             <div className="flex justify-center mb-5">
               <LunaAvatar size="lg" mood="happy" />
             </div>
@@ -481,7 +481,7 @@ export default function LiveSupportPage() {
 
   // MAIN CHAT UI
   return (
-    <div className="h-[100dvh] flex bg-gray-50 overflow-hidden relative">
+    <div className="h-[100dvh] flex overflow-hidden relative" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
       <style jsx>{`
         @keyframes fade-in {
           from { opacity: 0; transform: translateY(8px); }
@@ -501,7 +501,7 @@ export default function LiveSupportPage() {
       {/* Chat Panel */}
       <div className="flex-1 flex flex-col min-w-0 h-full">
         {/* Header */}
-        <header className="bg-white border-b border-gray-200 px-3 sm:px-6 py-3 flex items-center justify-between flex-shrink-0">
+        <header className="bg-white/60 backdrop-blur-lg border-b border-white/60 px-3 sm:px-6 py-3 flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <LunaAvatar size="md" isTyping={isStreaming} mood={isStreaming ? 'thinking' : 'happy'} />
             <div>
@@ -516,13 +516,13 @@ export default function LiveSupportPage() {
             </div>
           </div>
           <div className="flex items-center gap-1">
-            <button onClick={downloadChat} className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors" title="Download chat">
+            <button onClick={downloadChat} className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-white/50 transition-colors" title="Download chat">
               <DownloadCloud size={18} />
             </button>
-            <button onClick={copyChat} className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors" title="Copy chat">
+            <button onClick={copyChat} className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-white/50 transition-colors" title="Copy chat">
               {copied ? <CheckCircle size={18} className="text-emerald-500" /> : <Copy size={18} />}
             </button>
-            <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors" title="Toggle sidebar">
+            <button onClick={() => setSidebarOpen(!sidebarOpen)} className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-white/50 transition-colors" title="Toggle sidebar">
               {sidebarOpen ? <PanelRightClose size={18} /> : <PanelRightOpen size={18} />}
             </button>
           </div>
@@ -565,7 +565,7 @@ export default function LiveSupportPage() {
                   ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white rounded-2xl rounded-br-md shadow-md shadow-violet-500/10'
                   : message.role === 'system'
                   ? 'bg-amber-50 border border-amber-200 text-amber-900 rounded-2xl'
-                  : 'bg-white border border-gray-200 text-gray-800 rounded-2xl rounded-bl-md shadow-sm'
+                  : 'bg-white/60 backdrop-blur-sm border border-white/60 text-gray-800 rounded-2xl rounded-bl-md shadow-sm'
               } px-4 py-3 ${message.isStreaming ? 'ring-2 ring-violet-200' : ''}`}>
                 <div className={`text-sm break-words leading-relaxed prose prose-sm max-w-none ${message.role === 'user' ? 'prose-invert' : ''}`}>
                   <ReactMarkdown
@@ -606,7 +606,7 @@ export default function LiveSupportPage() {
           <div className="pointer-events-auto">
             <button
               onClick={scrollToBottom}
-              className="flex items-center gap-1 px-3 py-1.5 bg-white border border-gray-200 rounded-full shadow-lg text-xs text-gray-600 hover:bg-gray-50 transition-all"
+              className="flex items-center gap-1 px-3 py-1.5 bg-white/60 backdrop-blur-sm border border-white/60 rounded-full shadow-lg text-xs text-gray-600 hover:bg-white/80 transition-all"
             >
               <ChevronDown size={14} /> New messages
             </button>
@@ -628,7 +628,7 @@ export default function LiveSupportPage() {
         )}
 
         {/* Input */}
-        <div className="bg-white border-t border-gray-200 px-4 sm:px-6 py-4 flex-shrink-0">
+        <div className="bg-white/60 backdrop-blur-lg border-t border-white/60 px-4 sm:px-6 py-4 flex-shrink-0">
           <div className="flex gap-2 items-end">
             <input
               ref={inputRef}
@@ -638,7 +638,7 @@ export default function LiveSupportPage() {
               onKeyDown={handleKeyDown}
               placeholder="Type your message..."
               disabled={isLoading}
-              className="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent disabled:opacity-50 transition-all"
+              className="flex-1 bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl px-4 py-3 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-violet-400 focus:border-transparent disabled:opacity-50 transition-all"
             />
             <button
               onClick={() => sendMessage()}
@@ -659,13 +659,13 @@ export default function LiveSupportPage() {
         sidebarOpen
           ? 'fixed right-0 top-0 bottom-0 w-[300px] sm:w-80 z-50 lg:z-auto lg:relative lg:w-80'
           : 'w-0 border-l-0'
-      } transition-all duration-300 overflow-hidden border-l border-gray-200 bg-white flex-shrink-0`}>
+      } transition-all duration-300 overflow-hidden border-l border-white/60 bg-white/60 backdrop-blur-lg flex-shrink-0`}>
         <div className="w-[300px] sm:w-80 h-full flex flex-col overscroll-contain">
           {/* Close button — mobile only */}
           <div className="flex justify-end lg:hidden px-3 pt-2">
             <button
               onClick={() => setSidebarOpen(false)}
-              className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition-colors"
+              className="p-2 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-white/50 transition-colors"
             >
               <PanelRightClose size={18} />
             </button>
@@ -674,9 +674,9 @@ export default function LiveSupportPage() {
           {/* User Card — compact, fixed at top */}
           {userProfile && (
             <div className="flex-shrink-0 px-4 pt-3 pb-2">
-              <div className="neu-info p-3">
+              <div className="bg-white/30 backdrop-blur-sm border border-white/50 rounded-xl p-3">
                 <div className="flex items-center gap-2.5 mb-2">
-                  <div className="w-8 h-8 rounded-full neu-icon font-bold text-xs flex-shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-r from-violet-500 to-purple-500 text-white font-bold text-xs flex-shrink-0 flex items-center justify-center">
                     {(userProfile.name || 'U').charAt(0).toUpperCase()}
                   </div>
                   <div className="min-w-0">
@@ -685,15 +685,15 @@ export default function LiveSupportPage() {
                   </div>
                 </div>
                 <div className="flex gap-1.5 text-[11px]">
-                  <div className="bg-white/70 rounded-md px-2 py-1 flex-1">
+                  <div className="bg-white/50 backdrop-blur-sm rounded-md px-2 py-1 flex-1">
                     <span className="text-gray-400">Plan </span>
                     <span className="font-semibold text-gray-800">{userProfile.subscription}</span>
                   </div>
-                  <div className="bg-white/70 rounded-md px-2 py-1 flex-1">
+                  <div className="bg-white/50 backdrop-blur-sm rounded-md px-2 py-1 flex-1">
                     <span className="text-gray-400">Agents </span>
                     <span className="font-semibold text-gray-800">{userProfile.activeAgents}</span>
                   </div>
-                  <div className="bg-white/70 rounded-md px-2 py-1 flex-1">
+                  <div className="bg-white/50 backdrop-blur-sm rounded-md px-2 py-1 flex-1">
                     <span className="text-gray-400">Since </span>
                     <span className="font-semibold text-gray-800">
                       {userProfile.joinedDate ? new Date(userProfile.joinedDate).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '\u2014'}
@@ -713,7 +713,7 @@ export default function LiveSupportPage() {
               <p className="text-[10px] uppercase font-semibold text-violet-500 mb-1">Active Subscriptions</p>
               <div className="space-y-1">
                 {userProfile.subscriptionDetails.map((sub: any, i: number) => (
-                  <div key={i} className="flex items-center justify-between text-xs bg-violet-50 rounded-md px-2 py-1 border border-violet-100">
+                    <div key={i} className="flex items-center justify-between text-xs bg-purple-50/60 backdrop-blur-sm rounded-md px-2 py-1 border border-purple-100/60">
                     <span className="text-gray-700 font-medium truncate">{sub.agentName || sub.agentId}</span>
                     <span className="text-gray-400">{sub.plan}</span>
                   </div>
@@ -743,14 +743,14 @@ export default function LiveSupportPage() {
           <div>
             <div className="flex items-center justify-between mb-1">
               <h3 className="text-[10px] font-semibold uppercase text-gray-400">Recent Tickets</h3>
-              <button onClick={fetchTickets} disabled={ticketsLoading} className="p-1 rounded hover:bg-gray-100 text-gray-400 transition-colors">
+              <button onClick={fetchTickets} disabled={ticketsLoading} className="p-1 rounded hover:bg-white/50 text-gray-400 transition-colors">
                 <RefreshCw size={12} className={ticketsLoading ? 'animate-spin' : ''} />
               </button>
             </div>
             {previousTickets.length > 0 ? (
               <div className="space-y-1">
                 {previousTickets.map((t) => (
-                  <div key={t.ticketId} className="p-2 bg-gray-50 rounded-md border border-gray-100 hover:border-gray-200 transition-colors">
+                  <div key={t.ticketId} className="p-2 bg-white/40 backdrop-blur-sm rounded-md border border-white/60 hover:border-purple-200 transition-colors">
                     <div className="flex items-center justify-between gap-1">
                       <p className="text-[11px] font-medium text-gray-800 truncate">{t.subject}</p>
                       <span className={`text-[9px] font-medium px-1 py-0.5 rounded-full whitespace-nowrap ${statusColor(t.status)}`}>
@@ -781,7 +781,7 @@ export default function LiveSupportPage() {
                 <Link
                   key={link.label}
                   href={link.href}
-                  className="flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs text-gray-600 hover:bg-gray-50 hover:text-gray-900 transition-colors group"
+                  className="flex items-center gap-2 px-2 py-1.5 rounded-lg text-xs text-gray-600 hover:bg-white/50 hover:text-gray-900 transition-colors group"
                 >
                   <link.icon size={14} className="text-gray-400 group-hover:text-violet-500 transition-colors" />
                   {link.label}
@@ -800,7 +800,7 @@ export default function LiveSupportPage() {
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-1.5 rounded-lg bg-gray-50 hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-colors"
+                  className="p-1.5 rounded-lg bg-white/40 hover:bg-white/60 text-gray-500 hover:text-gray-700 transition-colors"
                   title={s.label}
                 >
                   <s.icon size={14} />
@@ -810,7 +810,7 @@ export default function LiveSupportPage() {
           </div>
 
           {/* Support Hours */}
-          <div className="bg-gray-50 rounded-lg p-3 border border-gray-100">
+          <div className="bg-white/40 backdrop-blur-sm rounded-lg p-3 border border-white/60">
             <div className="flex items-center gap-2 mb-1">
               <Clock size={12} className="text-violet-500" />
               <h3 className="text-[11px] font-semibold text-gray-700">Support Hours</h3>

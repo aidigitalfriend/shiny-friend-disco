@@ -134,47 +134,57 @@ const sections = [
 
 export default function SupportHelpCenter() {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
       {/* Hero Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Help Center</h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto">
-            Find everything you need to get the most out of One Last AI. Browse
-            our documentation, tutorials, community resources, and support options.
-          </p>
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
+        <div className="container-custom text-center relative z-10">
+          <div className="inline-block bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl px-8 py-10 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
+            <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Help Center</h1>
+            <p className="text-lg text-slate-600 max-w-3xl mx-auto">
+              Find everything you need to get the most out of One Last AI. Browse
+              our documentation, tutorials, community resources, and support options.
+            </p>
+          </div>
         </div>
       </section>
 
       <div className="container-custom section-padding">
         {/* Quick Access Stats */}
         <div className="max-w-4xl mx-auto mb-12">
-          <div className="glass-card p-6">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6">
             <div className="grid grid-cols-4 gap-4">
               <Link
                 href="/support/faqs"
-                className="text-center p-4 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors cursor-pointer"
+                className="text-center p-4 bg-white/40 backdrop-blur-sm border border-white/60 rounded-lg hover:bg-white/60 transition-colors cursor-pointer"
               >
                 <div className="text-2xl mb-1">❓</div>
-                <div className="text-sm font-semibold text-blue-600">FAQs</div>
+                <div className="text-sm font-semibold text-purple-600">FAQs</div>
               </Link>
               <Link
                 href="/docs"
-                className="text-center p-4 bg-indigo-50 rounded-lg hover:bg-indigo-100 transition-colors cursor-pointer"
+                className="text-center p-4 bg-white/40 backdrop-blur-sm border border-white/60 rounded-lg hover:bg-white/60 transition-colors cursor-pointer"
               >
                 <div className="text-2xl mb-1">📚</div>
-                <div className="text-sm font-semibold text-indigo-600">Docs</div>
+                <div className="text-sm font-semibold text-purple-600">Docs</div>
               </Link>
               <Link
                 href="/support/live-support"
-                className="text-center p-4 bg-green-50 rounded-lg hover:bg-green-100 transition-colors cursor-pointer"
+                className="text-center p-4 bg-white/40 backdrop-blur-sm border border-white/60 rounded-lg hover:bg-white/60 transition-colors cursor-pointer"
               >
                 <div className="text-2xl mb-1">💬</div>
-                <div className="text-sm font-semibold text-green-600">Live Chat</div>
+                <div className="text-sm font-semibold text-purple-600">Live Chat</div>
               </Link>
               <Link
                 href="/support/create-ticket"
-                className="text-center p-4 bg-purple-50 rounded-lg hover:bg-purple-100 transition-colors cursor-pointer"
+                className="text-center p-4 bg-white/40 backdrop-blur-sm border border-white/60 rounded-lg hover:bg-white/60 transition-colors cursor-pointer"
               >
                 <div className="text-2xl mb-1">🎫</div>
                 <div className="text-sm font-semibold text-purple-600">Ticket</div>
@@ -186,7 +196,7 @@ export default function SupportHelpCenter() {
         {/* Sections */}
         {sections.map((section) => (
           <div key={section.category} className="mb-16">
-            <h2 className="text-2xl font-bold text-slate-700 mb-8 pb-4 border-b border-white/80">
+            <h2 className="text-2xl font-bold text-slate-700 mb-8 pb-4 border-b border-white/60">
               {section.category}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -194,7 +204,7 @@ export default function SupportHelpCenter() {
                 <Link
                   key={card.title}
                   href={card.href}
-                  className="group glass-card p-6 hover:-translate-y-1 transition-all duration-300 block h-full"
+                  className="group bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6 hover:-translate-y-1 transition-all duration-300 block h-full"
                 >
                   <div
                     className={`w-12 h-12 rounded-xl bg-gradient-to-br ${card.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}
@@ -202,7 +212,7 @@ export default function SupportHelpCenter() {
                     <card.icon className="w-6 h-6 text-white" />
                   </div>
 
-                  <h3 className="text-lg font-bold text-slate-700 mb-2 group-hover:text-blue-600 transition-colors">
+                  <h3 className="text-lg font-bold text-slate-700 mb-2 group-hover:text-purple-600 transition-colors">
                     {card.title}
                   </h3>
 
@@ -217,13 +227,13 @@ export default function SupportHelpCenter() {
                         key={feature}
                         className="flex items-center gap-2 text-xs text-slate-400"
                       >
-                        <span className="w-1.5 h-1.5 bg-blue-400 rounded-full"></span>
+                        <span className="w-1.5 h-1.5 bg-purple-400 rounded-full"></span>
                         {feature}
                       </div>
                     ))}
                   </div>
 
-                  <div className="flex items-center text-blue-600 text-sm font-semibold group-hover:translate-x-2 transition-transform">
+                  <div className="flex items-center text-purple-600 text-sm font-semibold group-hover:translate-x-2 transition-transform">
                     Learn More <ArrowRight className="w-4 h-4 ml-1" />
                   </div>
                 </Link>
@@ -234,25 +244,33 @@ export default function SupportHelpCenter() {
 
         {/* CTA Section */}
         <div className="max-w-4xl mx-auto mt-16">
-          <div className="neu-hero rounded-2xl p-8 md:p-12 text-center">
-            <h2 className="text-3xl font-bold mb-4">Still Need Help?</h2>
-            <p className="text-lg opacity-90 mb-8">
-              Can't find what you're looking for? Our dedicated support team is
-              ready to help you succeed with One Last AI.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link
-                href="/support/contact-us"
-                className="btn-primary bg-white text-blue-600 hover:bg-transparent"
-              >
-                Contact Support
-              </Link>
-              <Link
-                href="/support/live-support"
-                className="btn-primary border-2 border-white bg-transparent hover:bg-white hover:text-blue-600"
-              >
-                Start Live Chat
-              </Link>
+          <div className="relative py-14 overflow-hidden rounded-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+            <div className="absolute inset-0 overflow-hidden pointer-events-none">
+              <div className="absolute -top-10 -left-10 w-48 h-48 bg-violet-300/30 rounded-full blur-3xl" />
+              <div className="absolute top-1/2 right-0 w-64 h-64 bg-purple-400/20 rounded-full blur-3xl" />
+              <div className="absolute -bottom-10 left-1/3 w-56 h-56 bg-fuchsia-300/20 rounded-full blur-3xl" />
+              <div className="absolute top-0 right-1/4 w-40 h-40 bg-indigo-300/20 rounded-full blur-3xl" />
+            </div>
+            <div className="relative z-10 p-8 md:p-12 text-center">
+              <h2 className="text-3xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Still Need Help?</h2>
+              <p className="text-lg text-slate-600 mb-8">
+                Can't find what you're looking for? Our dedicated support team is
+                ready to help you succeed with One Last AI.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+                <Link
+                  href="/support/contact-us"
+                  className="px-7 py-3 bg-gradient-to-r from-violet-500 to-purple-500 text-white font-bold rounded-xl hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300 hover:scale-105"
+                >
+                  Contact Support
+                </Link>
+                <Link
+                  href="/support/live-support"
+                  className="px-7 py-3 bg-white/50 border border-white/60 text-slate-700 font-bold rounded-xl hover:bg-white/70 transition-all duration-300 backdrop-blur-sm"
+                >
+                  Start Live Chat
+                </Link>
+              </div>
             </div>
           </div>
         </div>

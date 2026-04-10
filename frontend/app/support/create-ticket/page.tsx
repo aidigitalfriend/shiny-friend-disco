@@ -159,14 +159,24 @@ export default function CreateTicketPage() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
       {/* Hero Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Create Support Ticket</h1>
-          <p className="text-xl opacity-90 max-w-2xl mx-auto">
-            Get help from our expert support team. We typically respond within 2-4 hours.
-          </p>
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
+        <div className="container-custom text-center relative z-10">
+          <div className="inline-block bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl px-8 py-10 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
+            <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">Create Support Ticket</h1>
+            <p className="text-lg text-slate-600 max-w-2xl mx-auto">
+              Get help from our expert support team. We typically respond within 2-4 hours.
+            </p>
+          </div>
         </div>
       </section>
 
@@ -174,7 +184,7 @@ export default function CreateTicketPage() {
       <section className="py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           {submitted ? (
-            <div className="glass-card p-8">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-8">
               {/* Success Header */}
               <div className="text-center mb-8">
                 <div className="w-20 h-20 mx-auto mb-6 bg-green-100 rounded-full flex items-center justify-center">
@@ -189,25 +199,25 @@ export default function CreateTicketPage() {
               </div>
 
               {/* Ticket Details Card */}
-              <div className="neu-info p-6 mb-8">
+              <div className="bg-white/30 backdrop-blur-sm border border-white/50 rounded-xl p-6 mb-8">
                 <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center gap-2">
-                  <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
                   Your Ticket Information
                 </h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="bg-white p-4 rounded-lg border border-gray-200">
+                  <div className="bg-white/40 backdrop-blur-sm p-4 rounded-lg border border-white/60">
                     <p className="text-gray-500 text-sm mb-1">Ticket ID</p>
-                    <p className="text-xl font-mono font-bold text-blue-600">{ticketId}</p>
+                    <p className="text-xl font-mono font-bold text-purple-600">{ticketId}</p>
                     <p className="text-xs text-gray-400 mt-2">Save this ID for reference</p>
                   </div>
-                  <div className="bg-white p-4 rounded-lg border border-gray-200">
+                  <div className="bg-white/40 backdrop-blur-sm p-4 rounded-lg border border-white/60">
                     <p className="text-gray-500 text-sm mb-1">Ticket Number</p>
                     <p className="text-xl font-bold text-gray-900">#{ticketNumber}</p>
                     <p className="text-xs text-gray-400 mt-2">For quick reference</p>
                   </div>
-                  <div className="bg-white p-4 rounded-lg border border-gray-200">
+                  <div className="bg-white/40 backdrop-blur-sm p-4 rounded-lg border border-white/60">
                     <p className="text-gray-500 text-sm mb-1">Status</p>
                     <p className="text-xl font-bold text-amber-600 flex items-center gap-2">
                       <span className="w-2 h-2 bg-amber-500 rounded-full animate-pulse"></span>
@@ -215,7 +225,7 @@ export default function CreateTicketPage() {
                     </p>
                     <p className="text-xs text-gray-400 mt-2">Avg. response: 2-4 hours</p>
                   </div>
-                  <div className="bg-white p-4 rounded-lg border border-gray-200">
+                  <div className="bg-white/40 backdrop-blur-sm p-4 rounded-lg border border-white/60">
                     <p className="text-gray-500 text-sm mb-1">Priority</p>
                     <p className="text-xl font-bold text-gray-900 capitalize flex items-center gap-2">
                       {priorityLevels.find(p => p.value === formData.priority)?.icon}
@@ -226,25 +236,25 @@ export default function CreateTicketPage() {
               </div>
 
               {/* Next Steps */}
-              <div className="glass-card p-6 mb-8">
+              <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-6 mb-8">
                 <h3 className="text-xl font-bold text-gray-900 mb-4">What Happens Next?</h3>
                 <div className="space-y-4">
                   <div className="flex items-start gap-4">
-                    <div className="flex-shrink-0 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-bold">1</div>
+                    <div className="flex-shrink-0 w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center text-white text-sm font-bold">1</div>
                     <div>
                       <p className="font-semibold text-gray-900">Confirmation Email</p>
                       <p className="text-gray-600 text-sm">We&apos;ll send a confirmation email to {formData.email} with your ticket details.</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
-                    <div className="flex-shrink-0 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-bold">2</div>
+                    <div className="flex-shrink-0 w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center text-white text-sm font-bold">2</div>
                     <div>
                       <p className="font-semibold text-gray-900">Team Review</p>
                       <p className="text-gray-600 text-sm">Our support team will review your ticket and assign it to the appropriate specialist.</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-4">
-                    <div className="flex-shrink-0 w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white text-sm font-bold">3</div>
+                    <div className="flex-shrink-0 w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center text-white text-sm font-bold">3</div>
                     <div>
                       <p className="font-semibold text-gray-900">Support Response</p>
                       <p className="text-gray-600 text-sm">You&apos;ll receive updates via email. Track your ticket status anytime using your Ticket ID.</p>
@@ -255,19 +265,19 @@ export default function CreateTicketPage() {
 
               {/* Action Buttons */}
               <div className="flex flex-col sm:flex-row gap-4">
-                <Link href="/support" className="flex-1 px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-xl font-semibold transition text-center">
+                <Link href="/support" className="flex-1 px-6 py-3 bg-white/50 border border-white/60 backdrop-blur-sm hover:bg-white/70 text-gray-700 rounded-xl font-semibold transition text-center">
                   Back to Support
                 </Link>
-                <button onClick={handleCreateAnother} className="flex-1 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold transition">
+                <button onClick={handleCreateAnother} className="flex-1 px-6 py-3 bg-gradient-to-r from-violet-500 to-purple-500 hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] text-white rounded-xl font-semibold transition">
                   Create Another Ticket
                 </button>
-                <Link href="/support/help-center" className="flex-1 px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-semibold transition text-center">
+                <Link href="/support/help-center" className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-500 to-indigo-500 hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] text-white rounded-xl font-semibold transition text-center">
                   Browse Help Center
                 </Link>
               </div>
             </div>
           ) : (
-            <div className="glass-card p-8">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-8">
               {/* Error Message */}
               {error && (
                 <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl flex items-start gap-3">
@@ -285,8 +295,8 @@ export default function CreateTicketPage() {
                 {/* Contact Information Section */}
                 <div>
                   <div className="flex items-center gap-3 mb-6">
-                    <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center">
-                      <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-10 h-10 bg-white/40 backdrop-blur-sm border border-white/60 rounded-xl flex items-center justify-center">
+                      <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                       </svg>
                     </div>
@@ -305,7 +315,7 @@ export default function CreateTicketPage() {
                         value={formData.firstName}
                         onChange={handleInputChange}
                         required
-                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                        className="w-full px-4 py-3 bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
                         placeholder="John"
                       />
                     </div>
@@ -317,7 +327,7 @@ export default function CreateTicketPage() {
                         value={formData.lastName}
                         onChange={handleInputChange}
                         required
-                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                        className="w-full px-4 py-3 bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
                         placeholder="Doe"
                       />
                     </div>
@@ -332,7 +342,7 @@ export default function CreateTicketPage() {
                         value={formData.email}
                         onChange={handleInputChange}
                         required
-                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                        className="w-full px-4 py-3 bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
                         placeholder="john@example.com"
                       />
                     </div>
@@ -344,7 +354,7 @@ export default function CreateTicketPage() {
                         value={formData.username}
                         onChange={handleInputChange}
                         required
-                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                        className="w-full px-4 py-3 bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
                         placeholder="johndoe"
                       />
                     </div>
@@ -357,7 +367,7 @@ export default function CreateTicketPage() {
                       name="phoneNumber"
                       value={formData.phoneNumber}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                      className="w-full px-4 py-3 bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
                       placeholder="+1 (555) 123-4567"
                     />
                   </div>
@@ -366,8 +376,8 @@ export default function CreateTicketPage() {
                 {/* Ticket Details Section */}
                 <div>
                   <div className="flex items-center gap-3 mb-6">
-                    <div className="w-10 h-10 bg-indigo-100 rounded-xl flex items-center justify-center">
-                      <svg className="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <div className="w-10 h-10 bg-white/40 backdrop-blur-sm border border-white/60 rounded-xl flex items-center justify-center">
+                      <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                       </svg>
                     </div>
@@ -384,7 +394,7 @@ export default function CreateTicketPage() {
                         name="category"
                         value={formData.category}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                        className="w-full px-4 py-3 bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
                       >
                         {categories.map((cat) => (
                           <option key={cat.value} value={cat.value}>
@@ -399,7 +409,7 @@ export default function CreateTicketPage() {
                         name="priority"
                         value={formData.priority}
                         onChange={handleInputChange}
-                        className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                        className="w-full px-4 py-3 bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
                       >
                         {priorityLevels.map((level) => (
                           <option key={level.value} value={level.value}>
@@ -419,7 +429,7 @@ export default function CreateTicketPage() {
                       onChange={handleInputChange}
                       required
                       maxLength={100}
-                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                      className="w-full px-4 py-3 bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
                       placeholder="Brief summary of your issue"
                     />
                     <p className="text-xs text-gray-400 mt-1">{formData.subject.length}/100 characters</p>
@@ -434,7 +444,7 @@ export default function CreateTicketPage() {
                       required
                       maxLength={2000}
                       rows={6}
-                      className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition resize-none"
+                      className="w-full px-4 py-3 bg-white/50 backdrop-blur-sm border border-white/60 rounded-xl text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition resize-none"
                       placeholder="Please provide detailed information about your issue. Include steps to reproduce, error messages, screenshots, etc."
                     />
                     <p className="text-xs text-gray-400 mt-1">{formData.description.length}/2000 characters</p>
@@ -444,7 +454,7 @@ export default function CreateTicketPage() {
                 {/* File Attachments Section */}
                 <div>
                   <div className="flex items-center gap-3 mb-6">
-                    <div className="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
+                    <div className="w-10 h-10 bg-white/40 backdrop-blur-sm border border-white/60 rounded-xl flex items-center justify-center">
                       <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
                       </svg>
@@ -455,7 +465,7 @@ export default function CreateTicketPage() {
                     </div>
                   </div>
 
-                  <div className="bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer hover:border-blue-500 hover:bg-blue-50/50 transition">
+                  <div className="bg-white/30 backdrop-blur-sm border-2 border-dashed border-white/60 rounded-xl p-8 text-center cursor-pointer hover:border-purple-400 hover:bg-white/40 transition">
                     <label className="cursor-pointer">
                       <input
                         type="file"
@@ -465,8 +475,8 @@ export default function CreateTicketPage() {
                         accept=".pdf,.doc,.docx,.txt,.jpg,.png,.gif,.zip"
                       />
                       <div>
-                        <div className="w-12 h-12 mx-auto mb-4 bg-blue-100 rounded-full flex items-center justify-center">
-                          <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div className="w-12 h-12 mx-auto mb-4 bg-white/40 backdrop-blur-sm border border-white/60 rounded-full flex items-center justify-center">
+                          <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                           </svg>
                         </div>
@@ -480,9 +490,8 @@ export default function CreateTicketPage() {
                   {uploadProgress > 0 && uploadProgress < 100 && (
                     <div className="mt-4">
                       <p className="text-sm font-semibold text-gray-700 mb-2">Uploading... {uploadProgress}%</p>
-                      <div className="w-full bg-gray-200 rounded-full h-2">
-                        <div
-                          className="bg-blue-600 h-2 rounded-full transition-all"
+                      <div className="w-full bg-white/40 rounded-full h-2">
+                          <div className="bg-blue-600 h-2 rounded-full transition-all"
                           style={{ width: `${uploadProgress}%` }}
                         ></div>
                       </div>
@@ -495,10 +504,10 @@ export default function CreateTicketPage() {
                       <p className="text-sm font-semibold text-gray-700 mb-2">Attached Files ({formData.attachments.length}):</p>
                       <div className="space-y-2">
                         {formData.attachments.map((file, idx) => (
-                          <div key={idx} className="bg-gray-50 p-3 rounded-xl border border-gray-200 flex items-center justify-between">
+                          <div key={idx} className="bg-white/40 backdrop-blur-sm p-3 rounded-xl border border-white/60 flex items-center justify-between">
                             <div className="flex items-center gap-3 flex-1">
-                              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                                <svg className="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <div className="w-10 h-10 bg-white/40 backdrop-blur-sm border border-white/60 rounded-lg flex items-center justify-center">
+                                <svg className="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                 </svg>
                               </div>
@@ -522,7 +531,7 @@ export default function CreateTicketPage() {
                 </div>
 
                 {/* Terms & Submit */}
-                <div className="bg-blue-50 p-4 rounded-xl border border-blue-100">
+                <div className="bg-purple-50/60 backdrop-blur-sm p-4 rounded-xl border border-purple-100/60">
                   <div className="flex items-start gap-3">
                     <svg className="w-5 h-5 text-blue-600 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -540,7 +549,7 @@ export default function CreateTicketPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full px-6 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 disabled:from-gray-400 disabled:to-gray-500 text-white rounded-xl font-semibold transition-all transform hover:scale-[1.02] disabled:scale-100 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  className="w-full px-6 py-4 bg-gradient-to-r from-violet-500 to-purple-500 hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] disabled:from-gray-400 disabled:to-gray-500 text-white rounded-xl font-semibold transition-all transform hover:scale-[1.02] disabled:scale-100 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                 >
                   {isSubmitting ? (
                     <>
@@ -562,29 +571,29 @@ export default function CreateTicketPage() {
               </form>
 
               {/* Additional Info */}
-              <div className="mt-10 pt-8 border-t border-gray-200">
+              <div className="mt-10 pt-8 border-t border-white/60">
                 <h3 className="text-xl font-bold text-gray-900 mb-6">Need Immediate Help?</h3>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Link href="/support/live-support" className="bg-gray-50 p-5 rounded-xl border border-gray-200 hover:border-blue-300 hover:bg-blue-50/50 transition text-center group">
-                    <div className="w-12 h-12 mx-auto mb-3 bg-blue-100 rounded-xl flex items-center justify-center group-hover:bg-blue-200 transition">
-                      <svg className="w-6 h-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <Link href="/support/live-support" className="bg-white/40 backdrop-blur-sm p-5 rounded-xl border border-white/60 hover:border-purple-300 hover:bg-white/60 transition text-center group">
+                    <div className="w-12 h-12 mx-auto mb-3 bg-white/40 backdrop-blur-sm border border-white/60 rounded-xl flex items-center justify-center group-hover:bg-purple-100 transition">
+                      <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                       </svg>
                     </div>
                     <p className="font-semibold text-gray-900">Live Chat</p>
                     <p className="text-sm text-gray-500">Chat with support now</p>
                   </Link>
-                  <Link href="/support/faqs" className="bg-gray-50 p-5 rounded-xl border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50/50 transition text-center group">
-                    <div className="w-12 h-12 mx-auto mb-3 bg-indigo-100 rounded-xl flex items-center justify-center group-hover:bg-indigo-200 transition">
-                      <svg className="w-6 h-6 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <Link href="/support/faqs" className="bg-white/40 backdrop-blur-sm p-5 rounded-xl border border-white/60 hover:border-purple-300 hover:bg-white/60 transition text-center group">
+                    <div className="w-12 h-12 mx-auto mb-3 bg-white/40 backdrop-blur-sm border border-white/60 rounded-xl flex items-center justify-center group-hover:bg-purple-100 transition">
+                      <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                     </div>
                     <p className="font-semibold text-gray-900">Browse FAQs</p>
                     <p className="text-sm text-gray-500">Find quick answers</p>
                   </Link>
-                  <Link href="/resources/documentation" className="bg-gray-50 p-5 rounded-xl border border-gray-200 hover:border-purple-300 hover:bg-purple-50/50 transition text-center group">
-                    <div className="w-12 h-12 mx-auto mb-3 bg-purple-100 rounded-xl flex items-center justify-center group-hover:bg-purple-200 transition">
+                  <Link href="/resources/documentation" className="bg-white/40 backdrop-blur-sm p-5 rounded-xl border border-white/60 hover:border-purple-300 hover:bg-white/60 transition text-center group">
+                    <div className="w-12 h-12 mx-auto mb-3 bg-white/40 backdrop-blur-sm border border-white/60 rounded-xl flex items-center justify-center group-hover:bg-purple-100 transition">
                       <svg className="w-6 h-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                       </svg>

@@ -57,22 +57,32 @@ export default function ContactUs() {
     }))
   }
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
       {/* Hero Section */}
-      <section className="section-padding neu-hero">
-        <div className="container-custom text-center">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">
-            Contact Us
-          </h1>
-          <p className="text-xl opacity-90 max-w-3xl mx-auto">
-            Get in touch with our team. We're here to help you succeed with AI agents.
-          </p>
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          <div className="absolute -top-20 -left-20 w-72 h-72 bg-violet-300/30 rounded-full blur-3xl" />
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-purple-400/20 rounded-full blur-3xl" />
+          <div className="absolute -bottom-20 -right-20 w-80 h-80 bg-fuchsia-300/20 rounded-full blur-3xl" />
+          <div className="absolute top-10 right-1/4 w-64 h-64 bg-indigo-300/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-10 left-1/4 w-56 h-56 bg-violet-200/25 rounded-full blur-3xl" />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/10 via-white/5 to-transparent" />
+        </div>
+        <div className="container-custom text-center relative z-10">
+          <div className="inline-block bg-white/30 backdrop-blur-2xl border border-white/50 rounded-3xl px-8 py-10 shadow-[0_8px_40px_rgba(139,92,246,0.12),inset_0_1px_0_rgba(255,255,255,0.6)]">
+            <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-slate-800 via-purple-800 to-indigo-700 bg-clip-text text-transparent mb-4">
+              Contact Us
+            </h1>
+            <p className="text-lg text-slate-600 max-w-3xl mx-auto">
+              Get in touch with our team. We're here to help you succeed with AI agents.
+            </p>
+          </div>
         </div>
       </section>
 
       <div className="container-custom section-padding">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
-          <div className="glass-card p-8">
+          <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-8">
             <h2 className="text-2xl font-bold text-slate-700 mb-6">Send us a message</h2>
             
             {submitStatus === 'success' && (
@@ -96,7 +106,7 @@ export default function ContactUs() {
                   value={formData.name}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                  className="w-full px-4 py-3 border border-white/60 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white/50 backdrop-blur-sm" 
                 />
               </div>
               <div>
@@ -107,7 +117,7 @@ export default function ContactUs() {
                   value={formData.email}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                  className="w-full px-4 py-3 border border-white/60 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white/50 backdrop-blur-sm" 
                 />
               </div>
               <div>
@@ -117,7 +127,7 @@ export default function ContactUs() {
                   name="subject"
                   value={formData.subject}
                   onChange={handleChange}
-                  className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                  className="w-full px-4 py-3 border border-white/60 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white/50 backdrop-blur-sm" 
                 />
               </div>
               <div>
@@ -128,14 +138,14 @@ export default function ContactUs() {
                   value={formData.message}
                   onChange={handleChange}
                   required
-                  className="w-full px-4 py-3 border border-white/80 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-3 border border-white/60 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white/50 backdrop-blur-sm"
                 ></textarea>
               </div>
               <CloudflareTurnstile onVerify={onVerify} onExpire={onExpire} className="flex justify-center" />
               <button 
                 type="submit" 
                 disabled={isSubmitting}
-                className={`w-full btn-primary ${isSubmitting ? 'opacity-50 cursor-not-allowed' : ''}`}
+                className={`w-full px-7 py-3 bg-gradient-to-r from-violet-500 to-purple-500 text-white font-bold rounded-xl hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300 hover:scale-105 ${isSubmitting ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
                 {isSubmitting ? 'Sending...' : 'Send Message'}
               </button>
@@ -143,12 +153,12 @@ export default function ContactUs() {
           </div>
 
           <div className="space-y-8">
-            <div className="glass-card p-8">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-8">
               <h3 className="text-xl font-bold text-slate-700 mb-4">Contact Information</h3>
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <span className="text-blue-600">📧</span>
+                  <div className="w-10 h-10 bg-white/40 backdrop-blur-sm border border-white/60 rounded-lg flex items-center justify-center">
+                    <span className="text-purple-600">📧</span>
                   </div>
                   <div>
                     <p className="font-medium">Email</p>
@@ -156,8 +166,8 @@ export default function ContactUs() {
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                    <span className="text-blue-600">💬</span>
+                  <div className="w-10 h-10 bg-white/40 backdrop-blur-sm border border-white/60 rounded-lg flex items-center justify-center">
+                    <span className="text-purple-600">💬</span>
                   </div>
                   <div>
                     <p className="font-medium">Live Chat</p>
@@ -167,16 +177,16 @@ export default function ContactUs() {
               </div>
             </div>
 
-            <div className="glass-card p-8">
+            <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-8">
               <h3 className="text-xl font-bold text-slate-700 mb-4">Quick Actions</h3>
               <div className="space-y-3">
-                <Link href="/support/help-center" className="block w-full btn-secondary text-center">
+                <Link href="/support/help-center" className="block w-full px-7 py-3 bg-white/50 border border-white/60 text-slate-700 font-bold rounded-xl hover:bg-white/70 transition-all duration-300 backdrop-blur-sm text-center">
                   Visit Help Center
                 </Link>
-                <Link href="/support/book-consultation" className="block w-full btn-secondary text-center">
+                <Link href="/support/book-consultation" className="block w-full px-7 py-3 bg-white/50 border border-white/60 text-slate-700 font-bold rounded-xl hover:bg-white/70 transition-all duration-300 backdrop-blur-sm text-center">
                   Book Consultation
                 </Link>
-                <Link href="/support/live-support" className="block w-full btn-secondary text-center">
+                <Link href="/support/live-support" className="block w-full px-7 py-3 bg-white/50 border border-white/60 text-slate-700 font-bold rounded-xl hover:bg-white/70 transition-all duration-300 backdrop-blur-sm text-center">
                   Start Live Chat
                 </Link>
               </div>
