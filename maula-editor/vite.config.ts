@@ -13,6 +13,11 @@ export default defineConfig({
       },
     }
   },
+  preview: {
+    port: 3104,
+    host: '0.0.0.0',
+    allowedHosts: ['editor.onelastai.co'],
+  },
   plugins: [react()],
   resolve: {
     alias: {
