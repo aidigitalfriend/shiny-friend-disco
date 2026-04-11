@@ -81,7 +81,7 @@ export default function ChatRightPanel({
                 onClick={onToggleTheme}
                 className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all group ${
                   isDarkMode
-                    ? 'bg-gradient-to-r from-violet-500 to-cyan-500 shadow-sm shadow-violet-500/20'
+                    ? 'bg-gradient-to-r from-purple-600 to-indigo-600 shadow-sm shadow-purple-500/20'
                     : 'hover:bg-brand-50 ring-1 ring-neural-200 hover:ring-brand-300'
                 }`}
                 title={

@@ -389,10 +389,10 @@ try{${code}}catch(e){_out.textContent+='Error: '+e.message+'\\n';}</script></bod
   };
 
   return (
-    <div className="my-3 rounded-xl border border-neural-200 overflow-hidden shadow-sm bg-[#0f0f0f]">
+    <div className="my-3 rounded-xl border-2 border-white/60 overflow-hidden shadow-sm" style={{ background: 'rgba(255,255,255,0.3)', backdropFilter: 'blur(12px)' }}>
       {/* Header bar — always visible */}
       <div
-        className="flex items-center justify-between px-3 py-2 cursor-pointer select-none bg-slate-50 dark:bg-[#1a1a2e] border-b border-slate-300 dark:border-white/10"
+        className="flex items-center justify-between px-3 py-2 cursor-pointer select-none bg-white/40 border-b border-white/50"
         onClick={() => setExpanded(!expanded)}
       >
         <div className="flex items-center gap-2">
@@ -459,7 +459,7 @@ try{${code}}catch(e){_out.textContent+='Error: '+e.message+'\\n';}</script></bod
       </div>
       {/* Code content — collapsible with internal scrolling */}
       {expanded && !showPreview && (
-        <pre className="p-3 overflow-x-auto overflow-y-auto text-sm leading-relaxed" style={{ color: '#E5E7EB', maxHeight: '500px' }}>
+        <pre className="p-3 overflow-x-auto overflow-y-auto text-sm leading-relaxed" style={{ color: '#334155', maxHeight: '500px' }}>
           <code
             className={`hljs language-${language}`}
             style={{ whiteSpace: 'pre', display: 'block' }}
@@ -3466,14 +3466,14 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                   style={
                     message.role !== 'user'
                       ? {
-                          // Use CSS custom properties so prose children inherit readable colors
-                          '--tw-prose-body': isDarkMode ? '#d1d5db' : '#374151',
-                          '--tw-prose-headings': isDarkMode ? '#f3f4f6' : '#111827',
-                          '--tw-prose-bold': isDarkMode ? '#f9fafb' : '#111827',
-                          '--tw-prose-links': isDarkMode ? '#60a5fa' : '#0284c7',
-                          '--tw-prose-counters': isDarkMode ? '#9ca3af' : '#6b7280',
-                          '--tw-prose-bullets': isDarkMode ? '#9ca3af' : '#6b7280',
-                          '--tw-prose-quotes': isDarkMode ? '#d1d5db' : '#374151',
+                          // Crystal Flow prose colors
+                          '--tw-prose-body': isDarkMode ? '#d1d5db' : '#475569',
+                          '--tw-prose-headings': isDarkMode ? '#f3f4f6' : '#1e293b',
+                          '--tw-prose-bold': isDarkMode ? '#f9fafb' : '#1e293b',
+                          '--tw-prose-links': isDarkMode ? '#a78bfa' : '#7c3aed',
+                          '--tw-prose-counters': isDarkMode ? '#9ca3af' : '#64748b',
+                          '--tw-prose-bullets': isDarkMode ? '#9ca3af' : '#64748b',
+                          '--tw-prose-quotes': isDarkMode ? '#d1d5db' : '#475569',
                         } as React.CSSProperties
                       : undefined
                   }
@@ -3671,7 +3671,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
                     style={
                       message.role !== 'user'
                         ? {
-                            color: isDarkMode ? '#e5e7eb' : '#374151',
+                            color: isDarkMode ? '#e5e7eb' : '#475569',
                             fontSize: '14px',
                             lineHeight: '1.5',
                           }

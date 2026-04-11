@@ -2,51 +2,51 @@
 @tailwind components;
 @tailwind utilities;
 
-/* shadcn/ui CSS Variables */
+/* shadcn/ui CSS Variables — Crystal Flow */
 @layer base {
   :root {
-    --background: 0 0% 100%;
+    --background: 260 30% 95%;
     --foreground: 222.2 84% 4.9%;
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
+    --primary: 271 81% 56%;
     --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
+    --secondary: 260 30% 96%;
     --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
+    --muted: 260 20% 94%;
     --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
+    --accent: 239 84% 67%;
     --accent-foreground: 222.2 47.4% 11.2%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    --border: 260 20% 88%;
+    --input: 260 20% 88%;
+    --ring: 271 81% 56%;
+    --radius: 0.75rem;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
+    --background: 270 30% 7%;
     --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
+    --card: 270 30% 9%;
     --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
+    --popover: 270 30% 9%;
     --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
+    --primary: 263 70% 50%;
+    --primary-foreground: 210 40% 98%;
+    --secondary: 270 20% 15%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
+    --muted: 270 20% 15%;
     --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
+    --accent: 263 70% 50%;
     --accent-foreground: 210 40% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
+    --border: 270 15% 18%;
+    --input: 270 15% 18%;
+    --ring: 263 70% 50%;
   }
 
   * {
@@ -58,7 +58,7 @@
   }
 }
 
-/* Custom scrollbar for dark theme */
+/* Custom scrollbar — Crystal Flow */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
 }
@@ -68,12 +68,12 @@
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(139, 92, 246, 0.15);
   border-radius: 3px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(139, 92, 246, 0.3);
 }
 
 /* Highlight.js override */
@@ -99,72 +99,77 @@ html, body, #__next {
 }
 
 /* ==========================================
-   GLOBAL DARK THEME — Charcoal Base
-   Always applied (matches main app appearance)
+   GLOBAL CRYSTAL FLOW THEME — Glassmorphism
+   Always applied — soft lavender/purple base
    ========================================== */
 
-/* Dark Theme Global Override */
+/* Crystal Flow Global Background */
 body {
   background: linear-gradient(
     135deg,
-    #1a1a1a 0%,
-    #2e2e2e 50%,
-    #264653 100%
+    #e8e0f0 0%,
+    #d5d0e8 25%,
+    #c8bfdd 50%,
+    #ddd8ec 75%,
+    #eae5f3 100%
   ) !important;
   background-attachment: fixed;
-  color: #e2e8f0 !important;
+  color: #334155 !important;
 }
 
-/* Dark Theme for all light backgrounds */
+/* Override gradient backgrounds to Crystal Flow */
 .bg-gradient-to-br,
 .from-slate-50,
 .via-blue-50,
 .to-indigo-50 {
   background: linear-gradient(
     135deg,
-    #1a1a1a 0%,
-    #2e2e2e 50%,
-    #264653 100%
+    #e8e0f0 0%,
+    #d5d0e8 25%,
+    #c8bfdd 50%,
+    #ddd8ec 75%,
+    #eae5f3 100%
   ) !important;
   background-attachment: fixed;
 }
 
-/* Dark cards with luxurious shadows */
+/* Glass cards */
 .bg-white {
-  background-color: #333333 !important;
-  border-color: rgba(51, 51, 51, 0.8) !important;
+  background: rgba(255, 255, 255, 0.4) !important;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+  border-color: rgba(255, 255, 255, 0.8) !important;
   box-shadow:
-    0 4px 25px -5px rgba(15, 15, 35, 0.4),
-    0 10px 30px -5px rgba(26, 17, 51, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+    0 4px 6px -1px rgba(0, 0, 0, 0.05),
+    0 20px 25px -5px rgba(0, 0, 0, 0.03),
+    inset 0 2px 4px rgba(255, 255, 255, 0.8) !important;
 }
 
 .bg-white:hover {
+  background: rgba(255, 255, 255, 0.6) !important;
   box-shadow:
-    0 8px 40px -8px rgba(15, 15, 35, 0.6),
-    0 15px 50px -10px rgba(26, 17, 51, 0.4),
-    0 0 20px rgba(34, 51, 68, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+    0 30px 50px -12px rgba(139, 92, 246, 0.15),
+    inset 0 0 10px rgba(255, 255, 255, 1) !important;
   transform: translateY(-2px);
 }
 
-/* Gray backgrounds → dark */
+/* Gray backgrounds → crystal lavender */
 .bg-gray-50,
 .bg-gray-100 {
-  background-color: #1a1a1a !important;
+  background-color: rgba(232, 224, 240, 0.5) !important;
 }
 
-/* Dark theme text colors */
+/* Crystal theme text colors */
 .text-neural-600 {
-  color: #94a3b8 !important;
+  color: #475569 !important;
 }
 
 .text-neural-700 {
-  color: #cbd5e1 !important;
+  color: #334155 !important;
 }
 
 .text-neural-800 {
-  color: #e2e8f0 !important;
+  color: #1e293b !important;
 }
 
 .text-neural-500 {
@@ -172,163 +177,168 @@ body {
 }
 
 .text-neural-900 {
-  color: #f1f5f9 !important;
+  color: #0f172a !important;
 }
 
-/* Dark theme borders */
+/* Glass borders */
 .border-neural-100 {
-  border-color: rgba(51, 51, 51, 0.8) !important;
+  border-color: rgba(255, 255, 255, 0.6) !important;
 }
 
 .border-neural-200 {
-  border-color: rgba(51, 51, 51, 0.9) !important;
+  border-color: rgba(255, 255, 255, 0.7) !important;
 }
 
-/* Dark theme header */
+/* Crystal header */
 header.bg-white {
-  background-color: rgba(26, 26, 26, 0.95) !important;
-  backdrop-filter: blur(10px);
-  border-bottom-color: rgba(51, 51, 51, 0.8) !important;
+  background: rgba(255, 255, 255, 0.5) !important;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.6) !important;
 }
 
-/* Dark theme hover states */
+/* Hover states — purple tint */
 .hover\:bg-brand-50:hover {
-  background-color: rgba(51, 51, 51, 0.3) !important;
+  background-color: rgba(139, 92, 246, 0.08) !important;
 }
 
 .hover\:bg-gray-50:hover,
 .hover\:bg-gray-100:hover {
-  background-color: rgba(255, 255, 255, 0.06) !important;
+  background-color: rgba(139, 92, 246, 0.05) !important;
 }
 
-/* Multi-color buttons with dark theme */
+/* Crystal Flow buttons */
 .btn-primary {
   background: linear-gradient(
     135deg,
-    #223344 0%,
-    #3b235a 50%,
-    #1a3d2f 100%
+    #9333ea 0%,
+    #4f46e5 100%
   ) !important;
-  color: #e2e8f0 !important;
+  color: #ffffff !important;
   box-shadow:
-    0 4px 25px -5px rgba(15, 15, 35, 0.4),
-    0 10px 30px -5px rgba(26, 17, 51, 0.3) !important;
+    0 4px 20px -4px rgba(139, 92, 246, 0.35) !important;
 }
 
 .btn-primary:hover {
   background: linear-gradient(
     135deg,
-    #2a4055 0%,
-    #4a2d6b 50%,
-    #208040 100%
+    #7e22ce 0%,
+    #4338ca 100%
   ) !important;
   box-shadow:
-    0 0 30px rgba(34, 51, 68, 0.4),
-    0 0 60px rgba(59, 35, 90, 0.3),
-    0 10px 40px rgba(26, 61, 47, 0.2) !important;
+    0 8px 40px rgba(139, 92, 246, 0.25),
+    0 0 20px rgba(99, 102, 241, 0.15) !important;
   transform: translateY(-2px) scale(1.02);
 }
 
 .btn-secondary {
-  background-color: #333333 !important;
-  color: #e2e8f0 !important;
-  border-color: #223344 !important;
+  background: rgba(255, 255, 255, 0.5) !important;
+  color: #334155 !important;
+  border-color: rgba(255, 255, 255, 0.8) !important;
+  backdrop-filter: blur(10px) !important;
 }
 
 .btn-secondary:hover {
-  background-color: rgba(51, 51, 51, 0.8) !important;
-  border-color: #3b235a !important;
+  background: rgba(255, 255, 255, 0.7) !important;
+  border-color: rgba(139, 92, 246, 0.3) !important;
 }
 
-/* Dropdown menus dark theme */
+/* Glass dropdowns */
 .shadow-lg {
-  background-color: #333333 !important;
-  border-color: rgba(51, 51, 51, 0.8) !important;
-  box-shadow: 0 10px 40px -10px rgba(15, 15, 35, 0.6) !important;
+  background: rgba(255, 255, 255, 0.7) !important;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  border-color: rgba(255, 255, 255, 0.8) !important;
+  box-shadow: 0 10px 40px -10px rgba(139, 92, 246, 0.12) !important;
 }
 
-/* Form elements dark theme */
+/* Glass form elements */
 input,
 textarea,
 select {
-  background-color: #333333 !important;
-  border-color: #223344 !important;
-  color: #e2e8f0 !important;
+  background: rgba(255, 255, 255, 0.5) !important;
+  backdrop-filter: blur(10px) !important;
+  border-color: rgba(255, 255, 255, 0.7) !important;
+  color: #334155 !important;
 }
 
 input:focus,
 textarea:focus,
 select:focus {
-  border-color: #38bdf8 !important;
-  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2) !important;
+  border-color: rgba(139, 92, 246, 0.5) !important;
+  box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.15) !important;
+  background: rgba(255, 255, 255, 0.7) !important;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #64748b !important;
+  color: #94a3b8 !important;
 }
 
-/* White with opacity → dark */
+/* White with opacity → glass */
 .bg-white\/80,
 .bg-white\/90,
 .bg-white\/95 {
-  background-color: rgba(51, 51, 51, 0.95) !important;
-  backdrop-filter: blur(20px) !important;
+  background: rgba(255, 255, 255, 0.5) !important;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
 }
 
 /* ==========================================
-   PREMIUM DARK THEME — Canvas-App Style
+   CRYSTAL FLOW DARK — Deep Purple Glass
    Activated via .dark-theme class on a scoped container <div>
-   Near-black base with violet↔cyan gradient accents
+   Deep plum base with violet↔indigo gradient accents
    ========================================== */
 
 /* ── Base ─────────────────────────────────── */
 .dark-theme body {
-  background: #0a0a0a !important;
+  background: linear-gradient(135deg, #110d1a 0%, #150d20 25%, #0f0a18 50%, #1a1028 75%, #110d1a 100%) !important;
   color: #d1d5db !important;
 }
 
 /* Scoped dark-theme: when .dark-theme is the container itself */
 div.dark-theme {
-  background: #0a0a0a !important;
+  background: linear-gradient(135deg, #110d1a 0%, #150d20 25%, #0f0a18 50%, #1a1028 75%, #110d1a 100%) !important;
   color: #d1d5db !important;
 }
 
 /* ── Container / Page Backgrounds ──────────── */
 .dark-theme .bg-gray-50,
 .dark-theme .bg-gray-100 {
-  background-color: #0a0a0a !important;
+  background-color: #110d1a !important;
 }
 
 .dark-theme .bg-gradient-to-br,
 .dark-theme .from-slate-50,
 .dark-theme .via-blue-50,
 .dark-theme .to-indigo-50 {
-  background: #0a0a0a !important;
+  background: linear-gradient(135deg, #110d1a 0%, #150d20 50%, #0f0a18 100%) !important;
 }
 
-/* ── Cards / Surfaces ─────────────────────── */
+/* ── Cards / Surfaces — Dark Glass ────────── */
 .dark-theme .bg-white {
-  background-color: #111111 !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(20px) saturate(120%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(120%) !important;
+  border-color: rgba(139, 92, 246, 0.1) !important;
   box-shadow:
-    0 4px 25px -5px rgba(0, 0, 0, 0.6),
+    0 4px 25px -5px rgba(0, 0, 0, 0.4),
     inset 0 1px 0 rgba(255, 255, 255, 0.03) !important;
 }
 
 .dark-theme .bg-white:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
   box-shadow:
-    0 8px 40px -8px rgba(0, 0, 0, 0.7),
-    0 0 0 1px rgba(139, 92, 246, 0.12),
+    0 8px 40px -8px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(139, 92, 246, 0.15),
     inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
   transform: none;
 }
 
-/* White with opacity */
+/* White with opacity — dark glass */
 .dark-theme .bg-white\/80,
 .dark-theme .bg-white\/90,
 .dark-theme .bg-white\/95 {
-  background-color: rgba(17, 17, 17, 0.95) !important;
+  background: rgba(17, 13, 26, 0.9) !important;
   backdrop-filter: blur(20px) !important;
 }
 
@@ -376,15 +386,15 @@ div.dark-theme {
 .dark-theme .border-neural-200,
 .dark-theme .border-gray-100,
 .dark-theme .border-gray-200 {
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(139, 92, 246, 0.1) !important;
 }
 
 /* ── Header / Nav ─────────────────────────── */
 .dark-theme header.bg-white,
 .dark-theme header {
-  background-color: rgba(10, 10, 10, 0.95) !important;
+  background: rgba(17, 13, 26, 0.9) !important;
   backdrop-filter: blur(20px) !important;
-  border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+  border-bottom-color: rgba(139, 92, 246, 0.08) !important;
 }
 
 /* ── Hover States ─────────────────────────── */
@@ -394,7 +404,7 @@ div.dark-theme {
 
 .dark-theme .hover\:bg-gray-50:hover,
 .dark-theme .hover\:bg-gray-100:hover {
-  background-color: rgba(255, 255, 255, 0.06) !important;
+  background-color: rgba(139, 92, 246, 0.06) !important;
 }
 
 /* ── Brand Accent Backgrounds ─────────────── */
@@ -402,7 +412,7 @@ div.dark-theme {
   background-color: rgba(139, 92, 246, 0.08) !important;
 }
 
-/* ── Brand gradient accents → violet-to-cyan ── */
+/* ── Brand gradient accents → violet-to-indigo ── */
 .dark-theme .from-brand-600,
 .dark-theme .from-brand-500 {
   --tw-gradient-from: #8b5cf6 !important;
@@ -410,12 +420,12 @@ div.dark-theme {
 .dark-theme .to-accent-600,
 .dark-theme .to-accent-500,
 .dark-theme .via-accent-500 {
-  --tw-gradient-to: #06b6d4 !important;
+  --tw-gradient-to: #6366f1 !important;
 }
 
 /* ── Buttons ──────────────────────────────── */
 .dark-theme .btn-primary {
-  background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%) !important;
+  background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%) !important;
   color: #ffffff !important;
   box-shadow: 0 4px 20px -4px rgba(139, 92, 246, 0.35) !important;
 }
@@ -423,25 +433,26 @@ div.dark-theme {
 .dark-theme .btn-primary:hover {
   box-shadow:
     0 6px 30px -4px rgba(139, 92, 246, 0.5),
-    0 0 40px rgba(6, 182, 212, 0.15) !important;
+    0 0 40px rgba(99, 102, 241, 0.15) !important;
   transform: translateY(-1px);
 }
 
 .dark-theme .btn-secondary {
   background-color: rgba(255, 255, 255, 0.05) !important;
   color: #e5e7eb !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(139, 92, 246, 0.15) !important;
 }
 
 .dark-theme .btn-secondary:hover {
-  background-color: rgba(255, 255, 255, 0.1) !important;
+  background-color: rgba(139, 92, 246, 0.1) !important;
   border-color: rgba(139, 92, 246, 0.3) !important;
 }
 
 /* ── Dropdown / Popover ───────────────────── */
 .dark-theme .shadow-lg {
-  background-color: #111111 !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  background: rgba(17, 13, 26, 0.95) !important;
+  backdrop-filter: blur(20px) !important;
+  border-color: rgba(139, 92, 246, 0.1) !important;
   box-shadow: 0 16px 48px -12px rgba(0, 0, 0, 0.8) !important;
 }
 
@@ -449,12 +460,13 @@ div.dark-theme {
   box-shadow: 0 1px 8px -2px rgba(0, 0, 0, 0.5) !important;
 }
 
-/* ── Form Elements ────────────────────────── */
+/* ── Form Elements — Dark Glass ───────────── */
 .dark-theme input,
 .dark-theme textarea,
 .dark-theme select {
-  background-color: rgba(255, 255, 255, 0.03) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  backdrop-filter: blur(10px) !important;
+  border-color: rgba(139, 92, 246, 0.12) !important;
   color: #d1d5db !important;
 }
 
@@ -465,7 +477,7 @@ div.dark-theme {
   box-shadow:
     0 0 0 2px rgba(139, 92, 246, 0.15),
     0 0 20px rgba(139, 92, 246, 0.05) !important;
-  background-color: rgba(255, 255, 255, 0.05) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
 }
 
 .dark-theme input::placeholder,
@@ -473,39 +485,41 @@ div.dark-theme {
   color: #4b5563 !important;
 }
 
-/* ── Right Sidebar ────────────────────────── */
+/* ── Right Sidebar — Dark Glass ───────────── */
 .dark-theme .border-l.bg-gray-50 {
-  background-color: #0d0d0d !important;
-  border-left-color: rgba(255, 255, 255, 0.06) !important;
+  background: rgba(17, 13, 26, 0.85) !important;
+  backdrop-filter: blur(20px) !important;
+  border-left-color: rgba(139, 92, 246, 0.08) !important;
 }
 
-/* ── Left Sidebar ─────────────────────────── */
+/* ── Left Sidebar — Dark Glass ────────────── */
 .dark-theme aside.bg-white,
 .dark-theme .border-r.bg-white {
-  background-color: #0d0d0d !important;
-  border-right-color: rgba(255, 255, 255, 0.06) !important;
+  background: rgba(17, 13, 26, 0.85) !important;
+  backdrop-filter: blur(20px) !important;
+  border-right-color: rgba(139, 92, 246, 0.08) !important;
 }
 
 /* ── Chat Input Bar ───────────────────────── */
 .dark-theme .border-t.border-neural-100 {
-  border-top-color: rgba(255, 255, 255, 0.06) !important;
+  border-top-color: rgba(139, 92, 246, 0.08) !important;
 }
 
 /* ── Quick Actions Panel ──────────────────── */
 .dark-theme .ring-1.ring-neural-200,
 .dark-theme .ring-1.ring-neural-100 {
-  --tw-ring-color: rgba(255, 255, 255, 0.1) !important;
+  --tw-ring-color: rgba(139, 92, 246, 0.12) !important;
 }
 
 /* ── Active brand buttons → violet gradient ── */
 .dark-theme .bg-gradient-to-r.from-brand-600.to-accent-600 {
-  background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%) !important;
+  background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%) !important;
   box-shadow: 0 4px 16px -4px rgba(139, 92, 246, 0.3) !important;
 }
 
 /* ── Left sidebar header gradient → violet ── */
 .dark-theme .bg-gradient-to-br.from-brand-600.to-brand-700 {
-  background: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%) !important;
+  background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%) !important;
 }
 
 /* ── Scrollbar (dark theme) ───────────────── */
@@ -519,12 +533,12 @@ div.dark-theme {
 }
 
 .dark-theme ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(139, 92, 246, 0.12);
   border-radius: 3px;
 }
 
 .dark-theme ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(139, 92, 246, 0.25);
 }
 
 /* ── Chat message prose overrides (dark) ──── */
@@ -551,7 +565,7 @@ div.dark-theme {
 
 .dark-theme .prose-a\:text-brand-600,
 .dark-theme .prose a {
-  color: #22d3ee !important;
+  color: #a78bfa !important;
 }
 
 .dark-theme .prose-em\:text-neural-500,
@@ -566,9 +580,9 @@ div.dark-theme {
 
 /* ── Code blocks (dark) ───────────────────── */
 .dark-theme .prose code {
-  background-color: rgba(96, 165, 250, 0.15) !important;
-  color: #93c5fd !important;
-  border-color: rgba(96, 165, 250, 0.25) !important;
+  background-color: rgba(139, 92, 246, 0.12) !important;
+  color: #c4b5fd !important;
+  border-color: rgba(139, 92, 246, 0.2) !important;
 }
 
 /* Inline code inside user messages (blue gradient) — white on translucent */
@@ -580,13 +594,13 @@ div.dark-theme {
 }
 
 .dark-theme .prose pre {
-  background-color: #0a0a0a !important;
-  border-color: rgba(255, 255, 255, 0.06) !important;
+  background-color: #0f0a18 !important;
+  border-color: rgba(139, 92, 246, 0.08) !important;
 }
 
 /* ── Tables (dark) ────────────────────────── */
 .dark-theme table {
-  background-color: #111111 !important;
+  background: rgba(17, 13, 26, 0.8) !important;
 }
 
 .dark-theme thead {
@@ -595,16 +609,16 @@ div.dark-theme {
 
 .dark-theme th {
   color: #e5e7eb !important;
-  border-color: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(139, 92, 246, 0.08) !important;
 }
 
 .dark-theme td {
   color: #9ca3af !important;
-  border-color: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(139, 92, 246, 0.05) !important;
 }
 
 .dark-theme tr:hover {
-  background-color: rgba(255, 255, 255, 0.03) !important;
+  background-color: rgba(139, 92, 246, 0.05) !important;
 }
 
 /* ── Typing indicator (dark) ──────────────── */

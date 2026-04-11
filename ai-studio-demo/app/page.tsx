@@ -47,8 +47,8 @@ export default function DemoPage() {
 
   if (!mounted) {
     return (
-      <div className="flex items-center justify-center h-screen bg-gray-950">
-        <div className="animate-pulse text-gray-400 text-lg">Loading AI Studio Demo...</div>
+      <div className="flex items-center justify-center h-screen" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="animate-pulse text-purple-600/60 text-lg">Loading AI Studio Demo...</div>
       </div>
     );
   }

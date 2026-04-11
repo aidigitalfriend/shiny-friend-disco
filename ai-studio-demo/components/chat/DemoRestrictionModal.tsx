@@ -20,11 +20,11 @@ export default function DemoRestrictionModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-400 dark:bg-black/60 backdrop-blur-sm">
-      <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-8 max-w-md w-full mx-4 border border-gray-700 shadow-2xl relative">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-purple-900/30 backdrop-blur-sm">
+      <div className="rounded-2xl p-8 max-w-md w-full mx-4 border-2 border-white/60 shadow-2xl relative" style={{ background: 'rgba(255,255,255,0.5)', backdropFilter: 'blur(20px) saturate(150%)' }}>
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+          className="absolute top-4 right-4 text-slate-400 hover:text-slate-800 transition-colors"
           title="Close"
           aria-label="Close modal"
         >
@@ -33,26 +33,26 @@ export default function DemoRestrictionModal({
 
         <div className="text-center">
           {icon && (
-            <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center">
+            <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 flex items-center justify-center">
               {icon}
             </div>
           )}
 
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">
+          <h2 className="text-2xl font-bold text-slate-800 mb-3">
             🚫 {feature}
           </h2>
 
-          <p className="text-gray-300 mb-6 leading-relaxed">
+          <p className="text-slate-600 mb-6 leading-relaxed">
             {description}
           </p>
 
-          <p className="text-gray-300 mb-8">
+          <p className="text-slate-600 mb-8">
             Visit{' '}
             <a
               href="https://www.onelastai.co"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-400 hover:text-blue-300 underline font-semibold"
+              className="text-purple-600 hover:text-purple-500 underline font-semibold"
             >
               www.onelastai.co
             </a>{' '}
@@ -62,7 +62,7 @@ export default function DemoRestrictionModal({
           <div className="flex gap-3">
             <button
               onClick={onClose}
-              className="flex-1 px-4 py-3 rounded-xl border border-gray-600 text-gray-300 hover:bg-gray-700 transition-all"
+              className="flex-1 px-4 py-3 rounded-xl border-2 border-white/60 text-slate-600 hover:bg-white/40 transition-all"
             >
               Got it
             </button>
@@ -70,7 +70,7 @@ export default function DemoRestrictionModal({
               href="https://www.onelastai.co"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-slate-900 dark:text-white font-semibold hover:from-purple-600 hover:to-pink-600 transition-all text-center"
+              className="flex-1 px-4 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-semibold hover:from-purple-700 hover:to-indigo-700 transition-all text-center shadow-lg shadow-purple-500/20"
             >
               Sign Up Free 🚀
             </a>

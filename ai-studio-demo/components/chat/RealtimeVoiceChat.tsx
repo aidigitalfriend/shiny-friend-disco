@@ -21,21 +21,21 @@ export default function RealtimeVoiceChat({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm">
-      <div className="bg-gray-900 rounded-2xl p-8 max-w-md w-full mx-4 text-center border border-gray-700">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-purple-900/30 backdrop-blur-sm">
+      <div className="rounded-2xl p-8 max-w-md w-full mx-4 text-center border-2 border-white/60" style={{ background: 'rgba(255,255,255,0.5)', backdropFilter: 'blur(20px) saturate(150%)' }}>
         {/* Agent Icon */}
-        <div className="w-20 h-20 rounded-full bg-gray-800 flex items-center justify-center mx-auto mb-4 text-4xl">
+        <div className="w-20 h-20 rounded-full bg-gradient-to-br from-purple-100 to-indigo-100 flex items-center justify-center mx-auto mb-4 text-4xl">
           {agentIcon || '🤖'}
         </div>
         
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{agentName}</h2>
+        <h2 className="text-xl font-bold text-slate-800 mb-2">{agentName}</h2>
         
-        <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-4 mb-6">
-          <p className="text-yellow-300 font-medium mb-1">🔇 Voice Chat Unavailable</p>
-          <p className="text-gray-400 text-sm">
+        <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
+          <p className="text-amber-700 font-medium mb-1">🔇 Voice Chat Unavailable</p>
+          <p className="text-slate-600 text-sm">
             Live voice communication is not available in the demo version.
             Sign up at{' '}
-            <a href="https://onelastai.co" target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline">
+            <a href="https://onelastai.co" target="_blank" rel="noopener noreferrer" className="text-purple-600 hover:underline">
               onelastai.co
             </a>{' '}
             for full voice chat access.
@@ -44,7 +44,7 @@ export default function RealtimeVoiceChat({
 
         <button
           onClick={onClose}
-          className="inline-flex items-center gap-2 px-6 py-3 bg-red-500 hover:bg-red-600 text-slate-900 dark:text-white rounded-full transition-colors"
+          className="inline-flex items-center gap-2 px-6 py-3 bg-red-500 hover:bg-red-600 text-white rounded-full transition-colors"
         >
           <PhoneXMarkIcon className="w-5 h-5" />
           Close
