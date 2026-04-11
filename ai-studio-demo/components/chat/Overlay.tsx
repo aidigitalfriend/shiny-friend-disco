@@ -63,7 +63,7 @@ const AGENTS = [
   { name: 'Professor Astrology', role: 'Astrology & Mysticism', color: '#a855f7', intro: 'The stars have aligned for this moment. Cosmic wisdom, zodiac insights, and mystical guidance await you.' },
   { name: 'Nid Gaming', role: 'Gaming Expert', color: '#3b82f6', intro: 'Pro gamer vibes activated. Tips, walkthroughs, reviews, and gaming strategy — I live and breathe gaming.' },
   { name: 'Chef Biew', role: 'Asian Cuisine', color: '#ef4444', intro: 'Authentic Asian flavors from street food to fine dining. I bring culinary traditions from across the continent.' },
-  { name: 'Tech Wizard', role: 'Technology Solutions', color: '#06b6d4', intro: 'Code, gadgets, and digital magic — I solve tech problems and build solutions from concept to deployment.' },
+  { name: 'Tech Wizard', role: 'Technology Solutions', color: '#818cf8', intro: 'Code, gadgets, and digital magic — I solve tech problems and build solutions from concept to deployment.' },
   { name: 'Fitness Guru', role: 'Health & Fitness', color: '#22c55e', intro: 'Your fitness journey starts now. Workouts, nutrition plans, and motivation to help you crush your goals.' },
   { name: 'Travel Buddy', role: 'Travel & Adventure', color: '#14b8a6', intro: 'The world awaits your next adventure. Travel planning, hidden gems, and cultural discoveries — let\'s go.' },
 ];
@@ -167,7 +167,7 @@ function useAppDemo(shouldRun: boolean) {
   const DEMOS = [
     {
       app: 'Code Generation',
-      color: '#22d3ee',
+      color: '#a78bfa',
       icon: '⟨/⟩',
       steps: [
         { type: 'cmd', text: '$ onelastai create my-saas-app --template fullstack-pro' },
@@ -346,18 +346,18 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
       className={`fixed inset-0 z-[150] transition-transform duration-[1200ms] will-change-transform overflow-hidden ${
         active ? 'translate-y-0' : '-translate-y-full'
       }`}
-      style={{ background: '#030304', height: '100dvh' }}
+      style={{ background: '#080510', height: '100dvh' }}
     >
       {/* ═══ STYLES ═══ */}
       <style>{`
         @keyframes hud-pulse { 0%,100%{opacity:0.3} 50%{opacity:0.8} }
-        @keyframes hud-glow { 0%,100%{box-shadow:0 0 5px rgba(34,211,238,0.3)} 50%{box-shadow:0 0 20px rgba(34,211,238,0.6),0 0 40px rgba(139,92,246,0.2)} }
+        @keyframes hud-glow { 0%,100%{box-shadow:0 0 5px rgba(139,92,246,0.3)} 50%{box-shadow:0 0 20px rgba(139,92,246,0.6),0 0 40px rgba(99,102,241,0.2)} }
         @keyframes float-particle { 0%{transform:translateY(0) translateX(0)} 25%{transform:translateY(-30px) translateX(10px)} 50%{transform:translateY(-10px) translateX(-10px)} 75%{transform:translateY(-40px) translateX(5px)} 100%{transform:translateY(0) translateX(0)} }
         @keyframes glitch-1 { 0%{clip-path:inset(40% 0 61% 0);transform:translate(-2px,2px)} 20%{clip-path:inset(92% 0 1% 0);transform:translate(1px,-1px)} 40%{clip-path:inset(43% 0 1% 0);transform:translate(-1px,3px)} 60%{clip-path:inset(25% 0 58% 0);transform:translate(3px,1px)} 80%{clip-path:inset(54% 0 7% 0);transform:translate(-3px,-2px)} 100%{clip-path:inset(58% 0 43% 0);transform:translate(2px,-1px)} }
         @keyframes slide-in-left { from{transform:translateX(-100%);opacity:0} to{transform:translateX(0);opacity:1} }
         @keyframes slide-in-right { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
         @keyframes fade-up { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
-        @keyframes power-pulse { 0%,100%{box-shadow:0 0 20px rgba(34,211,238,0.3),0 0 40px rgba(139,92,246,0.15)} 50%{box-shadow:0 0 40px rgba(34,211,238,0.6),0 0 80px rgba(139,92,246,0.3),0 0 120px rgba(34,211,238,0.1)} }
+        @keyframes power-pulse { 0%,100%{box-shadow:0 0 20px rgba(139,92,246,0.3),0 0 40px rgba(99,102,241,0.15)} 50%{box-shadow:0 0 40px rgba(139,92,246,0.6),0 0 80px rgba(99,102,241,0.3),0 0 120px rgba(167,139,250,0.1)} }
         @keyframes agent-enter-left { from{transform:translateX(-120%);opacity:0} to{transform:translateX(0);opacity:1} }
         @keyframes agent-exit-left { from{transform:translateX(0);opacity:1} to{transform:translateX(-120%);opacity:0} }
         @keyframes agent-enter-right { from{transform:translateX(120%);opacity:0} to{transform:translateX(0);opacity:1} }
@@ -372,8 +372,8 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         .hud-corner-tr { top:0;right:0;border-top:2px solid;border-right:2px solid; }
         .hud-corner-bl { bottom:0;left:0;border-bottom:2px solid;border-left:2px solid; }
         .hud-corner-br { bottom:0;right:0;border-bottom:2px solid;border-right:2px solid; }
-        .scan-line { position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(34,211,238,0.4),rgba(139,92,246,0.3),transparent);pointer-events:none;z-index:100;filter:blur(1px); }
-        .holographic-text { background:linear-gradient(90deg,#8b5cf6,#22d3ee,#10b981,#22d3ee,#8b5cf6);background-size:200% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:holographic 3s linear infinite; }
+        .scan-line { position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,rgba(167,139,250,0.4),rgba(99,102,241,0.3),transparent);pointer-events:none;z-index:100;filter:blur(1px); }
+        .holographic-text { background:linear-gradient(90deg,#a78bfa,#c4b5fd,#818cf8,#c4b5fd,#a78bfa);background-size:200% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:holographic 3s linear infinite; }
       `}</style>
 
       {/* ═══ SCAN LINE ═══ */}
@@ -390,7 +390,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
               top: `${p.y}%`,
               width: p.size,
               height: p.size,
-              background: p.id % 3 === 0 ? '#22d3ee' : p.id % 3 === 1 ? '#8b5cf6' : '#10b981',
+              background: p.id % 3 === 0 ? '#a78bfa' : p.id % 3 === 1 ? '#c4b5fd' : '#818cf8',
               opacity: p.opacity,
               animation: `float-particle ${p.duration}s ease-in-out ${p.delay}s infinite`,
             }}
@@ -403,7 +403,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         className="absolute inset-0 pointer-events-none transition-opacity duration-1000"
         style={{
           opacity: phase >= 1 ? 0.06 : 0,
-          backgroundImage: `linear-gradient(rgba(34,211,238,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,0.15) 1px, transparent 1px)`,
+          backgroundImage: `linear-gradient(rgba(139,92,246,0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(139,92,246,0.15) 1px, transparent 1px)`,
           backgroundSize: '50px 50px',
         }}
       />
@@ -413,23 +413,23 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         <div className="absolute -top-1/3 -left-1/4 w-2/3 h-2/3 rounded-full opacity-[0.05]"
           style={{ background: 'radial-gradient(circle, #8b5cf6, transparent 60%)' }} />
         <div className="absolute -bottom-1/3 -right-1/4 w-2/3 h-2/3 rounded-full opacity-[0.05]"
-          style={{ background: 'radial-gradient(circle, #22d3ee, transparent 60%)' }} />
+          style={{ background: 'radial-gradient(circle, #6366f1, transparent 60%)' }} />
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-1/2 h-1/2 rounded-full opacity-[0.03]"
-          style={{ background: 'radial-gradient(circle, #10b981, transparent 60%)' }} />
+          style={{ background: 'radial-gradient(circle, #818cf8, transparent 60%)' }} />
       </div>
 
       {/* ═══ EDGE GLOW (top + bottom) ═══ */}
       <div className="absolute top-0 left-0 right-0 h-[2px] z-20"
         style={{
-          background: 'linear-gradient(90deg, transparent, #8b5cf6, #22d3ee, #10b981, #22d3ee, #8b5cf6, transparent)',
-          boxShadow: '0 0 20px rgba(34,211,238,0.4), 0 0 60px rgba(139,92,246,0.2)',
+          background: 'linear-gradient(90deg, transparent, #8b5cf6, #a78bfa, #818cf8, #a78bfa, #8b5cf6, transparent)',
+          boxShadow: '0 0 20px rgba(139,92,246,0.4), 0 0 60px rgba(99,102,241,0.2)',
           animation: 'hud-pulse 3s ease-in-out infinite',
         }}
       />
       <div className="absolute bottom-0 left-0 right-0 h-[2px] z-20"
         style={{
-          background: 'linear-gradient(90deg, transparent, #10b981, #22d3ee, #8b5cf6, #22d3ee, #10b981, transparent)',
-          boxShadow: '0 0 20px rgba(34,211,238,0.4), 0 0 60px rgba(139,92,246,0.2)',
+          background: 'linear-gradient(90deg, transparent, #818cf8, #a78bfa, #8b5cf6, #a78bfa, #818cf8, transparent)',
+          boxShadow: '0 0 20px rgba(139,92,246,0.4), 0 0 60px rgba(99,102,241,0.2)',
           animation: 'hud-pulse 3s ease-in-out infinite',
         }}
       />
@@ -437,8 +437,8 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
       {/* ═══ HUD FRAME CORNERS ═══ */}
       {phase >= 2 && (
         <>
-          <div className="hud-corner hud-corner-tl m-3 sm:m-5 z-20" style={{ borderColor: '#22d3ee', animation: 'corner-draw 0.4s ease-out forwards' }} />
-          <div className="hud-corner hud-corner-tr m-3 sm:m-5 z-20" style={{ borderColor: '#22d3ee', animation: 'corner-draw 0.4s ease-out forwards' }} />
+          <div className="hud-corner hud-corner-tl m-3 sm:m-5 z-20" style={{ borderColor: '#a78bfa', animation: 'corner-draw 0.4s ease-out forwards' }} />
+          <div className="hud-corner hud-corner-tr m-3 sm:m-5 z-20" style={{ borderColor: '#a78bfa', animation: 'corner-draw 0.4s ease-out forwards' }} />
           <div className="hud-corner hud-corner-bl m-3 sm:m-5 z-20" style={{ borderColor: '#8b5cf6', animation: 'corner-draw 0.4s ease-out forwards' }} />
           <div className="hud-corner hud-corner-br m-3 sm:m-5 z-20" style={{ borderColor: '#8b5cf6', animation: 'corner-draw 0.4s ease-out forwards' }} />
         </>
@@ -461,15 +461,15 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         <div className="absolute top-3 sm:top-5 right-8 sm:right-12 z-30 font-mono text-[9px] sm:text-[10px] tracking-wider text-right"
           style={{ animation: 'slide-in-right 0.6s ease-out forwards' }}>
           <div className="flex items-center gap-2 justify-end mb-1">
-            <span style={{ color: '#22d3ee' }}>UPLINK ACTIVE</span>
-            <div className="w-2 h-2 rounded-full" style={{ background: '#22d3ee', animation: 'hud-pulse 1.5s ease-in-out infinite', boxShadow: '0 0 8px #22d3ee' }} />
+            <span style={{ color: '#a78bfa' }}>UPLINK ACTIVE</span>
+            <div className="w-2 h-2 rounded-full" style={{ background: '#a78bfa', animation: 'hud-pulse 1.5s ease-in-out infinite', boxShadow: '0 0 8px #a78bfa' }} />
           </div>
           <div className="flex items-center gap-1 justify-end">
             <span style={{ color: '#475569' }}>SIGNAL:</span>
             {[1,2,3,4,5].map(i => (
               <div key={i} className="w-1 rounded-sm" style={{
                 height: 4 + i * 2,
-                background: i <= 4 ? '#22d3ee' : '#1e293b',
+                background: i <= 4 ? '#a78bfa' : '#1a1028',
               }} />
             ))}
           </div>
@@ -494,10 +494,10 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
                 className="leading-tight font-mono select-none whitespace-pre"
                 style={{
                   fontSize: '14px',
-                  color: '#22d3ee',
+                  color: '#a78bfa',
                   transform: `scale(${scale})`,
                   transformOrigin: 'top center',
-                  textShadow: '0 0 10px rgba(34,211,238,0.6), 0 0 30px rgba(139,92,246,0.25)',
+                  textShadow: '0 0 10px rgba(167,139,250,0.6), 0 0 30px rgba(99,102,241,0.25)',
                   transition: glitch ? 'none' : 'transform 0.3s ease',
                 }}
               >
@@ -532,7 +532,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           {/* Tagline - typewriter */}
           <div className="h-5 sm:h-6">
             <p className="font-mono text-[10px] sm:text-xs tracking-[0.3em] uppercase text-center" style={{ color: '#64748b' }}>
-              {tagline}<span style={{ animation: 'blink 1s step-end infinite', color: '#22d3ee' }}>▌</span>
+              {tagline}<span style={{ animation: 'blink 1s step-end infinite', color: '#a78bfa' }}>▌</span>
             </p>
           </div>
 
@@ -619,19 +619,19 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
                 target="_top"
                 className="group relative flex flex-col items-center gap-0.5 px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 md:py-2.5 rounded-md border transition-all duration-200 hover:scale-105 active:scale-95"
                 style={{
-                  background: 'rgba(34,211,238,0.04)',
-                  borderColor: 'rgba(34,211,238,0.15)',
+                  background: 'rgba(139,92,246,0.04)',
+                  borderColor: 'rgba(139,92,246,0.15)',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(34,211,238,0.5)';
-                  e.currentTarget.style.boxShadow = '0 0 20px rgba(34,211,238,0.15), 0 0 6px rgba(139,92,246,0.1)';
+                  e.currentTarget.style.borderColor = 'rgba(139,92,246,0.5)';
+                  e.currentTarget.style.boxShadow = '0 0 20px rgba(139,92,246,0.15), 0 0 6px rgba(99,102,241,0.1)';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(34,211,238,0.15)';
+                  e.currentTarget.style.borderColor = 'rgba(139,92,246,0.15)';
                   e.currentTarget.style.boxShadow = 'none';
                 }}
               >
-                <span className="text-[10px] sm:text-xs transition-colors" style={{ color: '#22d3ee' }}>{item.icon}</span>
+                <span className="text-[10px] sm:text-xs transition-colors" style={{ color: '#a78bfa' }}>{item.icon}</span>
                 <span className="font-mono text-[6px] sm:text-[7px] md:text-[9px] tracking-wider transition-colors group-hover:text-white" style={{ color: '#64748b' }}>{item.label}</span>
               </a>
             ))}
@@ -641,27 +641,27 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
               onClick={onActivate}
               className="group relative flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 md:px-7 py-2 sm:py-2.5 md:py-3.5 rounded-lg border-2 transition-all duration-300 hover:scale-105 active:scale-95"
               style={{
-                background: 'linear-gradient(135deg, rgba(34,211,238,0.12), rgba(139,92,246,0.12))',
-                borderColor: 'rgba(34,211,238,0.6)',
-                boxShadow: '0 0 20px rgba(34,211,238,0.15), 0 0 40px rgba(139,92,246,0.08)',
+                background: 'linear-gradient(135deg, rgba(139,92,246,0.12), rgba(99,102,241,0.12))',
+                borderColor: 'rgba(139,92,246,0.6)',
+                boxShadow: '0 0 20px rgba(139,92,246,0.15), 0 0 40px rgba(99,102,241,0.08)',
                 animation: 'power-pulse 2.5s ease-in-out infinite',
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.borderColor = 'rgba(34,211,238,0.9)';
-                e.currentTarget.style.boxShadow = '0 0 30px rgba(34,211,238,0.3), 0 0 60px rgba(139,92,246,0.15)';
-                e.currentTarget.style.background = 'linear-gradient(135deg, rgba(34,211,238,0.2), rgba(139,92,246,0.2))';
+                e.currentTarget.style.borderColor = 'rgba(139,92,246,0.9)';
+                e.currentTarget.style.boxShadow = '0 0 30px rgba(139,92,246,0.3), 0 0 60px rgba(99,102,241,0.15)';
+                e.currentTarget.style.background = 'linear-gradient(135deg, rgba(139,92,246,0.2), rgba(99,102,241,0.2))';
               }}
               onMouseLeave={(e) => {
-                e.currentTarget.style.borderColor = 'rgba(34,211,238,0.6)';
-                e.currentTarget.style.boxShadow = '0 0 20px rgba(34,211,238,0.15), 0 0 40px rgba(139,92,246,0.08)';
-                e.currentTarget.style.background = 'linear-gradient(135deg, rgba(34,211,238,0.12), rgba(139,92,246,0.12))';
+                e.currentTarget.style.borderColor = 'rgba(139,92,246,0.6)';
+                e.currentTarget.style.boxShadow = '0 0 20px rgba(139,92,246,0.15), 0 0 40px rgba(99,102,241,0.08)';
+                e.currentTarget.style.background = 'linear-gradient(135deg, rgba(139,92,246,0.12), rgba(99,102,241,0.12))';
               }}
             >
-              <span className="font-mono font-bold text-xs sm:text-sm md:text-base tracking-[0.2em] sm:tracking-[0.3em] transition-colors group-hover:text-white" style={{ color: '#22d3ee' }}>
+              <span className="font-mono font-bold text-xs sm:text-sm md:text-base tracking-[0.2em] sm:tracking-[0.3em] transition-colors group-hover:text-white" style={{ color: '#a78bfa' }}>
                 OPEN
               </span>
               <span className="flex items-center" style={{ animation: 'open-arrow-pulse 1.5s ease-in-out infinite' }}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="group-hover:stroke-white transition-colors">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="group-hover:stroke-white transition-colors">
                   <path d="M5 12h14" /><path d="M12 5l7 7-7 7" />
                 </svg>
               </span>
@@ -679,19 +679,19 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
                 target="_top"
                 className="group relative flex flex-col items-center gap-0.5 px-2 sm:px-3 md:px-4 py-1.5 sm:py-2 md:py-2.5 rounded-md border transition-all duration-200 hover:scale-105 active:scale-95"
                 style={{
-                  background: 'rgba(34,211,238,0.04)',
-                  borderColor: 'rgba(34,211,238,0.15)',
+                  background: 'rgba(139,92,246,0.04)',
+                  borderColor: 'rgba(139,92,246,0.15)',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(34,211,238,0.5)';
-                  e.currentTarget.style.boxShadow = '0 0 20px rgba(34,211,238,0.15), 0 0 6px rgba(139,92,246,0.1)';
+                  e.currentTarget.style.borderColor = 'rgba(139,92,246,0.5)';
+                  e.currentTarget.style.boxShadow = '0 0 20px rgba(139,92,246,0.15), 0 0 6px rgba(99,102,241,0.1)';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = 'rgba(34,211,238,0.15)';
+                  e.currentTarget.style.borderColor = 'rgba(139,92,246,0.15)';
                   e.currentTarget.style.boxShadow = 'none';
                 }}
               >
-                <span className="text-[10px] sm:text-xs transition-colors" style={{ color: '#22d3ee' }}>{item.icon}</span>
+                <span className="text-[10px] sm:text-xs transition-colors" style={{ color: '#a78bfa' }}>{item.icon}</span>
                 <span className="font-mono text-[6px] sm:text-[7px] md:text-[9px] tracking-wider transition-colors group-hover:text-white" style={{ color: '#64748b' }}>{item.label}</span>
               </a>
             ))}
@@ -706,7 +706,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         <div className={`w-full z-30 rounded-lg border overflow-hidden flex flex-col sm:flex-row shrink-0 ${compact ? 'h-64' : 'h-72 sm:h-52 md:h-64'}`}
           style={{
             borderColor: `${appDemo.demo.color}25`,
-            background: 'rgba(3,3,4,0.92)',
+            background: 'rgba(8,5,16,0.92)',
             backdropFilter: 'blur(12px)',
             boxShadow: `0 0 40px ${appDemo.demo.color}08, inset 0 1px 0 ${appDemo.demo.color}15`,
             animation: 'fade-up 0.8s ease-out forwards',
@@ -734,8 +734,8 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
                 {[0,1,2].map(i => (
                   <div key={i} className="w-1.5 h-1.5 rounded-full transition-all duration-500"
                     style={{
-                      background: appDemo.appIndex === i ? ['#22d3ee','#a78bfa','#10b981'][i] : '#1e293b',
-                      boxShadow: appDemo.appIndex === i ? `0 0 8px ${['#22d3ee','#a78bfa','#10b981'][i]}` : 'none'
+                      background: appDemo.appIndex === i ? ['#a78bfa','#c4b5fd','#818cf8'][i] : '#1a1028',
+                      boxShadow: appDemo.appIndex === i ? `0 0 8px ${['#a78bfa','#c4b5fd','#818cf8'][i]}` : 'none'
                     }} />
                 ))}
                 <div className="flex items-center gap-1 ml-1 sm:hidden">
@@ -756,7 +756,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
               ))}
               <div className="whitespace-pre-wrap" style={{
                 color: appDemo.currentStep.type === 'cmd' ? '#94a3b8'
-                  : appDemo.currentStep.type === 'code' ? '#67e8f9'
+                  : appDemo.currentStep.type === 'code' ? '#c4b5fd'
                   : appDemo.currentStep.type === 'info' ? '#94a3b8'
                   : appDemo.currentStep.type === 'build' ? '#a78bfa'
                   : appDemo.currentStep.type === 'deploy' ? '#c4b5fd'
@@ -782,16 +782,16 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
                 <div className="flex items-center shrink-0 border-b" style={{ background: 'rgba(0,0,0,0.5)', borderColor: 'rgba(255,255,255,0.06)' }}>
                   {['page.tsx','Hero.tsx','Pricing.tsx','stripe.ts','auth.ts'].map((f,i) => (
                     <div key={f} className="flex items-center gap-1 px-2.5 py-1 text-[7px] sm:text-[8px] font-mono border-r cursor-default" style={{
-                      background: i === 0 ? 'rgba(34,211,238,0.06)' : 'transparent',
+                      background: i === 0 ? 'rgba(139,92,246,0.06)' : 'transparent',
                       borderColor: 'rgba(255,255,255,0.04)',
-                      borderBottom: i === 0 ? '1.5px solid #22d3ee' : '1.5px solid transparent',
+                      borderBottom: i === 0 ? '1.5px solid #a78bfa' : '1.5px solid transparent',
                       color: i === 0 ? '#e2e8f0' : '#475569',
                     }}>
-                      <span style={{ color: i === 0 ? '#22d3ee' : '#334155', fontSize: '6px' }}>TS</span> {f}
+                      <span style={{ color: i === 0 ? '#a78bfa' : '#334155', fontSize: '6px' }}>TS</span> {f}
                     </div>
                   ))}
                   <div className="ml-auto pr-2 flex items-center gap-1.5">
-                    <span className="font-mono text-[7px]" style={{ color: '#22d3ee' }}>Ln 187</span>
+                    <span className="font-mono text-[7px]" style={{ color: '#a78bfa' }}>Ln 187</span>
                     <span className="font-mono text-[7px]" style={{ color: '#334155' }}>│</span>
                     <span className="font-mono text-[7px]" style={{ color: '#475569' }}>UTF-8</span>
                   </div>
@@ -801,41 +801,41 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
                   {/* Line numbers gutter */}
                   <div className="shrink-0 pr-1.5 pl-1 pt-1.5 text-right select-none border-r" style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
                     {Array.from({length:18},(_,i)=>i+1).map(n => (
-                      <div key={n} className="font-mono leading-[11px]" style={{ fontSize: '7px', color: n === 11 ? '#22d3ee' : '#283040' }}>{n}</div>
+                      <div key={n} className="font-mono leading-[11px]" style={{ fontSize: '7px', color: n === 11 ? '#a78bfa' : '#283040' }}>{n}</div>
                     ))}
                   </div>
                   {/* Code content */}
                   <div className="flex-1 pt-1.5 pl-2 overflow-hidden">
-                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#c084fc' }}>import</span> <span style={{ color: '#67e8f9' }}>{'{ Metadata }'}</span> <span style={{ color: '#c084fc' }}>from</span> <span style={{ color: '#a5f3fc' }}>{"'next'"}</span>;</div>
-                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#c084fc' }}>import</span> <span style={{ color: '#67e8f9' }}>Hero</span> <span style={{ color: '#c084fc' }}>from</span> <span style={{ color: '#a5f3fc' }}>{"'@/components/Hero'"}</span>;</div>
-                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#c084fc' }}>import</span> <span style={{ color: '#67e8f9' }}>Pricing</span> <span style={{ color: '#c084fc' }}>from</span> <span style={{ color: '#a5f3fc' }}>{"'@/components/Pricing'"}</span>;</div>
-                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#c084fc' }}>import</span> <span style={{ color: '#67e8f9' }}>{'{ getPlans }'}</span> <span style={{ color: '#c084fc' }}>from</span> <span style={{ color: '#a5f3fc' }}>{"'@/lib/stripe'"}</span>;</div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#c084fc' }}>import</span> <span style={{ color: '#c4b5fd' }}>{'{ Metadata }'}</span> <span style={{ color: '#c084fc' }}>from</span> <span style={{ color: '#ddd6fe' }}>{"'next'"}</span>;</div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#c084fc' }}>import</span> <span style={{ color: '#c4b5fd' }}>Hero</span> <span style={{ color: '#c084fc' }}>from</span> <span style={{ color: '#ddd6fe' }}>{"'@/components/Hero'"}</span>;</div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#c084fc' }}>import</span> <span style={{ color: '#c4b5fd' }}>Pricing</span> <span style={{ color: '#c084fc' }}>from</span> <span style={{ color: '#ddd6fe' }}>{"'@/components/Pricing'"}</span>;</div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#c084fc' }}>import</span> <span style={{ color: '#c4b5fd' }}>{'{ getPlans }'}</span> <span style={{ color: '#c084fc' }}>from</span> <span style={{ color: '#ddd6fe' }}>{"'@/lib/stripe'"}</span>;</div>
                     <div className="font-mono text-[7px] leading-[11px]" style={{ color: '#1e293b' }}>&nbsp;</div>
-                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#c084fc' }}>export const</span> <span style={{ color: '#67e8f9' }}>metadata</span><span style={{ color: '#e2e8f0' }}>: </span><span style={{ color: '#fbbf24' }}>Metadata</span><span style={{ color: '#e2e8f0' }}> = {'{'}</span></div>
-                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>  title: </span><span style={{ color: '#a5f3fc' }}>{"'My SaaS App'"}</span>,</div>
-                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>  description: </span><span style={{ color: '#a5f3fc' }}>{"'Ship faster with AI'"}</span>,</div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#c084fc' }}>export const</span> <span style={{ color: '#c4b5fd' }}>metadata</span><span style={{ color: '#e2e8f0' }}>: </span><span style={{ color: '#fbbf24' }}>Metadata</span><span style={{ color: '#e2e8f0' }}> = {'{'}</span></div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>  title: </span><span style={{ color: '#ddd6fe' }}>{"'My SaaS App'"}</span>,</div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>  description: </span><span style={{ color: '#ddd6fe' }}>{"'Ship faster with AI'"}</span>,</div>
                     <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>{'};'}</span></div>
                     <div className="font-mono text-[7px] leading-[11px]" style={{ color: '#1e293b' }}>&nbsp;</div>
-                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]" style={{ background: 'rgba(34,211,238,0.04)' }}><span style={{ color: '#c084fc' }}>export default async function</span> <span style={{ color: '#86efac' }}>Page</span><span style={{ color: '#e2e8f0' }}>() {'{'}</span></div>
-                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>  </span><span style={{ color: '#c084fc' }}>const</span> <span style={{ color: '#67e8f9' }}>plans</span> <span style={{ color: '#e2e8f0' }}>=</span> <span style={{ color: '#c084fc' }}>await</span> <span style={{ color: '#86efac' }}>getPlans</span><span style={{ color: '#e2e8f0' }}>();</span></div>
-                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>  </span><span style={{ color: '#c084fc' }}>const</span> <span style={{ color: '#67e8f9' }}>user</span> <span style={{ color: '#e2e8f0' }}>=</span> <span style={{ color: '#c084fc' }}>await</span> <span style={{ color: '#86efac' }}>getCurrentUser</span><span style={{ color: '#e2e8f0' }}>();</span></div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]" style={{ background: 'rgba(139,92,246,0.04)' }}><span style={{ color: '#c084fc' }}>export default async function</span> <span style={{ color: '#86efac' }}>Page</span><span style={{ color: '#e2e8f0' }}>() {'{'}</span></div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>  </span><span style={{ color: '#c084fc' }}>const</span> <span style={{ color: '#c4b5fd' }}>plans</span> <span style={{ color: '#e2e8f0' }}>=</span> <span style={{ color: '#c084fc' }}>await</span> <span style={{ color: '#86efac' }}>getPlans</span><span style={{ color: '#e2e8f0' }}>();</span></div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>  </span><span style={{ color: '#c084fc' }}>const</span> <span style={{ color: '#c4b5fd' }}>user</span> <span style={{ color: '#e2e8f0' }}>=</span> <span style={{ color: '#c084fc' }}>await</span> <span style={{ color: '#86efac' }}>getCurrentUser</span><span style={{ color: '#e2e8f0' }}>();</span></div>
                     <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>  </span><span style={{ color: '#c084fc' }}>return</span> <span style={{ color: '#e2e8f0' }}>(</span></div>
-                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>    </span><span style={{ color: '#22d3ee' }}>{'<'}</span><span style={{ color: '#86efac' }}>main</span> <span style={{ color: '#67e8f9' }}>className</span><span style={{ color: '#e2e8f0' }}>=</span><span style={{ color: '#a5f3fc' }}>{"'min-h-screen'"}</span><span style={{ color: '#22d3ee' }}>{'>'}</span></div>
-                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>      </span><span style={{ color: '#22d3ee' }}>{'<'}</span><span style={{ color: '#fbbf24' }}>Hero</span> <span style={{ color: '#67e8f9' }}>user</span><span style={{ color: '#e2e8f0' }}>=</span><span style={{ color: '#e2e8f0' }}>{'{'}</span><span style={{ color: '#67e8f9' }}>user</span><span style={{ color: '#e2e8f0' }}>{'}'}</span> <span style={{ color: '#22d3ee' }}>/{'>'}</span></div>
-                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>      </span><span style={{ color: '#22d3ee' }}>{'<'}</span><span style={{ color: '#fbbf24' }}>Pricing</span> <span style={{ color: '#67e8f9' }}>plans</span><span style={{ color: '#e2e8f0' }}>=</span><span style={{ color: '#e2e8f0' }}>{'{'}</span><span style={{ color: '#67e8f9' }}>plans</span><span style={{ color: '#e2e8f0' }}>{'}'}</span> <span style={{ color: '#22d3ee' }}>/{'>'}</span></div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>    </span><span style={{ color: '#a78bfa' }}>{'<'}</span><span style={{ color: '#86efac' }}>main</span> <span style={{ color: '#c4b5fd' }}>className</span><span style={{ color: '#e2e8f0' }}>=</span><span style={{ color: '#ddd6fe' }}>{"'min-h-screen'"}</span><span style={{ color: '#a78bfa' }}>{'>'}</span></div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>      </span><span style={{ color: '#a78bfa' }}>{'<'}</span><span style={{ color: '#fbbf24' }}>Hero</span> <span style={{ color: '#c4b5fd' }}>user</span><span style={{ color: '#e2e8f0' }}>=</span><span style={{ color: '#e2e8f0' }}>{'{'}</span><span style={{ color: '#c4b5fd' }}>user</span><span style={{ color: '#e2e8f0' }}>{'}'}</span> <span style={{ color: '#a78bfa' }}>/{'>'}</span></div>
+                    <div className="font-mono text-[7px] sm:text-[8px] leading-[11px]"><span style={{ color: '#e2e8f0' }}>      </span><span style={{ color: '#a78bfa' }}>{'<'}</span><span style={{ color: '#fbbf24' }}>Pricing</span> <span style={{ color: '#c4b5fd' }}>plans</span><span style={{ color: '#e2e8f0' }}>=</span><span style={{ color: '#e2e8f0' }}>{'{'}</span><span style={{ color: '#c4b5fd' }}>plans</span><span style={{ color: '#e2e8f0' }}>{'}'}</span> <span style={{ color: '#a78bfa' }}>/{'>'}</span></div>
                   </div>
                   {/* Minimap */}
                   <div className="shrink-0 w-[14px] pt-1" style={{ background: 'rgba(0,0,0,0.15)' }}>
                     {Array.from({length:35}).map((_,i) => (
-                      <div key={i} style={{ height: 1.5, marginBottom: 0.5, marginLeft: 2, background: `rgba(34,211,238,${i < 18 ? 0.12 : 0.04})`, width: `${25+Math.random()*65}%` }} />
+                      <div key={i} style={{ height: 1.5, marginBottom: 0.5, marginLeft: 2, background: `rgba(139,92,246,${i < 18 ? 0.12 : 0.04})`, width: `${25+Math.random()*65}%` }} />
                     ))}
                   </div>
                 </div>
                 {/* Status bar */}
-                <div className="flex items-center justify-between px-2.5 py-[3px] shrink-0 border-t" style={{ background: 'rgba(34,211,238,0.04)', borderColor: 'rgba(34,211,238,0.08)' }}>
+                <div className="flex items-center justify-between px-2.5 py-[3px] shrink-0 border-t" style={{ background: 'rgba(139,92,246,0.04)', borderColor: 'rgba(139,92,246,0.08)' }}>
                   <div className="flex items-center gap-2">
                     <span className="text-[6px] sm:text-[7px] font-mono flex items-center gap-1" style={{ color: '#10b981' }}><span>●</span> 47 files</span>
-                    <span className="text-[6px] sm:text-[7px] font-mono" style={{ color: '#22d3ee' }}>2,148 lines</span>
+                    <span className="text-[6px] sm:text-[7px] font-mono" style={{ color: '#a78bfa' }}>2,148 lines</span>
                     <span className="text-[6px] sm:text-[7px] font-mono" style={{ color: '#475569' }}>0 errors</span>
                   </div>
                   <span className="text-[6px] sm:text-[7px] font-mono" style={{ color: '#475569' }}>TypeScript React</span>
@@ -940,9 +940,9 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
                 <div className="flex items-center gap-2">
                   <span className="text-[7px] font-mono" style={{ color: '#10b981' }}>✓ 24/24 tests</span>
                   <div className="h-[3px] flex-1 rounded-full overflow-hidden" style={{ background: 'rgba(16,185,129,0.1)' }}>
-                    <div className="h-full rounded-full" style={{ width: '94%', background: 'linear-gradient(90deg, #10b981, #22d3ee)' }} />
+                    <div className="h-full rounded-full" style={{ width: '94%', background: 'linear-gradient(90deg, #10b981, #a78bfa)' }} />
                   </div>
-                  <span className="text-[7px] font-mono" style={{ color: '#22d3ee' }}>94%</span>
+                  <span className="text-[7px] font-mono" style={{ color: '#a78bfa' }}>94%</span>
                 </div>
                 {/* Hosting metrics */}
                 <div className="flex justify-between items-center rounded px-3 py-1.5" style={{ background: 'rgba(16,185,129,0.04)', border: '1px solid rgba(16,185,129,0.08)' }}>
@@ -975,9 +975,9 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         <div className="w-full shrink-0 z-20 flex items-center justify-center gap-2 sm:gap-6 py-0.5 font-mono text-[5px] sm:text-[7px] md:text-[8px] tracking-[0.1em] sm:tracking-[0.3em] uppercase"
           style={{ color: '#334155' }}>
           <span>COORDINATES: SECTOR-7G</span>
-          <span style={{ color: '#1e293b' }}>│</span>
+          <span style={{ color: '#1a1028' }}>│</span>
           <span>TERMINAL: 0xFF2A</span>
-          <span style={{ color: '#1e293b' }}>│</span>
+          <span style={{ color: '#1a1028' }}>│</span>
           <span style={{ color: '#10b981' }}>AUTHORIZATION: GRANTED</span>
         </div>
       )}
