@@ -546,7 +546,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
             {[
               { label: 'HOME', href: 'https://onelastai.co/home', icon: '⌂' },
               { label: '18 AGENTS', href: 'https://onelastai.co/agents', icon: '◉' },
-              { label: 'CANVAS', href: 'https://onelastai.co/apps', icon: '◧' },
+              { label: 'CANVAS', href: 'https://build.onelastai.co/', icon: '◧' },
             ].map(item => (
               <a
                 key={item.label}
@@ -607,7 +607,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
             {[
               { label: 'LAB', href: 'https://onelastai.co/lab', icon: '⚗' },
               { label: 'TOOLS', href: 'https://onelastai.co/tools', icon: '⚙' },
-              { label: 'STUDIO', href: 'https://onelastai.co/studio', icon: '◩' },
+              { label: 'STUDIO', href: 'https://studio.onelastai.co/', icon: '◩' },
             ].map(item => (
               <a
                 key={item.label}
