@@ -209,7 +209,6 @@ export const optionalAuth = async (req, res, next) => {
 export const ADMIN_EMAILS = [
   'admin@onelastai.co',
   'admin@onelast.ai',
-  'admin@maula.ai',
 ];
 
 /**
