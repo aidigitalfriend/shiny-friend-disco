@@ -68,6 +68,18 @@ const AGENTS = [
   { name: 'Travel Buddy', role: 'Travel & Adventure', color: '#14b8a6', intro: 'The world awaits your next adventure. Travel planning, hidden gems, and cultural discoveries — let\'s go.' },
 ];
 
+/* Agent display metadata */
+const AGENT_EMOJIS = ['🎮','🧠','😂','♟️','🎭','😴','🧩','😄','🍔','💝','💕','👩‍💼','🔮','🎯','👨‍🍳','💻','💪','✈️'];
+const AGENT_CATS = ['Gaming & Fun','Science & Discovery','Entertainment','Strategic Thinking','Arts & Performance','Lifestyle','Logic & Analysis','Communication','Culinary Arts','Emotional Support','Companionship','Leadership & Strategy','Mysticism & Astrology','Gaming & Tech','Culinary Expertise','Coding & Innovation','Health & Fitness','Travel & Adventure'];
+const CARD_GRADIENTS = [
+  'linear-gradient(135deg, rgba(196,181,253,0.5), rgba(251,207,232,0.4))',
+  'linear-gradient(135deg, rgba(191,219,254,0.5), rgba(196,181,253,0.4))',
+  'linear-gradient(135deg, rgba(254,215,170,0.5), rgba(253,164,175,0.4))',
+  'linear-gradient(135deg, rgba(167,243,208,0.5), rgba(191,219,254,0.4))',
+  'linear-gradient(135deg, rgba(251,207,232,0.5), rgba(254,215,170,0.4))',
+  'linear-gradient(135deg, rgba(253,164,175,0.5), rgba(196,181,253,0.4))',
+];
+
 /* ── Floating particles ── */
 function useParticles(count: number) {
   const [particles] = useState(() =>
@@ -293,7 +305,6 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
   const tagline = useTypewriter('YOUR AI CREW IS STANDING BY', 45, 2000, active);
   const [scanY, setScanY] = useState(0);
   const [glitch, setGlitch] = useState(false);
-  const showcase = useAgentShowcase(active);
   const appDemo = useAppDemo(phase >= 6);
 
   /* ASCII scale calculation */
@@ -363,6 +374,8 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
         @keyframes open-arrow-pulse { 0%{transform:translateX(0);opacity:1} 50%{transform:translateX(4px);opacity:0.5} 100%{transform:translateX(0);opacity:1} }
         @keyframes glass-shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+        @keyframes scroll-cards { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+        .agent-carousel:hover .agent-track{animation-play-state:paused}
         .glass-card { background:rgba(255,255,255,0.45);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:2px solid rgba(255,255,255,0.8);border-radius:24px; }
         .glass-card-sm { background:rgba(255,255,255,0.4);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1.5px solid rgba(255,255,255,0.7);border-radius:16px; }
         .crystal-text { background:linear-gradient(135deg,#7c3aed,#6d28d9,#8b5cf6,#6d28d9,#7c3aed);background-size:200% 100%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:gradient-shift 4s ease infinite; }
@@ -409,9 +422,9 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
           style={{ animation: 'slide-in-left 0.6s ease-out forwards' }}>
           <div className="flex items-center gap-2 mb-1">
             <div className="w-2 h-2 rounded-full bg-emerald-500" style={{ boxShadow: '0 0 6px rgba(16,185,129,0.4)' }} />
-            <span style={{ color: '#059669' }}>SYSTEM ONLINE</span>
+            <span style={{ color: '#059669' }}>ALL SYSTEMS GO</span>
           </div>
-          <div style={{ color: '#94a3b8' }}>SECTOR-7G // NODE-0xFF2A</div>
+          <div style={{ color: '#94a3b8' }}>18 AI AGENTS READY</div>
         </div>
       )}
 
@@ -420,7 +433,7 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
         <div className="absolute top-3 sm:top-5 right-8 sm:right-12 z-30 font-mono text-[9px] sm:text-[10px] tracking-wider text-right"
           style={{ animation: 'slide-in-right 0.6s ease-out forwards' }}>
           <div className="flex items-center gap-2 justify-end mb-1">
-            <span style={{ color: '#7c3aed' }}>UPLINK ACTIVE</span>
+            <span style={{ color: '#7c3aed' }}>CONNECTED</span>
             <div className="w-2 h-2 rounded-full" style={{ background: '#7c3aed', boxShadow: '0 0 6px rgba(124,58,237,0.4)' }} />
           </div>
           <div className="flex items-center gap-1 justify-end">
@@ -480,71 +493,49 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
             </p>
           </div>
 
-          {/* ── AGENT SHOWCASE — stacked: one top (from left), one bottom (from right) ── */}
-          {phase >= 4 && showcase.animPhase > 0 && (
-            <div className={`w-full max-w-md sm:max-w-lg flex flex-col items-center ${compact ? 'gap-1 px-2 my-0' : 'gap-2 sm:gap-3 px-2 sm:px-4 my-1 sm:my-2'} overflow-hidden`} style={{ minHeight: compact ? '56px' : '80px' }}>
-              {/* Top agent — enters from left */}
-              <div
-                className="w-full flex items-center gap-2 sm:gap-3"
-                style={{
-                  animation: showcase.animPhase === 1 || showcase.animPhase === 2 || showcase.animPhase === 3
-                    ? 'agent-enter-left 0.6s ease-out forwards'
-                    : showcase.animPhase === 4
-                    ? 'agent-exit-left 0.6s ease-in forwards'
-                    : 'none',
-                }}
-              >
-                <div
-                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0"
-                  style={{
-                    background: `rgba(255,255,255,0.6)`,
-                    border: `1.5px solid rgba(255,255,255,0.9)`,
-                    boxShadow: `0 2px 8px ${showcase.leftAgent.color}20`,
-                    color: showcase.leftAgent.color,
-                  }}
-                >
-                  {AGENT_ICONS[showcase.leftAgent.name]}
-                </div>
-                <div className="min-w-0">
-                  <div className="font-mono text-[10px] sm:text-xs font-bold truncate" style={{ color: showcase.leftAgent.color }}>
-                    {showcase.leftAgent.name}
-                  </div>
-                  <div className="font-mono text-[9px] sm:text-[10px] truncate" style={{ color: '#64748b' }}>
-                    {showcase.leftText}<span style={{ animation: showcase.animPhase === 2 ? 'blink 0.6s step-end infinite' : 'none', color: showcase.leftAgent.color }}>▌</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom agent — enters from right */}
-              <div
-                className="w-full flex items-center gap-2 sm:gap-3 flex-row-reverse text-right"
-                style={{
-                  animation: showcase.animPhase === 1 || showcase.animPhase === 2 || showcase.animPhase === 3
-                    ? 'agent-enter-right 0.6s ease-out forwards'
-                    : showcase.animPhase === 4
-                    ? 'agent-exit-right 0.6s ease-in forwards'
-                    : 'none',
-                }}
-              >
-                <div
-                  className="w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center shrink-0"
-                  style={{
-                    background: `rgba(255,255,255,0.6)`,
-                    border: `1.5px solid rgba(255,255,255,0.9)`,
-                    boxShadow: `0 2px 8px ${showcase.rightAgent.color}20`,
-                    color: showcase.rightAgent.color,
-                  }}
-                >
-                  {AGENT_ICONS[showcase.rightAgent.name]}
-                </div>
-                <div className="min-w-0">
-                  <div className="font-mono text-[10px] sm:text-xs font-bold truncate" style={{ color: showcase.rightAgent.color }}>
-                    {showcase.rightAgent.name}
-                  </div>
-                  <div className="font-mono text-[9px] sm:text-[10px] truncate" style={{ color: '#64748b' }}>
-                    {showcase.rightText}<span style={{ animation: showcase.animPhase === 2 ? 'blink 0.6s step-end infinite' : 'none', color: showcase.rightAgent.color }}>▌</span>
-                  </div>
-                </div>
+          {/* ── AGENT CARD CAROUSEL ── */}
+          {phase >= 4 && (
+            <div className="agent-carousel w-full overflow-hidden my-1 sm:my-2" style={{ animation: 'fade-up 0.8s ease-out forwards' }}>
+              <div className="agent-track flex gap-2.5 sm:gap-3 py-1" style={{ animation: 'scroll-cards 45s linear infinite', width: 'max-content' }}>
+                {[...AGENTS, ...AGENTS].map((agent, i) => {
+                  const idx = i % AGENTS.length;
+                  return (
+                    <div key={i} className="w-[140px] sm:w-[165px] shrink-0 rounded-2xl overflow-hidden transition-transform hover:scale-105"
+                      style={{
+                        background: 'rgba(255,255,255,0.55)',
+                        backdropFilter: 'blur(12px)',
+                        border: '1.5px solid rgba(255,255,255,0.8)',
+                        boxShadow: '0 4px 16px rgba(139,92,246,0.06)',
+                      }}>
+                      {/* Gradient top */}
+                      <div className="relative h-[65px] sm:h-[72px] flex items-end justify-center overflow-hidden"
+                        style={{ background: CARD_GRADIENTS[idx % CARD_GRADIENTS.length] }}>
+                        <div className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-full text-[6px] sm:text-[7px] font-medium"
+                          style={{ background: 'rgba(255,255,255,0.75)', backdropFilter: 'blur(8px)', color: '#475569' }}>
+                          {AGENT_EMOJIS[idx]} {AGENT_CATS[idx]}
+                        </div>
+                        <div className="absolute top-2 right-3 w-10 h-10 rounded-full opacity-40" style={{ background: 'radial-gradient(circle, white 0%, transparent 70%)' }} />
+                        <div className="absolute bottom-3 left-4 w-6 h-6 rounded-full opacity-30" style={{ background: 'radial-gradient(circle, white 0%, transparent 70%)' }} />
+                        <div className="absolute -bottom-5 w-[44px] h-[44px] sm:w-[50px] sm:h-[50px] rounded-full flex items-center justify-center text-xl sm:text-2xl"
+                          style={{
+                            background: 'rgba(255,255,255,0.85)',
+                            border: '2.5px solid rgba(255,255,255,0.95)',
+                            boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
+                          }}>
+                          {AGENT_EMOJIS[idx]}
+                        </div>
+                      </div>
+                      <div className="pt-6 pb-2.5 px-2.5 text-center">
+                        <div className="font-bold text-[12px] sm:text-[13px]" style={{ color: '#1e293b' }}>{agent.name}</div>
+                        <div className="text-[8px] sm:text-[9px] mt-0.5" style={{ color: '#64748b' }}>{agent.role}</div>
+                        <div className="flex items-center justify-center gap-1 mt-1">
+                          <div className="w-1.5 h-1.5 rounded-full" style={{ background: agent.color }} />
+                          <span className="text-[7px] sm:text-[8px]" style={{ color: '#94a3b8' }}>{AGENT_CATS[idx]}</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -916,11 +907,11 @@ const Overlay: React.FC<OverlayProps> = ({ active, onActivate }) => {
       {phase >= 5 && (
         <div className="w-full shrink-0 z-20 flex items-center justify-center gap-2 sm:gap-6 py-0.5 font-mono text-[5px] sm:text-[7px] md:text-[8px] tracking-[0.1em] sm:tracking-[0.3em] uppercase"
           style={{ color: '#94a3b8' }}>
-          <span>COORDINATES: SECTOR-7G</span>
+          <span>ONE LAST AI</span>
           <span style={{ color: '#d4d0e0' }}>│</span>
-          <span>TERMINAL: 0xFF2A</span>
+          <span>18 AI AGENTS</span>
           <span style={{ color: '#d4d0e0' }}>│</span>
-          <span style={{ color: '#059669' }}>AUTHORIZATION: GRANTED</span>
+          <span style={{ color: '#059669' }}>READY TO CHAT</span>
         </div>
       )}
 
