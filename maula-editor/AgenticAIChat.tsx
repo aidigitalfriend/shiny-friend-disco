@@ -5,7 +5,6 @@ import { useStore } from '../store/useStore';
 import { ChatMessage } from '../types';
 import { voiceInput, voiceOutput, speechSupport } from '../services/speech';
 import { aiAgentService, FileOperation } from '../services/aiAgent';
-import { socketService } from '../services/socket';
 
 interface AgenticAIChatProps {
   voiceEnabled?: boolean;
@@ -43,7 +42,7 @@ export const AgenticAIChat: React.FC<AgenticAIChatProps> = ({
   const [isListening, setIsListening] = useState(false);
   const [streamingContent, setStreamingContent] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
-  const [connectionStatus, setConnectionStatus] = useState<'connected' | 'connecting' | 'disconnected'>('disconnected');
+  const [connectionStatus, setConnectionStatus] = useState<'connected' | 'connecting' | 'disconnected'>('connected');
   const [createdFiles, setCreatedFiles] = useState<string[]>([]);
   
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -66,33 +65,7 @@ export const AgenticAIChat: React.FC<AgenticAIChatProps> = ({
     }
   }, [chatHistory, streamingContent]);
 
-  // Connect to socket on mount
-  useEffect(() => {
-    const connect = async () => {
-      setConnectionStatus('connecting');
-      try {
-        await socketService.connect();
-        setConnectionStatus('connected');
-      } catch (err) {
-        console.error('Socket connection failed:', err);
-        setConnectionStatus('disconnected');
-      }
-    };
-    
-    connect();
-    
-    return () => {
-      // Don't disconnect on unmount, keep connection alive
-    };
-  }, []);
-
-  // Handle file operation from AI
-  // NOTE: Currently uses local Zustand store mutations. For full backend-driven
-  // execution, this should migrate to the /api/canvas/stream SSE agent tool loop
-  // (same system used by canvas-studio, gen-craft-pro, neural-chat/canvas-app).
-  // The AI currently sends file ops as XML tags in text (<file_create>, <file_edit>,
-  // <file_delete>) which are parsed client-side. The target architecture is:
-  // Backend defines tools → Model uses tool_use blocks → Backend executes → SSE events.
+  // Handle file operation from AI (via SSE tool_start events)
   const handleFileOperation = useCallback((operation: FileOperation) => {
     console.log('[AI] File operation:', operation);
     
@@ -226,7 +199,7 @@ export const AgenticAIChat: React.FC<AgenticAIChatProps> = ({
     });
   };
 
-  // Send message with streaming
+  // Send message with SSE streaming via /canvas/stream
   const handleSend = async () => {
     if (!input.trim() || isAiLoading || isStreaming) return;
 
@@ -266,7 +239,6 @@ export const AgenticAIChat: React.FC<AgenticAIChatProps> = ({
       if (files.length > 0) {
         const projectContext = files.map(f => {
           if (f.type === 'file' && f.content) {
-            // Include file content for context (truncate if too long)
             const truncatedContent = f.content.length > 2000 
               ? f.content.substring(0, 2000) + '\n... (truncated)'
               : f.content;
@@ -286,81 +258,52 @@ export const AgenticAIChat: React.FC<AgenticAIChatProps> = ({
         { role: 'user' as const, content: fullMessage },
       ];
 
-      // Try streaming via WebSocket first
-      if (socketService.isConnected()) {
-        await new Promise<void>((resolve, reject) => {
-          let fullResponse = '';
-          
-          // Helper to clean response for display (remove file operation tags)
-          const cleanForDisplay = (text: string): string => {
-            return text
-              .replace(/<file_create\s+path="[^"]*">[\s\S]*?<\/file_create>/g, '\n📄 Creating file...\n')
-              .replace(/<file_edit\s+path="[^"]*">[\s\S]*?<\/file_edit>/g, '\n📝 Editing file...\n')
-              .replace(/<file_delete\s+path="[^"]*"\s*\/>/g, '\n🗑️ Deleting file...\n')
-              .replace(/<terminal_run>[\s\S]*?<\/terminal_run>/g, '\n💻 Running command...\n')
-              // Also clean incomplete tags during streaming
-              .replace(/<file_create\s+path="[^"]*">[\s\S]*$/g, '\n📄 Creating file...')
-              .replace(/<file_edit\s+path="[^"]*">[\s\S]*$/g, '\n📝 Editing file...')
-              .replace(/<terminal_run>[\s\S]*$/g, '\n💻 Running command...')
-              .trim();
-          };
-          
-          aiAgentService.streamChat(
-            messagesForAI,
-            {
-              onToken: (token) => {
-                fullResponse += token;
-                // Show cleaned content during streaming
-                setStreamingContent(cleanForDisplay(fullResponse));
-              },
-              onComplete: (response) => {
-                setStreamingContent('');
-                setIsStreaming(false);
-                
-                const assistantMessage: ChatMessage = {
-                  id: crypto.randomUUID(),
-                  role: 'assistant',
-                  content: response,
-                  timestamp: Date.now(),
-                };
-                addMessage(assistantMessage);
-                
-                if (externalVoiceEnabled && speechSupport.synthesis) {
-                  handleSpeak(response);
-                }
-                
-                resolve();
-              },
-              onError: (error) => {
-                reject(error);
-              },
-              onFileOperation: handleFileOperation,
-              onTerminalCommand: handleTerminalCommand,
+      // Stream via SSE to /canvas/stream
+      await new Promise<void>((resolve, reject) => {
+        aiAgentService.streamChat(
+          messagesForAI,
+          {
+            onToken: (token) => {
+              setStreamingContent(prev => prev + token);
             },
-            'openai',
-            'gpt-4o-mini'
-          );
-        });
-      } else {
-        // Fallback to REST API
-        const result = await aiAgentService.sendMessage(messagesForAI, 'openai', 'gpt-4o-mini');
-        
-        // Execute file operations
-        result.operations.forEach(handleFileOperation);
-        result.commands.forEach(handleTerminalCommand);
-        
-        const assistantMessage: ChatMessage = {
-          id: crypto.randomUUID(),
-          role: 'assistant',
-          content: result.response,
-          timestamp: Date.now(),
-        };
-        addMessage(assistantMessage);
-        
-        if (externalVoiceEnabled && speechSupport.synthesis) {
-          handleSpeak(result.response);
-        }
-      }
+            onComplete: (response) => {
+              setStreamingContent('');
+              setIsStreaming(false);
+              
+              const assistantMessage: ChatMessage = {
+                id: crypto.randomUUID(),
+                role: 'assistant',
+                content: response,
+                timestamp: Date.now(),
+              };
+              addMessage(assistantMessage);
+              
+              if (externalVoiceEnabled && speechSupport.synthesis) {
+                handleSpeak(response);
+              }
+              
+              resolve();
+            },
+            onError: (error) => {
+              reject(error);
+            },
+            onFileOperation: handleFileOperation,
+            onTerminalCommand: handleTerminalCommand,
+            onToolStart: (tool, input) => {
+              if (tool === 'write_file') {
+                setStreamingContent(prev => prev + `\n📄 Creating ${input?.path || 'file'}...\n`);
+              }
+            },
+            onToolResult: (tool, success, summary) => {
+              if (success) {
+                setStreamingContent(prev => prev + `\n✅ ${summary}\n`);
+              }
+            },
+          },
+          'anthropic',
+          'claude-sonnet-4-20250514'
+        );
+      });
       
       // Save project to history if files were created
       if (createdFiles.length > 0) {
