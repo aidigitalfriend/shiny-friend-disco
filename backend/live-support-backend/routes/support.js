@@ -1,13 +1,10 @@
 /**
- * SUPPORT ROUTES
- * Handles support tickets, consultations, and customer service
+ * SUPPORT ROUTES — Direct Prisma (no model adapters)
+ * Handles support tickets, consultations, and contact messages
  */
 
 import express from 'express';
-import { v4 as uuidv4 } from 'uuid';
-import { SupportTicket } from '../models/SupportTicket.js';
-import { Consultation } from '../models/Consultation.js';
-import { ContactMessage } from '../models/ContactMessage.js';
+import { prisma } from '../lib/prisma.js';
 import {
   notifyAdminContactForm,
   notifyAdminSupportTicket,
@@ -24,9 +21,6 @@ const router = express.Router();
 // SUPPORT TICKETS
 // ============================================
 
-/**
- * Create a new support ticket
- */
 router.post('/tickets', async (req, res) => {
   try {
     const {
@@ -42,7 +36,6 @@ router.post('/tickets', async (req, res) => {
       turnstileToken,
     } = req.body;
 
-    // Verify Turnstile — mandatory in production
     const isProduction = process.env.NODE_ENV === 'production';
     if (isProduction && !turnstileToken) {
       return res.status(403).json({ error: 'Bot verification is required.' });
@@ -59,54 +52,52 @@ router.post('/tickets', async (req, res) => {
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
-    const ticket = new SupportTicket({
-      ticketId: `tkt_${Date.now()}_${uuidv4().slice(0, 8)}`,
-      userId,
-      userEmail,
-      userName,
-      subject,
-      description,
-      category,
-      priority: priority || 'medium',
-      relatedAgent,
-      relatedSubscription,
-      status: 'open',
-      messages: [
-        {
-          sender: 'customer',
-          senderId: userId,
-          senderName: userName,
-          message: description,
-          createdAt: new Date(),
+    const ticket = await prisma.supportTicket.create({
+      data: {
+        userId: userId.startsWith('guest_') ? null : userId,
+        email: userEmail,
+        name: userName || null,
+        subject,
+        description,
+        category,
+        priority: priority || 'medium',
+        status: 'open',
+        metadata: {
+          relatedAgent,
+          relatedSubscription,
+          chatMessages: [{
+            sender: 'customer',
+            senderId: userId,
+            senderName: userName,
+            message: description,
+            createdAt: new Date().toISOString(),
+          }],
         },
-      ],
+      },
     });
 
-    await ticket.save();
+    const ticketNumber = parseInt(ticket.id.slice(-6), 36);
 
-    // Send admin notification email
     notifyAdminSupportTicket({
-      ticketId: ticket.ticketId,
-      ticketNumber: ticket.ticketNumber,
+      ticketId: ticket.id,
+      ticketNumber,
       subject,
       userName: userName || 'Unknown',
       userEmail,
       category,
       priority: priority || 'medium',
-    }).catch((err) => console.error('Failed to send admin notification:', err));
+    }).catch(err => console.error('Failed to send admin notification:', err));
 
-    // Send auto-reply to user
     sendTicketAutoReply(
       userEmail, userName, subject,
-      ticket.ticketNumber || ticket.ticketId,
-      category, priority || 'medium'
-    ).catch((err) => console.error('Failed to send ticket auto-reply:', err));
+      ticketNumber, category, priority || 'medium'
+    ).catch(err => console.error('Failed to send ticket auto-reply:', err));
 
     res.json({
       success: true,
       ticket: {
-        ticketId: ticket.ticketId,
-        ticketNumber: ticket.ticketNumber,
+        ticketId: ticket.id,
+        ticketNumber,
         status: ticket.status,
         createdAt: ticket.createdAt,
       },
@@ -118,35 +109,36 @@ router.post('/tickets', async (req, res) => {
   }
 });
 
-/**
- * Get user's support tickets
- */
 router.get('/tickets/user/:userId', async (req, res) => {
   try {
     const { userId } = req.params;
     const { status, page = 1, limit = 10 } = req.query;
 
-    const filter = { userId };
-    if (status) filter.status = status;
+    const where = { userId };
+    if (status) where.status = status;
 
-    const tickets = await SupportTicket.find(filter)
-      .select(
-        'ticketId ticketNumber subject category status priority createdAt updatedAt',
-      )
-      .sort({ createdAt: -1 })
-      .skip((page - 1) * limit)
-      .limit(parseInt(limit));
-
-    const total = await SupportTicket.countDocuments(filter);
+    const [tickets, total] = await Promise.all([
+      prisma.supportTicket.findMany({
+        where,
+        select: {
+          id: true, subject: true, category: true, status: true,
+          priority: true, createdAt: true, updatedAt: true,
+        },
+        orderBy: { createdAt: 'desc' },
+        skip: (parseInt(page) - 1) * parseInt(limit),
+        take: parseInt(limit),
+      }),
+      prisma.supportTicket.count({ where }),
+    ]);
 
     res.json({
       success: true,
-      tickets,
+      tickets: tickets.map(t => ({ ...t, ticketId: t.id, ticketNumber: parseInt(t.id.slice(-6), 36) })),
       pagination: {
         page: parseInt(page),
         limit: parseInt(limit),
         total,
-        pages: Math.ceil(total / limit),
+        pages: Math.ceil(total / parseInt(limit)),
       },
     });
   } catch (error) {
@@ -155,90 +147,52 @@ router.get('/tickets/user/:userId', async (req, res) => {
   }
 });
 
-/**
- * Get single ticket details
- */
 router.get('/tickets/:ticketId', async (req, res) => {
   try {
-    const { ticketId } = req.params;
-
-    const ticket = await SupportTicket.findOne({ ticketId });
-
-    if (!ticket) {
-      return res.status(404).json({ error: 'Ticket not found' });
-    }
-
-    res.json({ success: true, ticket });
+    const ticket = await prisma.supportTicket.findUnique({ where: { id: req.params.ticketId } });
+    if (!ticket) return res.status(404).json({ error: 'Ticket not found' });
+    res.json({ success: true, ticket: { ...ticket, ticketId: ticket.id, ticketNumber: parseInt(ticket.id.slice(-6), 36) } });
   } catch (error) {
     console.error('Error fetching ticket:', error);
     res.status(500).json({ error: 'Failed to fetch ticket' });
   }
 });
 
-/**
- * Add message to ticket
- */
 router.post('/tickets/:ticketId/messages', async (req, res) => {
   try {
-    const { ticketId } = req.params;
-    const { senderId, senderName, message, attachments } = req.body;
+    const { senderId, senderName, message } = req.body;
+    const ticket = await prisma.supportTicket.findUnique({ where: { id: req.params.ticketId } });
+    if (!ticket) return res.status(404).json({ error: 'Ticket not found' });
 
-    const ticket = await SupportTicket.findOne({ ticketId });
+    const metadata = ticket.metadata || {};
+    const messages = metadata.chatMessages || [];
+    messages.push({ sender: 'customer', senderId, senderName, message, createdAt: new Date().toISOString() });
 
-    if (!ticket) {
-      return res.status(404).json({ error: 'Ticket not found' });
-    }
-
-    ticket.messages.push({
-      sender: 'customer',
-      senderId,
-      senderName,
-      message,
-      attachments,
-      createdAt: new Date(),
+    await prisma.supportTicket.update({
+      where: { id: req.params.ticketId },
+      data: { status: 'open', metadata: { ...metadata, chatMessages: messages } },
     });
 
-    ticket.lastActivityAt = new Date();
-    ticket.status = 'open'; // Reopen if was waiting-customer
-
-    await ticket.save();
-
-    res.json({
-      success: true,
-      message: 'Message added successfully',
-    });
+    res.json({ success: true, message: 'Message added successfully' });
   } catch (error) {
     console.error('Error adding message:', error);
     res.status(500).json({ error: 'Failed to add message' });
   }
 });
 
-/**
- * Submit ticket satisfaction rating
- */
 router.post('/tickets/:ticketId/satisfaction', async (req, res) => {
   try {
-    const { ticketId } = req.params;
     const { rating, feedback } = req.body;
+    const ticket = await prisma.supportTicket.findUnique({ where: { id: req.params.ticketId } });
+    if (!ticket) return res.status(404).json({ error: 'Ticket not found' });
 
-    const ticket = await SupportTicket.findOne({ ticketId });
-
-    if (!ticket) {
-      return res.status(404).json({ error: 'Ticket not found' });
-    }
-
-    ticket.satisfaction = {
-      rating,
-      feedback,
-      ratedAt: new Date(),
-    };
-
-    await ticket.save();
-
-    res.json({
-      success: true,
-      message: 'Thank you for your feedback!',
+    const metadata = ticket.metadata || {};
+    await prisma.supportTicket.update({
+      where: { id: req.params.ticketId },
+      data: { metadata: { ...metadata, satisfaction: { rating, feedback, ratedAt: new Date().toISOString() } } },
     });
+
+    res.json({ success: true, message: 'Thank you for your feedback!' });
   } catch (error) {
     console.error('Error submitting satisfaction:', error);
     res.status(500).json({ error: 'Failed to submit satisfaction' });
@@ -249,69 +203,48 @@ router.post('/tickets/:ticketId/satisfaction', async (req, res) => {
 // CONSULTATIONS
 // ============================================
 
-/**
- * Request a consultation
- */
 router.post('/consultations', async (req, res) => {
   try {
     const {
-      userId,
-      userEmail,
-      userName,
-      userPhone,
-      consultationType,
-      company,
-      project,
-      preferredDates,
-      timezone,
-      source,
+      userId, userEmail, userName, userPhone,
+      consultationType, company, project,
+      preferredDates, timezone, source,
     } = req.body;
 
     if (!userEmail || !userName || !consultationType || !project?.description) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
-    const consultation = new Consultation({
-      consultationId: `cons_${Date.now()}_${uuidv4().slice(0, 8)}`,
-      userId,
-      userEmail,
-      userName,
-      userPhone,
-      consultationType,
-      company,
-      project,
-      preferredDates,
-      timezone: timezone || 'UTC',
-      source,
-      status: 'pending',
+    const consultation = await prisma.consultation.create({
+      data: {
+        name: userName,
+        email: userEmail,
+        phone: userPhone || null,
+        company: company?.name || company || null,
+        topic: consultationType,
+        description: project?.description || null,
+        preferredDate: preferredDates?.[0] ? new Date(preferredDates[0]) : null,
+        timezone: timezone || null,
+        status: 'requested',
+      },
     });
 
-    await consultation.save();
-
-    // Send admin notification email
     notifyAdminConsultation({
-      consultationId: consultation.consultationId,
-      consultationNumber: consultation.consultationNumber || 0,
-      userName,
-      userEmail,
-      userPhone,
+      consultationId: consultation.id,
+      consultationNumber: parseInt(consultation.id.slice(-6), 36),
+      userName, userEmail, userPhone,
       consultationType,
       projectDescription: project?.description || '',
-    }).catch((err) => console.error('Failed to send admin notification:', err));
+    }).catch(err => console.error('Failed to send admin notification:', err));
 
-    // Send auto-reply to user
     sendConsultationAutoReply(
       userEmail, userName, consultationType,
-      consultation.consultationNumber || consultation.consultationId
-    ).catch((err) => console.error('Failed to send consultation auto-reply:', err));
+      parseInt(consultation.id.slice(-6), 36)
+    ).catch(err => console.error('Failed to send consultation auto-reply:', err));
 
     res.json({
       success: true,
-      consultation: {
-        consultationId: consultation.consultationId,
-        status: consultation.status,
-        createdAt: consultation.createdAt,
-      },
+      consultation: { consultationId: consultation.id, status: consultation.status, createdAt: consultation.createdAt },
       message: 'Consultation request submitted. We will contact you soon!',
     });
   } catch (error) {
@@ -320,39 +253,38 @@ router.post('/consultations', async (req, res) => {
   }
 });
 
-/**
- * Get user's consultations
- */
 router.get('/consultations/user/:userId', async (req, res) => {
   try {
-    const { userId } = req.params;
+    // Consultation table has no userId — look up user email first
+    const user = await prisma.user.findUnique({ where: { id: req.params.userId }, select: { email: true } });
+    if (!user) return res.json({ success: true, consultations: [] });
 
-    const consultations = await Consultation.find({ userId })
-      .select(
-        'consultationId consultationType status scheduledAt meeting createdAt',
-      )
-      .sort({ createdAt: -1 });
+    const consultations = await prisma.consultation.findMany({
+      where: { email: user.email },
+      select: { id: true, topic: true, status: true, scheduledAt: true, meetingUrl: true, createdAt: true },
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
 
-    res.json({ success: true, consultations });
+    res.json({
+      success: true,
+      consultations: consultations.map(c => ({
+        consultationId: c.id, consultationType: c.topic,
+        status: c.status, scheduledAt: c.scheduledAt,
+        meeting: c.meetingUrl ? { url: c.meetingUrl } : null,
+        createdAt: c.createdAt,
+      })),
+    });
   } catch (error) {
     console.error('Error fetching consultations:', error);
     res.status(500).json({ error: 'Failed to fetch consultations' });
   }
 });
 
-/**
- * Get consultation details
- */
 router.get('/consultations/:consultationId', async (req, res) => {
   try {
-    const { consultationId } = req.params;
-
-    const consultation = await Consultation.findOne({ consultationId });
-
-    if (!consultation) {
-      return res.status(404).json({ error: 'Consultation not found' });
-    }
-
+    const consultation = await prisma.consultation.findUnique({ where: { id: req.params.consultationId } });
+    if (!consultation) return res.status(404).json({ error: 'Consultation not found' });
     res.json({ success: true, consultation });
   } catch (error) {
     console.error('Error fetching consultation:', error);
@@ -360,33 +292,14 @@ router.get('/consultations/:consultationId', async (req, res) => {
   }
 });
 
-/**
- * Submit consultation feedback
- */
 router.post('/consultations/:consultationId/feedback', async (req, res) => {
   try {
-    const { consultationId } = req.params;
     const { rating, comment, wouldRecommend } = req.body;
-
-    const consultation = await Consultation.findOne({ consultationId });
-
-    if (!consultation) {
-      return res.status(404).json({ error: 'Consultation not found' });
-    }
-
-    consultation.feedback = {
-      rating,
-      comment,
-      wouldRecommend,
-      submittedAt: new Date(),
-    };
-
-    await consultation.save();
-
-    res.json({
-      success: true,
-      message: 'Thank you for your feedback!',
+    await prisma.consultation.update({
+      where: { id: req.params.consultationId },
+      data: { notes: JSON.stringify({ rating, comment, wouldRecommend, submittedAt: new Date().toISOString() }) },
     });
+    res.json({ success: true, message: 'Thank you for your feedback!' });
   } catch (error) {
     console.error('Error submitting feedback:', error);
     res.status(500).json({ error: 'Failed to submit feedback' });
@@ -397,15 +310,10 @@ router.post('/consultations/:consultationId/feedback', async (req, res) => {
 // CONTACT MESSAGES
 // ============================================
 
-/**
- * Submit a contact message
- */
 router.post('/contact', async (req, res) => {
   try {
-    const { name, email, subject, message, agentName, category, priority, turnstileToken } =
-      req.body;
+    const { name, email, subject, message, turnstileToken } = req.body;
 
-    // Verify Turnstile — mandatory in production
     const isProduction = process.env.NODE_ENV === 'production';
     if (isProduction && !turnstileToken) {
       return res.status(403).json({ error: 'Bot verification is required.' });
@@ -422,112 +330,47 @@ router.post('/contact', async (req, res) => {
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
-    const contactMessage = new ContactMessage({
-      name,
-      email,
-      subject,
-      message,
-      agentName,
-      category: category || 'general',
-      priority: priority || 'normal',
-      metadata: {
-        userAgent: req.get('User-Agent'),
-        ipAddress: req.ip,
-        referrer: req.get('Referer'),
-      },
+    const contactMessage = await prisma.contactMessage.create({
+      data: { name, email, subject, message, source: 'website' },
     });
 
-    await contactMessage.save();
+    notifyAdminContactForm({ name, email, subject, message, ticketId: contactMessage.id })
+      .catch(err => console.error('Failed to send admin notification:', err));
 
-    // Send admin notification email
-    notifyAdminContactForm({
-      name,
-      email,
-      subject,
-      message,
-      ticketId: contactMessage.ticketId,
-    }).catch((err) => console.error('Failed to send admin notification:', err));
+    sendContactAutoReply(email, name, subject, contactMessage.id)
+      .catch(err => console.error('Failed to send contact auto-reply:', err));
 
-    // Send auto-reply to the user
-    sendContactAutoReply(email, name, subject, contactMessage.ticketId)
-      .catch((err) => console.error('Failed to send contact auto-reply:', err));
-
-    res.json({
-      success: true,
-      message: 'Thank you for your message! We\'ll get back to you soon.',
-      ticketId: contactMessage.ticketId,
-    });
+    res.json({ success: true, message: "Thank you for your message! We'll get back to you soon.", ticketId: contactMessage.id });
   } catch (error) {
     console.error('Error submitting contact message:', error);
     res.status(500).json({ error: 'Failed to submit message' });
   }
 });
 
-/**
- * Get contact messages (admin only)
- */
 router.get('/contact', async (req, res) => {
   try {
-    const {
-      status,
-      category,
-      priority,
-      page = 1,
-      limit = 20,
-      sortBy = 'createdAt',
-      sortOrder = 'desc',
-    } = req.query;
+    const { isRead, page = 1, limit = 20, sortOrder = 'desc' } = req.query;
 
-    const query = {};
-    if (status) query.status = status;
-    if (category) query.category = category;
-    if (priority) query.priority = priority;
+    const where = {};
+    if (isRead === 'true') where.isRead = true;
+    if (isRead === 'false') where.isRead = false;
 
-    // Get all messages matching query (Prisma-compatible)
-    let messages = await ContactMessage.find(query);
-    
-    // Sort in JavaScript
-    messages.sort((a, b) => {
-      const aVal = a[sortBy];
-      const bVal = b[sortBy];
-      if (sortOrder === 'desc') {
-        return new Date(bVal) - new Date(aVal);
-      }
-      return new Date(aVal) - new Date(bVal);
-    });
-    
-    // Paginate in JavaScript
-    const totalDocs = messages.length;
-    const totalPages = Math.ceil(totalDocs / parseInt(limit));
-    const skip = (parseInt(page) - 1) * parseInt(limit);
-    const docs = messages.slice(skip, skip + parseInt(limit));
-
-    // Calculate stats in JavaScript
-    const allMessages = await ContactMessage.find({});
-    const stats = [{
-      total: allMessages.length,
-      pending: allMessages.filter(m => m.status === 'pending').length,
-      read: allMessages.filter(m => m.status === 'read').length,
-      replied: allMessages.filter(m => m.status === 'replied').length,
-      closed: allMessages.filter(m => m.status === 'closed').length,
-    }];
+    const [messages, total, unreadCount] = await Promise.all([
+      prisma.contactMessage.findMany({
+        where,
+        orderBy: { createdAt: sortOrder === 'asc' ? 'asc' : 'desc' },
+        skip: (parseInt(page) - 1) * parseInt(limit),
+        take: parseInt(limit),
+      }),
+      prisma.contactMessage.count({ where }),
+      prisma.contactMessage.count({ where: { isRead: false } }),
+    ]);
 
     res.json({
       success: true,
-      data: docs,
-      pagination: {
-        page: parseInt(page),
-        pages: totalPages,
-        total: totalDocs,
-        limit: parseInt(limit),
-      },
-      stats: stats[0] || {
-        total: 0,
-        pending: 0,
-        read: 0,
-        replied: 0,
-        closed: 0,
-      },
+      data: messages,
+      pagination: { page: parseInt(page), pages: Math.ceil(total / parseInt(limit)), total, limit: parseInt(limit) },
+      stats: { total, pending: unreadCount, read: total - unreadCount },
     });
   } catch (error) {
     console.error('Error fetching contact messages:', error);
@@ -535,174 +378,48 @@ router.get('/contact', async (req, res) => {
   }
 });
 
-/**
- * Get a specific contact message
- */
-router.get('/contact/:id', async (req, res) => {
+router.get('/contact/stats/overview', async (req, res) => {
   try {
-    const { id } = req.params;
-
-    const message = await ContactMessage.findById(id).populate([
-      { path: 'assignedTo', select: 'name email' },
-      { path: 'response.respondedBy', select: 'name email' },
+    const [total, unreadCount, thirtyDayCount] = await Promise.all([
+      prisma.contactMessage.count(),
+      prisma.contactMessage.count({ where: { isRead: false } }),
+      prisma.contactMessage.count({ where: { createdAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } } }),
     ]);
-
-    if (!message) {
-      return res.status(404).json({ error: 'Message not found' });
-    }
 
     res.json({
       success: true,
-      data: message,
+      data: {
+        overview: { total, pending: unreadCount, read: total - unreadCount, recentActivity: thirtyDayCount },
+      },
     });
+  } catch (error) {
+    console.error('Error fetching contact stats:', error);
+    res.status(500).json({ error: 'Failed to fetch statistics' });
+  }
+});
+
+router.get('/contact/:id', async (req, res) => {
+  try {
+    const message = await prisma.contactMessage.findUnique({ where: { id: req.params.id } });
+    if (!message) return res.status(404).json({ error: 'Message not found' });
+    res.json({ success: true, data: message });
   } catch (error) {
     console.error('Error fetching contact message:', error);
     res.status(500).json({ error: 'Failed to fetch message' });
   }
 });
 
-/**
- * Update contact message status
- */
 router.patch('/contact/:id/status', async (req, res) => {
   try {
-    const { id } = req.params;
-    const { status, assignedTo } = req.body;
-
-    const update = {};
-    if (status) update.status = status;
-    if (assignedTo) update.assignedTo = assignedTo;
-
-    const message = await ContactMessage.findByIdAndUpdate(id, update, {
-      new: true,
-    }).populate([
-      { path: 'assignedTo', select: 'name email' },
-      { path: 'response.respondedBy', select: 'name email' },
-    ]);
-
-    if (!message) {
-      return res.status(404).json({ error: 'Message not found' });
-    }
-
-    res.json({
-      success: true,
-      data: message,
+    const { isRead } = req.body;
+    const message = await prisma.contactMessage.update({
+      where: { id: req.params.id },
+      data: { isRead: isRead !== undefined ? isRead : true },
     });
+    res.json({ success: true, data: message });
   } catch (error) {
     console.error('Error updating contact message:', error);
     res.status(500).json({ error: 'Failed to update message' });
-  }
-});
-
-/**
- * Add response to contact message
- */
-router.post('/contact/:id/response', async (req, res) => {
-  try {
-    const { id } = req.params;
-    const { content, respondedBy } = req.body;
-
-    if (!content || !respondedBy) {
-      return res.status(400).json({ error: 'Missing required fields' });
-    }
-
-    const message = await ContactMessage.findById(id);
-    if (!message) {
-      return res.status(404).json({ error: 'Message not found' });
-    }
-
-    message.response = {
-      content,
-      respondedBy,
-      respondedAt: new Date(),
-    };
-    message.status = 'replied';
-
-    await message.save();
-
-    await message.populate([
-      { path: 'assignedTo', select: 'name email' },
-      { path: 'response.respondedBy', select: 'name email' },
-    ]);
-
-    res.json({
-      success: true,
-      data: message,
-    });
-  } catch (error) {
-    console.error('Error adding response:', error);
-    res.status(500).json({ error: 'Failed to add response' });
-  }
-});
-
-/**
- * Get contact message statistics
- */
-router.get('/contact/stats/overview', async (req, res) => {
-  try {
-    // Get all messages for statistics (Prisma-compatible)
-    const allMessages = await ContactMessage.find({});
-    
-    // Calculate stats in JavaScript
-    const total = allMessages.length;
-    const pending = allMessages.filter(m => m.status === 'pending').length;
-    const read = allMessages.filter(m => m.status === 'read').length;
-    const replied = allMessages.filter(m => m.status === 'replied').length;
-    const closed = allMessages.filter(m => m.status === 'closed').length;
-    const responseRate = total > 0 ? (replied / total) * 100 : 0;
-    
-    const stats = [{
-      total,
-      pending,
-      read,
-      replied,
-      closed,
-      responseRate,
-    }];
-
-    // Category breakdown
-    const categoryMap = {};
-    allMessages.forEach(m => {
-      const cat = m.category || 'uncategorized';
-      categoryMap[cat] = (categoryMap[cat] || 0) + 1;
-    });
-    const categoryStats = Object.entries(categoryMap)
-      .map(([_id, count]) => ({ _id, count }))
-      .sort((a, b) => b.count - a.count);
-
-    // Recent activity (last 30 days)
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-    // Group by date
-    const recentMessages = allMessages.filter(m => new Date(m.createdAt) >= thirtyDaysAgo);
-    const dateMap = {};
-    recentMessages.forEach(m => {
-      const dateStr = new Date(m.createdAt).toISOString().split('T')[0];
-      dateMap[dateStr] = (dateMap[dateStr] || 0) + 1;
-    });
-    const recentStats = Object.entries(dateMap)
-      .map(([_id, count]) => ({ _id, count }))
-      .sort((a, b) => a._id.localeCompare(b._id));
-
-    res.json({
-      success: true,
-      data: {
-        overview: stats[0] || {
-          total: 0,
-          pending: 0,
-          read: 0,
-          replied: 0,
-          closed: 0,
-          responseRate: 0,
-        },
-        categories: categoryStats,
-        recentActivity: recentStats,
-      },
-    });
-  } catch (error) {
-    console.error('Error fetching contact stats:', error);
-    res.status(500).json({ error: 'Failed to fetch statistics' });
   }
 });
 

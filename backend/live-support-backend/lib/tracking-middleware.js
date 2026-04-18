@@ -186,63 +186,9 @@ function trackApiMiddleware(req, res, next) {
   };
   next();
 }
-function updateSessionActivity(req, res, next) {
-  next();
-  if (req.sessionId) {
-    updateSession(req.sessionId, {
-      lastActivity: /* @__PURE__ */ new Date(),
-    }).catch((err) => console.error('Error updating session:', err));
-  }
-}
-function universalTrackingMiddleware(req, res, next) {
-  initializeTracking(req, res, () => {
-    trackVisitorMiddleware(req, res, () => {
-      trackPageViewMiddleware(req, res, () => {
-        trackApiMiddleware(req, res, () => {
-          updateSessionActivity(req, res, next);
-        });
-      });
-    });
-  });
-}
-function getWebSocketTrackingData(socket) {
-  const cookies = parseCookies(socket.handshake.headers.cookie || '');
-  const visitorId = cookies.visitorId || generateVisitorId();
-  const sessionId = cookies.sessionId || generateSessionId();
-  const userAgent = socket.handshake.headers['user-agent'] || 'unknown';
-  const ipAddress = socket.handshake.address || 'unknown';
-  return {
-    visitorId,
-    sessionId,
-    userAgent,
-    ipAddress,
-    device: detectDevice(userAgent),
-    browser: detectBrowser(userAgent),
-    os: detectOS(userAgent),
-  };
-}
-function parseCookies(cookieHeader) {
-  const cookies = {};
-  if (cookieHeader) {
-    cookieHeader.split(';').forEach((cookie) => {
-      const [name, value] = cookie.trim().split('=');
-      if (name && value) {
-        cookies[name] = decodeURIComponent(value);
-      }
-    });
-  }
-  return cookies;
-}
-function getTrackingData(req) {
-  return req.trackingData || null;
-}
 export {
-  getTrackingData,
-  getWebSocketTrackingData,
   initializeTracking,
   trackApiMiddleware,
   trackPageViewMiddleware,
   trackVisitorMiddleware,
-  universalTrackingMiddleware,
-  updateSessionActivity,
 };

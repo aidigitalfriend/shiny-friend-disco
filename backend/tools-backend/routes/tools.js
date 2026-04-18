@@ -1,11 +1,44 @@
 import express from 'express';
 import rateLimit from 'express-rate-limit';
+import crypto from 'crypto';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import fetch from 'node-fetch';
 
 const execAsync = promisify(exec);
 const router = express.Router();
+
+// ============================================
+// INPUT VALIDATION — prevents command injection
+// ============================================
+
+const DOMAIN_RE = /^[a-z0-9]([a-z0-9\-.]{0,251}[a-z0-9])?$/;
+const IP_RE = /^(\d{1,3}\.){3}\d{1,3}$/;
+
+function sanitizeDomain(input) {
+  const clean = String(input).trim().toLowerCase()
+    .replace(/^https?:\/\//, '').replace(/[:\/\?#].*$/, '');
+  if (!DOMAIN_RE.test(clean)) return null;
+  return clean;
+}
+
+function sanitizeHost(input) {
+  const clean = String(input).trim().toLowerCase()
+    .replace(/^https?:\/\//, '').replace(/[:\/\?#].*$/, '');
+  if (DOMAIN_RE.test(clean) || IP_RE.test(clean)) return clean;
+  return null;
+}
+
+function isPrivateUrl(urlStr) {
+  try {
+    const u = new URL(urlStr);
+    const h = u.hostname.toLowerCase();
+    if (/^(127\.|10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|0\.|169\.254\.)/.test(h)) return true;
+    if (h === 'localhost' || h === '::1' || h === '[::1]') return true;
+    if (h.endsWith('.internal') || h.endsWith('.local')) return true;
+    return false;
+  } catch { return true; }
+}
 
 // ============================================
 // MIDDLEWARE
@@ -41,12 +74,10 @@ router.post('/whois-lookup', async (req, res) => {
       });
     }
 
-    // Clean domain name
-    const cleanDomain = domain
-      .trim()
-      .toLowerCase()
-      .replace(/^https?:\/\//, '')
-      .replace(/\/$/, '');
+    const cleanDomain = sanitizeDomain(domain);
+    if (!cleanDomain) {
+      return res.status(400).json({ success: false, error: 'Invalid domain name' });
+    }
 
     // Use whois command line tool first (no API key needed)
     try {
@@ -202,10 +233,17 @@ router.post('/dns-lookup', async (req, res) => {
       });
     }
 
-    const cleanDomain = domain.trim().toLowerCase();
+    const cleanDomain = sanitizeDomain(domain);
+    if (!cleanDomain) return res.status(400).json({ success: false, error: "Invalid domain name" });
+
+    const VALID_DNS_TYPES = ['A', 'AAAA', 'MX', 'NS', 'TXT', 'CNAME', 'SOA', 'SRV', 'PTR', 'CAA', 'ANY'];
+    const cleanType = String(type).toUpperCase();
+    if (!VALID_DNS_TYPES.includes(cleanType)) {
+      return res.status(400).json({ success: false, error: 'Invalid DNS record type' });
+    }
 
     // Use dig command
-    const { stdout } = await execAsync(`dig ${type} ${cleanDomain} +short`);
+    const { stdout } = await execAsync(`dig ${cleanType} ${cleanDomain} +short`);
     const records = stdout.trim().split('\n').filter(line => line.length > 0);
 
     res.json({
@@ -240,7 +278,8 @@ router.post('/ping-test', async (req, res) => {
       });
     }
 
-    const cleanHost = host.trim();
+    const cleanHost = sanitizeHost(host);
+    if (!cleanHost) return res.status(400).json({ success: false, error: "Invalid hostname" });
 
     // Use ping command (limit to 3 packets for safety)
     const { stdout } = await execAsync(`ping -c 3 ${cleanHost}`);
@@ -276,12 +315,15 @@ router.post('/port-scanner', async (req, res) => {
       });
     }
 
-    const cleanHost = host.trim();
-    const portList = ports.split(',').map(p => p.trim());
+    const cleanHost = sanitizeHost(host);
+    if (!cleanHost) return res.status(400).json({ success: false, error: "Invalid hostname" });
+    const portList = ports.split(',').map(p => p.trim()).filter(p => /^\d+$/.test(p) && parseInt(p) <= 65535);
+    if (portList.length === 0) return res.status(400).json({ success: false, error: 'Invalid port numbers' });
+    const cleanPorts = portList.join(',');
 
     // Use nmap if available, otherwise nc
     try {
-      const { stdout } = await execAsync(`nmap -p ${ports} ${cleanHost} --open`);
+      const { stdout } = await execAsync(`nmap -p ${cleanPorts} ${cleanHost} --open`);
       res.json({
         success: true,
         data: {
@@ -334,11 +376,8 @@ router.post('/ssl-checker', async (req, res) => {
       });
     }
 
-    const cleanDomain = domain
-      .trim()
-      .toLowerCase()
-      .replace(/^https?:\/\//, '')
-      .replace(/\/$/, '');
+    const cleanDomain = sanitizeDomain(domain);
+    if (!cleanDomain) return res.status(400).json({ success: false, error: 'Invalid domain name' });
 
     // Use openssl to check SSL certificate
     const { stdout } = await execAsync(`echo | openssl s_client -servername ${cleanDomain} -connect ${cleanDomain}:443 2>/dev/null | openssl x509 -noout -dates -subject -issuer`);
@@ -374,7 +413,8 @@ router.post('/traceroute', async (req, res) => {
       });
     }
 
-    const cleanHost = host.trim();
+    const cleanHost = sanitizeHost(host);
+    if (!cleanHost) return res.status(400).json({ success: false, error: "Invalid hostname" });
 
     // Use traceroute command
     const { stdout } = await execAsync(`traceroute -m 15 ${cleanHost}`);
@@ -410,15 +450,19 @@ router.post('/hash', async (req, res) => {
       });
     }
 
-    // Use openssl to calculate hash
-    const { stdout } = await execAsync(`echo -n "${text.replace(/"/g, '\\"')}" | openssl dgst -${algorithm}`);
+    const VALID_ALGOS = ['md5', 'sha1', 'sha224', 'sha256', 'sha384', 'sha512'];
+    if (!VALID_ALGOS.includes(algorithm)) {
+      return res.status(400).json({ success: false, error: 'Invalid algorithm' });
+    }
+
+    const hash = crypto.createHash(algorithm).update(text).digest('hex');
 
     res.json({
       success: true,
       data: {
         text: text.substring(0, 100) + (text.length > 100 ? '...' : ''),
         algorithm,
-        hash: stdout.trim().split('= ')[1]
+        hash,
       }
     });
   } catch (error) {
@@ -783,7 +827,8 @@ router.post('/domain-availability', async (req, res) => {
       });
     }
 
-    const cleanDomain = domain.trim().toLowerCase();
+    const cleanDomain = sanitizeDomain(domain);
+    if (!cleanDomain) return res.status(400).json({ success: false, error: "Invalid domain name" });
 
     // Use whois CLI to check domain availability (no API key needed)
     let whoisData = '';
@@ -861,7 +906,8 @@ router.post('/domain-research', async (req, res) => {
       });
     }
 
-    const cleanDomain = domain.trim().toLowerCase();
+    const cleanDomain = sanitizeDomain(domain);
+    if (!cleanDomain) return res.status(400).json({ success: false, error: "Invalid domain name" });
 
     const whoisJsonKey = process.env.WHOISJSON_API_KEY;
 
@@ -944,7 +990,8 @@ router.post('/dns-lookup-advanced', async (req, res) => {
       });
     }
 
-    const cleanDomain = domain.trim().toLowerCase();
+    const cleanDomain = sanitizeDomain(domain);
+    if (!cleanDomain) return res.status(400).json({ success: false, error: "Invalid domain name" });
 
     // Get all DNS records
     const { stdout } = await execAsync(`dig ${cleanDomain} ANY +noall +answer`);
@@ -1056,14 +1103,20 @@ router.post('/speed-test', async (req, res) => {
       });
     }
 
-    // Use curl to measure response time
-    const { stdout } = await execAsync(`curl -o /dev/null -s -w "%{time_total}" ${url}`);
+    if (isPrivateUrl(url)) {
+      return res.status(400).json({ success: false, error: 'Cannot test internal URLs' });
+    }
+
+    // Use fetch instead of curl to avoid shell injection
+    const startTime = Date.now();
+    await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(15000) });
+    const elapsed = (Date.now() - startTime) / 1000;
 
     res.json({
       success: true,
       data: {
         url,
-        response_time_seconds: parseFloat(stdout.trim())
+        response_time_seconds: parseFloat(elapsed.toFixed(3))
       }
     });
   } catch (error) {
@@ -1088,6 +1141,10 @@ router.post('/api-tester', async (req, res) => {
         success: false,
         error: 'URL is required'
       });
+    }
+
+    if (isPrivateUrl(url)) {
+      return res.status(400).json({ success: false, error: 'Cannot test internal URLs' });
     }
 
     const requestOptions = {
@@ -1158,12 +1215,8 @@ router.post('/domain-reputation/scan', async (req, res) => {
       });
     }
 
-    const cleanDomain = domain
-      .trim()
-      .toLowerCase()
-      .replace(/^https?:\/\//, '')
-      .replace(/\/$/, '')
-      .split('/')[0];
+    const cleanDomain = sanitizeDomain(domain);
+    if (!cleanDomain) return res.status(400).json({ success: false, error: 'Invalid domain name' });
 
     const abuseKey = process.env.ABUSEIPDB_API_KEY;
 
@@ -1542,11 +1595,8 @@ router.post('/whois-lookup/domain', async (req, res) => {
       });
     }
 
-    const cleanDomain = domain
-      .trim()
-      .toLowerCase()
-      .replace(/^https?:\/\//, '')
-      .replace(/\/$/, '');
+    const cleanDomain = sanitizeDomain(domain);
+    if (!cleanDomain) return res.status(400).json({ success: false, error: 'Invalid domain name' });
 
     // Run whois command
     let whoisRaw = '';
@@ -1665,7 +1715,8 @@ router.post('/whois-lookup/ip', async (req, res) => {
       });
     }
 
-    const cleanIP = ip.trim();
+    const cleanIP = sanitizeHost(ip);
+    if (!cleanIP) return res.status(400).json({ success: false, error: 'Invalid IP address' });
 
     // Validate IP format
     const ipv4Pattern = /^(\d{1,3}\.){3}\d{1,3}$/;
@@ -1762,7 +1813,8 @@ router.post('/whois-lookup/dns', async (req, res) => {
       });
     }
 
-    const cleanDomain = domain.trim().toLowerCase();
+    const cleanDomain = sanitizeDomain(domain);
+    if (!cleanDomain) return res.status(400).json({ success: false, error: "Invalid domain name" });
     const types = recordType ? [recordType] : ['A', 'AAAA', 'MX', 'NS', 'TXT', 'CNAME', 'SOA'];
 
     // Query all record types in parallel

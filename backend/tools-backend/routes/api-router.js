@@ -10,7 +10,6 @@ import rateLimit from 'express-rate-limit';
 // import authRouter from './auth.js';  // REMOVED — auth consolidated to port 3005
 import toolsRouter from './tools.js';
 import userPreferencesRouter from './user-preferences.js';
-import { requireAuth } from '../lib/auth-middleware.js';
 
 const router = express.Router();
 

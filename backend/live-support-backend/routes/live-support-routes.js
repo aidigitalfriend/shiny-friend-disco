@@ -499,11 +499,18 @@ router.post('/', async (req, res) => {
     const decoder = new TextDecoder();
     let fullResponse = '';
     let buffer = '';
+    let aborted = false;
+
+    req.on('close', () => {
+      aborted = true;
+      reader.cancel().catch(() => {});
+    });
 
     try {
       while (true) {
+        if (aborted) break;
         const { done, value } = await reader.read();
-        if (done) break;
+        if (done || aborted) break;
 
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split('\n');
