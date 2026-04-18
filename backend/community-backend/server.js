@@ -22,7 +22,6 @@ import {
   trackApiMiddleware,
 } from './lib/tracking-middleware.js';
 import apiRouter from './routes/api-router.js';
-import { rateLimiters, cache } from './lib/cache.js';
 
 const app = express();
 const PORT = process.env.PORT || 3011;

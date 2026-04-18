@@ -206,29 +206,6 @@ export const requireAuth = async (req, res, next) => {
   try {
     const session = extractSession(req);
 
-    // Debug: log auth attempts for canvas routes
-    if (req.path?.includes('canvas') || req.path?.includes('orchestrate')) {
-      const cookieHeader = req.headers?.cookie || '';
-      const allSessionCookies = {};
-      for (const cookie of cookieHeader.split(';')) {
-        const eqIdx = cookie.indexOf('=');
-        if (eqIdx === -1) continue;
-        const name = cookie.slice(0, eqIdx).trim();
-        const value = cookie.slice(eqIdx + 1).trim();
-        if (['sessionId', 'session_id', 'canvas_session', 'neural_token', 'neural_link_session'].includes(name)) {
-          allSessionCookies[name] = value.substring(0, 20) + '...';
-        }
-      }
-      console.log('[Auth Debug]', req.method, req.path, {
-        hasSession: !!session,
-        sessionUserId: session?.userId,
-        sessionId: session?.sessionId ? session.sessionId.substring(0, 12) + '...' : null,
-        cookies: Object.keys(req.cookies || {}),
-        sessionCookieValues: allSessionCookies,
-        hasCookieHeader: !!req.headers?.cookie,
-      });
-    }
-
     if (session?.userId) {
       // Ensure user exists in local DB (JWT gives userId from central DB)
       await ensureLocalUser({ id: session.userId, email: session.email });

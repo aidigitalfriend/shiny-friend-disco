@@ -115,8 +115,10 @@ module.exports = {
       name: 'community-backend',
       script: 'server.js',
       cwd: '/home/ubuntu/shiny-friend-disco/backend/community-backend',
+      node_args: '--max-old-space-size=384',
       env: { NODE_ENV: 'production' },
       max_restarts: 10,
+      max_memory_restart: '300M',
       restart_delay: 5000,
     },
     {

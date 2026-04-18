@@ -1281,16 +1281,17 @@ router.get('/analytics/advanced', async (req, res) => {
     fourteenDaysAgo.setDate(fourteenDaysAgo.getDate() - 14);
 
     // ── Gather raw data ────────────────────────────────────────────
-    // Chat sessions + messages for this user in the last 7 days
+    // Chat sessions + messages for this user (last 30 days, capped at 200 sessions)
     let chatSessions = [];
     try {
       chatSessions = await prisma.chatSession.findMany({
-        where: { userId },
+        where: { userId, updatedAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } },
         include: {
           agent: { select: { id: true, name: true } },
-          messages: { select: { id: true, role: true, createdAt: true } },
+          _count: { select: { messages: true } },
         },
         orderBy: { updatedAt: 'desc' },
+        take: 200,
       });
     } catch (_e) { /* table may not exist yet */ }
 
@@ -1371,7 +1372,7 @@ router.get('/analytics/advanced', async (req, res) => {
     const agentCountMap = new Map();
     chatSessions.forEach(s => {
       const name = s.agent?.name || 'AI Studio';
-      agentCountMap.set(name, (agentCountMap.get(name) || 0) + (s.messages?.length || 0));
+      agentCountMap.set(name, (agentCountMap.get(name) || 0) + (s._count?.messages || 0));
     });
     const modelColors = ['#6366f1', '#ec4899', '#f59e0b', '#10b981', '#06b6d4', '#8b5cf6', '#ef4444', '#14b8a6'];
     const totalModelMessages = Array.from(agentCountMap.values()).reduce((s, v) => s + v, 0) || 1;
@@ -1511,21 +1512,21 @@ router.get('/analytics', async (req, res) => {
       console.log('Agent subscriptions query error:', e.message);
     }
 
-    // Get total conversations (chat sessions) for this user
+    // Get total conversations (chat sessions) for this user (last 90 days, capped at 500)
     let totalConversations = 0;
     let chatSessions = [];
     try {
       chatSessions = await prisma.chatSession.findMany({
-        where: { userId },
+        where: { userId, updatedAt: { gte: new Date(Date.now() - 90 * 24 * 60 * 60 * 1000) } },
         include: {
           agent: true,
-          messages: {
-            select: { id: true, createdAt: true, role: true },
-          },
+          _count: { select: { messages: true } },
         },
         orderBy: { updatedAt: 'desc' },
+        take: 500,
       });
-      totalConversations = chatSessions.length;
+      // Get accurate total count
+      totalConversations = await prisma.chatSession.count({ where: { userId } });
     } catch (e) {
       console.log('Chat sessions query error:', e.message);
     }
@@ -1695,7 +1696,7 @@ router.get('/analytics', async (req, res) => {
       
       const agent = agentUsageMap.get(agentId);
       agent.conversations++;
-      agent.messages += session.messages?.length || 0;
+      agent.messages += session._count?.messages || 0;
       
       // Calculate average response time from session stats if available
       const stats = session.stats;
@@ -1783,10 +1784,10 @@ router.get('/analytics', async (req, res) => {
       const sessionDate = new Date(session.createdAt);
       if (sessionDate >= oneWeekAgo) {
         currentWeekConversations++;
-        currentWeekMessages += session.messages?.length || 0;
+        currentWeekMessages += session._count?.messages || 0;
       } else if (sessionDate >= twoWeeksAgo) {
         lastWeekConversations++;
-        lastWeekMessages += session.messages?.length || 0;
+        lastWeekMessages += session._count?.messages || 0;
       }
     });
 
@@ -1800,7 +1801,7 @@ router.get('/analytics', async (req, res) => {
     const estimatedCostPerMessage = 0.002; // $0.002 per message
     const currentMonthMessages = chatSessions
       .filter(s => new Date(s.createdAt).getMonth() === new Date().getMonth())
-      .reduce((sum, s) => sum + (s.messages?.length || 0), 0);
+      .reduce((sum, s) => sum + (s._count?.messages || 0), 0);
     const currentMonthCost = Math.round(currentMonthMessages * estimatedCostPerMessage * 100) / 100;
 
     // Account age

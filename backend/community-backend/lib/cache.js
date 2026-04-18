@@ -117,6 +117,7 @@ class CacheManager {
     this.client = null;
     this.isConnected = false;
     this.memoryCache = new Map();
+    this.memoryCacheMaxSize = 1000;
     this.initialized = false;
     // Initialize Redis connection on startup
     this.init();
@@ -208,6 +209,11 @@ class CacheManager {
       if (this.client && this.isConnected) {
         await this.client.setex(key, ttlSeconds, data);
       } else if (this.memoryCache) {
+        // Evict oldest entries if over max size
+        if (this.memoryCache.size >= this.memoryCacheMaxSize) {
+          const firstKey = this.memoryCache.keys().next().value;
+          this.memoryCache.delete(firstKey);
+        }
         this.memoryCache.set(key, {
           data: value,
           expires: Date.now() + ttlSeconds * 1000,
@@ -295,61 +301,4 @@ export const cacheKeys = {
   community: (postId) => `community:${postId}`,
   search: (query, filters) => `search:${query}:${JSON.stringify(filters)}`,
   api: (method, path) => `api:${method}:${path}`,
-};
-
-// ============================================
-// RESPONSE CACHING UTILITIES
-// ============================================
-
-export const responseCache = {
-  // Cache successful responses
-  success: (res, data, ttl = 300) => {
-    const key = cacheKeys.api(res.req.method, res.req.originalUrl);
-    cache.set(key, data, ttl);
-    return res.json(data);
-  },
-
-  // Cache with conditional TTL based on data freshness
-  conditional: (res, data, lastModified, maxAge = 3600) => {
-    const age = Date.now() - new Date(lastModified).getTime();
-    const ttl = Math.max(60, maxAge - Math.floor(age / 1000)); // Minimum 1 minute
-    return responseCache.success(res, data, ttl);
-  },
-};
-
-// ============================================
-// DATABASE QUERY CACHING
-// ============================================
-
-export const queryCache = {
-  // Cache database query results
-  query: async (queryKey, queryFn, ttl = 300) => {
-    const cached = await cache.get(queryKey);
-    if (cached) {
-      return cached;
-    }
-
-    const result = await queryFn();
-    if (result) {
-      await cache.set(queryKey, result, ttl);
-    }
-    return result;
-  },
-
-  // Invalidate cache patterns
-  invalidate: async (pattern) => {
-    await cache.clear(pattern);
-  },
-
-  // Cache user-specific data
-  userData: async (userId, dataType, queryFn, ttl = 600) => {
-    const key = `user:${userId}:${dataType}`;
-    return queryCache.query(key, queryFn, ttl);
-  },
-
-  // Cache analytics data
-  analytics: async (type, params, queryFn, ttl = 1800) => {
-    const key = `analytics:${type}:${JSON.stringify(params)}`;
-    return queryCache.query(key, queryFn, ttl);
-  },
 };
