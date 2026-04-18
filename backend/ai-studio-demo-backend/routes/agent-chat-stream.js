@@ -61,43 +61,9 @@ const router = express.Router();
 // directly from ../lib/ — no dependency on port 3005
 // ═══════════════════════════════════════════════════════════════════
 
-const TOOL_CAPABILITIES_BLOCK = `
-
-TOOL CAPABILITIES (188 tools across 24 categories):
-You have access to real tools that you can use when appropriate. The system will present these tools to you and you decide when to call them based on the user's request.
-
-**Core Utilities:** web_search, fetch_url, execute_code, calculate, get_current_time, get_weather, generate_video, http_request, fetch_webpage, run_command
-**Document Parsing:** parse_pdf, parse_docx, parse_csv, parse_json, parse_markdown, parse_html, transcribe_audio
-**Image Processing:** image_create, image_transform, image_convert, image_compose, image_filter, image_analyze, image_batch, image_background, image_face, image_ai, image_export, image_ocr, generate_image
-**Video Processing:** video_transform, video_convert, video_analyze, video_overlay, video_filter, video_audio, video_ai, video_batch
-**Archive/ZIP:** archive_core, archive_edit, archive_structure, archive_security, archive_bulk, archive_convert, archive_intelligence, archive_deploy
-**Developer Tools:** dev_filesystem, dev_search, dev_intelligence, dev_debug, dev_test, dev_git, dev_npm, dev_docker
-**Web & Frontend:** web_analyze, web_scaffold, web_optimize, web_transform, web_screenshot, web_lighthouse, web_scrape
-**Database:** db_query, db_schema, db_backup, db_migrate, db_analyze, db_connect
-**API & Integrations:** api_request, api_mock, api_document, api_test, api_transform, webhook_listen, sdk_generate
-**AI & ML:** llm_chat, llm_embed, llm_finetune, ml_train, ml_predict
-**Security:** crypto_hash, crypto_encrypt, crypto_sign, scan_secrets, scan_malware, auth_generate
-**Agent Intelligence:** agent_memory, agent_safety, agent_ui, agent_control, editor_select, save_context, recall_context
-**File System:** create_file, read_file, modify_file, write_file, delete_file, list_files, file_exists, create_folder, list_folders, move_file, copy_file, rename_file, zip_files, unzip_files, get_project_tree, file_watch, sync_files
-**Content & Markdown:** markdown_convert, markdown_validate, markdown_generate, markdown_toc, markdown_format
-**Analytics & Monitoring:** analytics_track, analytics_dashboard, log_parse, monitor_health, telemetry_send
-**Convenience:** think_step_by_step, generate_code, debug_code, summarize_file, search_in_files, find_file_by_name, get_symbols, git_status, git_log, read_json, create_zip, list_zip_contents, extract_zip
-**Finance & Accounting:** invoice_generate, expense_track, budget_plan, financial_report, tax_calculate, currency_convert, payment_process
-**Project Management:** project_create, task_manage, milestone_track, gantt_generate, sprint_plan, resource_allocate, deadline_track
-**Communication & Email:** email_draft, email_template, newsletter_create, notification_send, sms_send, calendar_manage, meeting_schedule
-**CRM & Sales:** lead_track, pipeline_manage, deal_forecast, customer_profile, sales_report, proposal_generate, contract_draft
-**HR & Recruiting:** resume_parse, job_post, interview_schedule, employee_onboard, payroll_calculate, performance_review, org_chart
-**Legal & Compliance:** contract_analyze, compliance_check, nda_generate, terms_generate, privacy_audit, regulatory_report, ip_search
-**Marketing & SEO:** seo_audit, keyword_research, social_post, campaign_track, ab_test, brand_monitor, content_calendar
-**Data & BI:** data_visualize, report_generate, kpi_dashboard, data_export, pivot_table, trend_analyze, forecast_model
-
-TOOL USAGE RULES:
-- Use tools when the task requires them — don't just talk about doing things, actually DO them
-- When generate_image returns a URL, include it as: ![description](url)
-- When file operations return download URLs, include them as: [filename](url)
-- You CAN create images, search the web, run code, manage files, query databases, hash data, parse documents, run tests, and much more — these are real capabilities, not pretend
-- Never say "I can't do that" for tasks covered by your tools
-- Never suggest external websites (Canva, Photoshop, etc.) for things your tools can do`;
+// TOOL_CAPABILITIES_BLOCK removed — the 28 core tools are sent via the tools
+// parameter directly. Listing 188 tools in text wasted ~2K tokens per request
+// and confused models into ignoring the real tool definitions.
 
 // Build prompts data locally — same logic as main backend's /api/agent/prompts endpoint
 function buildLocalAgentPrompts() {
@@ -105,7 +71,7 @@ function buildLocalAgentPrompts() {
   for (const [agentId] of Object.entries(STRICT_AGENT_PROMPTS)) {
     const fullSystemPrompt = buildAgentSystemMessage(agentId, '');
     data[agentId] = {
-      systemPrompt: fullSystemPrompt + TOOL_CAPABILITIES_BLOCK,
+      systemPrompt: fullSystemPrompt,
       temperature: AGENT_TEMPERATURES[agentId] || 0.7,
     };
   }
@@ -472,6 +438,14 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
       return res.status(400).json({ error: 'Message is required' });
     }
 
+    // Demo limit: max 20 messages per conversation (count user messages in history)
+    const userMessageCount = conversationHistory.filter(m => m.role === 'user').length + 1;
+    if (userMessageCount > 20) {
+      return res.status(429).json({
+        error: 'Demo conversation limit reached (20 messages). Start a new conversation to continue.',
+      });
+    }
+
     // Get API keys at request time
     const apiKeys = getApiKeys();
 
@@ -488,6 +462,17 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Connection', 'keep-alive');
+
+    // AbortController cancels AI provider fetches when client disconnects
+    // This prevents orphaned streams that leak memory (root cause of 950 restarts)
+    const abortController = new AbortController();
+    const { signal } = abortController;
+    let clientDisconnected = false;
+    req.on('close', () => {
+      clientDisconnected = true;
+      abortController.abort();
+      console.log('[chat-stream] Client disconnected — aborted provider fetch');
+    });
 
     const stream = async () => {
       try {
@@ -653,7 +638,8 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
           modelName,
           messagesToSend,
           providerMaxTokens,
-          tools
+          tools,
+          signal
         ) {
           const systemMessage = messagesToSend.find(
             (m) => m.role === 'system'
@@ -696,6 +682,7 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                 'anthropic-version': '2023-06-01',
               },
               body: JSON.stringify(requestBody),
+              signal,
             }
           );
 
@@ -723,7 +710,7 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
 
           while (true) {
             const { done, value } = await reader.read();
-            if (done) break;
+            if (done || signal.aborted) break;
             buffer += decoder.decode(value, { stream: true });
             const lines = buffer.split('\n');
             buffer = lines.pop() || '';
@@ -742,7 +729,9 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                   ) {
                     const token = parsed.delta.text;
                     collectedText += token;
-                    res.write(`data: ${JSON.stringify({ token })}\n\n`);
+                    if (!clientDisconnected) {
+                      res.write(`data: ${JSON.stringify({ token })}\n\n`);
+                    }
                   }
 
                   // Tool use block start — LLM decided to call a tool
@@ -820,7 +809,8 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
           modelName,
           messagesToSend,
           providerMaxTokens,
-          tools
+          tools,
+          signal
         ) {
           const requestBody = {
             model: modelName,
@@ -842,6 +832,7 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
               Authorization: `Bearer ${apiKey}`,
             },
             body: JSON.stringify(requestBody),
+            signal,
           });
 
           if (!response.ok) {
@@ -861,7 +852,7 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
 
           while (true) {
             const { done, value } = await reader.read();
-            if (done) break;
+            if (done || signal.aborted) break;
             buffer += decoder.decode(value, { stream: true });
             const lines = buffer.split('\n');
             buffer = lines.pop() || '';
@@ -877,7 +868,9 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                   const token = parsed.choices?.[0]?.delta?.content;
                   if (token) {
                     collectedText += token;
-                    res.write(`data: ${JSON.stringify({ token })}\n\n`);
+                    if (!clientDisconnected) {
+                      res.write(`data: ${JSON.stringify({ token })}\n\n`);
+                    }
                   }
 
                   // Tool calls in delta — LLM decided to call a function
@@ -1010,7 +1003,7 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
         );
 
         for (const providerConfig of cascadeOrder) {
-          if (isComplete) break;
+          if (isComplete || signal.aborted) break;
 
           const apiKey = getProviderApiKey(providerConfig.name, apiKeys);
           const backupKey =
@@ -1089,7 +1082,7 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                     : [...getTextOnlyMessages()];
                 let lastResult = null;
 
-                while (toolRound < MAX_TOOL_ROUNDS) {
+                while (toolRound < MAX_TOOL_ROUNDS && !signal.aborted) {
                   toolRound++;
 
                   if (providerConfig.isAnthropic) {
@@ -1098,7 +1091,8 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                       modelName,
                       roundMessages,
                       providerMaxTokens,
-                      toolsForProvider
+                      toolsForProvider,
+                      signal
                     );
                   } else {
                     lastResult = await streamOpenAICompatible(
@@ -1107,7 +1101,8 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                       modelName,
                       roundMessages,
                       providerMaxTokens,
-                      toolsForProvider
+                      toolsForProvider,
+                      signal
                     );
                   }
 
@@ -1153,6 +1148,7 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                     // Execute tools and build results
                     const toolResults = [];
                     for (const tc of lastResult.toolCalls) {
+                      if (signal.aborted) break;
                       // Enforce per-tool call limits
                       toolCallCounts[tc.name] = (toolCallCounts[tc.name] || 0) + 1;
                       const limit = TOOL_CALL_LIMITS[tc.name];
@@ -1166,9 +1162,11 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                         continue;
                       }
                       // Emit structured tool_call event to frontend (strip content from file tools to keep SSE small)
-                      res.write(`data: ${JSON.stringify({ event: 'tool_call', tool_name: tc.name, tool_args: FILE_TOOLS.has(tc.name) ? { filename: tc.input?.filename, folder: tc.input?.folder } : tc.input })}
+                      if (!clientDisconnected) {
+                        res.write(`data: ${JSON.stringify({ event: 'tool_call', tool_name: tc.name, tool_args: FILE_TOOLS.has(tc.name) ? { filename: tc.input?.filename, folder: tc.input?.folder } : tc.input })}
 
 `);
+                      }
                       console.log(
                         `[tool-exec] Executing ${tc.name}:`,
                         JSON.stringify(tc.input).substring(0, 200)
@@ -1186,9 +1184,11 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                         : `Error: ${toolResult.error}`;
                       // Emit structured tool_result event to frontend — include file_data for file ops
                       const fileDataAnth = buildFileData(tc.name, tc.input, toolResult);
-                      res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200), ...(fileDataAnth ? { file_data: fileDataAnth } : {}) })}
+                      if (!clientDisconnected) {
+                        res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200), ...(fileDataAnth ? { file_data: fileDataAnth } : {}) })}
 
 `);
+                      }
                       // Track consecutive tool failures
                       if (!toolResult.success) {
                         toolFailureCounts[tc.name] = (toolFailureCounts[tc.name] || 0) + 1;
@@ -1237,6 +1237,7 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                     roundMessages.push(assistantMsg);
 
                     for (const tc of lastResult.toolCalls) {
+                      if (signal.aborted) break;
                       // Enforce per-tool call limits
                       toolCallCounts[tc.name] = (toolCallCounts[tc.name] || 0) + 1;
                       const limit = TOOL_CALL_LIMITS[tc.name];
@@ -1250,9 +1251,11 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                         continue;
                       }
                       // Emit structured tool_call event to frontend (strip content from file tools to keep SSE small)
-                      res.write(`data: ${JSON.stringify({ event: 'tool_call', tool_name: tc.name, tool_args: FILE_TOOLS.has(tc.name) ? { filename: tc.input?.filename, folder: tc.input?.folder } : tc.input })}
+                      if (!clientDisconnected) {
+                        res.write(`data: ${JSON.stringify({ event: 'tool_call', tool_name: tc.name, tool_args: FILE_TOOLS.has(tc.name) ? { filename: tc.input?.filename, folder: tc.input?.folder } : tc.input })}
 
 `);
+                      }
                       console.log(
                         `[tool-exec] Executing ${tc.name}:`,
                         JSON.stringify(tc.input).substring(0, 200)
@@ -1270,9 +1273,11 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                         : `Error: ${toolResult.error}`;
                       // Emit structured tool_result event to frontend — include file_data for file ops
                       const fileDataOAI = buildFileData(tc.name, tc.input, toolResult);
-                      res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200), ...(fileDataOAI ? { file_data: fileDataOAI } : {}) })}
+                      if (!clientDisconnected) {
+                        res.write(`data: ${JSON.stringify({ event: 'tool_result', tool_name: tc.name, success: toolResult.success, summary: resultContent.substring(0, 200), ...(fileDataOAI ? { file_data: fileDataOAI } : {}) })}
 
 `);
+                      }
                       // Track consecutive tool failures
                       if (!toolResult.success) {
                         toolFailureCounts[tc.name] = (toolFailureCounts[tc.name] || 0) + 1;
@@ -1333,6 +1338,11 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
                   errMsg
                 );
                 markModelFailed(providerConfig.name, modelName);
+                // Abort errors mean client disconnected — stop entirely
+                if (err.name === 'AbortError' || signal.aborted) {
+                  console.log(`[cascade] Client disconnected during ${providerConfig.name}/${modelName} — stopping cascade`);
+                  break;
+                }
                 // Detect account-level errors → skip ALL remaining models in this provider
                 if (isAccountLevelError(errMsg)) {
                   markProviderFailed(providerConfig.name, errMsg);
@@ -1344,14 +1354,23 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
           }
         }
 
+        // If client disconnected, just clean up silently
+        if (clientDisconnected) {
+          console.log('[chat-stream] Stream ended — client already disconnected');
+          if (!res.writableEnded) res.end();
+          return;
+        }
+
         // If nothing worked at all, send error
         if (!anyProviderWorked) {
           console.error(
             '[cascade] ALL providers exhausted — no response generated'
           );
-          res.write(
-            `data: ${JSON.stringify({ error: 'All AI providers are temporarily unavailable. Please try again in a few minutes.' })}\n\n`
-          );
+          if (!clientDisconnected) {
+            res.write(
+              `data: ${JSON.stringify({ error: 'All AI providers are temporarily unavailable. Please try again in a few minutes.' })}\n\n`
+            );
+          }
         } else if (!isComplete) {
           console.log(
             `[cascade] Response may be partial (${accumulatedResponse.length} chars) — all providers exhausted or hit limits`
@@ -1359,16 +1378,25 @@ You are a search-augmented AI assistant. The user's message may contain [SEARCH_
         }
 
         // Send done signal
-        res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
-        res.end();
+        if (!clientDisconnected) {
+          res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+        }
+        if (!res.writableEnded) res.end();
       } catch (error) {
+        if (error.name === 'AbortError' || clientDisconnected) {
+          console.log('[chat-stream] Stream aborted — client disconnected');
+          if (!res.writableEnded) res.end();
+          return;
+        }
         console.error('Streaming error:', error);
         try {
-          res.write(
-            `data: ${JSON.stringify({ error: 'Streaming failed: ' + error.message })}\n\n`
-          );
-          res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
-          res.end();
+          if (!clientDisconnected) {
+            res.write(
+              `data: ${JSON.stringify({ error: 'Streaming failed: ' + error.message })}\n\n`
+            );
+            res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+          }
+          if (!res.writableEnded) res.end();
         } catch (closeError) {
           // Response already ended, ignore
         }
