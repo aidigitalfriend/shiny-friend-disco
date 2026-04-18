@@ -11,10 +11,8 @@ import express from 'express';
 import { body, validationResult } from 'express-validator';
 import OpenAI from 'openai';
 import {
-  CANVAS_TOOLS,
   CANVAS_SYSTEM_PROMPT,
   getCanvasToolsForOpenAI,
-  getCanvasToolsForPanel,
   getCanvasToolsForPanelOpenAI,
 } from '../lib/canvas-tool-definitions.js';
 import {
@@ -30,7 +28,6 @@ import { requireAuth, optionalAuth } from '../lib/auth-middleware.js';
 import { requireAnyCanvasPlan } from '../lib/plan-middleware.js';
 import { getSource } from '../lib/source-utils.js';
 import prisma from '../lib/prisma.js';
-import { jobQueue, JOB_TYPES } from '../lib/job-queue.js';
 import { randomUUID } from 'crypto';
 import os from 'os';
 import path from 'path';
@@ -166,7 +163,20 @@ router.post(
       res.setHeader('X-Accel-Buffering', 'no');
       res.flushHeaders();
 
-      const send = (data) => res.write(`data: ${JSON.stringify(data)}\n\n`);
+      // AbortController cancels AI provider streams when client disconnects
+      // Prevents orphaned tool-calling loops that leak memory (root cause of 850 restarts)
+      const abortController = new AbortController();
+      const { signal } = abortController;
+      let clientDisconnected = false;
+      req.on('close', () => {
+        clientDisconnected = true;
+        abortController.abort();
+        console.log('[CanvasAgent] Client disconnected — aborted provider stream');
+      });
+
+      const send = (data) => {
+        if (!clientDisconnected) res.write(`data: ${JSON.stringify(data)}\n\n`);
+      };
 
       // ── Build system prompt with project context ──
       let systemPrompt = CANVAS_SYSTEM_PROMPT;
@@ -251,11 +261,13 @@ router.post(
       let activeModel = modelId === 'auto' ? cascadeOrder[0].model : modelId;
 
       for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+        if (signal.aborted) break;
         let streamResult;
         let lastError = null;
 
         // Try each provider in cascade until one succeeds
         for (const providerConfig of cascadeOrder) {
+          if (signal.aborted) break;
           const currentProvider = providerConfig.name;
           const currentModel = providerConfig.model;
 
@@ -267,7 +279,8 @@ router.post(
               systemPrompt,
               conversationMessages,
               send,
-              panelOpenAITools
+              panelOpenAITools,
+              signal
             );
             // Success! Update active provider and break cascade
             activeProvider = currentProvider;
@@ -279,10 +292,18 @@ router.post(
               `[CanvasAgent] ${currentProvider} failed, trying next:`,
               streamErr.message
             );
+            // AbortError means client disconnected — stop cascade, don't try next provider
+            if (streamErr.name === 'AbortError' || signal.aborted) {
+              lastError = streamErr;
+              break;
+            }
             lastError = streamErr;
             // Continue to next provider in cascade
           }
         }
+
+        // Client disconnected — stop entirely
+        if (signal.aborted) break;
 
         // If ALL providers failed, report error
         if (lastError) {
@@ -327,6 +348,7 @@ router.post(
           conversationMessages.push(assistantMsg);
 
           for (const tc of streamResult.toolCalls) {
+            if (signal.aborted) break;
             send({ tool_start: { name: tc.name, input: tc.input } });
             console.log(
               `[CanvasAgent] Executing ${tc.name}:`,
@@ -390,13 +412,15 @@ router.post(
       }
 
       // ── Done ──
-      send({
-        done: true,
-        files: currentFiles,
-        framework: currentFramework,
-        totalToolCalls,
-      });
-      res.end();
+      if (!clientDisconnected) {
+        send({
+          done: true,
+          files: currentFiles,
+          framework: currentFramework,
+          totalToolCalls,
+        });
+      }
+      if (!res.writableEnded) res.end();
 
       // ── Persist agent stream results to DB (table-level isolation) ──
       // canvas-build → canvasBuildProject table (simple: files + chatHistory + metadata)
@@ -478,13 +502,18 @@ router.post(
         cleanupSandbox(sandboxDir).catch(() => {});
       }
     } catch (error) {
-      console.error('[CanvasAgent] Error:', error);
-      try {
-        res.write(`data: ${JSON.stringify({ error: error.message })}\n\n`);
-        res.end();
-      } catch {
-        /* already closed */
+      // AbortError is expected when client disconnects — not a real error
+      if (error.name === 'AbortError' || clientDisconnected) {
+        console.log('[CanvasAgent] Stream aborted (client disconnect)');
+      } else {
+        console.error('[CanvasAgent] Error:', error);
+        try {
+          if (!clientDisconnected) {
+            res.write(`data: ${JSON.stringify({ error: error.message })}\n\n`);
+          }
+        } catch { /* already closed */ }
       }
+      if (!res.writableEnded) res.end();
       if (sandboxDir) cleanupSandbox(sandboxDir).catch(() => {});
     }
   }
@@ -504,7 +533,8 @@ async function streamOpenAIWithTools(
   systemPrompt,
   messages,
   send,
-  tools
+  tools,
+  signal
 ) {
   let client;
   switch (providerName) {
@@ -552,6 +582,7 @@ async function streamOpenAIWithTools(
   let finishReason = 'stop';
 
   for await (const chunk of stream) {
+    if (signal?.aborted) break;
     const delta = chunk.choices?.[0]?.delta;
     const finish = chunk.choices?.[0]?.finish_reason;
 
@@ -1020,255 +1051,6 @@ router.post('/exec', requireAuth, requireAnyCanvasPlan, async (req, res) => {
       error: 'Failed to execute command',
       exitCode: 1,
     });
-  }
-});
-
-// ============================================
-// CANVAS-BUILD (universal-chat) BUILD PIPELINE
-// Endpoints for the embedded canvas-build overlay.
-// Uses CanvasBuildProject (canvas_build_projects table).
-// ============================================
-
-/**
- * GET /api/canvas/builds/:projectId — List builds for a canvas-build project
- */
-router.get('/builds/:projectId', optionalAuth, async (req, res) => {
-  try {
-    const builds = await prisma.canvasBuild.findMany({
-      where: { buildProjectId: req.params.projectId },
-      orderBy: { createdAt: 'desc' },
-      take: 20,
-    });
-    res.json({ success: true, builds });
-  } catch (error) {
-    console.error('[CanvasBuild] List builds error:', error);
-    res.status(500).json({ success: false, error: 'Failed to list builds' });
-  }
-});
-
-/**
- * POST /api/canvas/builds — Start a new build for a canvas-build project
- */
-router.post('/builds', requireAuth, async (req, res) => {
-  try {
-    const { projectId } = req.body;
-    if (!projectId) {
-      return res.status(400).json({ success: false, error: 'projectId is required' });
-    }
-
-    const project = await prisma.canvasBuildProject.findUnique({ where: { id: projectId } });
-    if (!project) {
-      return res.status(404).json({ success: false, error: 'Project not found' });
-    }
-    if (project.userId !== req.userId) {
-      return res.status(403).json({ success: false, error: 'Access denied' });
-    }
-
-    // Get latest build version
-    const latestBuild = await prisma.canvasBuild.findFirst({
-      where: { buildProjectId: project.id },
-      orderBy: { version: 'desc' },
-      select: { version: true },
-    });
-    const newVersion = (latestBuild?.version || 0) + 1;
-
-    // Create build record
-    const build = await prisma.canvasBuild.create({
-      data: {
-        buildProjectId: project.id,
-        version: newVersion,
-        framework: 'html',
-        status: 'pending',
-      },
-    });
-
-    // Queue build job
-    try {
-      const jobRef = await jobQueue.add(JOB_TYPES.CANVAS_BUILD, {
-        buildProjectId: project.id,
-        buildId: build.id,
-        userId: req.userId,
-      }, { userId: req.userId });
-
-      res.json({
-        success: true,
-        build: { id: build.id, version: newVersion, status: 'pending' },
-        job: jobRef,
-        message: `Build v${newVersion} queued`,
-      });
-    } catch (jobErr) {
-      // Fallback: validate synchronously if queue unavailable
-      console.warn('[CanvasBuild] Job queue unavailable, running sync:', jobErr.message);
-
-      // Simple validation of project files
-      const files = Array.isArray(project.files) ? project.files : [];
-      const errors = [];
-      const warnings = [];
-
-      if (files.length === 0) errors.push('No files in project');
-
-      const hasHtml = files.some((f) => f.path?.endsWith('.html') || f.name?.endsWith('.html'));
-      const hasIndex = files.some((f) => f.path === 'index.html' || f.name === 'index.html');
-      if (!hasHtml) warnings.push('No HTML file found');
-      if (!hasIndex) warnings.push('No index.html entry point');
-
-      for (const file of files) {
-        if (!file.content || file.content.trim().length === 0) {
-          warnings.push(`Empty file: ${file.path || file.name}`);
-        }
-      }
-
-      const buildStatus = errors.length > 0 ? 'failed' : 'success';
-      const logLines = [
-        `Build v${newVersion} — ${files.length} file(s)`,
-        '',
-        ...files.map((f) => `✓ ${f.path || f.name} (${(f.content || '').length} bytes)`),
-        '',
-        ...warnings.map((w) => `⚠ ${w}`),
-        ...errors.map((e) => `✗ ${e}`),
-        '',
-        buildStatus === 'success' ? '✓ Build completed successfully' : '✗ Build failed',
-      ];
-
-      await prisma.canvasBuild.update({
-        where: { id: build.id },
-        data: {
-          status: buildStatus,
-          startedAt: new Date(),
-          completedAt: new Date(),
-          duration: 0,
-          logs: logLines.join('\n'),
-          ...(errors.length > 0 && { errorMessage: errors.join('; ') }),
-        },
-      });
-
-      res.json({
-        success: true,
-        build: { id: build.id, version: newVersion, status: buildStatus },
-        errors,
-        warnings,
-      });
-    }
-  } catch (error) {
-    console.error('[CanvasBuild] Start build error:', error);
-    res.status(500).json({ success: false, error: 'Failed to start build' });
-  }
-});
-
-/**
- * GET /api/canvas/builds/:buildId/status — Get build status
- */
-router.get('/builds/:buildId/status', optionalAuth, async (req, res) => {
-  try {
-    const build = await prisma.canvasBuild.findUnique({
-      where: { id: req.params.buildId },
-      include: { buildProject: { select: { userId: true } } },
-    });
-    if (!build) {
-      return res.status(404).json({ success: false, error: 'Build not found' });
-    }
-    res.json({
-      success: true,
-      build: {
-        id: build.id,
-        version: build.version,
-        status: build.status,
-        duration: build.duration,
-        createdAt: build.createdAt,
-        startedAt: build.startedAt,
-        completedAt: build.completedAt,
-        errorMessage: build.errorMessage,
-      },
-    });
-  } catch (error) {
-    console.error('[CanvasBuild] Get status error:', error);
-    res.status(500).json({ success: false, error: 'Failed to get build status' });
-  }
-});
-
-/**
- * GET /api/canvas/builds/:buildId/logs — Get/stream build logs
- */
-router.get('/builds/:buildId/logs', optionalAuth, async (req, res) => {
-  try {
-    const build = await prisma.canvasBuild.findUnique({
-      where: { id: req.params.buildId },
-    });
-    if (!build) {
-      return res.status(404).json({ success: false, error: 'Build not found' });
-    }
-
-    // If build is still running, stream via SSE
-    if (['pending', 'running'].includes(build.status)) {
-      res.setHeader('Content-Type', 'text/event-stream');
-      res.setHeader('Cache-Control', 'no-cache');
-      res.setHeader('Connection', 'keep-alive');
-
-      if (build.logs) {
-        for (const line of build.logs.split('\n')) {
-          res.write(`data: ${JSON.stringify({ type: 'log', message: line })}\n\n`);
-        }
-      }
-
-      const interval = setInterval(async () => {
-        try {
-          const updated = await prisma.canvasBuild.findUnique({ where: { id: build.id } });
-          if (!updated || ['success', 'failed', 'cancelled'].includes(updated.status)) {
-            // Send remaining logs
-            if (updated?.logs) {
-              for (const line of updated.logs.split('\n')) {
-                res.write(`data: ${JSON.stringify({ type: 'log', message: line })}\n\n`);
-              }
-            }
-            res.write(`data: ${JSON.stringify({ type: 'complete', status: updated?.status || 'failed', duration: updated?.duration })}\n\n`);
-            clearInterval(interval);
-            res.end();
-          }
-        } catch {
-          clearInterval(interval);
-          res.end();
-        }
-      }, 2000);
-
-      req.on('close', () => clearInterval(interval));
-    } else {
-      const logs = build.logs ? build.logs.split('\n') : [];
-      res.json({ success: true, logs });
-    }
-  } catch (error) {
-    console.error('[CanvasBuild] Get logs error:', error);
-    res.status(500).json({ success: false, error: 'Failed to get build logs' });
-  }
-});
-
-/**
- * POST /api/canvas/builds/:buildId/cancel — Cancel a running build
- */
-router.post('/builds/:buildId/cancel', requireAuth, async (req, res) => {
-  try {
-    const build = await prisma.canvasBuild.findUnique({
-      where: { id: req.params.buildId },
-      include: { buildProject: { select: { userId: true } } },
-    });
-    if (!build) {
-      return res.status(404).json({ success: false, error: 'Build not found' });
-    }
-    if (build.buildProject?.userId !== req.userId) {
-      return res.status(403).json({ success: false, error: 'Access denied' });
-    }
-    if (['success', 'failed', 'cancelled'].includes(build.status)) {
-      return res.status(400).json({ success: false, error: 'Build is already finished' });
-    }
-
-    await prisma.canvasBuild.update({
-      where: { id: build.id },
-      data: { status: 'cancelled', completedAt: new Date() },
-    });
-
-    res.json({ success: true, message: 'Build cancelled' });
-  } catch (error) {
-    console.error('[CanvasBuild] Cancel build error:', error);
-    res.status(500).json({ success: false, error: 'Failed to cancel build' });
   }
 });
 

@@ -1,0 +1,147 @@
+// PM2 Ecosystem Config — One Last AI Platform
+// Usage: pm2 start ecosystem.config.cjs
+//        pm2 restart ecosystem.config.cjs
+//        pm2 stop ecosystem.config.cjs
+
+module.exports = {
+  apps: [
+    // ── Frontends ─────────────────────────────────────────────
+
+    {
+      name: 'shiny-frontend',
+      script: 'npm',
+      args: 'start -- -p 3000',
+      cwd: '/home/ubuntu/shiny-friend-disco',
+      env: { NODE_ENV: 'production' },
+      max_restarts: 20,
+      restart_delay: 3000,
+    },
+    {
+      name: 'canvas-studio',
+      script: 'npm',
+      args: 'run preview -- --port 3001',
+      cwd: '/home/ubuntu/shiny-friend-disco/canvas-studio',
+      env: { NODE_ENV: 'production' },
+      max_restarts: 20,
+      max_memory_restart: '300M',
+      restart_delay: 3000,
+    },
+    {
+      name: 'canvas',
+      script: 'npm',
+      args: 'run preview -- --port 3002',
+      cwd: '/home/ubuntu/shiny-friend-disco/canvas',
+      env: { NODE_ENV: 'production' },
+      max_restarts: 20,
+      restart_delay: 3000,
+    },
+    {
+      name: 'ai-studio-demo',
+      script: 'npm',
+      args: 'start -- -p 3003',
+      cwd: '/home/ubuntu/shiny-friend-disco/ai-studio-demo',
+      node_args: '--max-old-space-size=256',
+      env: { NODE_ENV: 'production' },
+      max_restarts: 20,
+      max_memory_restart: '300M',
+      restart_delay: 3000,
+    },
+    {
+      name: 'maula-editor',
+      script: 'npm',
+      args: 'run preview -- --port 3104',
+      cwd: '/home/ubuntu/shiny-friend-disco/maula-editor',
+      env: { NODE_ENV: 'production' },
+      max_restarts: 20,
+      restart_delay: 3000,
+    },
+
+    // ── Backends ──────────────────────────────────────────────
+
+    {
+      name: 'shiny-backend',
+      script: 'server-simple.js',
+      cwd: '/home/ubuntu/shiny-friend-disco/backend',
+      node_args: '--experimental-specifier-resolution=node',
+      env: { NODE_ENV: 'production' },
+      max_restarts: 10,
+      restart_delay: 5000,
+    },
+    {
+      name: 'canvas-studio-backend',
+      script: 'server.js',
+      cwd: '/home/ubuntu/shiny-friend-disco/backend/canvas-studio-backend',
+      node_args: '--max-old-space-size=512',
+      env: { NODE_ENV: 'production' },
+      max_restarts: 10,
+      max_memory_restart: '400M',
+      restart_delay: 5000,
+    },
+    {
+      name: 'canvas-backend',
+      script: 'server.js',
+      cwd: '/home/ubuntu/shiny-friend-disco/backend/canvas-backend',
+      env: { NODE_ENV: 'production' },
+      max_restarts: 10,
+      restart_delay: 5000,
+    },
+    {
+      name: 'universal-chat-backend',
+      script: 'server.js',
+      cwd: '/home/ubuntu/shiny-friend-disco/backend/universal-chat-backend',
+      env: { NODE_ENV: 'production' },
+      max_restarts: 10,
+      restart_delay: 5000,
+    },
+    {
+      name: 'ai-studio-demo-backend',
+      script: 'server.js',
+      cwd: '/home/ubuntu/shiny-friend-disco/backend/ai-studio-demo-backend',
+      node_args: '--max-old-space-size=256',
+      env: { NODE_ENV: 'production' },
+      max_restarts: 10,
+      max_memory_restart: '300M',
+      restart_delay: 5000,
+    },
+    {
+      name: 'tools-backend',
+      script: 'server.js',
+      cwd: '/home/ubuntu/shiny-friend-disco/backend/tools-backend',
+      env: { NODE_ENV: 'production' },
+      max_restarts: 10,
+      restart_delay: 5000,
+    },
+    {
+      name: 'community-backend',
+      script: 'server.js',
+      cwd: '/home/ubuntu/shiny-friend-disco/backend/community-backend',
+      env: { NODE_ENV: 'production' },
+      max_restarts: 10,
+      restart_delay: 5000,
+    },
+    {
+      name: 'live-support-backend',
+      script: 'server.js',
+      cwd: '/home/ubuntu/shiny-friend-disco/backend/live-support-backend',
+      env: { NODE_ENV: 'production' },
+      max_restarts: 10,
+      restart_delay: 5000,
+    },
+    {
+      name: 'lab-backend',
+      script: 'server.js',
+      cwd: '/home/ubuntu/shiny-friend-disco/backend/lab-backend',
+      env: { NODE_ENV: 'production' },
+      max_restarts: 10,
+      restart_delay: 5000,
+    },
+    {
+      name: 'maula-editor-backend',
+      script: 'server.js',
+      cwd: '/home/ubuntu/shiny-friend-disco/backend/maula-editor-backend',
+      env: { NODE_ENV: 'production' },
+      max_restarts: 10,
+      restart_delay: 5000,
+    },
+  ],
+};
