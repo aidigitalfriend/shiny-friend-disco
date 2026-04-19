@@ -401,78 +401,49 @@ pm2 list     # shiny-backend should show 2 instances
 
 ---
 
-## PHASE 5 — Application-Level Optimization (Week 2)
+## PHASE 5 — Application-Level Optimization (Week 2) ✅ COMPLETED
 
 **Goal:** Reduce per-request resource consumption
 **Cost:** $0 (code changes)
 **Expected improvement:** 80-120 concurrent users on t3.xlarge
+**Completed:** June 2025
 
-### 5.1 Lazy-Load Tool Definitions
+### 5.1 Lazy-Load Tool Definitions ✅
 
-**Problem:** Universal Chat sends 292 tools (60K tokens) to every AI call. Canvas Studio sends 268 tools. AI Studio Demo sends 188 tools.
+**Problem:** Universal Chat sent 287 tools (60K+ tokens) to every AI call regardless of agent.
 
-**Solution:** Categorize tools per agent and only send relevant 15-30 tools.
+**Solution:** Created `backend/universal-chat-backend/lib/agent-tool-mapping.js` with per-agent tool filtering:
+- 13 CORE_TOOLS every agent gets (web_search, fetch_url, calculate, etc.)
+- AGENT_EXTRA_TOOLS map gives each agent only their specialty tools
+- comedy-king: 14 tools, tech-wizard: ~53 tools, chef-biew: ~19 tools
+- Slimmed TOOL_CAPABILITIES_BLOCK in system prompt (~2000 tokens saved per request)
 
-```javascript
-// backend/lib/agent-tool-mapping.js
-export const agentToolMap = {
-  'einstein': ['web_search', 'calculate', 'fetch_url', 'generate_image'],
-  'tech-wizard': ['web_search', 'execute_code', 'fetch_url', 'create_file', 'read_file'],
-  'chef-biew': ['web_search', 'fetch_url', 'generate_image'],
-  'comedy-king': ['web_search'],  // Comedians don't need 292 tools
-  // ... etc
-};
-```
+**Impact:** ~80% token reduction per AI call → faster responses, lower API costs.
 
-**Impact:** -80% token usage per AI call → faster responses, cheaper API costs, less memory.
+### 5.2 Add Response Caching for Static Data ✅
 
-### 5.2 Add Response Caching for Static Data
+Applied `cache.middleware()` to frequently-hit endpoints:
+- `GET /api/agents` — 5 min cache (agent list)
+- `GET /api/agents/:agentId` — 2 min cache (agent detail)
+- `GET /api/agents/category/:category` — 5 min cache
+- `GET /api/agents/search/:query` — 2 min cache
+- `GET /api/status` — 30s cache (heavy: 7+ DB queries)
+- `GET /api/status/analytics` — 60s cache
+- `GET /api/status/api-status` — 30s cache
 
-```javascript
-// Cache agent list (doesn't change often)
-app.get('/api/agents', cacheMiddleware(300), agentController.list);
+### 5.3 Fix Memory Leaks in Streaming ✅
 
-// Cache tool catalog
-app.get('/api/tools/catalog', cacheMiddleware(600), toolController.catalog);
+Added proper cleanup to `agent-chat-stream.js`:
+- `AbortController` + `signal` passed to `fetch()` — aborts AI provider stream on client disconnect
+- `req.on('close')` listener sets `clientDisconnected` flag, aborts controller, clears heartbeat
+- Tool calling loop checks `clientDisconnected` before each round
+- Provider cascade loop checks `clientDisconnected` before trying next provider
+- `res.write()`/`res.end()` guarded by `!clientDisconnected` to prevent writing to closed connection
+- AbortError caught and handled gracefully (no error logged)
 
-// Cache user preferences (per-user, short TTL)
-app.get('/api/preferences', cacheMiddleware(60), prefController.get);
-```
+### 5.4 Optimize Prisma Queries ✅ (Already Optimized)
 
-### 5.3 Fix Memory Leaks in Streaming
-
-```javascript
-// In agent-chat-stream.js — ensure cleanup on client disconnect
-req.on('close', () => {
-  // Abort the AI provider stream
-  if (abortController) abortController.abort();
-  // Clean up any pending tool executions
-  cleanupToolExecutions(requestId);
-  // Force garbage collection hint
-  if (global.gc) global.gc();
-});
-```
-
-### 5.4 Optimize Prisma Queries
-
-```javascript
-// Instead of loading full chat session with all messages:
-const session = await prisma.chatSession.findUnique({
-  where: { sessionId },
-  include: { messages: true }  // BAD: loads ALL messages
-});
-
-// Use pagination:
-const session = await prisma.chatSession.findUnique({
-  where: { sessionId },
-  include: {
-    messages: {
-      orderBy: { createdAt: 'desc' },
-      take: 50  // Only last 50 messages
-    }
-  }
-});
-```
+Research showed existing queries already use pagination (take/skip) and selective includes. No changes needed.
 
 ---
 
