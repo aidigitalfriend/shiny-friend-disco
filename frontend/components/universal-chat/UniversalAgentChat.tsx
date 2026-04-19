@@ -785,6 +785,21 @@ function categorizeMemory(fact: string): AutoMemory['category'] {
   return 'general';
 }
 
+// ═══════════════════════════════════════════════════════════════════
+// ISOLATED AGENT ROUTING
+// Agents in this set are served by their own backend process.
+// Nginx routes /api/agent/{agentId}/chat-stream → agent's dedicated port.
+// Non-isolated agents keep the shared /api/agent/chat-stream endpoint.
+// ═══════════════════════════════════════════════════════════════════
+const ISOLATED_AGENTS = new Set(['comedy-king']);
+
+function getChatStreamUrl(agentId: string): string {
+  if (ISOLATED_AGENTS.has(agentId)) {
+    return `/api/agent/${agentId}/chat-stream`;
+  }
+  return '/api/agent/chat-stream';
+}
+
 export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
   // Auth
   const { state: authState } = useAuth();
@@ -1949,7 +1964,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       try {
         abortControllerRef.current = new AbortController();
 
-        const response = await fetch('/api/agent/chat-stream', {
+        const response = await fetch(getChatStreamUrl(agent.id), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -2261,7 +2276,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       try {
         abortControllerRef.current = new AbortController();
 
-        const response = await fetch('/api/agent/chat-stream', {
+        const response = await fetch(getChatStreamUrl(agent.id), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -3120,7 +3135,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         const messageToSend = modeContext ? `${userInput}\n\n${modeContext}` : userInput;
 
         const streamStartTime = Date.now();
-        const response = await fetch('/api/agent/chat-stream', {
+        const response = await fetch(getChatStreamUrl(agent.id), {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

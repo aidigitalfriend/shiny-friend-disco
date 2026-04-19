@@ -188,5 +188,26 @@ module.exports = {
       max_memory_restart: '300M',
       restart_delay: 5000,
     },
+
+    // ── Isolated Agent Backends ───────────────────────────────
+
+    {
+      name: 'agent-comedy-king',
+      script: 'server.js',
+      cwd: '/home/ubuntu/shiny-friend-disco/backend/agent-backends/_template',
+      node_args: '--max-old-space-size=256',
+      env: {
+        NODE_ENV: 'production',
+        AGENT_ID: 'comedy-king',
+        PORT: 4001,
+      },
+      kill_timeout: 15000,
+      listen_timeout: 15000,
+      max_restarts: 15,
+      min_uptime: 5000,
+      max_memory_restart: '300M',
+      restart_delay: 3000,
+      exp_backoff_restart_delay: 1000,
+    },
   ],
 };
