@@ -46,16 +46,19 @@ check_pm2() {
         ((errored_count++))
       fi
     fi
-  done < <(echo "$pm2_json" | python3 -c '
+  done < <(echo "$pm2_json" | python3 -c "
 import json, sys
 try:
     data = json.load(sys.stdin)
     for p in data:
-        if p.get("name") == "pm2-logrotate":
+        if p.get('name') == 'pm2-logrotate':
             continue
-        print(f"{p[\"name\"]}|{p[\"pm2_env\"][\"status\"]}|{p[\"pm2_env\"].get(\"restart_time\", 0)}")
+        name = p['name']
+        status = p['pm2_env']['status']
+        restarts = p['pm2_env'].get('restart_time', 0)
+        print(f'{name}|{status}|{restarts}')
 except: pass
-')
+")
 
   if [[ ${#restarted[@]} -gt 0 ]]; then
     echo "$LOG_PREFIX ACTION: Restarted ${#restarted[@]} processes: ${restarted[*]}"
