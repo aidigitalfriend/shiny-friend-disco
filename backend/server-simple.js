@@ -1323,18 +1323,49 @@ async function initializeServer() {
 }
 
 // Graceful shutdown
-process.on('SIGTERM', async () => {
-  console.log('[server] SIGTERM received, shutting down...');
-  await jobQueue.shutdown().catch(() => {});
-  await disconnectDatabase();
-  process.exit(0);
+let isShuttingDown = false;
+
+async function gracefulShutdown(signal) {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  console.log(`[server] ${signal} received — draining connections...`);
+
+  // Force exit after 15s if graceful shutdown hangs
+  const forceTimer = setTimeout(() => {
+    console.error('[server] Graceful shutdown timed out — forcing exit');
+    process.exit(1);
+  }, 15_000);
+  forceTimer.unref();
+
+  try {
+    // 1. Stop accepting new HTTP connections
+    server.close(() => console.log('[server] HTTP server closed'));
+    // 2. Close all Socket.IO connections
+    io.close(() => console.log('[server] Socket.IO closed'));
+    // 3. Shutdown job queue (drain in-flight jobs)
+    await jobQueue.shutdown().catch(() => {});
+    // 4. Disconnect database
+    await disconnectDatabase();
+    console.log('[server] Shutdown complete');
+    process.exit(0);
+  } catch (err) {
+    console.error('[server] Error during shutdown:', err);
+    process.exit(1);
+  }
+}
+
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+
+// Prevent unhandled async errors from crashing the entire process
+process.on('unhandledRejection', (reason, promise) => {
+  console.error('[server] Unhandled rejection at:', promise, 'reason:', reason);
 });
 
-process.on('SIGINT', async () => {
-  console.log('[server] SIGINT received, shutting down...');
-  await jobQueue.shutdown().catch(() => {});
-  await disconnectDatabase();
-  process.exit(0);
+process.on('uncaughtException', (err) => {
+  console.error('[server] Uncaught exception:', err);
+  // Give in-flight requests a moment to drain, then exit so PM2 restarts cleanly
+  setTimeout(() => process.exit(1), 500);
 });
 
 // Start
