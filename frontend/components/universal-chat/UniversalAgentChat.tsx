@@ -3119,6 +3119,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         // Build the message to send — for images/search modes, append the pre-fetched context
         const messageToSend = modeContext ? `${userInput}\n\n${modeContext}` : userInput;
 
+        const streamStartTime = Date.now();
         const response = await fetch('/api/agent/chat-stream', {
           method: 'POST',
           headers: {
@@ -3351,6 +3352,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
               messagesToSave.push({
                 role: 'assistant',
                 content: fullContent.trim(),
+                latencyMs: Date.now() - streamStartTime,
                 ...(fileOps.length > 0 ? { metadata: { fileOperations: fileOps.map(op => ({ tool: op.tool, filename: op.filename, path: op.path, folder: op.folder, content: op.content, language: op.language })) } } : {}),
               });
             }

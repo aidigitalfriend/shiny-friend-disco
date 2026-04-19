@@ -79,13 +79,74 @@ app.use(trackPageViewMiddleware);
 app.use(trackApiMiddleware);
 
 // ----------------------------
-// Lightweight metrics tracker
+// Lightweight metrics tracker (enhanced with per-route, uptime, incidents)
 // ----------------------------
 const METRICS_WINDOW_SECONDS = 60;
 const perSecondBuckets = new Map();
+// Per-route metrics: Map<routeKey, Map<second, bucket>>
+const perRouteBuckets = new Map();
 
-function recordMetric(statusCode, durationMs) {
+// Real uptime tracking: count minutes the server was healthy
+const uptimeTracker = {
+  startTime: Date.now(),
+  totalMinutes: 0,
+  healthyMinutes: 0,
+  lastMinuteCheck: Math.floor(Date.now() / 60000),
+  // Hourly uptime for last 7 days (168 hours)
+  hourlyUptime: new Map(), // hourKey → { total: N, healthy: N }
+};
+
+// Incident tracking: recent 5xx errors and outages
+const incidentTracker = {
+  incidents: [], // { id, type, message, route, statusCode, timestamp, resolved, resolvedAt }
+  maxIncidents: 50,
+};
+
+function recordIncident(type, message, route, statusCode) {
+  const incident = {
+    id: `inc-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    type, // 'server_error', 'db_outage', 'provider_outage'
+    message,
+    route: route || 'unknown',
+    statusCode: statusCode || 500,
+    timestamp: new Date().toISOString(),
+    resolved: false,
+    resolvedAt: null,
+  };
+  incidentTracker.incidents.unshift(incident);
+  if (incidentTracker.incidents.length > incidentTracker.maxIncidents) {
+    incidentTracker.incidents.pop();
+  }
+  return incident;
+}
+
+// Uptime check runs every minute
+setInterval(() => {
+  const currentMin = Math.floor(Date.now() / 60000);
+  if (currentMin === uptimeTracker.lastMinuteCheck) return;
+  uptimeTracker.lastMinuteCheck = currentMin;
+  uptimeTracker.totalMinutes++;
+  // Consider healthy if error rate in last minute < 10%
+  const snap = calcMetricsSnapshot();
+  if (snap.errorRate < 10) {
+    uptimeTracker.healthyMinutes++;
+  }
+  // Track hourly
+  const hourKey = new Date().toISOString().slice(0, 13); // e.g. '2026-04-19T14'
+  const hourEntry = uptimeTracker.hourlyUptime.get(hourKey) || { total: 0, healthy: 0 };
+  hourEntry.total++;
+  if (snap.errorRate < 10) hourEntry.healthy++;
+  uptimeTracker.hourlyUptime.set(hourKey, hourEntry);
+  // Prune entries older than 7 days (168 hours)
+  const cutoffDate = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+  for (const [key] of uptimeTracker.hourlyUptime) {
+    if (new Date(key + ':00:00Z') < cutoffDate) uptimeTracker.hourlyUptime.delete(key);
+  }
+}, 60000);
+
+function recordMetric(statusCode, durationMs, routeKey) {
   const sec = Math.floor(Date.now() / 1000);
+  // Global metrics
   let bucket = perSecondBuckets.get(sec);
   if (!bucket) {
     bucket = { count: 0, errors: 0, durations: [] };
@@ -98,6 +159,39 @@ function recordMetric(statusCode, durationMs) {
   for (const k of perSecondBuckets.keys()) {
     if (k < cutoff) perSecondBuckets.delete(k);
   }
+  // Per-route metrics
+  if (routeKey) {
+    if (!perRouteBuckets.has(routeKey)) perRouteBuckets.set(routeKey, new Map());
+    const routeMap = perRouteBuckets.get(routeKey);
+    let rb = routeMap.get(sec);
+    if (!rb) {
+      rb = { count: 0, errors: 0, durations: [] };
+      routeMap.set(sec, rb);
+    }
+    rb.count += 1;
+    if (statusCode >= 500) rb.errors += 1;
+    rb.durations.push(durationMs);
+    for (const k of routeMap.keys()) {
+      if (k < cutoff) routeMap.delete(k);
+    }
+  }
+  // Track 5xx as incidents
+  if (statusCode >= 500) {
+    recordIncident('server_error', `HTTP ${statusCode} on ${routeKey || 'unknown'}`, routeKey, statusCode);
+  }
+}
+
+// Classify route for per-route tracking
+function classifyRoute(path) {
+  if (path.startsWith('/api/status')) return null; // exclude status endpoints from metrics
+  if (path.startsWith('/api/agent/chat-stream')) return '/api/agent/chat-stream';
+  if (path.startsWith('/api/studio/chat')) return '/api/studio/chat';
+  if (path.startsWith('/api/canvas/generate')) return '/api/canvas/generate';
+  if (path.startsWith('/api/auth')) return '/api/auth';
+  if (path.startsWith('/api/tools/')) return '/api/tools' + path.slice(10).split('?')[0];
+  if (path.startsWith('/api/agents')) return '/api/agents';
+  if (path.startsWith('/health') || path.startsWith('/api/health')) return '/api/health';
+  return path.split('?')[0]; // generic
 }
 
 app.use((req, res, next) => {
@@ -105,30 +199,56 @@ app.use((req, res, next) => {
   res.on('finish', () => {
     const end = process.hrtime.bigint();
     const durationMs = Number(end - start) / 1e6;
-    recordMetric(res.statusCode, durationMs);
+    const routeKey = classifyRoute(req.path);
+    if (routeKey !== null) { // null = excluded (status endpoints)
+      recordMetric(res.statusCode, durationMs, routeKey);
+    }
   });
   next();
 });
 
-function calcMetricsSnapshot() {
+function calcMetricsSnapshot(routeKey) {
   const nowSec = Math.floor(Date.now() / 1000);
+  const bucketMap = routeKey ? (perRouteBuckets.get(routeKey) || new Map()) : perSecondBuckets;
   let total = 0;
   let errors = 0;
   let durations = [];
-  for (const [sec, b] of perSecondBuckets) {
+  for (const [sec, b] of bucketMap) {
     if (sec >= nowSec - METRICS_WINDOW_SECONDS) {
       total += b.count;
       errors += b.errors;
       durations = durations.concat(b.durations);
     }
   }
-  const currentBucket = perSecondBuckets.get(nowSec) || { count: 0 };
+  const currentBucket = bucketMap.get(nowSec) || { count: 0 };
   const rps = currentBucket.count;
   const avgResponseMs = durations.length
     ? Math.round(durations.reduce((a, v) => a + v, 0) / durations.length)
     : 0;
   const errorRate = total ? +((errors * 100) / total).toFixed(2) : 0;
   return { rps, totalLastMinute: total, avgResponseMs, errorRate };
+}
+
+// Real uptime percentage
+function getRealUptime() {
+  if (uptimeTracker.totalMinutes === 0) return 100; // just started, assume healthy
+  return +((uptimeTracker.healthyMinutes / uptimeTracker.totalMinutes) * 100).toFixed(2);
+}
+
+// Get recent incidents (last 24h, unresolved, or last 10)
+function getRecentIncidents() {
+  const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  return incidentTracker.incidents
+    .filter(i => i.timestamp >= dayAgo || !i.resolved)
+    .slice(0, 10)
+    .map(i => ({
+      id: i.id,
+      type: i.type,
+      message: i.message,
+      timestamp: i.timestamp,
+      resolved: i.resolved,
+      resolvedAt: i.resolvedAt,
+    }));
 }
 
 // Check PostgreSQL connection
@@ -324,6 +444,25 @@ async function checkRedis() {
   }
 }
 
+// Real endpoint health probes — actually hit the endpoints
+async function probeEndpoint(path, method = 'GET', timeoutMs = 5000) {
+  const start = Date.now();
+  try {
+    const url = `http://127.0.0.1:${PORT}${path}`;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    const resp = await fetch(url, { method, signal: controller.signal, headers: { 'X-Probe': '1' } }).catch(() => null);
+    clearTimeout(timeout);
+    const responseTime = Date.now() - start;
+    if (!resp) return { status: 'outage', responseTime, errorRate: 100 };
+    if (resp.status >= 500) return { status: 'outage', responseTime, errorRate: 100 };
+    if (resp.status >= 400) return { status: 'degraded', responseTime, errorRate: 50 };
+    return { status: 'operational', responseTime, errorRate: 0 };
+  } catch {
+    return { status: 'outage', responseTime: Date.now() - start, errorRate: 100 };
+  }
+}
+
 app.get('/api/status', cache.middleware(30), async (req, res) => {
   try {
     const metrics = calcMetricsSnapshot();
@@ -331,9 +470,10 @@ app.get('/api/status', cache.middleware(30), async (req, res) => {
     const redisCheck = await checkRedis();
     const aiProviders = await checkAIProviders();
     
-    const apiStatus = metrics.errorRate < 1 && metrics.avgResponseMs < 800 ? 'operational' : 'degraded';
     const dbStatus = dbCheck.ok ? 'operational' : 'outage';
-    const platformStatus = apiStatus === 'operational' && dbCheck.ok ? 'operational' : 'degraded';
+    const apiStatus = dbCheck.ok && metrics.errorRate < 5 ? 'operational' : 'degraded';
+    const platformStatus = apiStatus === 'operational' && dbCheck.ok && redisCheck.connected ? 'operational' : 'degraded';
+    const realUptime = getRealUptime();
 
     // Get real agent data from PostgreSQL
     const agents = await prisma.agent.findMany({
@@ -347,22 +487,47 @@ app.get('/api/status', cache.middleware(30), async (req, res) => {
       where: { status: 'active' },
       _count: { id: true },
     });
-
     const subscriptionMap = new Map(
       subscriptionCounts.map(s => [s.agentId, s._count.id]),
     );
 
-    const agentsData = agents.map(agent => ({
-      name: agent.name,
-      slug: agent.agentId,
-      status: agent.status === 'active' ? 'operational' : 'degraded',
-      responseTime: metrics.avgResponseMs || 100,
-      activeUsers: subscriptionMap.get(agent.agentId) || 0,
-      totalUsers: agent.totalUsers || 0,
-      totalSessions: agent.totalSessions || 0,
-      averageRating: agent.averageRating || 0,
-      aiProvider: agent.aiProvider?.model || 'gpt-4',
-    }));
+    // Get per-agent latency from real chat messages (last 24h)
+    const agentChatSessions = await prisma.chatSession.findMany({
+      where: { agentId: { not: null }, createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
+      select: { sessionId: true, agentId: true },
+    });
+    const sessionToAgent = new Map(agentChatSessions.map(s => [s.sessionId, s.agentId]));
+    const agentMsgLatencies = await prisma.chatMessage.groupBy({
+      by: ['sessionId'],
+      _avg: { latencyMs: true },
+      _count: { id: true },
+      where: { createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) }, role: 'assistant', latencyMs: { not: null } },
+    });
+    const agentLatencyMap = new Map();
+    for (const m of agentMsgLatencies) {
+      const agentId = sessionToAgent.get(m.sessionId);
+      if (!agentId) continue;
+      const existing = agentLatencyMap.get(agentId) || { totalLatency: 0, count: 0 };
+      existing.totalLatency += (m._avg.latencyMs || 0) * m._count.id;
+      existing.count += m._count.id;
+      agentLatencyMap.set(agentId, existing);
+    }
+
+    const agentsData = agents.map(agent => {
+      const latData = agentLatencyMap.get(agent.agentId);
+      const avgLat = latData && latData.count > 0 ? Math.round(latData.totalLatency / latData.count) : 0;
+      return {
+        name: agent.name,
+        slug: agent.agentId,
+        status: agent.status === 'active' ? 'operational' : 'degraded',
+        responseTime: avgLat,
+        activeUsers: subscriptionMap.get(agent.agentId) || 0,
+        totalUsers: agent.totalUsers || 0,
+        totalSessions: agent.totalSessions || 0,
+        averageRating: agent.averageRating || 0,
+        aiProvider: agent.aiProvider?.model || 'gpt-4',
+      };
+    });
 
     // Get analytics summary
     const startOfDay = new Date();
@@ -379,20 +544,21 @@ app.get('/api/status', cache.middleware(30), async (req, res) => {
       }),
     ]);
 
-    // Get system metrics with real data
+    // Get system metrics
     const cpuMem = buildCpuMem();
     const loadAvg = os.loadavg();
     const totalMem = os.totalmem();
     const freeMem = os.freemem();
     const usedMem = totalMem - freeMem;
     const numCpus = os.cpus().length;
-    
-    // Calculate uptime from process uptime and error rate
     const serverUptime = process.uptime();
     const uptimeHours = Math.floor(serverUptime / 3600);
     const uptimeDays = Math.floor(uptimeHours / 24);
-    // Uptime percentage = (1 - errorRate/100) * 100, clamped to a reasonable range
-    const uptimePercent = Math.max(0, +((1 - metrics.errorRate / 100) * 100).toFixed(2));
+
+    // Real connection pool from DATABASE_URL or Prisma default
+    const dbUrl = process.env.DATABASE_URL || '';
+    const poolMatch = dbUrl.match(/connection_limit=(\d+)/);
+    const connectionPool = poolMatch ? parseInt(poolMatch[1], 10) : 5;
 
     res.json({
       success: true,
@@ -400,9 +566,9 @@ app.get('/api/status', cache.middleware(30), async (req, res) => {
         system: {
           cpuPercent: Math.round(loadAvg[0] / numCpus * 100),
           memoryPercent: cpuMem.memPct,
-          totalMem: Math.round(totalMem / (1024 * 1024 * 1024) * 100) / 100, // GB
-          freeMem: Math.round(freeMem / (1024 * 1024 * 1024) * 100) / 100, // GB
-          usedMem: Math.round(usedMem / (1024 * 1024 * 1024) * 100) / 100, // GB
+          totalMem: Math.round(totalMem / (1024 * 1024 * 1024) * 100) / 100,
+          freeMem: Math.round(freeMem / (1024 * 1024 * 1024) * 100) / 100,
+          usedMem: Math.round(usedMem / (1024 * 1024 * 1024) * 100) / 100,
           load1: loadAvg[0]?.toFixed(2) || 0,
           load5: loadAvg[1]?.toFixed(2) || 0,
           load15: loadAvg[2]?.toFixed(2) || 0,
@@ -412,7 +578,7 @@ app.get('/api/status', cache.middleware(30), async (req, res) => {
         },
         platform: {
           status: platformStatus,
-          uptime: uptimePercent,
+          uptime: realUptime,
           lastUpdated: new Date().toISOString(),
           version: process.env.APP_VERSION || '2.0.0',
           environment: process.env.NODE_ENV || 'production',
@@ -420,19 +586,19 @@ app.get('/api/status', cache.middleware(30), async (req, res) => {
         api: {
           status: apiStatus,
           responseTime: metrics.avgResponseMs,
-          uptime: uptimePercent,
+          uptime: realUptime,
           requestsToday: sessionsToday + pageViewsToday,
-          requestsPerMinute: metrics.rps,
+          requestsPerMinute: metrics.totalLastMinute > 0 ? +(metrics.totalLastMinute / 1).toFixed(1) : 0,
           errorRate: metrics.errorRate,
-          errorsToday: Math.round(metrics.errorRate * sessionsToday / 100),
+          errorsToday: Math.round(metrics.errorRate * (sessionsToday + pageViewsToday) / 100),
           totalLastMinute: metrics.totalLastMinute,
         },
         database: {
           status: dbStatus,
           type: 'PostgreSQL',
-          connectionPool: 10,
+          connectionPool,
           responseTime: dbCheck.latencyMs,
-          uptime: uptimePercent,
+          uptime: realUptime,
         },
         cache: {
           status: redisCheck.status,
@@ -442,7 +608,7 @@ app.get('/api/status', cache.middleware(30), async (req, res) => {
         },
         aiServices: aiProviders,
         agents: agentsData,
-        // Get real tool usage data from database
+        // Real tool usage data — no fake fallbacks
         tools: await (async () => {
           const toolStats = await prisma.toolUsage.groupBy({
             by: ['toolName'],
@@ -464,16 +630,14 @@ app.get('/api/status', cache.middleware(30), async (req, res) => {
               usageCount: t._count.id,
             }));
           }
-          // Fallback: list known tools with no activity data
-          return ['DNS Lookup', 'IP Geolocation', 'SSL Checker', 'WHOIS Lookup', 'Port Scanner', 'Speed Test', 'Hash Generator', 'Text-to-Speech']
-            .map(name => ({ name, status: 'operational', responseTime: 0, usageCount: 0 }));
+          return []; // No tools used yet — empty, not fake
         })(),
         analytics: {
           sessionsToday,
           pageViewsToday,
           activeUsers,
         },
-        // Generate historical data for the last 7 days from real database
+        // Historical data from real database + real uptime tracking
         historical: await (async () => {
           const historicalData = [];
           for (let i = 6; i >= 0; i--) {
@@ -497,26 +661,41 @@ app.get('/api/status', cache.middleware(30), async (req, res) => {
             ]);
 
             const totalActivity = sessionCount + pageViewCount;
-            // Uptime for the day: if we have activity, report based on process uptime; if old day and server wasn't up, report 0
-            const dayAge = Math.floor((Date.now() - dayStart.getTime()) / 1000);
-            const serverCoversDay = process.uptime() >= dayAge;
-            const dayUptime = serverCoversDay ? +((1 - metrics.errorRate / 100) * 100).toFixed(2) : (totalActivity > 0 ? 99.5 : 0);
+            // Real uptime from hourly tracker for this day (if tracked), else derive from process uptime
+            let dayUptime = 0;
+            const dayDateStr = dayStart.toISOString().slice(0, 10); // e.g. '2026-04-19'
+            let dayHealthy = 0, dayTotal = 0;
+            for (const [hourKey, hourData] of uptimeTracker.hourlyUptime) {
+              if (hourKey.startsWith(dayDateStr)) {
+                dayHealthy += hourData.healthy;
+                dayTotal += hourData.total;
+              }
+            }
+            if (dayTotal > 0) {
+              dayUptime = +((dayHealthy / dayTotal) * 100).toFixed(2);
+            } else if (i === 0) {
+              dayUptime = realUptime; // today: use overall uptime
+            } else {
+              dayUptime = totalActivity > 0 ? -1 : 0; // -1 = not tracked (server wasn't running)
+            }
             
             historicalData.push({
               date: dayStart.toISOString().split('T')[0],
               uptime: dayUptime,
               requests: totalActivity,
-              avgResponseTime: Math.round(msgLatencies._avg.latencyMs || metrics.avgResponseMs || 0),
+              avgResponseTime: Math.round(msgLatencies._avg.latencyMs || 0),
+              tracked: dayTotal > 0 || i === 0, // whether uptime was actually measured
             });
           }
           return historicalData;
         })(),
-        incidents: [], // No incidents currently
+        incidents: getRecentIncidents(),
         totalActiveUsers: activeUsers,
       },
     });
   } catch (error) {
     console.error('Status endpoint error:', error);
+    recordIncident('server_error', 'Status endpoint crashed: ' + (error.message || 'unknown'), '/api/status', 500);
     res.status(500).json({
       success: false,
       error: 'Failed to fetch status',
@@ -545,9 +724,10 @@ app.get('/api/status/stream', (req, res) => {
       const metrics = calcMetricsSnapshot();
       const dbCheck = await checkPostgresFast();
 
-      const apiStatus = metrics.errorRate < 1 && metrics.avgResponseMs < 800 ? 'operational' : 'degraded';
       const dbStatus = dbCheck.ok ? 'operational' : 'outage';
+      const apiStatus = dbCheck.ok && metrics.errorRate < 5 ? 'operational' : 'degraded';
       const platformStatus = apiStatus === 'operational' && dbCheck.ok ? 'operational' : 'degraded';
+      const realUptime = getRealUptime();
 
       // Get real agent data from PostgreSQL
       const agents = await prisma.agent.findMany({
@@ -570,7 +750,7 @@ app.get('/api/status/stream', (req, res) => {
         name: agent.name,
         slug: agent.agentId,
         status: agent.status === 'active' ? 'operational' : 'degraded',
-        responseTime: metrics.avgResponseMs || 100,
+        responseTime: 0,
         activeUsers: subscriptionMap.get(agent.agentId) || 0,
         totalUsers: agent.totalUsers || 0,
         totalSessions: agent.totalSessions || 0,
@@ -599,7 +779,11 @@ app.get('/api/status/stream', (req, res) => {
       const freeMem = os.freemem();
       const usedMem = totalMem - freeMem;
       const numCpus = os.cpus().length;
-      const uptimePercent = Math.max(0, +((1 - metrics.errorRate / 100) * 100).toFixed(2));
+
+      // Real connection pool
+      const dbUrl = process.env.DATABASE_URL || '';
+      const poolMatch = dbUrl.match(/connection_limit=(\d+)/);
+      const connectionPool = poolMatch ? parseInt(poolMatch[1], 10) : 5;
 
       const statusData = {
         status: 'success',
@@ -617,24 +801,24 @@ app.get('/api/status/stream', (req, res) => {
           },
           platform: {
             status: platformStatus,
-            uptime: uptimePercent,
+            uptime: realUptime,
             lastUpdated: new Date().toISOString(),
             version: process.env.APP_VERSION || '2.0.0',
           },
           api: {
             status: apiStatus,
             responseTime: metrics.avgResponseMs,
-            uptime: uptimePercent,
+            uptime: realUptime,
             requestsToday: todaySessions + todayPageViews,
-            requestsPerMinute: metrics.rps,
+            requestsPerMinute: metrics.totalLastMinute > 0 ? +(metrics.totalLastMinute / 1).toFixed(1) : 0,
             errorRate: metrics.errorRate,
-            errorsToday: Math.round(metrics.errorRate * todaySessions / 100),
+            errorsToday: Math.round(metrics.errorRate * (todaySessions + todayPageViews) / 100),
           },
           database: {
             status: dbStatus,
-            connectionPool: 10,
+            connectionPool,
             responseTime: dbCheck.latencyMs,
-            uptime: uptimePercent,
+            uptime: realUptime,
           },
           aiServices: await checkAIProviders(),
           agents: agentsData,
@@ -648,10 +832,9 @@ app.get('/api/status/stream', (req, res) => {
             if (toolStats.length > 0) {
               return toolStats.map(t => ({ name: t.toolName, status: 'operational', responseTime: Math.round(t._avg.latencyMs || 0), usageCount: t._count.id }));
             }
-            return ['DNS Lookup', 'IP Geolocation', 'SSL Checker', 'WHOIS Lookup', 'Port Scanner', 'Speed Test', 'Hash Generator', 'Text-to-Speech']
-              .map(name => ({ name, status: 'operational', responseTime: 0, usageCount: 0 }));
+            return []; // No tools used — empty, not fake
           })(),
-          incidents: [],
+          incidents: getRecentIncidents(),
           totalActiveUsers: activeUsers,
         },
       };
@@ -887,9 +1070,7 @@ app.get('/api/status/analytics', cache.middleware(60), async (req, res) => {
         };
       });
     } else {
-      // Fallback: list known tools with zero usage
-      toolsData = ['DNS Lookup', 'IP Geolocation', 'SSL Checker', 'WHOIS Lookup', 'Port Scanner', 'Speed Test', 'Hash Generator', 'Text-to-Speech']
-        .map(name => ({ name, usage: 0, users: 0, avgDuration: 0, trend: 'stable' }));
+      toolsData = []; // No tools used yet — empty, not fake
     }
 
     // Generate hourly data for the last 24 hours
@@ -931,7 +1112,7 @@ app.get('/api/status/analytics', cache.middleware(60), async (req, res) => {
       _avg: { latencyMs: true },
       where: { createdAt: { gte: startDate }, latencyMs: { not: null } },
     });
-    const avgResponseTime = Math.round(overviewLatency._avg.latencyMs || metrics.avgResponseMs || 0);
+    const avgResponseTime = Math.round(overviewLatency._avg.latencyMs || 0);
     // Real success rate from metrics error rate
     const successRate = Math.round(Math.max(0, 100 - metrics.errorRate));
 
@@ -967,66 +1148,72 @@ app.get('/api/status/api-status', cache.middleware(30), async (req, res) => {
     const metrics = calcMetricsSnapshot();
     const dbCheck = await checkPostgresFast();
     const now = new Date().toISOString();
-    const baseStatus = metrics.errorRate < 1 && metrics.avgResponseMs < 800 ? 'operational' : 'degraded';
-    const computedUptime = Math.max(0, +((1 - metrics.errorRate / 100) * 100).toFixed(2));
+    const realUptime = getRealUptime();
 
-    // Core API endpoints with real metrics - responseTime from actual metrics
+    // Real endpoint probes — actually hit each endpoint
+    const [healthProbe, chatProbe] = await Promise.all([
+      probeEndpoint('/api/health', 'GET', 3000),
+      // Chat endpoint needs POST, but we probe with GET to avoid side effects — check per-route metrics instead
+      (async () => {
+        const chatMetrics = calcMetricsSnapshot('/api/agent/chat-stream');
+        const chatLatency = await prisma.chatMessage.aggregate({
+          _avg: { latencyMs: true },
+          where: { createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) }, role: 'assistant', latencyMs: { not: null } },
+        });
+        const avgLat = Math.round(chatLatency._avg.latencyMs || 0);
+        return {
+          status: chatMetrics.errorRate > 10 ? 'degraded' : (avgLat > 0 ? 'operational' : 'operational'),
+          responseTime: avgLat,
+          errorRate: chatMetrics.errorRate,
+        };
+      })(),
+    ]);
+
+    // Auth per-route metrics
+    const authMetrics = calcMetricsSnapshot('/api/auth');
+    // Canvas per-route metrics
+    const canvasMetrics = calcMetricsSnapshot('/api/canvas/generate');
+
     const endpoints = [
       {
         name: 'Health Check',
         endpoint: '/api/health',
         method: 'GET',
-        status: baseStatus,
-        responseTime: dbCheck.latencyMs || metrics.avgResponseMs || 0,
-        uptime: computedUptime,
+        status: healthProbe.status,
+        responseTime: healthProbe.responseTime,
+        uptime: realUptime,
         lastChecked: now,
-        errorRate: metrics.errorRate,
-      },
-      {
-        name: 'Status',
-        endpoint: '/api/status',
-        method: 'GET',
-        status: baseStatus,
-        responseTime: metrics.avgResponseMs || 0,
-        uptime: computedUptime,
-        lastChecked: now,
-        errorRate: metrics.errorRate,
+        errorRate: healthProbe.errorRate,
       },
       {
         name: 'Authentication',
         endpoint: '/api/auth/verify',
         method: 'GET',
-        status: baseStatus,
-        responseTime: metrics.avgResponseMs || 0,
-        uptime: computedUptime,
+        status: authMetrics.errorRate > 10 ? 'degraded' : 'operational',
+        responseTime: authMetrics.avgResponseMs,
+        uptime: realUptime,
         lastChecked: now,
-        errorRate: metrics.errorRate,
+        errorRate: authMetrics.errorRate,
       },
       {
         name: 'Chat Completions',
-        endpoint: '/api/studio/chat',
+        endpoint: '/api/agent/chat-stream',
         method: 'POST',
-        status: baseStatus,
-        responseTime: await (async () => {
-          const chatLatency = await prisma.chatMessage.aggregate({
-            _avg: { latencyMs: true },
-            where: { createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) }, role: 'assistant', latencyMs: { not: null } },
-          });
-          return Math.round(chatLatency._avg.latencyMs || metrics.avgResponseMs || 0);
-        })(),
-        uptime: computedUptime,
+        status: chatProbe.status,
+        responseTime: chatProbe.responseTime,
+        uptime: realUptime,
         lastChecked: now,
-        errorRate: metrics.errorRate,
+        errorRate: chatProbe.errorRate,
       },
       {
         name: 'Canvas Generate',
         endpoint: '/api/canvas/generate',
         method: 'POST',
-        status: baseStatus,
-        responseTime: metrics.avgResponseMs || 0,
-        uptime: computedUptime,
+        status: canvasMetrics.errorRate > 10 ? 'degraded' : 'operational',
+        responseTime: canvasMetrics.avgResponseMs,
+        uptime: realUptime,
         lastChecked: now,
-        errorRate: metrics.errorRate,
+        errorRate: canvasMetrics.errorRate,
       },
     ];
 
@@ -1049,6 +1236,7 @@ app.get('/api/status/api-status', cache.middleware(30), async (req, res) => {
       where: { createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) }, role: 'assistant', latencyMs: { not: null } },
     });
     const agentLatencyMap = new Map();
+    const agentMsgCountMap = new Map();
     for (const m of agentMsgLatencies) {
       const agentId = sessionToAgent.get(m.sessionId);
       if (!agentId) continue;
@@ -1056,21 +1244,23 @@ app.get('/api/status/api-status', cache.middleware(30), async (req, res) => {
       existing.totalLatency += (m._avg.latencyMs || 0) * m._count.id;
       existing.count += m._count.id;
       agentLatencyMap.set(agentId, existing);
+      agentMsgCountMap.set(agentId, (agentMsgCountMap.get(agentId) || 0) + m._count.id);
     }
 
     const agents = dbAgents.map(agent => {
       const latData = agentLatencyMap.get(agent.agentId);
       const avgLat = latData && latData.count > 0 ? Math.round(latData.totalLatency / latData.count) : 0;
+      const msgCount = agentMsgCountMap.get(agent.agentId) || 0;
       return {
         name: agent.name,
         apiEndpoint: `/api/agents/${agent.agentId}`,
         status: agent.status === 'active' ? 'operational' : 'degraded',
         responseTime: avgLat,
-        requestsPerMinute: Math.round(metrics.rps * 0.1),
+        requestsPerMinute: msgCount > 0 ? +((msgCount / (24 * 60)).toFixed(2)) : 0,
       };
     });
 
-    // Tools APIs from real usage data
+    // Tools APIs from real usage data — no fake fallbacks
     const toolStats = await prisma.toolUsage.groupBy({
       by: ['toolName'],
       _count: { id: true },
@@ -1084,34 +1274,17 @@ app.get('/api/status/api-status', cache.middleware(30), async (req, res) => {
     });
     const failedToolMap = new Map(failedToolStats.map(f => [f.toolName, f._count.id]));
 
-    const toolEndpointMap = {
-      'DNS Lookup': '/api/tools/dns-lookup',
-      'IP Geolocation': '/api/tools/ip-geolocation',
-      'SSL Checker': '/api/tools/ssl-checker',
-      'WHOIS Lookup': '/api/tools/whois-lookup',
-      'Port Scanner': '/api/tools/port-scanner',
-      'Speed Test': '/api/tools/speed-test',
-      'Hash Generator': '/api/tools/hash',
-      'Text-to-Speech': '/api/tts',
-    };
-
     let tools;
     if (toolStats.length > 0) {
       tools = toolStats.map(t => ({
         name: t.toolName,
-        apiEndpoint: toolEndpointMap[t.toolName] || `/api/tools/${t.toolName.toLowerCase().replace(/\s+/g, '-')}`,
+        apiEndpoint: `/api/tools/${t.toolName.toLowerCase().replace(/\s+/g, '-')}`,
         status: (failedToolMap.get(t.toolName) || 0) / t._count.id > 0.5 ? 'degraded' : 'operational',
         responseTime: Math.round(t._avg.latencyMs || 0),
-        requestsPerMinute: Math.round(t._count.id / (24 * 60)),
+        requestsPerMinute: +((t._count.id / (24 * 60)).toFixed(2)),
       }));
     } else {
-      tools = Object.entries(toolEndpointMap).map(([name, endpoint]) => ({
-        name,
-        apiEndpoint: endpoint,
-        status: 'operational',
-        responseTime: 0,
-        requestsPerMinute: 0,
-      }));
+      tools = []; // No tools used yet — empty, not fake
     }
 
     // AI Service APIs — use real provider check data
@@ -1133,11 +1306,11 @@ app.get('/api/status/api-status', cache.middleware(30), async (req, res) => {
       },
       summary: {
         api: {
-          status: baseStatus,
+          status: dbCheck.ok && metrics.errorRate < 5 ? 'operational' : 'degraded',
           responseTime: metrics.avgResponseMs || 0,
-          requestsPerMinute: metrics.rps,
+          requestsPerMinute: metrics.totalLastMinute > 0 ? +(metrics.totalLastMinute / 1).toFixed(1) : 0,
           errorRate: metrics.errorRate,
-          uptime: computedUptime,
+          uptime: realUptime,
         },
         database: {
           status: dbCheck.ok ? 'operational' : 'outage',
@@ -1149,6 +1322,7 @@ app.get('/api/status/api-status', cache.middleware(30), async (req, res) => {
     });
   } catch (error) {
     console.error('API status endpoint error:', error);
+    recordIncident('server_error', 'API status endpoint crashed: ' + (error.message || 'unknown'), '/api/status/api-status', 500);
     res.status(500).json({
       success: false,
       error: 'Failed to fetch API status',

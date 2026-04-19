@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import { exec } from 'child_process';
 import { promisify } from 'util';
 import fetch from 'node-fetch';
+import { prisma } from '../lib/prisma.js';
 
 const execAsync = promisify(exec);
 const router = express.Router();
@@ -58,6 +59,58 @@ const toolLimiter = rateLimit({
 
 // Apply rate limiting to all tool routes
 router.use(toolLimiter);
+
+// ============================================
+// TOOL USAGE TRACKING MIDDLEWARE
+// Records every tool invocation to the ToolUsage table
+// ============================================
+
+const ROUTE_TO_TOOL_NAME = {
+  '/whois-lookup': 'WHOIS Lookup',
+  '/domain-reputation': 'Domain Reputation',
+  '/dns-lookup': 'DNS Lookup',
+  '/ping-test': 'Ping Test',
+  '/port-scanner': 'Port Scanner',
+  '/ssl-checker': 'SSL Checker',
+  '/traceroute': 'Traceroute',
+  '/hash': 'Hash Generator',
+  '/ip-geolocation': 'IP Geolocation',
+  '/mac-lookup': 'MAC Lookup',
+  '/threat-intelligence': 'Threat Intelligence',
+  '/website-categorization': 'Website Categorization',
+  '/domain-availability': 'Domain Availability',
+  '/domain-research': 'Domain Research',
+  '/dns-lookup-advanced': 'DNS Lookup Advanced',
+  '/ip-netblocks': 'IP Netblocks',
+  '/speed-test': 'Speed Test',
+  '/api-tester': 'API Tester',
+};
+
+router.use((req, res, next) => {
+  const startTime = Date.now();
+  const originalJson = res.json.bind(res);
+  res.json = function (body) {
+    const latencyMs = Date.now() - startTime;
+    const basePath = req.path.split('/').slice(0, 2).join('/'); // e.g. /whois-lookup
+    const toolName = ROUTE_TO_TOOL_NAME[basePath] || basePath.replace(/^\//, '').replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+    const status = res.statusCode >= 400 || (body && body.success === false) ? 'failed' : 'completed';
+
+    // Fire and forget — don't slow down the response
+    prisma.toolUsage.create({
+      data: {
+        toolName,
+        command: req.method + ' ' + req.originalUrl,
+        latencyMs: Math.round(latencyMs),
+        status,
+        metadata: {},
+        occurredAt: new Date(),
+      },
+    }).catch(err => console.error('[ToolUsage] Failed to record:', err.message));
+
+    return originalJson(body);
+  };
+  next();
+});
 
 // ============================================
 // WHOIS LOOKUP

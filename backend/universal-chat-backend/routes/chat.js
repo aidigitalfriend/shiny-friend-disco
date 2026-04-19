@@ -341,6 +341,7 @@ router.post(
           content,
           metadata: agentId ? { agentId } : {},
           createdAt: new Date(),
+          ...(req.body.latencyMs && role === 'assistant' ? { latencyMs: Math.round(req.body.latencyMs) } : {}),
         },
       });
 
@@ -414,6 +415,7 @@ router.post(
             content: msg.content,
             metadata: msg.metadata || {},
             createdAt: new Date(),
+            ...(msg.latencyMs && msg.role === 'assistant' ? { latencyMs: Math.round(msg.latencyMs) } : {}),
           },
         });
         savedMessages.push(savedMsg);
