@@ -5,13 +5,14 @@
 
 import express from 'express';
 import { prisma } from '../lib/prisma.js';
+import { cache } from '../lib/cache.js';
 
 const router = express.Router();
 
 // ============================================
-// GET /api/agents - List all agents
+// GET /api/agents - List all agents (cached 5 min)
 // ============================================
-router.get('/', async (req, res) => {
+router.get('/', cache.middleware(300), async (req, res) => {
   try {
     const agents = await prisma.agent.findMany({
       where: { status: 'active' },
@@ -70,9 +71,9 @@ router.get('/', async (req, res) => {
 });
 
 // ============================================
-// GET /api/agents/:agentId - Get specific agent
+// GET /api/agents/:agentId - Get specific agent (cached 2 min)
 // ============================================
-router.get('/:agentId', async (req, res) => {
+router.get('/:agentId', cache.middleware(120), cache.middleware(120), async (req, res) => {
   try {
     const { agentId } = req.params;
 
@@ -138,7 +139,7 @@ router.get('/:agentId', async (req, res) => {
 // ============================================
 // GET /api/agents/category/:category - Get agents by category (using tags)
 // ============================================
-router.get('/category/:category', async (req, res) => {
+router.get('/category/:category', cache.middleware(300), cache.middleware(300), async (req, res) => {
   try {
     const { category } = req.params;
 
@@ -196,7 +197,7 @@ router.get('/category/:category', async (req, res) => {
 // ============================================
 // GET /api/agents/search/:query - Search agents
 // ============================================
-router.get('/search/:query', async (req, res) => {
+router.get('/search/:query', cache.middleware(120), cache.middleware(120), async (req, res) => {
   try {
     const { query } = req.params;
 

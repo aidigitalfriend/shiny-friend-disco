@@ -324,7 +324,7 @@ async function checkRedis() {
   }
 }
 
-app.get('/api/status', async (req, res) => {
+app.get('/api/status', cache.middleware(30), async (req, res) => {
   try {
     const metrics = calcMetricsSnapshot();
     const dbCheck = await checkPostgresFast();
@@ -693,7 +693,7 @@ app.get('/api/status/stream', (req, res) => {
 // STATUS ANALYTICS ENDPOINT
 // ============================================
 
-app.get('/api/status/analytics', async (req, res) => {
+app.get('/api/status/analytics', cache.middleware(60), async (req, res) => {
   try {
     const { timeRange = '24h' } = req.query;
 
@@ -962,7 +962,7 @@ app.get('/api/status/analytics', async (req, res) => {
 // STATUS API-STATUS ENDPOINT
 // ============================================
 
-app.get('/api/status/api-status', async (req, res) => {
+app.get('/api/status/api-status', cache.middleware(30), async (req, res) => {
   try {
     const metrics = calcMetricsSnapshot();
     const dbCheck = await checkPostgresFast();

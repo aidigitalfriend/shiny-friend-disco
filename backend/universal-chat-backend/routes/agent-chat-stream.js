@@ -5,12 +5,12 @@ import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-pr
 import { buildAgentSystemMessage } from '../lib/personality-integration.js';
 import { buildEnhancedSystemPrompt, processConversation } from '../lib/agent-memory-service.js';
 import { getIntentRoutedCascade, getToolsForProvider, getProviderToolCounts } from '../lib/provider-tool-router.js';
+import { getToolsForAgent } from '../lib/agent-tool-mapping.js';
 
 // ═══════════════════════════════════════════════════════════════════
-// ALL TOOLS — Full catalog sent to AI models (no filtering)
-// All 292 tools are advertised and executable by the agent.
+// TOOLS — Full catalog loaded, filtered per-agent at request time
 // ═══════════════════════════════════════════════════════════════════
-console.log(`[chat-stream] All tools loaded: ${TOOL_DEFINITIONS.length} total (no restrictions)`);
+console.log(`[chat-stream] Tool catalog loaded: ${TOOL_DEFINITIONS.length} total (filtered per-agent at request time)`);
 
 // Log tool distribution across providers
 const toolCounts = getProviderToolCounts(TOOL_DEFINITIONS);
@@ -26,67 +26,16 @@ const router = express.Router();
 
 const TOOL_CAPABILITIES_BLOCK = `
 
-TOOL CAPABILITIES (292 tools across 32 categories):
-You have access to real tools that you can use when appropriate. The system will present these tools to you and you decide when to call them based on the user's request.
-
-**Core Utilities:** web_search, fetch_url, execute_code, calculate, get_current_time, get_weather, generate_video, http_request, fetch_webpage, run_command
-**Document Parsing:** parse_pdf, parse_docx, parse_csv, parse_json, parse_markdown, parse_html, transcribe_audio
-**Image Processing:** image_create, image_transform, image_convert, image_compose, image_filter, image_analyze, image_batch, image_background, image_face, image_ai, image_export, image_ocr, generate_image
-**Video Processing:** video_transform, video_convert, video_analyze, video_overlay, video_filter, video_audio, video_ai, video_batch
-**Archive/ZIP:** archive_core, archive_edit, archive_structure, archive_security, archive_bulk, archive_convert, archive_intelligence, archive_deploy
-**Developer Tools:** dev_filesystem, dev_search, dev_intelligence, dev_debug, dev_test, dev_git, dev_npm, dev_docker
-**Web & Frontend:** web_analyze, web_scaffold, web_optimize, web_transform, web_screenshot, web_lighthouse, web_scrape
-**Database:** db_query, db_schema, db_backup, db_migrate, db_analyze, db_connect
-**API & Integrations:** api_request, api_mock, api_document, api_test, api_transform, webhook_listen, sdk_generate
-**AI & ML:** llm_chat, llm_embed, llm_finetune, ml_train, ml_predict
-**Security:** crypto_hash, crypto_encrypt, crypto_sign, scan_secrets, scan_malware, auth_generate
-**Agent Intelligence:** agent_memory, agent_safety, agent_ui, agent_control, editor_select, save_context, recall_context
-**File System:** create_file, read_file, modify_file, write_file, delete_file, list_files, file_exists, create_folder, list_folders, move_file, copy_file, rename_file, zip_files, unzip_files, get_project_tree, file_watch, sync_files
-**Content & Markdown:** markdown_convert, markdown_validate, markdown_generate, markdown_toc, markdown_format, markdown_merge, markdown_extract, markdown_slides
-**Analytics & Monitoring:** analytics_track, analytics_dashboard, log_parse, monitor_health, telemetry_send, analytics_export, log_aggregate, metrics_collect
-**Workflow & Automation:** workflow_create, workflow_execute, workflow_schedule, workflow_visualize, workflow_optimize, workflow_template, workflow_history, workflow_validate
-**Knowledge Graph:** kg_create, kg_query, kg_visualize, kg_merge, kg_reason, kg_import, kg_export, kg_stats
-**Growth & Marketing:** growth_analyze, pricing_simulate, ab_test_run, ab_test_analyze, lead_enrich, campaign_generate, cohort_analyze, funnel_optimize, attribution_model
-**Collaboration & Team:** team_invite, role_assign, comment_thread, task_assign, approval_flow, activity_log, access_audit, notify_team
-**Convenience:** think_step_by_step, generate_code, debug_code, summarize_file, search_in_files, find_file_by_name, get_symbols, git_status, git_log, read_json, create_zip, list_zip_contents, extract_zip
-**Finance & Accounting:** invoice_generate, expense_track, budget_plan, financial_report, tax_calculate, currency_convert, payment_process
-**Project Management:** project_create, task_manage, milestone_track, gantt_generate, sprint_plan, resource_allocate, deadline_track
-**Communication & Email:** email_draft, email_template, newsletter_create, notification_send, sms_send, calendar_manage, meeting_schedule
-**CRM & Sales:** lead_track, pipeline_manage, deal_forecast, customer_profile, sales_report, proposal_generate, contract_draft
-**HR & Recruiting:** resume_parse, job_post, interview_schedule, employee_onboard, payroll_calculate, performance_review, org_chart
-**Legal & Compliance:** contract_analyze, compliance_check, nda_generate, terms_generate, privacy_audit, regulatory_report, ip_search
-**Marketing & SEO:** seo_audit, keyword_research, social_post, campaign_track, ab_test, brand_monitor, content_calendar
-**Data & BI:** data_visualize, report_generate, kpi_dashboard, data_export, pivot_table, trend_analyze, forecast_model, data_profile, data_clean, feature_engineer, model_compare, data_transform, data_pipeline, model_explain
-**Geospatial:** geo_geocode, geo_route, geo_distance, geo_fence, geo_search, geo_timezone, geo_elevation, geo_ip, geo_cluster, geo_transform
-**Cloud:** cloud_deploy, cloud_scale, cloud_logs, cloud_secrets, cloud_cost, cloud_storage, cloud_dns, cloud_monitor, cloud_network, cloud_container, cloud_iam
-**Advanced Security:** scan_vulnerabilities, policy_enforce, threat_model, incident_response, pentest_recon, waf_manage, siem_query, zero_trust, container_security, api_security, supply_chain
+TOOL CAPABILITIES:
+You have access to real tools that the system presents to you. Use them when the task requires it — don't just talk about doing things, actually DO them.
 
 TOOL USAGE RULES:
-- Use tools when the task requires them — don't just talk about doing things, actually DO them
 - When generate_image returns a URL, include it as: ![description](url)
 - When file operations return download URLs, include them as: [filename](url)
 - You CAN create images, search the web, run code, manage files, query databases, hash data, parse documents, run tests, and much more — these are real capabilities, not pretend
 - Never say "I can't do that" for tasks covered by your tools
 - Never suggest external websites (Canva, Photoshop, etc.) for things your tools can do
-- For database tools (db_query, db_schema, etc.) — use them to inspect and manage data directly
-- For security tools (crypto_hash, crypto_encrypt, scan_secrets) — use them for real cryptographic operations
-- For API tools (api_request, api_test, api_mock) — use them to interact with external services
-- For AI/ML tools (llm_chat, llm_embed, ml_predict) — use them for AI-powered analysis
-- For developer tools (dev_test, dev_git, dev_npm, dev_docker) — use them for development workflows
-- For workflow tools (workflow_create, workflow_execute, workflow_schedule) — use them to automate multi-step processes, build pipelines, schedule recurring tasks
-- For knowledge graph tools (kg_create, kg_query, kg_reason) — use them to build entity graphs, query relationships, reason over structured knowledge
-- For growth tools (growth_analyze, ab_test_run, campaign_generate, funnel_optimize) — use them for A/B testing, funnel analysis, lead enrichment, growth metrics
-- For collaboration tools (task_assign, notify_team, comment_thread, approval_flow) — use them for team coordination, task management, approval workflows
-- For business tools (invoice_generate, budget_plan, tax_calculate, etc.) — use them for financial calculations, invoicing, expense tracking, budgeting
-- For project tools (project_create, task_manage, sprint_plan, gantt_generate) — use them for project planning, task management, milestone tracking
-- For CRM tools (lead_track, pipeline_manage, deal_forecast) — use them for sales pipeline, lead scoring, customer management
-- For HR tools (resume_parse, payroll_calculate, performance_review) — use them for recruiting, onboarding, payroll processing
-- For legal tools (contract_analyze, compliance_check, nda_generate) — use them for contract analysis, compliance audits, legal document generation
-- For marketing tools (seo_audit, keyword_research, campaign_track) — use them for SEO analysis, social media, campaign tracking
-- For data tools (data_visualize, kpi_dashboard, forecast_model, data_profile) — use them for charts, dashboards, trend analysis, forecasting, data profiling
-- For geospatial tools (geo_geocode, geo_route, geo_distance, geo_fence) — use them for location lookup, routing, distance calculation, geofencing
-- For cloud tools (cloud_deploy, cloud_logs, cloud_secrets, cloud_cost) — use them for deployments, log retrieval, secrets management, cost analysis
-- For advanced security tools (scan_vulnerabilities, threat_model, incident_response, zero_trust) — use them for vulnerability scanning, threat modeling, incident handling`;
+- Use your tools proactively: database, security, API, AI/ML, developer, workflow, knowledge graph, growth, collaboration, business, project management, CRM, HR, legal, marketing, data visualization, geospatial, cloud — all are real and functional`;
 
 // Build prompts data locally — same logic as main backend's /api/agent/prompts endpoint
 function buildLocalAgentPrompts() {
@@ -501,6 +450,17 @@ You are a video creation assistant with access to the generate_video tool (Runwa
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Connection', 'keep-alive');
 
+    // AbortController — abort AI fetch calls when client disconnects
+    const streamAbort = new AbortController();
+    let clientDisconnected = false;
+    let heartbeatRef = null; // set inside stream(), cleared on disconnect
+    req.on('close', () => {
+      clientDisconnected = true;
+      streamAbort.abort();
+      if (heartbeatRef) clearInterval(heartbeatRef);
+      console.log('[cascade] Client disconnected — cleanup done');
+    });
+
     const stream = async () => {
       try {
         // Build messages array
@@ -650,7 +610,8 @@ You are a video creation assistant with access to the generate_video tool (Runwa
           modelName,
           messagesToSend,
           providerMaxTokens,
-          tools
+          tools,
+          signal
         ) {
           const requestBody = {
             model: modelName,
@@ -672,6 +633,7 @@ You are a video creation assistant with access to the generate_video tool (Runwa
               Authorization: `Bearer ${apiKey}`,
             },
             body: JSON.stringify(requestBody),
+            signal, // abort when client disconnects
           });
 
           if (!response.ok) {
@@ -1004,8 +966,9 @@ You are a video creation assistant with access to the generate_video tool (Runwa
 
         // SSE heartbeat — keeps Cloudflare (524 timeout = 100s) alive during long tool calls
         const heartbeatInterval = setInterval(() => {
-          try { res.write(': heartbeat\n\n'); } catch (_) { /* connection closed */ }
+          try { if (!clientDisconnected) res.write(': heartbeat\n\n'); } catch (_) { /* connection closed */ }
         }, 15000); // every 15 seconds
+        heartbeatRef = heartbeatInterval;
 
         const cascadeOrder = getCascadeForMode(mode || 'chat');
 
@@ -1017,6 +980,13 @@ You are a video creation assistant with access to the generate_video tool (Runwa
         // ═══════════════════════════════════════════════════════════════
         const intentCascade = getIntentRoutedCascade(cascadeOrder, message);
 
+        // ═══════════════════════════════════════════════════════════════
+        // AGENT-FILTERED TOOLS — Only send tools relevant to this agent
+        // Reduces ~287 tools down to 15-50 per agent (~80% token savings)
+        // ═══════════════════════════════════════════════════════════════
+        const agentTools = getToolsForAgent(agentId, TOOL_DEFINITIONS);
+        console.log(`[cascade] Agent "${agentId || 'unknown'}" gets ${agentTools.length}/${TOOL_DEFINITIONS.length} tools`);
+
         const totalCascadeTokens = intentCascade.reduce((sum, p) => sum + p.maxTokens, 0);
         console.log(
           `[cascade] Starting provider cascade (requested: ${provider}/${model}) — total capacity: ${totalCascadeTokens.toLocaleString()} tokens across ${intentCascade.length} providers, order: ${intentCascade.map(p => p.name).join(' → ')}`
@@ -1024,7 +994,7 @@ You are a video creation assistant with access to the generate_video tool (Runwa
 
         let isFirstProvider = true;
         for (const providerConfig of intentCascade) {
-          if (isComplete) break;
+          if (isComplete || clientDisconnected) break;
 
           const apiKey = getProviderApiKey(providerConfig.name, apiKeys);
           const backupKey =
@@ -1064,11 +1034,11 @@ You are a video creation assistant with access to the generate_video tool (Runwa
           const providerMaxTokens = providerConfig.maxTokens;
 
           // PROVIDER-SPECIFIC TOOLS — first provider gets its specialized subset,
-          // fallback providers get ALL tools to ensure nothing is missed
+          // fallback providers get agent-filtered tools (not full 287 catalog)
           const toolsForProvider = mode === 'code' ? [] : (
             isFirstProvider
-              ? getToolsForProvider(providerConfig.name, TOOL_DEFINITIONS)
-              : TOOL_DEFINITIONS
+              ? getToolsForProvider(providerConfig.name, agentTools)
+              : agentTools
           );
           if (isFirstProvider) {
             console.log(`[cascade] ${providerConfig.name} (primary) gets ${toolsForProvider.length} specialized tools`);
@@ -1081,7 +1051,7 @@ You are a video creation assistant with access to the generate_video tool (Runwa
           let providerSucceeded = false;
 
           for (const currentKey of keysToTry) {
-            if (providerSucceeded || isComplete) break;
+            if (providerSucceeded || isComplete || clientDisconnected) break;
 
             for (const modelName of providerConfig.models) {
               if (isModelFailed(providerConfig.name, modelName)) {
@@ -1108,6 +1078,7 @@ You are a video creation assistant with access to the generate_video tool (Runwa
                 let lastResult = null;
 
                 while (toolRound < MAX_TOOL_ROUNDS) {
+                  if (clientDisconnected) { console.log('[cascade] Client disconnected — aborting tool loop'); break; }
                   toolRound++;
 
                   lastResult = await streamOpenAICompatible(
@@ -1116,7 +1087,8 @@ You are a video creation assistant with access to the generate_video tool (Runwa
                     modelName,
                     roundMessages,
                     providerMaxTokens,
-                    toolsForProvider
+                    toolsForProvider,
+                    streamAbort.signal
                   );
 
                   if (!lastResult.success) break;
@@ -1264,14 +1236,14 @@ You are a video creation assistant with access to the generate_video tool (Runwa
         }
 
         // If nothing worked at all, send error
-        if (!anyProviderWorked) {
+        if (!anyProviderWorked && !clientDisconnected) {
           console.error(
             '[cascade] ALL providers exhausted — no response generated'
           );
           res.write(
             `data: ${JSON.stringify({ error: 'All AI providers are temporarily unavailable. Please try again in a few minutes.' })}\n\n`
           );
-        } else if (!isComplete) {
+        } else if (!isComplete && !clientDisconnected) {
           console.log(
             `[cascade] Response may be partial (${accumulatedResponse.length} chars) — all providers exhausted or hit limits`
           );
@@ -1279,7 +1251,9 @@ You are a video creation assistant with access to the generate_video tool (Runwa
 
         // Send done signal
         clearInterval(heartbeatInterval);
-        res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+        if (!clientDisconnected) {
+          res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+        }
 
         // Fire-and-forget: extract and store memory facts from this message
         if (authenticatedUserId) {
@@ -1291,16 +1265,23 @@ You are a video creation assistant with access to the generate_video tool (Runwa
           ).catch((err) => console.error('[memory] processConversation failed:', err.message));
         }
 
-        res.end();
+        if (!clientDisconnected) res.end();
       } catch (error) {
         clearInterval(heartbeatInterval);
+        // AbortError is expected when client disconnects — don't log as error
+        if (error.name === 'AbortError' || clientDisconnected) {
+          console.log('[cascade] Stream aborted (client disconnect)');
+          return;
+        }
         console.error('Streaming error:', error);
         try {
-          res.write(
-            `data: ${JSON.stringify({ error: 'Streaming failed: ' + error.message })}\n\n`
-          );
-          res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
-          res.end();
+          if (!clientDisconnected) {
+            res.write(
+              `data: ${JSON.stringify({ error: 'Streaming failed: ' + error.message })}\n\n`
+            );
+            res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+            res.end();
+          }
         } catch (closeError) {
           // Response already ended, ignore
         }
