@@ -447,31 +447,46 @@ Research showed existing queries already use pagination (take/skip) and selectiv
 
 ---
 
-## PHASE 6 — Architecture Split (Week 3-4, if needed for 200+ users)
+## PHASE 6 — Production Hardening ✅ COMPLETED
 
-**Goal:** Separate frontends and backends onto different infrastructure
-**Cost:** ~$200-350/mo total
-**Expected improvement:** 200-500 concurrent users
+**Goal:** Make the existing infrastructure reliable and self-healing before considering architectural splits.
+**Cost:** $0 (existing infrastructure)
+**Completed:** April 19, 2026
 
-### Option A: Two-Server Split
+### 6.1 Disk Cleanup ✅
+- Removed unused Docker images/containers: **549MB recovered**
+- Cleaned npm cache, webpack build caches, .next/cache: **~500MB recovered**
+- Removed unused platform binaries (Win32/macOS ffmpeg on Linux server)
+- **Disk reduced from 81% → 74%** (5.5GB → 7.5GB free)
+- **Manual step pending:** Expand EBS volume 30GB → 50GB via AWS Console ($2/mo)
 
-| Server | Type | Role | Apps |
-|--------|------|------|------|
-| Server 1 | t3.xlarge | Frontends + Nginx | 5 Next.js/Vite frontends + Nginx reverse proxy |
-| Server 2 | t3.xlarge | Backends + Redis | 5-7 backend processes + Redis |
-| RDS | db.t3.medium | Database | PostgreSQL (upgrade from current) |
+### 6.2 Graceful Shutdown ✅
+- `server-simple.js` and `universal-chat-backend/server.js`:
+  - Added `server.close()` to stop accepting new HTTP connections
+  - Added `io.close()` to terminate Socket.IO connections
+  - Added 15-second timeout with forced exit if shutdown hangs
+  - Added `isShuttingDown` guard to prevent double-shutdown
+  - Added `unhandledRejection`/`uncaughtException` handlers to shiny-backend
 
-### Option B: Container-Based (ECS Fargate)
+### 6.3 PM2 Ecosystem Hardening ✅
+- Added `kill_timeout: 15000` on main backends (gives graceful shutdown time to work)
+- Added `listen_timeout: 30000` for slow-starting backends (DB connect, job queue)
+- Added `min_uptime: 5000-10000` so crash loops are detected correctly
+- Added `exp_backoff_restart_delay: 1000` on critical backends (prevents restart storms)
+- Reset all restart counters (shiny-backend was stuck at 146 restarts)
+- Saved PM2 config for auto-start on reboot
 
-| Service | Type | Auto-scales |
-|---------|------|------------|
-| Nginx + Frontends | ECS Fargate | 1-4 tasks |
-| Backend services | ECS Fargate | 2-8 tasks per service |
-| Redis | ElastiCache t3.micro | Fixed |
-| Database | RDS db.t3.medium | Fixed |
-| CDN | CloudFront | Automatic |
+### 6.4 Health Monitoring ✅
+- Created `scripts/health-monitor.sh` — runs every 5 minutes via cron
+- Auto-restarts stopped/errored PM2 processes
+- Emergency disk cleanup if usage exceeds 95%
+- Warns on high memory usage and swap pressure
+- HTTP health checks on shiny-backend (:3005) and universal-chat-backend (:3008)
+- Logs to `/var/log/onelastai-health.log`
 
-### Option C: Hybrid (Best value)
+---
+
+## PHASE 7 — Architecture Split (Only if needed for 200+ users)
 
 | Component | Where | Cost |
 |-----------|-------|------|
@@ -489,10 +504,11 @@ Research showed existing queries already use pagination (take/skip) and selectiv
 |-------|----------|--------|-------------|------------------|
 | **Current** | Now | t3.large (2 CPU, 8GB) | ~$60 | 10-15 |
 | **Phase 1-2** | Day 1-2 | Same + Redis + swap + tuning | ~$60 | 20-35 |
-| **Phase 3** | Day 3-5 | Same + consolidated backends | ~$60 | 35-50 |
-| **Phase 4** | Day 6-7 | t3.xlarge (4 CPU, 16GB) + cluster | ~$120 | 50-80 |
+| ~~Phase 3~~ | Skipped | Backend consolidation | — | — |
+| **Phase 4** | Day 6-7 | t3.xlarge (4 CPU, 16GB) | ~$120 | 50-80 |
 | **Phase 5** | Week 2 | Same + code optimizations | ~$120 | 80-120 |
-| **Phase 6** | Week 3-4 | Split / t3.2xlarge / containers | ~$275 | 200-500 |
+| **Phase 6** | Week 2 | Same + production hardening | ~$120 | 80-120 (more reliable) |
+| **Phase 7** | If needed | Split / t3.2xlarge / containers | ~$275 | 200-500 |
 
 ---
 
