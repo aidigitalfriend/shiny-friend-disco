@@ -793,8 +793,11 @@ function categorizeMemory(fact: string): AutoMemory['category'] {
 // ═══════════════════════════════════════════════════════════════════
 const ISOLATED_AGENTS = new Set(['comedy-king']);
 
-function getChatStreamUrl(agentId: string): string {
+function getChatStreamUrl(agentId: string, mode?: string): string {
   if (ISOLATED_AGENTS.has(agentId)) {
+    if (mode === 'code') return `/api/agent/${agentId}/code-stream`;
+    if (mode === 'images') return `/api/agent/${agentId}/images-stream`;
+    if (mode === 'search') return `/api/agent/${agentId}/search-stream`;
     return `/api/agent/${agentId}/chat-stream`;
   }
   return '/api/agent/chat-stream';
@@ -3135,7 +3138,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
         const messageToSend = modeContext ? `${userInput}\n\n${modeContext}` : userInput;
 
         const streamStartTime = Date.now();
-        const response = await fetch(getChatStreamUrl(agent.id), {
+        const response = await fetch(getChatStreamUrl(agent.id, mode), {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
