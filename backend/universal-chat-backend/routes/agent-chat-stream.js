@@ -167,39 +167,47 @@ setInterval(cleanupFailedCache, 60 * 1000);
 // ═══════════════════════════════════════════════════════════════════════════════
 // PROVIDER CASCADE — Auto-fallback across 3 LLM providers
 // ═══════════════════════════════════════════════════════════════════════════════
-// Order: mistral → xai → openai
+// Order driven by AGENT_PROVIDER_CASCADE env var (e.g. "openai,xai,mistral" for comedy-king).
+// Falls back to mistral→xai→openai if env not set (shared backend default).
 // Account-level failures skip entire provider for 30 minutes.
 // ═══════════════════════════════════════════════════════════════════════════════
 
 // ProviderConfig: { name, apiUrl, models[], maxTokens, supportsVision }
 
-const PROVIDER_CASCADE = [
-  // Mistral PRIMARY — fast, cost-efficient, strong tool calling
-  // mistral-small-latest first: mistral-large-latest has intermittent 500s
-  {
-    name: 'mistral',
-    apiUrl: 'https://api.mistral.ai/v1/chat/completions',
-    models: ['mistral-small-latest', 'mistral-large-latest', 'codestral-latest'],
-    maxTokens: 16384,
-    supportsVision: true,
-  },
-  // xAI Grok — strong reasoning secondary
-  {
-    name: 'xai',
-    apiUrl: 'https://api.x.ai/v1/chat/completions',
-    models: ['grok-3-mini-fast', 'grok-3-fast', 'grok-2-1212'],
-    maxTokens: 32768,
-    supportsVision: true,
-  },
-  // OpenAI — final fallback, best vision & tool support
-  {
+// All 3 provider definitions — order is determined dynamically from env
+const ALL_PROVIDER_CONFIGS = {
+  openai: {
     name: 'openai',
     apiUrl: 'https://api.openai.com/v1/chat/completions',
     models: ['gpt-4o', 'gpt-4o-mini'],
     maxTokens: 16384,
     supportsVision: true,
   },
-];
+  xai: {
+    name: 'xai',
+    apiUrl: 'https://api.x.ai/v1/chat/completions',
+    models: ['grok-3-mini-fast', 'grok-3-fast', 'grok-2-1212'],
+    maxTokens: 32768,
+    supportsVision: true,
+  },
+  mistral: {
+    name: 'mistral',
+    apiUrl: 'https://api.mistral.ai/v1/chat/completions',
+    models: ['mistral-small-latest', 'mistral-large-latest', 'codestral-latest'],
+    maxTokens: 16384,
+    supportsVision: true,
+  },
+};
+
+// Build cascade from AGENT_PROVIDER_CASCADE env var.
+// comedy-king.env sets "openai,xai,mistral" → openai is primary for this agent.
+// Shared backend (no env set) defaults to "mistral,xai,openai".
+const _cascadeEnv = (process.env.AGENT_PROVIDER_CASCADE || 'mistral,xai,openai')
+  .split(',').map(s => s.trim()).filter(Boolean);
+const PROVIDER_CASCADE = _cascadeEnv
+  .map(name => ALL_PROVIDER_CONFIGS[name])
+  .filter(Boolean);
+console.log(`[chat-stream] Provider cascade: ${PROVIDER_CASCADE.map(p => p.name).join(' → ')} (from AGENT_PROVIDER_CASCADE=${process.env.AGENT_PROVIDER_CASCADE || 'default'})`);
 
 // ═══════════════════════════════════════════════════════════════════════════════
 // MODE-SPECIFIC PROVIDER PREFERENCES
@@ -208,15 +216,18 @@ const PROVIDER_CASCADE = [
 // that task. The full cascade still applies as fallback.
 // ═══════════════════════════════════════════════════════════════════════════════
 const MODE_PREFERRED_PROVIDERS = {
-  // Code mode: Codestral (Mistral) excels at code, xAI Grok as backup
-  code: ['mistral', 'xai', 'openai'],
-  // Images mode: any provider works — image tool runs separately
-  images: ['mistral', 'xai', 'openai'],
-  // Video mode: standard cascade, generate_video tool handles RunwayML
-  video: ['mistral', 'xai', 'openai'],
-  // Search mode: good reasoning to synthesize results
-  search: ['mistral', 'xai', 'openai'],
-  // Default chat: Mistral-first cascade
+  // Code mode: Mistral codestral-latest is purpose-built for code generation
+  // then OpenAI gpt-4o for complex tasks, xAI as last resort
+  code: ['mistral', 'openai', 'xai'],
+  // Images mode: OpenAI DALL-E / generate_image is an OPENAI_TOOL → must be primary
+  // Mistral as fallback for text synthesis after image URL is returned
+  images: ['openai', 'mistral', 'xai'],
+  // Search mode: xAI Grok excels at real-time synthesis and current events reasoning
+  // OpenAI as strong fallback for structured synthesis
+  search: ['xai', 'openai', 'mistral'],
+  // Video mode: generate_video is an OPENAI_TOOL → OpenAI primary
+  video: ['openai', 'xai', 'mistral'],
+  // Default chat: empty = use PROVIDER_CASCADE as-is (openai-first for comedy-king via env)
   chat: [],
 };
 
