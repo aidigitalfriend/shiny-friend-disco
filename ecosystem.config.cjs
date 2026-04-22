@@ -200,6 +200,10 @@ module.exports = {
         NODE_ENV: 'production',
         AGENT_ID: 'comedy-king',
         PORT: 4001,
+        // Provider cascade: openai PRIMARY, xai and mistral as fallback
+        // Must be set here (not .env) — ES module imports are hoisted before dotenv runs
+        AGENT_PROVIDER_CASCADE: 'openai,xai,mistral',
+        AGENT_PRIMARY_PROVIDER: 'openai',
       },
       kill_timeout: 15000,
       listen_timeout: 15000,
