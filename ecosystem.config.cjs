@@ -204,6 +204,12 @@ module.exports = {
         // Must be set here (not .env) — ES module imports are hoisted before dotenv runs
         AGENT_PROVIDER_CASCADE: 'openai,xai,mistral',
         AGENT_PRIMARY_PROVIDER: 'openai',
+        // Per-mode dedicated provider order (comedy-king specific)
+        AGENT_PROVIDER_CHAT: 'openai,xai,mistral',
+        AGENT_PROVIDER_CODE: 'mistral,openai,xai',
+        AGENT_PROVIDER_IMAGES: 'openai,mistral,xai',
+        AGENT_PROVIDER_SEARCH: 'xai,openai,mistral',
+        AGENT_PROVIDER_VIDEO: 'openai,xai,mistral',
       },
       kill_timeout: 15000,
       listen_timeout: 15000,

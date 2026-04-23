@@ -231,13 +231,24 @@ const MODE_PREFERRED_PROVIDERS = {
   chat: [],
 };
 
-// Reorder cascade based on mode preferences
+// Reorder cascade based on mode preferences.
+// Per-agent dedicated order: check AGENT_PROVIDER_<MODE> env var first (e.g. AGENT_PROVIDER_CODE).
+// Falls back to hardcoded MODE_PREFERRED_PROVIDERS, then the base cascade.
 function getCascadeForMode(mode) {
+  // Check for a per-agent per-mode env var (set in ecosystem.config.cjs per agent)
+  const modeEnvKey = `AGENT_PROVIDER_${mode.toUpperCase()}`;
+  const modeEnvVal = process.env[modeEnvKey];
+  if (modeEnvVal) {
+    const order = modeEnvVal.split(',').map(s => s.trim()).filter(Boolean);
+    const resolved = order.map(name => ALL_PROVIDER_CONFIGS[name]).filter(Boolean);
+    if (resolved.length > 0) return resolved;
+  }
+
+  // Fall back to hardcoded per-mode preference table
   const preferred = MODE_PREFERRED_PROVIDERS[mode] || [];
   if (preferred.length === 0) return [...PROVIDER_CASCADE];
 
   const cascade = [...PROVIDER_CASCADE];
-  // Move preferred providers to the front, preserving their relative order
   const prioritized = [];
   const remaining = [];
   for (const provider of cascade) {
@@ -247,7 +258,6 @@ function getCascadeForMode(mode) {
       remaining.push(provider);
     }
   }
-  // Sort prioritized by their position in the preferred array
   prioritized.sort((a, b) => preferred.indexOf(a.name) - preferred.indexOf(b.name));
   return [...prioritized, ...remaining];
 }
