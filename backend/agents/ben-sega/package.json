@@ -1,0 +1,12 @@
+{
+  "name": "agent-ben-sega",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ben-Sega dedicated isolated agent backend — port 4002 — Mistral primary + RunwayML video",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {}
+}

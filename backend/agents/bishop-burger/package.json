@@ -1,0 +1,12 @@
+{
+  "name": "agent-bishop-burger",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Bishop-Burger dedicated isolated agent backend — port 4003 — OpenAI primary + RunwayML video",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {}
+}

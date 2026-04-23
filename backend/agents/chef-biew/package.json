@@ -1,0 +1,11 @@
+{
+  "name": "agent-chef-biew",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Dedicated isolated backend for chef-biew agent",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  }
+}

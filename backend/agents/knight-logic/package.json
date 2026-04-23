@@ -1,0 +1,11 @@
+{
+  "name": "agent-knight-logic",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Dedicated isolated backend for knight-logic agent",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  }
+}

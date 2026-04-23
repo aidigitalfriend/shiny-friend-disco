@@ -1,0 +1,11 @@
+{
+  "name": "agent-rook-jokey",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Dedicated isolated backend for rook-jokey agent",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  }
+}
