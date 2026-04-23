@@ -210,6 +210,7 @@ module.exports = {
         AGENT_PROVIDER_IMAGES: 'openai,mistral,xai',
         AGENT_PROVIDER_SEARCH: 'xai,openai,mistral',
         AGENT_PROVIDER_VIDEO: 'openai,xai,mistral',
+        ALLOWED_ORIGINS: 'http://localhost:3000,http://localhost:3100,https://onelastai.co,https://www.onelastai.co,https://chat.onelastai.co,https://comedy-king.onelastai.co',
       },
       kill_timeout: 15000,
       listen_timeout: 15000,
