@@ -31,8 +31,16 @@ import {
 import apiRouter from './routes/api-router.js';
 import { rateLimiters, cache } from './lib/cache.js';
 import { startSubscriptionExpirationCron } from './services/subscription-cron.js';
-import { updateEditorState, setSocketIO } from './lib/agent-intelligence-service.js';
 import { jobQueue } from './lib/job-queue.js';
+
+// ── Inline editor state (replaces agent-intelligence-service) ──
+let _io = null;
+function setSocketIO(io) { _io = io; }
+const editorStates = new Map();
+function updateEditorState(userId, state) {
+  const current = editorStates.get(userId) || {};
+  editorStates.set(userId, { ...current, ...state });
+}
 import { registerAllWorkers } from './lib/job-workers.js';
 
 const app = express();
