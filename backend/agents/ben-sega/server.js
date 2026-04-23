@@ -30,7 +30,7 @@ import cookieParser from 'cookie-parser';
 import { loadAgentConfig } from '../../agent-backends/_template/lib/agent-config-loader.js';
 
 // Shared route — reuses universal-chat-backend's handler
-import agentChatStreamRouter from '../../universal-chat-backend/routes/agent-chat-stream.js';
+import agentChatStreamRouter from './routes/chat-stream.js';
 
 const AGENT_ID = 'ben-sega';
 const PORT = process.env.PORT || 4002;
