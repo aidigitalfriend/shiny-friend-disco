@@ -27,7 +27,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
-import { loadAgentConfig } from '../../agent-core/lib/agent-config-loader.js';
+import { loadAgentConfig } from './lib/agent-config-loader.js';
 
 // Shared route — reuses universal-chat-backend's handler
 import agentChatStreamRouter from './routes/chat-stream.js';

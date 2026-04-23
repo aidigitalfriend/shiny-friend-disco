@@ -1,11 +1,11 @@
 import express from 'express';
-import { verifyRequestAsync } from '../../../agent-core/lib/auth-middleware.js';
-import { TOOL_DEFINITIONS, executeToolCall, getToolsForOpenAI } from '../../../agent-core/lib/agent-tools-service.js';
-import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../../../agent-core/lib/agent-strict-prompts.js';
-import { buildAgentSystemMessage } from '../../../agent-core/lib/personality-integration.js';
-import { buildEnhancedSystemPrompt, processConversation } from '../../../agent-core/lib/agent-memory-service.js';
-import { getIntentRoutedCascade, getToolsForProvider, getProviderToolCounts } from '../../../agent-core/lib/provider-tool-router.js';
-import { getToolsForAgent } from '../../../agent-core/lib/agent-tool-mapping.js';
+import { verifyRequestAsync } from '../lib/auth-middleware.js';
+import { TOOL_DEFINITIONS, executeToolCall, getToolsForOpenAI } from '../lib/agent-tools-service.js';
+import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-prompts.js';
+import { buildAgentSystemMessage } from '../lib/personality-integration.js';
+import { buildEnhancedSystemPrompt, processConversation } from '../lib/agent-memory-service.js';
+import { getIntentRoutedCascade, getToolsForProvider, getProviderToolCounts } from '../lib/provider-tool-router.js';
+import { getToolsForAgent } from '../lib/agent-tool-mapping.js';
 
 // ═══════════════════════════════════════════════════════════════════
 // TOOLS — Full catalog loaded, filtered per-agent at request time
