@@ -194,7 +194,7 @@ module.exports = {
     {
       name: 'agent-comedy-king',
       script: 'server.js',
-      cwd: '/home/ubuntu/shiny-friend-disco/backend/agent-backends/_template',
+      cwd: '/home/ubuntu/shiny-friend-disco/backend/agents/comedy-king',
       node_args: '--max-old-space-size=256',
       env: {
         NODE_ENV: 'production',
