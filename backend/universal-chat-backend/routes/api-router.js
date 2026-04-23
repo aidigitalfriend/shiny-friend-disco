@@ -48,7 +48,6 @@ import webinarsRouter from './webinars.js';
 import jobsRouter from './jobs.js';
 
 // ── Chat Extras (universal-chat specific) ──
-import agentChatStreamRouter from './agent-chat-stream.js';
 import agentSearchRouter from './agent-search.js';
 
 // ── Admin ──
@@ -328,10 +327,8 @@ router.use('/subscriptions', apiLimiter);
 router.use('/subscriptions', agentSubscriptionsRouter);
 
 // ============================================
-// AGENT CHAT STREAM & SEARCH (universal-chat specific)
+// AGENT SEARCH (universal-chat specific)
 // ============================================
-router.use('/agent/chat-stream', apiLimiter);
-router.use('/agent/chat-stream', agentChatStreamRouter);
 router.use('/agent/search', apiLimiter);
 router.use('/agent/search', agentSearchRouter);
 
