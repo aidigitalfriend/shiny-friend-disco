@@ -14,14 +14,13 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
-import { loadAgentConfig } from './lib/agent-config-loader.js';
 import agentChatStreamRouter from './routes/chat-stream.js';
 import searchRouter from './routes/search.js';
 import realtimeTokenRouter from './routes/realtime-token.js';
 
 const AGENT_ID = 'lazy-pawn';
 const PORT = process.env.PORT || 4010;
-const config = loadAgentConfig(AGENT_ID);
+const config = { rateLimitPerIp: parseInt(process.env.RATE_LIMIT_PER_IP || '30') };
 
 console.log(`[agent-${AGENT_ID}] Starting dedicated backend on port ${PORT}`);
 console.log(`[agent-${AGENT_ID}] Config:`, JSON.stringify({

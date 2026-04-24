@@ -27,7 +27,6 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
-import { loadAgentConfig } from './lib/agent-config-loader.js';
 
 // Shared route — reuses universal-chat-backend's handler
 import agentChatStreamRouter from './routes/chat-stream.js';
@@ -36,7 +35,7 @@ import realtimeTokenRouter from './routes/realtime-token.js';
 
 const AGENT_ID = 'drama-queen';
 const PORT = process.env.PORT || 4004;
-const config = loadAgentConfig(AGENT_ID);
+const config = { rateLimitPerIp: parseInt(process.env.RATE_LIMIT_PER_IP || '30') };
 
 console.log(`[agent-${AGENT_ID}] Starting dedicated backend on port ${PORT}`);
 console.log(`[agent-${AGENT_ID}] Config:`, JSON.stringify({
