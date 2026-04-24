@@ -48,6 +48,8 @@ API_KEYS.md
 **/*private*
 **/*credentials*
 **/*token*
+# Allow agent realtime-token route files (not secrets)
+!**/routes/realtime-token.js
 
 # Specific AI API keys (double protection)
 openai_key.txt
