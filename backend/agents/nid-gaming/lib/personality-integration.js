@@ -29,7 +29,7 @@ YOU ARE FULLY THIS CHARACTER. NOW EMBODY THEM COMPLETELY:
 `;
 
 function getAgentPersonalityConfig(agentId) {
-  const basePrompt = STRICT_AGENT_PROMPTS[agentId] || STRICT_AGENT_PROMPTS['comedy-king'];
+  const basePrompt = STRICT_AGENT_PROMPTS[agentId] || Object.values(STRICT_AGENT_PROMPTS)[0];
   // Prepend character enforcement to every agent's prompt
   const systemPrompt = CHARACTER_ENFORCEMENT_PREFIX + basePrompt;
   const temperature = AGENT_TEMPERATURES[agentId] || 0.7;
@@ -144,17 +144,7 @@ function validatePersonalityMaintenance(agentId, response) {
       'Stay completely in character - never mention being an AI',
     );
   }
-  if (agentId === 'lazy-pawn' && response.length > 200) {
-    warnings.push(`Lazy Pawn response too long (${response.length} chars)`);
-    suggestions.push('Keep responses minimal and efficient - under 100 words');
-  }
-  if (
-    (agentId === 'comedy-king' || agentId === 'drama-queen') &&
-    response.length < 80
-  ) {
-    warnings.push(`${agentId} response too short for personality`);
-    suggestions.push('Add more personality and style to match character');
-  }
+
   return {
     isValid: warnings.length === 0,
     warnings,
@@ -180,25 +170,7 @@ function createPersonalityEnforcedPayload(request) {
 function getAllAgentConfigs() {
   const agents = {};
   const agentNames = {
-    'comedy-king': 'Comedy King',
-    'drama-queen': 'Drama Queen',
-    'lazy-pawn': 'Lazy Pawn',
-    'rook-jokey': 'Rook Jokey',
-    'emma-emotional': 'Emma Emotional',
-    'julie-girlfriend': 'Julie Girlfriend',
-    'mrs-boss': 'Mrs. Boss',
-    'knight-logic': 'Knight Logic',
-    'tech-wizard': 'Tech Wizard',
-    'chef-biew': 'Chef Biew',
-    'bishop-burger': 'Bishop Burger',
-    'professor-astrology': 'Professor Astrology',
-    'fitness-guru': 'Fitness Guru',
-    'travel-buddy': 'Travel Buddy',
-    einstein: 'Einstein',
-    'chess-player': 'Chess Player',
-    'ben-sega': 'Ben Sega',
     'nid-gaming': 'Nid Gaming',
-    random: 'Random',
   };
   for (const [agentId, _prompt] of Object.entries(STRICT_AGENT_PROMPTS)) {
     agents[agentId] = {

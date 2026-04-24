@@ -7438,13 +7438,13 @@ export async function fetchWebpage(url, extract = 'text') {
 /**
  * save_context — persistent database storage (PostgreSQL via Prisma AgentMemory table)
  */
-export async function saveContext(key, value, userId = 'default', agentId = 'tech-wizard') {
+export async function saveContext(key, value, userId = 'default', agentId = null) {
   try {
     const result = await agentMemory({
       action: 'save',
       key,
       value,
-      agentId: agentId || 'tech-wizard',
+      agentId: agentId || null,
       tags: ['context'],
       importance: 5,
       type: 'context',
@@ -7468,13 +7468,13 @@ export async function saveContext(key, value, userId = 'default', agentId = 'tec
 /**
  * recall_context — retrieve from database (PostgreSQL via Prisma AgentMemory table)
  */
-export async function recallContext(key, userId = 'default', agentId = 'tech-wizard') {
+export async function recallContext(key, userId = 'default', agentId = null) {
   try {
     if (key) {
       const result = await agentMemory({
         action: 'get',
         key,
-        agentId: agentId || 'tech-wizard',
+        agentId: agentId || null,
       }, userId);
 
       if (!result?.success || !result?.memories?.length) {
@@ -7495,7 +7495,7 @@ export async function recallContext(key, userId = 'default', agentId = 'tech-wiz
     // List all keys for this user
     const result = await agentMemory({
       action: 'get',
-      agentId: agentId || 'tech-wizard',
+      agentId: agentId || null,
     }, userId);
 
     const allMemories = result?.memories || [];
