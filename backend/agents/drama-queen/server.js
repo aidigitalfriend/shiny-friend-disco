@@ -31,6 +31,8 @@ import { loadAgentConfig } from './lib/agent-config-loader.js';
 
 // Shared route — reuses universal-chat-backend's handler
 import agentChatStreamRouter from './routes/chat-stream.js';
+import searchRouter from './routes/search.js';
+import realtimeTokenRouter from './routes/realtime-token.js';
 
 const AGENT_ID = 'drama-queen';
 const PORT = process.env.PORT || 4004;
@@ -139,6 +141,8 @@ app.use('/api/agent/chat-stream', (req, res, next) => {
 
 // Mount shared chat stream route
 app.use('/api/agent/chat-stream', agentChatStreamRouter);
+app.use('/api/agent/search', searchRouter);
+app.use('/api/agent/realtime/token', realtimeTokenRouter);
 
 // Start server
 app.listen(PORT, '127.0.0.1', () => {

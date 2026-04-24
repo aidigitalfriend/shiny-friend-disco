@@ -16,6 +16,8 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import { loadAgentConfig } from './lib/agent-config-loader.js';
 import agentChatStreamRouter from './routes/chat-stream.js';
+import searchRouter from './routes/search.js';
+import realtimeTokenRouter from './routes/realtime-token.js';
 
 const AGENT_ID = 'emma-emotional';
 const PORT = process.env.PORT || 4006;
@@ -101,6 +103,8 @@ app.use('/api/agent/chat-stream', (req, res, next) => {
 });
 
 app.use('/api/agent/chat-stream', agentChatStreamRouter);
+app.use('/api/agent/search', searchRouter);
+app.use('/api/agent/realtime/token', realtimeTokenRouter);
 
 app.listen(PORT, '127.0.0.1', () => {
   console.log(`[agent-${AGENT_ID}] Listening on 127.0.0.1:${PORT}`);

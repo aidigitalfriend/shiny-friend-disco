@@ -31,6 +31,8 @@ import { loadAgentConfig } from './lib/agent-config-loader.js';
 
 // Shared route — reuses universal-chat-backend's handler
 import agentChatStreamRouter from './routes/chat-stream.js';
+import searchRouter from './routes/search.js';
+import realtimeTokenRouter from './routes/realtime-token.js';
 
 const AGENT_ID = 'bishop-burger';
 const PORT = process.env.PORT || 4003;
@@ -138,6 +140,8 @@ app.use('/api/agent/chat-stream', (req, res, next) => {
 
 // Mount the shared chat-stream route handler
 app.use('/api/agent/chat-stream', agentChatStreamRouter);
+app.use('/api/agent/search', searchRouter);
+app.use('/api/agent/realtime/token', realtimeTokenRouter);
 
 // 404 for everything else
 app.use((req, res) => {

@@ -243,8 +243,8 @@ export default function RealtimeVoiceChat({
       greetingSentRef.current = false;
       currentResponseIdRef.current = null;
 
-      // Get ephemeral token from our backend
-      const tokenResponse = await fetch('/api/realtime/token', {
+      // Get ephemeral token from our backend (per-agent endpoint)
+      const tokenResponse = await fetch(`/api/agent/${agentId}/realtime/token`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ agentId: agentId || '' }),

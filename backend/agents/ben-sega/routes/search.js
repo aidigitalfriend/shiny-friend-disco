@@ -1,9 +1,7 @@
 /**
- * ═══════════════════════════════════════════════════════════════════
- * AGENT SEARCH ROUTE — Direct web search + AI summary
- * Used by the Search mode in the universal chat dropdown.
- * Calls webSearch (SerpAPI/DuckDuckGo) then summarizes with an LLM.
- * ═══════════════════════════════════════════════════════════════════
+ * AGENT SEARCH ROUTE — Web search + AI summary
+ * Each agent handles its own search requests.
+ * Frontend calls /api/agent/{agentId}/search → nginx → this agent's port → here
  */
 
 import express from 'express';
@@ -19,7 +17,8 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ success: false, error: 'Query is required' });
     }
 
-    console.log(`[agent-search] Searching for: "${query}" (agent: ${agentId || 'none'})`);
+    const AGENT_ID = process.env.AGENT_ID || agentId || 'unknown';
+    console.log(`[${AGENT_ID}/search] Searching for: "${query}"`);
 
     // Step 1: Web search
     const searchResult = await webSearch(query, 6);
@@ -31,7 +30,7 @@ router.post('/', async (req, res) => {
       });
     }
 
-    // Step 2: Format results into a readable summary
+    // Step 2: Format results
     const results = searchResult.results;
     let summary = `🔍 **Search Results for: "${query}"**\n\n`;
 
@@ -43,7 +42,7 @@ router.post('/', async (req, res) => {
       summary += '\n\n';
     });
 
-    // Step 3: Try to get an AI summary using available provider
+    // Step 3: AI summary using available provider
     const aiSummary = await generateSearchSummary(query, results);
     if (aiSummary) {
       summary += `---\n\n**AI Summary:**\n${aiSummary}`;
@@ -51,14 +50,11 @@ router.post('/', async (req, res) => {
 
     return res.json({ success: true, summary });
   } catch (error) {
-    console.error('[agent-search] Error:', error);
+    console.error('[search] Error:', error);
     return res.status(500).json({ success: false, error: error.message });
   }
 });
 
-/**
- * Generate an AI summary of search results using the best available provider.
- */
 async function generateSearchSummary(query, results) {
   const MISTRAL_API_KEY = process.env.MISTRAL_API_KEY;
   const XAI_API_KEY = process.env.XAI_API_KEY;
@@ -71,94 +67,70 @@ async function generateSearchSummary(query, results) {
   const systemPrompt = 'You are a helpful search assistant. Summarize the search results concisely in 2-4 sentences. Include key facts and reference the sources.';
   const userPrompt = `Query: "${query}"\n\nSearch Results:\n${context}\n\nProvide a concise summary of these results.`;
 
-  // Try Mistral first (default)
   if (MISTRAL_API_KEY) {
     try {
       const response = await fetch('https://api.mistral.ai/v1/chat/completions', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${MISTRAL_API_KEY}`,
-        },
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${MISTRAL_API_KEY}` },
         body: JSON.stringify({
           model: 'mistral-large-latest',
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userPrompt },
-          ],
+          messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }],
           max_tokens: 500,
           temperature: 0.3,
         }),
       });
-
       if (response.ok) {
         const data = await response.json();
         return data.choices?.[0]?.message?.content || null;
       }
     } catch (err) {
-      console.warn('[agent-search] Mistral summary failed:', err.message);
+      console.warn('[search] Mistral summary failed:', err.message);
     }
   }
 
-  // Fallback to xAI
   if (XAI_API_KEY) {
     try {
       const response = await fetch('https://api.x.ai/v1/chat/completions', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${XAI_API_KEY}`,
-        },
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${XAI_API_KEY}` },
         body: JSON.stringify({
           model: 'grok-3-mini-fast',
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userPrompt },
-          ],
+          messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }],
           max_tokens: 500,
           temperature: 0.3,
         }),
       });
-
       if (response.ok) {
         const data = await response.json();
         return data.choices?.[0]?.message?.content || null;
       }
     } catch (err) {
-      console.warn('[agent-search] xAI summary failed:', err.message);
+      console.warn('[search] xAI summary failed:', err.message);
     }
   }
 
-  // Fallback to OpenAI
   if (OPENAI_API_KEY) {
     try {
       const response = await fetch('https://api.openai.com/v1/chat/completions', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${OPENAI_API_KEY}`,
-        },
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${OPENAI_API_KEY}` },
         body: JSON.stringify({
           model: 'gpt-4o-mini',
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userPrompt },
-          ],
+          messages: [{ role: 'system', content: systemPrompt }, { role: 'user', content: userPrompt }],
           max_tokens: 500,
           temperature: 0.3,
         }),
       });
-
       if (response.ok) {
         const data = await response.json();
         return data.choices?.[0]?.message?.content || null;
       }
     } catch (err) {
-      console.warn('[agent-search] OpenAI summary failed:', err.message);
+      console.warn('[search] OpenAI summary failed:', err.message);
     }
   }
 
-  return null; // No AI summary available
+  return null;
 }
 
 export default router;

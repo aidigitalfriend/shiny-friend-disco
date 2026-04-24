@@ -108,62 +108,6 @@ async function emailBulkProcessor(job) {
   return { total, sent, failed };
 }
 
-// ─── Image Generation Worker ───────────────────────────────────
-async function imageGenerationProcessor(job) {
-  const { prompt, model, size, style, userId, agentId } = job.data;
-
-  job.updateProgress(10);
-
-  // Lazy-import to avoid loading heavy deps at startup
-  const { generateImage } = await import('./agent-tools-service.js');
-
-  job.updateProgress(20);
-
-  const result = await generateImage(prompt, {
-    model: model || 'dall-e-3',
-    size: size || '1024x1024',
-    style: style || 'vivid',
-  });
-
-  job.updateProgress(90);
-
-  // Track in analytics if userId present
-  if (userId) {
-    try {
-      await prisma.analyticsEvent.create({
-        data: {
-          userId,
-          event: 'image_generated',
-          metadata: { prompt: prompt?.slice(0, 200), model, jobId: job.id },
-        },
-      }).catch(() => {}); // Non-critical
-    } catch (_e) { /* ignore */ }
-  }
-
-  job.updateProgress(100);
-  return result;
-}
-
-// ─── Video Generation Worker ───────────────────────────────────
-async function videoGenerationProcessor(job) {
-  const { prompt, model, duration, userId } = job.data;
-
-  job.updateProgress(10);
-
-  const { generateVideo } = await import('./agent-tools-service.js');
-
-  job.updateProgress(15);
-
-  // Video generation is long-running; poll progress
-  const result = await generateVideo(prompt, {
-    model: model || 'gen-3',
-    duration: duration || 5,
-  });
-
-  job.updateProgress(100);
-  return result;
-}
-
 // ─── Canvas Build Worker ──────────────────────────────────────
 async function canvasBuildProcessor(job) {
   const { projectId, buildId, userId } = job.data;
@@ -281,36 +225,6 @@ async function canvasDeployProcessor(job) {
   return { success: true, url: deployUrl, provider, logs };
 }
 
-// ─── Archive Processing Worker ────────────────────────────────
-async function archiveProcessor(job) {
-  const { action, params, userId } = job.data;
-
-  job.updateProgress(10);
-
-  const archiveService = await import('./archive-processing-service.js');
-
-  // Route to correct archive function
-  const handlers = {
-    core: archiveService.archiveCore,
-    edit: archiveService.archiveEdit,
-    structure: archiveService.archiveStructure,
-    security: archiveService.archiveSecurity,
-    bulk: archiveService.archiveBulk,
-    convert: archiveService.archiveConvert,
-    intelligence: archiveService.archiveIntelligence,
-    deploy: archiveService.archiveDeploy,
-  };
-
-  const handler = handlers[action];
-  if (!handler) throw new Error(`Unknown archive action: ${action}`);
-
-  job.updateProgress(30);
-  const result = await handler(params, userId);
-  job.updateProgress(100);
-
-  return result;
-}
-
 // ─── Analytics Rollup Worker ──────────────────────────────────
 async function analyticsRollupProcessor(job) {
   const { type, dateRange } = job.data;
@@ -411,16 +325,9 @@ export function registerAllWorkers() {
   jobQueue.registerWorker(JOB_TYPES.EMAIL, emailProcessor, { concurrency: 5 });
   jobQueue.registerWorker(JOB_TYPES.EMAIL_BULK, emailBulkProcessor, { concurrency: 1 });
 
-  // Media generation (low concurrency — expensive APIs)
-  jobQueue.registerWorker(JOB_TYPES.IMAGE_GENERATION, imageGenerationProcessor, { concurrency: 3 });
-  jobQueue.registerWorker(JOB_TYPES.VIDEO_GENERATION, videoGenerationProcessor, { concurrency: 1 });
-
   // Canvas pipeline
   jobQueue.registerWorker(JOB_TYPES.CANVAS_BUILD, canvasBuildProcessor, { concurrency: 2 });
   jobQueue.registerWorker(JOB_TYPES.CANVAS_DEPLOY, canvasDeployProcessor, { concurrency: 2 });
-
-  // Archive (moderate concurrency)
-  jobQueue.registerWorker(JOB_TYPES.ARCHIVE_PROCESS, archiveProcessor, { concurrency: 3 });
 
   // Analytics (background, low priority)
   jobQueue.registerWorker(JOB_TYPES.ANALYTICS_ROLLUP, analyticsRollupProcessor, { concurrency: 1 });

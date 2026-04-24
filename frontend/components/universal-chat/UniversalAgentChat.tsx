@@ -3081,7 +3081,7 @@ export default function UniversalAgentChat({ agent }: UniversalAgentChatProps) {
       if (mode === 'search') {
         // Pre-fetch web search results, then include them in the streaming request for AI synthesis
         try {
-          const searchRes = await fetch('/api/agent/search', {
+          const searchRes = await fetch(`/api/agent/${agent.id}/search`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',

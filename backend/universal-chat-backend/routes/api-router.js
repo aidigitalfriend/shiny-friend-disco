@@ -16,9 +16,6 @@ import agentsRouter from './agents.js';
 import agentSubscriptionsRouter from './agentSubscriptions.js';
 import agentPerformanceRouter from './agent-performance.js';
 
-// ── Agent Prompts (strict personality — used by /realtime/token voice endpoint) ──
-import { STRICT_AGENT_PROMPTS } from '../lib/agent-strict-prompts.js';
-
 
 // ── Chat & Studio ──
 import chatRouter from './chat.js';
@@ -44,9 +41,6 @@ import newsletterRouter from './newsletter.js';
 import careersRouter from './careers.js';
 import webinarsRouter from './webinars.js';
 import jobsRouter from './jobs.js';
-
-// ── Chat Extras (universal-chat specific) ──
-import agentSearchRouter from './agent-search.js';
 
 // ── Admin ──
 import adminDashboardRouter from './admin-dashboard.js';
@@ -164,65 +158,6 @@ router.get('/cookie-consent', apiLimiter, (req, res) => {
 });
 
 // ============================================
-// REALTIME VOICE TOKEN
-// GET /api/realtime/token — ephemeral OpenAI Realtime API token
-// ============================================
-const AGENT_VOICE_MAP = {
-  'julie-girlfriend': 'shimmer', 'emma-emotional': 'shimmer', 'drama-queen': 'verse',
-  'mrs-boss': 'marin', 'chef-biew': 'coral', 'professor-astrology': 'shimmer',
-  'einstein': 'sage', 'chess-player': 'cedar', 'knight-logic': 'sage',
-  'comedy-king': 'echo', 'rook-jokey': 'echo', 'lazy-pawn': 'alloy',
-  'tech-wizard': 'ash', 'ben-sega': 'ballad', 'bishop-burger': 'ballad',
-  'fitness-guru': 'ash', 'travel-buddy': 'echo', 'nid-gaming': 'echo',
-};
-
-router.post('/realtime/token', apiLimiter, async (req, res) => {
-  const apiKey = process.env.OPENAI_VOICE_API_KEY || process.env.OPENAI_API_KEY;
-  if (!apiKey) return res.status(500).json({ error: 'OpenAI API key not configured' });
-
-  try {
-    const { agentId } = req.body || {};
-    const voice = AGENT_VOICE_MAP[agentId || ''] || 'alloy';
-
-    // Build real personality instructions from agent-strict-prompts
-    const agentPrompt = STRICT_AGENT_PROMPTS[agentId || ''] || '';
-    const instructions = agentPrompt
-      ? `${agentPrompt}\n\nIMPORTANT: You MUST always speak and respond in English. Never switch to another language unless the user explicitly asks you to.`
-      : 'You are a helpful AI assistant. Be conversational, friendly, and concise. Always speak in English.';
-
-    const response = await fetch('https://api.openai.com/v1/realtime/sessions', {
-      method: 'POST',
-      headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'gpt-4o-realtime-preview',
-        voice,
-        instructions,
-        input_audio_format: 'pcm16',
-        output_audio_format: 'pcm16',
-        input_audio_transcription: { model: 'whisper-1' },
-        turn_detection: { type: 'server_vad', threshold: 0.5, prefix_padding_ms: 300, silence_duration_ms: 500 },
-      }),
-    });
-
-    if (!response.ok) {
-      const err = await response.json();
-      console.error('[Realtime Token] OpenAI error:', err);
-      return res.status(response.status).json({ error: err.message || 'Failed to create session' });
-    }
-
-    const session = await response.json();
-    res.json({
-      token: session.client_secret?.value,
-      wsUrl: 'wss://api.openai.com/v1/realtime?model=gpt-4o-realtime-preview',
-      sessionId: session.id,
-    });
-  } catch (err) {
-    console.error('[Realtime Token] Error:', err.message);
-    res.status(500).json({ error: err.message || 'Internal server error' });
-  }
-});
-
-// ============================================
 // CHAT & STUDIO ROUTES
 // ============================================
 router.use('/chat', apiLimiter);
@@ -273,12 +208,6 @@ router.use('/jobs', apiLimiter);
 router.use('/jobs', jobsRouter);
 router.use('/subscriptions', apiLimiter);
 router.use('/subscriptions', agentSubscriptionsRouter);
-
-// ============================================
-// AGENT SEARCH (universal-chat specific)
-// ============================================
-router.use('/agent/search', apiLimiter);
-router.use('/agent/search', agentSearchRouter);
 
 // ============================================
 // VIDEO GENERATION (RunwayML)
