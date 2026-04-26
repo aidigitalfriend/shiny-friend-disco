@@ -74,3 +74,59 @@ export function getAgentToolCount(agentId) {
   }
   return _agentToolSets.get(agentId).size;
 }
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// SUB-INTENT FILTER — narrows heavy agents (>30 extras) by user message keywords.
+// For light agents the array is empty → no narrowing, always full agent set.
+// Each group: { match: RegExp, tools: extraToolNames[] } (CORE_TOOLS always added).
+// ═══════════════════════════════════════════════════════════════════════════════
+const SUB_INTENT_GROUPS = [
+  // Finance / accounting
+  { match: /\b(invoice|budget|expense|tax|financ|currency|payment|revenue|profit|cost|p&l|balance sheet)\b/,
+    tools: ['invoice_generate', 'expense_track', 'budget_plan', 'financial_report', 'tax_calculate', 'currency_convert', 'report_generate', 'data_export', 'parse_pdf', 'parse_csv'] },
+  // Project management
+  { match: /\b(project|task|milestone|sprint|gantt|deadline|kanban|agile|scrum|roadmap)\b/,
+    tools: ['project_create', 'task_manage', 'milestone_track', 'gantt_generate', 'sprint_plan', 'deadline_track'] },
+  // Email / calendar / meetings
+  { match: /\b(email|newsletter|calendar|meeting|schedul|appointment|reminder)\b/,
+    tools: ['email_draft', 'email_template', 'calendar_manage', 'meeting_schedule'] },
+  // Legal / contracts
+  { match: /\b(proposal|contract|nda|legal|agreement|terms|clause)\b/,
+    tools: ['proposal_generate', 'contract_draft', 'contract_analyze', 'parse_pdf', 'parse_docx'] },
+  // Reporting / dashboards / KPIs
+  { match: /\b(chart|graph|kpi|dashboard|pivot|trend|forecast|visualiz|report|metric)\b/,
+    tools: ['data_visualize', 'report_generate', 'kpi_dashboard', 'trend_analyze', 'pivot_table', 'data_export'] },
+  // Document parsing
+  { match: /\b(parse|pdf|docx|csv|extract.+(?:data|text)|read.+document|spreadsheet)\b/,
+    tools: ['parse_pdf', 'parse_docx', 'parse_csv', 'parse_json', 'execute_code'] },
+];
+
+function _applySubIntent(baseTools, userMessage) {
+  if (!SUB_INTENT_GROUPS.length || !userMessage) return null;
+  const lower = String(userMessage).toLowerCase();
+  for (const group of SUB_INTENT_GROUPS) {
+    if (group.match.test(lower)) {
+      const allowed = new Set([...CORE_TOOLS, ...group.tools]);
+      return baseTools.filter(t => allowed.has(t.name));
+    }
+  }
+  return null;
+}
+
+const _stableAgentToolsCache = new Map();
+
+/**
+ * Fast path for chat-stream: returns the agent's tool array, optionally
+ * narrowed by sub-intent (heavy agents only). The returned array reference is
+ * stable across requests for the cache hit path so downstream WeakMap caches
+ * for provider filtering and OpenAI-format conversion stay warm.
+ */
+export function getFastToolsForAgent(agentId, allTools, userMessage) {
+  let baseTools = _stableAgentToolsCache.get(agentId);
+  if (!baseTools) {
+    baseTools = getToolsForAgent(agentId, allTools);
+    _stableAgentToolsCache.set(agentId, baseTools);
+  }
+  const narrowed = _applySubIntent(baseTools, userMessage);
+  return narrowed || baseTools;
+}

@@ -4717,9 +4717,17 @@ export const TOOL_DEFINITIONS = [
  * Convert Anthropic tool format to OpenAI tool format
  * Anthropic: { name, description, input_schema }
  * OpenAI:    { type: "function", function: { name, description, parameters } }
+ *
+ * Result is cached per input-array reference. Combined with getToolsForProvider's
+ * WeakMap cache, the OpenAI-format payload for any (agent, provider) pair is
+ * built exactly once at first request and reused thereafter.
  */
+const _openaiFormatCache = new WeakMap();
+
 export function getToolsForOpenAI(tools) {
-  return tools.map((t) => ({
+  const cached = _openaiFormatCache.get(tools);
+  if (cached) return cached;
+  const formatted = tools.map((t) => ({
     type: 'function',
     function: {
       name: t.name,
@@ -4727,6 +4735,8 @@ export function getToolsForOpenAI(tools) {
       parameters: t.input_schema,
     },
   }));
+  _openaiFormatCache.set(tools, formatted);
+  return formatted;
 }
 
 // ═══════════════════════════════════════════════════════════════════

@@ -211,14 +211,27 @@ export function detectIntentProvider(userMessage) {
 
 /**
  * Get the tool definitions for a specific provider.
+ * Result is cached per (input array reference, provider) so repeat requests
+ * with the same agent-filtered input skip the .filter() pass entirely.
  * @param {string} providerName - 'mistral', 'xai', or 'openai'
  * @param {Array} allTools - Full TOOL_DEFINITIONS array
  * @returns {Array} Filtered tool definitions for this provider
  */
+const _providerFilterCache = new WeakMap(); // input array → { providerName: filteredArray }
+
 export function getToolsForProvider(providerName, allTools) {
   const toolSet = PROVIDER_TOOL_MAP[providerName];
   if (!toolSet) return allTools; // Unknown provider → give all tools
-  return allTools.filter(t => toolSet.has(t.name));
+
+  let perProvider = _providerFilterCache.get(allTools);
+  if (!perProvider) {
+    perProvider = {};
+    _providerFilterCache.set(allTools, perProvider);
+  }
+  if (!perProvider[providerName]) {
+    perProvider[providerName] = allTools.filter(t => toolSet.has(t.name));
+  }
+  return perProvider[providerName];
 }
 
 /**

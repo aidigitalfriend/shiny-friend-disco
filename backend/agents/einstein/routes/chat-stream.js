@@ -5,7 +5,7 @@ import { STRICT_AGENT_PROMPTS, AGENT_TEMPERATURES } from '../lib/agent-strict-pr
 import { buildAgentSystemMessage } from '../lib/personality-integration.js';
 import { buildEnhancedSystemPrompt, processConversation } from '../lib/agent-memory-service.js';
 import { getIntentRoutedCascade, getToolsForProvider, getProviderToolCounts } from '../lib/provider-tool-router.js';
-import { getToolsForAgent } from '../lib/agent-tool-mapping.js';
+import { getToolsForAgent, getFastToolsForAgent } from '../lib/agent-tool-mapping.js';
 
 // ═══════════════════════════════════════════════════════════════════
 // TOOLS — Full catalog loaded, filtered per-agent at request time
@@ -1002,10 +1002,13 @@ You are a video creation assistant with access to the generate_video tool (Runwa
         const intentCascade = getIntentRoutedCascade(cascadeOrder, message);
 
         // ═══════════════════════════════════════════════════════════════
-        // AGENT-FILTERED TOOLS — Only send tools relevant to this agent
-        // Reduces ~287 tools down to 15-50 per agent (~80% token savings)
+        // AGENT-FILTERED TOOLS — Only send tools relevant to this agent.
+        // Heavy agents (tech-wizard, mrs-boss) further narrow by sub-intent
+        // keywords in the user message — see SUB_INTENT_GROUPS in
+        // agent-tool-mapping.js. Reference is stable across repeat requests
+        // so provider-filter and OpenAI-format WeakMap caches stay warm.
         // ═══════════════════════════════════════════════════════════════
-        const agentTools = getToolsForAgent(agentId, TOOL_DEFINITIONS);
+        const agentTools = getFastToolsForAgent(agentId, TOOL_DEFINITIONS, message);
         console.log(`[cascade] Agent "${agentId || 'unknown'}" gets ${agentTools.length}/${TOOL_DEFINITIONS.length} tools`);
 
         const totalCascadeTokens = intentCascade.reduce((sum, p) => sum + p.maxTokens, 0);

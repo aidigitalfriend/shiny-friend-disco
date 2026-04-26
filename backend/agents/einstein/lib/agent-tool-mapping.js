@@ -70,3 +70,54 @@ export function getAgentToolCount(agentId) {
   }
   return _agentToolSets.get(agentId).size;
 }
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// SUB-INTENT FILTER — narrows heavy agents (>30 extras) by user message keywords.
+// For light agents the array is empty → no narrowing, always full agent set.
+// Each group: { match: RegExp, tools: extraToolNames[] } (CORE_TOOLS always added).
+// ═══════════════════════════════════════════════════════════════════════════════
+const SUB_INTENT_GROUPS = [];
+
+/**
+ * Try to narrow `baseTools` by the first matching SUB_INTENT_GROUP.
+ * Returns the narrowed tool array, or null if no group matched / not a heavy agent.
+ */
+function _applySubIntent(baseTools, userMessage) {
+  if (!SUB_INTENT_GROUPS.length || !userMessage) return null;
+  const lower = String(userMessage).toLowerCase();
+  for (const group of SUB_INTENT_GROUPS) {
+    if (group.match.test(lower)) {
+      const allowed = new Set([...CORE_TOOLS, ...group.tools]);
+      return baseTools.filter(t => allowed.has(t.name));
+    }
+  }
+  return null;
+}
+
+// Cache the agent's full (un-narrowed) tool array so it has a stable reference
+// — required for the WeakMap caches in provider-tool-router and agent-tools-service.
+const _stableAgentToolsCache = new Map();
+
+/**
+ * Fast path for chat-stream: returns the agent's tool array, optionally
+ * narrowed by sub-intent (heavy agents only). The returned array reference is
+ * stable across requests for the cache hit path so downstream WeakMap caches
+ * for provider filtering and OpenAI-format conversion stay warm.
+ *
+ * @param {string|null} agentId
+ * @param {Array} allTools - TOOL_DEFINITIONS
+ * @param {string} [userMessage] - latest user message (for sub-intent)
+ * @returns {Array} tool definitions to send to the LLM
+ */
+export function getFastToolsForAgent(agentId, allTools, userMessage) {
+  // Stable per-agent base array (cache by agentId — input ref doesn't change at runtime)
+  let baseTools = _stableAgentToolsCache.get(agentId);
+  if (!baseTools) {
+    baseTools = getToolsForAgent(agentId, allTools);
+    _stableAgentToolsCache.set(agentId, baseTools);
+  }
+
+  // Heavy agents may sub-narrow per request (dynamic — no cache, but small set)
+  const narrowed = _applySubIntent(baseTools, userMessage);
+  return narrowed || baseTools;
+}

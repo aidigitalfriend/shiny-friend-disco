@@ -77,3 +77,59 @@ export function getAgentToolCount(agentId) {
   }
   return _agentToolSets.get(agentId).size;
 }
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// SUB-INTENT FILTER — narrows heavy agents (>30 extras) by user message keywords.
+// For light agents the array is empty → no narrowing, always full agent set.
+// Each group: { match: RegExp, tools: extraToolNames[] } (CORE_TOOLS always added).
+// ═══════════════════════════════════════════════════════════════════════════════
+const SUB_INTENT_GROUPS = [
+  // Deploy / cloud / docker
+  { match: /\b(deploy|docker|kubernetes|k8s|aws|gcp|azure|cloud|production|staging|container)\b/,
+    tools: ['cloud_deploy', 'cloud_logs', 'cloud_monitor', 'dev_docker', 'scan_secrets', 'execute_code', 'run_command', 'modify_file'] },
+  // Git / version control
+  { match: /\b(git|commit|branch|merge|rebase|repo|pull request|pr|push|fork|clone)\b/,
+    tools: ['dev_git', 'git_status', 'git_log', 'run_command', 'execute_code', 'modify_file'] },
+  // API / endpoint work
+  { match: /\b(api|endpoint|rest|graphql|webhook|http(?:s)?(?:[^a-z]|$))\b/,
+    tools: ['api_request', 'api_test', 'api_document', 'api_mock', 'http_request', 'execute_code', 'generate_code'] },
+  // Database / SQL
+  { match: /\b(database|sql|query|schema|table|postgres|mysql|mongo|redis|orm|migration)\b/,
+    tools: ['db_query', 'db_schema', 'db_analyze', 'db_connect', 'execute_code', 'generate_code'] },
+  // Web scraping / lighthouse / SEO
+  { match: /\b(scrape|screenshot|lighthouse|crawl|spider|seo audit|page speed)\b/,
+    tools: ['web_scrape', 'web_screenshot', 'web_lighthouse', 'web_analyze', 'fetch_webpage', 'execute_code'] },
+  // Security review
+  { match: /\b(security|encrypt|decrypt|hash|secret|vulnerab|pentest|owasp|cve)\b/,
+    tools: ['crypto_hash', 'crypto_encrypt', 'scan_secrets', 'execute_code', 'run_command'] },
+];
+
+function _applySubIntent(baseTools, userMessage) {
+  if (!SUB_INTENT_GROUPS.length || !userMessage) return null;
+  const lower = String(userMessage).toLowerCase();
+  for (const group of SUB_INTENT_GROUPS) {
+    if (group.match.test(lower)) {
+      const allowed = new Set([...CORE_TOOLS, ...group.tools]);
+      return baseTools.filter(t => allowed.has(t.name));
+    }
+  }
+  return null;
+}
+
+const _stableAgentToolsCache = new Map();
+
+/**
+ * Fast path for chat-stream: returns the agent's tool array, optionally
+ * narrowed by sub-intent (heavy agents only). The returned array reference is
+ * stable across requests for the cache hit path so downstream WeakMap caches
+ * for provider filtering and OpenAI-format conversion stay warm.
+ */
+export function getFastToolsForAgent(agentId, allTools, userMessage) {
+  let baseTools = _stableAgentToolsCache.get(agentId);
+  if (!baseTools) {
+    baseTools = getToolsForAgent(agentId, allTools);
+    _stableAgentToolsCache.set(agentId, baseTools);
+  }
+  const narrowed = _applySubIntent(baseTools, userMessage);
+  return narrowed || baseTools;
+}

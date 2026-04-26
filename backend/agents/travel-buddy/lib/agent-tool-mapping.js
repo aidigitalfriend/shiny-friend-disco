@@ -69,3 +69,40 @@ export function getAgentToolCount(agentId) {
   }
   return _agentToolSets.get(agentId).size;
 }
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// SUB-INTENT FILTER — narrows heavy agents (>30 extras) by user message keywords.
+// For light agents the array is empty → no narrowing, always full agent set.
+// Each group: { match: RegExp, tools: extraToolNames[] } (CORE_TOOLS always added).
+// ═══════════════════════════════════════════════════════════════════════════════
+const SUB_INTENT_GROUPS = [];
+
+function _applySubIntent(baseTools, userMessage) {
+  if (!SUB_INTENT_GROUPS.length || !userMessage) return null;
+  const lower = String(userMessage).toLowerCase();
+  for (const group of SUB_INTENT_GROUPS) {
+    if (group.match.test(lower)) {
+      const allowed = new Set([...CORE_TOOLS, ...group.tools]);
+      return baseTools.filter(t => allowed.has(t.name));
+    }
+  }
+  return null;
+}
+
+const _stableAgentToolsCache = new Map();
+
+/**
+ * Fast path for chat-stream: returns the agent's tool array, optionally
+ * narrowed by sub-intent (heavy agents only). The returned array reference is
+ * stable across requests for the cache hit path so downstream WeakMap caches
+ * for provider filtering and OpenAI-format conversion stay warm.
+ */
+export function getFastToolsForAgent(agentId, allTools, userMessage) {
+  let baseTools = _stableAgentToolsCache.get(agentId);
+  if (!baseTools) {
+    baseTools = getToolsForAgent(agentId, allTools);
+    _stableAgentToolsCache.set(agentId, baseTools);
+  }
+  const narrowed = _applySubIntent(baseTools, userMessage);
+  return narrowed || baseTools;
+}
