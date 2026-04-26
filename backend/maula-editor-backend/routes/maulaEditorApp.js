@@ -1628,6 +1628,111 @@ router.get('/extensions', requireAuth, async (req, res) => {
     }
 });
 
+// ─── Per-user installed extensions (DB-backed, replaces frontend localStorage) ───
+router.get('/extensions/installed', requireAuth, async (req, res) => {
+    try {
+        const rows = await prisma.userExtension.findMany({
+            where: { userId: req.user.id },
+            orderBy: { installedAt: 'desc' },
+        });
+        const installed = rows.map(r => ({
+            ...(r.metadata || {}),
+            id: r.extensionId,
+            enabled: r.enabled,
+            installedAt: r.installedAt.toISOString(),
+            projectEnabled: r.projectEnabled || {},
+        }));
+        res.json({ success: true, installed });
+    } catch (error) {
+        console.error('[Extensions] List installed error:', error);
+        res.status(500).json({ success: false, error: 'Failed to list installed extensions' });
+    }
+});
+
+router.post('/extensions/:extensionId/install', requireAuth, async (req, res) => {
+    try {
+        const { extensionId } = req.params;
+        const { metadata } = req.body || {};
+        const row = await prisma.userExtension.upsert({
+            where: { userId_extensionId: { userId: req.user.id, extensionId } },
+            update: { enabled: true, metadata: metadata || {} },
+            create: { userId: req.user.id, extensionId, enabled: true, metadata: metadata || {} },
+        });
+        res.json({
+            success: true,
+            extension: {
+                ...(row.metadata || {}),
+                id: row.extensionId,
+                enabled: row.enabled,
+                installedAt: row.installedAt.toISOString(),
+                projectEnabled: row.projectEnabled || {},
+            },
+        });
+    } catch (error) {
+        console.error('[Extensions] Install error:', error);
+        res.status(500).json({ success: false, error: 'Failed to install extension' });
+    }
+});
+
+router.delete('/extensions/:extensionId/install', requireAuth, async (req, res) => {
+    try {
+        const { extensionId } = req.params;
+        await prisma.userExtension.deleteMany({
+            where: { userId: req.user.id, extensionId },
+        });
+        res.json({ success: true });
+    } catch (error) {
+        console.error('[Extensions] Uninstall error:', error);
+        res.status(500).json({ success: false, error: 'Failed to uninstall extension' });
+    }
+});
+
+router.post('/extensions/:extensionId/toggle', requireAuth, async (req, res) => {
+    try {
+        const { extensionId } = req.params;
+        const existing = await prisma.userExtension.findUnique({
+            where: { userId_extensionId: { userId: req.user.id, extensionId } },
+        });
+        if (!existing) {
+            return res.status(404).json({ success: false, error: 'Extension not installed' });
+        }
+        const updated = await prisma.userExtension.update({
+            where: { userId_extensionId: { userId: req.user.id, extensionId } },
+            data: { enabled: !existing.enabled },
+        });
+        res.json({ success: true, enabled: updated.enabled });
+    } catch (error) {
+        console.error('[Extensions] Toggle error:', error);
+        res.status(500).json({ success: false, error: 'Failed to toggle extension' });
+    }
+});
+
+router.post('/extensions/:extensionId/project-toggle', requireAuth, async (req, res) => {
+    try {
+        const { extensionId } = req.params;
+        const { projectId } = req.body || {};
+        if (!projectId) {
+            return res.status(400).json({ success: false, error: 'projectId required' });
+        }
+        const existing = await prisma.userExtension.findUnique({
+            where: { userId_extensionId: { userId: req.user.id, extensionId } },
+        });
+        if (!existing) {
+            return res.status(404).json({ success: false, error: 'Extension not installed' });
+        }
+        const map = { ...(existing.projectEnabled || {}) };
+        map[projectId] = !map[projectId];
+        const updated = await prisma.userExtension.update({
+            where: { userId_extensionId: { userId: req.user.id, extensionId } },
+            data: { projectEnabled: map },
+        });
+        res.json({ success: true, projectEnabled: updated.projectEnabled, value: map[projectId] });
+    } catch (error) {
+        console.error('[Extensions] Project toggle error:', error);
+        res.status(500).json({ success: false, error: 'Failed to toggle extension for project' });
+    }
+});
+
 router.get('/extensions/:extensionId', requireAuth, async (req, res) => {
     try {
         const { extensionId } = req.params;

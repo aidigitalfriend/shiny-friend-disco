@@ -3094,3 +3094,24 @@ model IncidentRecord {
   @@index([status])
   @@map("incident_records")
 }
+
+// ============================================================================
+// EXTENSION MARKETPLACE — per-user installed extensions (DB-backed, no localStorage)
+// ============================================================================
+
+model UserExtension {
+  id              String    @id @default(cuid())
+  userId          String    @map("user_id")
+  extensionId     String    @map("extension_id")
+  enabled         Boolean   @default(true)
+  // Per-project enable/disable map: { [projectId]: boolean }
+  projectEnabled  Json      @default("{}") @map("project_enabled")
+  // Cached marketplace metadata at install time (so UI can render even if catalog changes)
+  metadata        Json      @default("{}")
+  installedAt     DateTime  @default(now()) @map("installed_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@unique([userId, extensionId])
+  @@index([userId])
+  @@map("user_extensions")
+}

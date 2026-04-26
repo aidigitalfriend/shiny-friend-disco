@@ -46,36 +46,38 @@ export type ExtensionCategory =
   | 'Visual'
   | 'Other';
 
-const STORAGE_KEY = 'maula-installed-extensions';
-
 // Extension Marketplace Client
 class ExtensionMarketplaceService {
   private installedExtensions = new Map<string, InstalledExtension>();
   private listeners = new Map<string, Set<Function>>();
   private _connected = false;
+  private _loadedFromServer = false;
 
   constructor() {
-    // Load installed extensions from localStorage
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const arr: InstalledExtension[] = JSON.parse(saved);
-        arr.forEach(ext => this.installedExtensions.set(ext.id, ext));
-      }
-    } catch {}
+    // Installed extensions are loaded from the backend on connect() — no localStorage.
   }
 
-  private saveInstalled(): void {
+  // Load installed list from backend
+  private async loadInstalledFromServer(): Promise<void> {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(this.installedExtensions.values())));
-    } catch {}
+      const res = await fetchWithCredentials(`${EDITOR_API_BASE}/extensions/installed`);
+      if (!res.ok) return;
+      const data = await res.json();
+      const arr: InstalledExtension[] = data.installed || [];
+      this.installedExtensions.clear();
+      for (const ext of arr) this.installedExtensions.set(ext.id, ext);
+      this._loadedFromServer = true;
+    } catch {
+      /* ignore — leave map empty until backend responds */
+    }
   }
 
-  // Connect (no-op for REST, just verify API is reachable)
+  // Connect (verify API and hydrate installed list from DB)
   async connect(_userId?: string): Promise<void> {
     try {
       const res = await fetchWithCredentials(`${EDITOR_API_BASE}/extensions?limit=1`);
       if (res.ok) this._connected = true;
+      await this.loadInstalledFromServer();
     } catch {
       this._connected = false;
     }
@@ -125,43 +127,79 @@ class ExtensionMarketplaceService {
     }
   }
 
-  // Install extension (local tracking — backend has no user install state yet)
+  // Install extension — persisted in DB (no localStorage)
   async install(extensionId: string): Promise<void> {
     const ext = await this.getExtension(extensionId);
     if (!ext) throw new Error('Extension not found');
-    const installed: InstalledExtension = { ...ext, enabled: true, installedAt: new Date().toISOString() };
-    this.installedExtensions.set(extensionId, installed);
-    this.saveInstalled();
-    this.emit('installed', installed);
+    try {
+      const res = await fetchWithCredentials(`${EDITOR_API_BASE}/extensions/${encodeURIComponent(extensionId)}/install`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ metadata: ext }),
+      });
+      if (!res.ok) throw new Error('Failed to install extension');
+      const data = await res.json();
+      const installed: InstalledExtension = data.extension || {
+        ...ext,
+        enabled: true,
+        installedAt: new Date().toISOString(),
+      };
+      this.installedExtensions.set(extensionId, installed);
+      this.emit('installed', installed);
+    } catch (err: any) {
+      this.emit('error', err?.message || 'Install failed');
+      throw err;
+    }
   }
 
-  // Uninstall extension
+  // Uninstall extension — persisted in DB
   async uninstall(extensionId: string): Promise<void> {
-    this.installedExtensions.delete(extensionId);
-    this.saveInstalled();
-    this.emit('uninstalled', extensionId);
+    try {
+      const res = await fetchWithCredentials(`${EDITOR_API_BASE}/extensions/${encodeURIComponent(extensionId)}/install`, {
+        method: 'DELETE',
+      });
+      if (!res.ok) throw new Error('Failed to uninstall extension');
+      this.installedExtensions.delete(extensionId);
+      this.emit('uninstalled', extensionId);
+    } catch (err: any) {
+      this.emit('error', err?.message || 'Uninstall failed');
+      throw err;
+    }
   }
 
-  toggle(extensionId: string): boolean {
+  async toggle(extensionId: string): Promise<boolean> {
     const ext = this.installedExtensions.get(extensionId);
-    if (ext) {
-      ext.enabled = !ext.enabled;
-      this.saveInstalled();
+    if (!ext) return false;
+    try {
+      const res = await fetchWithCredentials(`${EDITOR_API_BASE}/extensions/${encodeURIComponent(extensionId)}/toggle`, {
+        method: 'POST',
+      });
+      if (!res.ok) return ext.enabled;
+      const data = await res.json();
+      ext.enabled = !!data.enabled;
       this.emit('toggled', { extensionId, enabled: ext.enabled });
       return ext.enabled;
+    } catch {
+      return ext.enabled;
     }
-    return false;
   }
 
-  toggleForProject(extensionId: string, projectId: string): boolean {
+  async toggleForProject(extensionId: string, projectId: string): Promise<boolean> {
     const ext = this.installedExtensions.get(extensionId);
-    if (ext) {
-      if (!ext.projectEnabled) ext.projectEnabled = {};
-      ext.projectEnabled[projectId] = !ext.projectEnabled[projectId];
-      this.saveInstalled();
-      return ext.projectEnabled[projectId];
+    if (!ext) return false;
+    try {
+      const res = await fetchWithCredentials(`${EDITOR_API_BASE}/extensions/${encodeURIComponent(extensionId)}/project-toggle`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ projectId }),
+      });
+      if (!res.ok) return false;
+      const data = await res.json();
+      ext.projectEnabled = data.projectEnabled || ext.projectEnabled || {};
+      return !!data.value;
+    } catch {
+      return false;
     }
-    return false;
   }
 
   execute(_extensionId: string): void {
@@ -223,8 +261,8 @@ export function useExtensionMarketplace() {
     setInstalled(extensionMarketplace.getInstalled());
   }, []);
 
-  const toggle = useCallback((extensionId: string) => {
-    extensionMarketplace.toggle(extensionId);
+  const toggle = useCallback(async (extensionId: string) => {
+    await extensionMarketplace.toggle(extensionId);
     setInstalled(extensionMarketplace.getInstalled());
   }, []);
 
