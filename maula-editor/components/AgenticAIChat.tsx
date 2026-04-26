@@ -1115,7 +1115,6 @@ export const AgenticAIChat: React.FC<AgenticAIChatProps> = ({
                 const details = (event as any).details;
                 const level = (event as any).level;
 
-                // TODO: Implement approval modal
                 console.log(`[Approval Request] ${level}: ${operation} - ${details}`);
                 setPendingApproval({ id: approvalId, operation, details, level });
 
@@ -1150,7 +1149,6 @@ export const AgenticAIChat: React.FC<AgenticAIChatProps> = ({
                 const question = (event as any).question;
                 const questionId = (event as any).questionId;
 
-                // TODO: Implement question input modal
                 console.log(`[Agent Question] ${questionId}: ${question}`);
                 setPendingQuestion({ id: questionId, question, options: (event as any).options });
                 setQuestionAnswer('');
