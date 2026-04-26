@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useStore } from '../store/useStore';
 import { motion, AnimatePresence } from 'framer-motion';
-import git from 'isomorphic-git';
+import { gitService } from '../services/git';
 
 // ============================================================================
 // Types
@@ -133,191 +133,278 @@ export const GitIntegrationAdvanced: React.FC<GitIntegrationAdvancedProps> = ({
   const isDark = theme !== 'light' && theme !== 'high-contrast-light';
 
   // ============================================================================
-  // Mock Data (since we don't have a real git repo)
+  // Real Git Data Loading
   // ============================================================================
 
-  useEffect(() => {
-    // Simulate loading git status
+  const reloadAll = useCallback(async () => {
     setIsLoading(true);
-    
-    setTimeout(() => {
-      // Generate mock changed files from actual project files
-      const mockChanges: GitFile[] = files.slice(0, 5).map((file, index) => ({
-        path: file.path,
-        status: (['modified', 'added', 'untracked'] as const)[index % 3],
-        staged: index < 2,
-      }));
-      
-      setChangedFiles(mockChanges);
-      
-      // Mock commits
-      setCommits([
-        {
-          oid: 'a1b2c3d4e5f6789012345678901234567890abcd',
-          message: 'Add new feature implementation',
-          author: { name: 'Developer', email: 'dev@example.com', timestamp: Date.now() / 1000 - 3600 },
-          parent: ['b2c3d4e5f6789012345678901234567890abcde'],
-        },
-        {
-          oid: 'b2c3d4e5f6789012345678901234567890abcde',
-          message: 'Fix bug in authentication flow',
-          author: { name: 'Developer', email: 'dev@example.com', timestamp: Date.now() / 1000 - 86400 },
-          parent: ['c3d4e5f6789012345678901234567890abcdef'],
-        },
-        {
-          oid: 'c3d4e5f6789012345678901234567890abcdef',
-          message: 'Refactor component structure\n\n- Split large components\n- Add unit tests\n- Update documentation',
-          author: { name: 'Developer', email: 'dev@example.com', timestamp: Date.now() / 1000 - 172800 },
-          parent: ['d4e5f6789012345678901234567890abcdef01'],
-        },
-        {
-          oid: 'd4e5f6789012345678901234567890abcdef01',
-          message: 'Initial commit',
-          author: { name: 'Developer', email: 'dev@example.com', timestamp: Date.now() / 1000 - 604800 },
+    setError(null);
+    try {
+      const initialized = await gitService.isInitialized();
+      if (!initialized) {
+        setChangedFiles([]);
+        setCommits([]);
+        setBranches([]);
+        setRemotes([]);
+        setCurrentBranch('main');
+        return;
+      }
+
+      const [statusList, commitList, branchList, remoteList] = await Promise.all([
+        gitService.status(),
+        gitService.log(50),
+        gitService.branches(),
+        gitService.listRemotes(),
+      ]);
+
+      setChangedFiles(
+        statusList.map(s => ({
+          path: s.filepath,
+          status: s.status === 'unmodified' ? 'modified' : (s.status as GitFile['status']),
+          staged: !!s.staged,
+        }))
+      );
+
+      setCommits(
+        commitList.map(c => ({
+          oid: c.oid,
+          message: c.message,
+          author: {
+            name: c.author.name,
+            email: c.author.email,
+            timestamp: c.author.timestamp,
+          },
           parent: [],
-        },
-      ]);
-      
-      // Mock branches
-      setBranches([
-        { name: 'main', current: true, upstream: 'origin/main', ahead: 2, behind: 0 },
-        { name: 'develop', current: false, upstream: 'origin/develop', ahead: 0, behind: 1 },
-        { name: 'feature/new-feature', current: false },
-        { name: 'bugfix/auth-fix', current: false },
-      ]);
-      
-      // Mock stashes
-      setStashes([
-        { ref: 'stash@{0}', message: 'WIP: Working on feature', timestamp: Date.now() / 1000 - 7200 },
-        { ref: 'stash@{1}', message: 'Temporary changes', timestamp: Date.now() / 1000 - 86400 },
-      ]);
-      
-      // Mock remotes
-      setRemotes([
-        { name: 'origin', url: 'https://github.com/user/repo.git', type: 'fetch' },
-        { name: 'origin', url: 'https://github.com/user/repo.git', type: 'push' },
-      ]);
-      
-      setCurrentBranch('main');
+        }))
+      );
+
+      setBranches(
+        branchList.map(b => ({
+          name: b.name,
+          current: b.current,
+        }))
+      );
+
+      const current = branchList.find(b => b.current);
+      if (current) setCurrentBranch(current.name);
+
+      setRemotes(
+        remoteList.flatMap(r => [
+          { name: r.name, url: r.url, type: 'fetch' as const },
+          { name: r.name, url: r.url, type: 'push' as const },
+        ])
+      );
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to load git state');
+    } finally {
       setIsLoading(false);
-    }, 500);
-  }, [files]);
+    }
+  }, []);
+
+  useEffect(() => {
+    reloadAll();
+  }, [reloadAll, files]);
 
   // ============================================================================
   // Git Operations
   // ============================================================================
 
-  const stageFile = useCallback((path: string) => {
-    setChangedFiles(prev => 
-      prev.map(f => f.path === path ? { ...f, staged: true } : f)
-    );
-    setSelectedFiles(prev => {
-      const next = new Set(prev);
-      next.delete(path);
-      return next;
-    });
-  }, []);
-
-  const unstageFile = useCallback((path: string) => {
-    setChangedFiles(prev => 
-      prev.map(f => f.path === path ? { ...f, staged: false } : f)
-    );
-  }, []);
-
-  const stageAll = useCallback(() => {
-    setChangedFiles(prev => prev.map(f => ({ ...f, staged: true })));
-    setSelectedFiles(new Set());
-  }, []);
-
-  const unstageAll = useCallback(() => {
-    setChangedFiles(prev => prev.map(f => ({ ...f, staged: false })));
-  }, []);
-
-  const discardChanges = useCallback((path: string) => {
-    if (confirm(`Discard changes to ${path}?`)) {
-      setChangedFiles(prev => prev.filter(f => f.path !== path));
+  const stageFile = useCallback(async (path: string) => {
+    try {
+      await gitService.add(path);
+      await reloadAll();
+      setSelectedFiles(prev => {
+        const next = new Set(prev);
+        next.delete(path);
+        return next;
+      });
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to stage file');
     }
-  }, []);
+  }, [reloadAll]);
 
-  const commit = useCallback(() => {
+  const unstageFile = useCallback(async (path: string) => {
+    try {
+      await gitService.unstage(path);
+      await reloadAll();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to unstage file');
+    }
+  }, [reloadAll]);
+
+  const stageAll = useCallback(async () => {
+    try {
+      await gitService.addAll();
+      await reloadAll();
+      setSelectedFiles(new Set());
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to stage all');
+    }
+  }, [reloadAll]);
+
+  const unstageAll = useCallback(async () => {
+    try {
+      const staged = changedFiles.filter(f => f.staged);
+      for (const f of staged) {
+        await gitService.unstage(f.path);
+      }
+      await reloadAll();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to unstage all');
+    }
+  }, [changedFiles, reloadAll]);
+
+  const discardChanges = useCallback(async (path: string) => {
+    if (!confirm(`Discard changes to ${path}?`)) return;
+    try {
+      await gitService.discard(path);
+      await reloadAll();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to discard changes');
+    }
+  }, [reloadAll]);
+
+  const commit = useCallback(async () => {
     if (!commitMessage.trim()) {
       setError('Please enter a commit message');
       return;
     }
-    
-    const stagedFiles = changedFiles.filter(f => f.staged);
-    if (stagedFiles.length === 0) {
+
+    const stagedCount = changedFiles.filter(f => f.staged).length;
+    if (stagedCount === 0) {
       setError('No files staged for commit');
       return;
     }
-    
+
     setIsLoading(true);
-    
-    // Simulate commit
-    setTimeout(() => {
-      const newCommit: GitCommit = {
-        oid: Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15),
-        message: commitMessage,
-        author: { name: 'Developer', email: 'dev@example.com', timestamp: Date.now() / 1000 },
-        parent: commits.length > 0 ? [commits[0].oid] : [],
-      };
-      
-      setCommits(prev => [newCommit, ...prev]);
-      setChangedFiles(prev => prev.filter(f => !f.staged));
+    try {
+      await gitService.commit(commitMessage);
       setCommitMessage('');
-      setIsLoading(false);
       setError(null);
-    }, 500);
-  }, [commitMessage, changedFiles, commits]);
-
-  const checkoutBranch = useCallback((branchName: string) => {
-    setIsLoading(true);
-    
-    setTimeout(() => {
-      setBranches(prev => 
-        prev.map(b => ({ ...b, current: b.name === branchName }))
-      );
-      setCurrentBranch(branchName);
+      await reloadAll();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Commit failed');
+    } finally {
       setIsLoading(false);
-    }, 300);
-  }, []);
+    }
+  }, [commitMessage, changedFiles, reloadAll]);
 
-  const createBranch = useCallback(() => {
+  const checkoutBranch = useCallback(async (branchName: string) => {
+    setIsLoading(true);
+    try {
+      await gitService.checkout(branchName);
+      setCurrentBranch(branchName);
+      await reloadAll();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Checkout failed');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [reloadAll]);
+
+  const createBranch = useCallback(async () => {
     if (!newBranchName.trim()) {
       setError('Please enter a branch name');
       return;
     }
-    
-    const sanitizedName = newBranchName.replace(/\s+/g, '-').toLowerCase();
-    
-    setBranches(prev => [
-      ...prev.map(b => ({ ...b, current: false })),
-      { name: sanitizedName, current: true },
-    ]);
-    setCurrentBranch(sanitizedName);
-    setNewBranchName('');
-    setShowNewBranchModal(false);
-  }, [newBranchName]);
 
-  const deleteBranch = useCallback((branchName: string) => {
+    const sanitizedName = newBranchName.replace(/\s+/g, '-').toLowerCase();
+    try {
+      await gitService.checkout(sanitizedName, true);
+      setCurrentBranch(sanitizedName);
+      setNewBranchName('');
+      setShowNewBranchModal(false);
+      await reloadAll();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to create branch');
+    }
+  }, [newBranchName, reloadAll]);
+
+  const deleteBranch = useCallback(async (branchName: string) => {
     if (branchName === currentBranch) {
       setError('Cannot delete current branch');
       return;
     }
-    
-    if (confirm(`Delete branch "${branchName}"?`)) {
-      setBranches(prev => prev.filter(b => b.name !== branchName));
+
+    if (!confirm(`Delete branch "${branchName}"?`)) return;
+    try {
+      await gitService.deleteBranch(branchName);
+      await reloadAll();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to delete branch');
     }
-  }, [currentBranch]);
+  }, [currentBranch, reloadAll]);
 
   const applyStash = useCallback((stashRef: string) => {
+    // isomorphic-git doesn't support real stash; this is a UI-only working set restore.
     setStashes(prev => prev.filter(s => s.ref !== stashRef));
-    // In real implementation, this would restore stashed changes
   }, []);
 
   const dropStash = useCallback((stashRef: string) => {
     if (confirm('Drop this stash? This cannot be undone.')) {
       setStashes(prev => prev.filter(s => s.ref !== stashRef));
+    }
+  }, []);
+
+  const pushToRemote = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const credentials = githubToken
+        ? { username: 'token', password: githubToken }
+        : undefined;
+      await gitService.push(pushRemote, currentBranch, credentials);
+      setShowPushModal(false);
+      setError(null);
+      await reloadAll();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Push failed');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [pushRemote, currentBranch, githubToken, reloadAll]);
+
+  const pullFromRemote = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const credentials = githubToken
+        ? { username: 'token', password: githubToken }
+        : undefined;
+      await gitService.pull(pushRemote, currentBranch, credentials);
+      setShowPullModal(false);
+      setError(null);
+      await reloadAll();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Pull failed');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [pushRemote, currentBranch, githubToken, reloadAll]);
+
+  const cloneRepo = useCallback(async () => {
+    if (!cloneUrl.trim()) {
+      setError('Please enter a repository URL');
+      return;
+    }
+    setIsLoading(true);
+    try {
+      await gitService.clone(cloneUrl, 'main');
+      setShowCloneModal(false);
+      setCloneUrl('');
+      setError(null);
+      await reloadAll();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Clone failed');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [cloneUrl, reloadAll]);
+
+  const loadDiff = useCallback(async (path: string) => {
+    try {
+      const content = await gitService.diff(path);
+      setDiffView({ path, content });
+    } catch (e) {
+      setDiffView({ path, content: e instanceof Error ? e.message : 'Diff failed' });
     }
   }, []);
 
@@ -420,7 +507,7 @@ export const GitIntegrationAdvanced: React.FC<GitIntegrationAdvancedProps> = ({
                 onStage={stageFile}
                 onUnstage={unstageFile}
                 onDiscard={discardChanges}
-                onViewDiff={(path) => setDiffView({ path, content: 'Diff content here...' })}
+                onViewDiff={loadDiff}
               />
             ))}
           </div>
@@ -457,7 +544,7 @@ export const GitIntegrationAdvanced: React.FC<GitIntegrationAdvancedProps> = ({
                 onStage={stageFile}
                 onUnstage={unstageFile}
                 onDiscard={discardChanges}
-                onViewDiff={(path) => setDiffView({ path, content: 'Diff content here...' })}
+                onViewDiff={loadDiff}
               />
             ))}
           </div>
@@ -865,13 +952,129 @@ export const GitIntegrationAdvanced: React.FC<GitIntegrationAdvancedProps> = ({
                 Cancel
               </button>
               <button
-                onClick={() => {
-                  setShowPushModal(false);
-                  // Simulate push
-                }}
-                className={`px-4 py-2 text-sm rounded ${isDark ? 'bg-vscode-accent' : 'bg-blue-500'} text-white`}
+                onClick={pushToRemote}
+                disabled={isLoading}
+                className={`px-4 py-2 text-sm rounded ${isDark ? 'bg-vscode-accent' : 'bg-blue-500'} text-white disabled:opacity-50`}
               >
-                Push
+                {isLoading ? 'Pushing...' : 'Push'}
+              </button>
+            </div>
+          </Modal>
+        )}
+      </AnimatePresence>
+
+      {/* Pull Modal */}
+      <AnimatePresence>
+        {showPullModal && (
+          <Modal
+            title="Pull from Remote"
+            isDark={isDark}
+            onClose={() => setShowPullModal(false)}
+          >
+            <div className="space-y-3">
+              <div>
+                <label className={`text-xs ${textMuted}`}>Remote</label>
+                <select
+                  value={pushRemote}
+                  onChange={(e) => setPushRemote(e.target.value)}
+                  className={`w-full px-3 py-2 text-sm rounded border ${inputBg} ${inputBorder} ${textColor} focus:outline-none`}
+                >
+                  {Array.from(new Set(remotes.map(r => r.name))).map(name => (
+                    <option key={name} value={name}>{name}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className={`text-xs ${textMuted}`}>GitHub Token (optional)</label>
+                <input
+                  type="password"
+                  value={githubToken}
+                  onChange={(e) => setGithubToken(e.target.value)}
+                  placeholder="ghp_..."
+                  className={`w-full px-3 py-2 text-sm rounded border ${inputBg} ${inputBorder} ${textColor} focus:outline-none`}
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 mt-4">
+              <button
+                onClick={() => setShowPullModal(false)}
+                className={`px-4 py-2 text-sm rounded ${isDark ? 'bg-vscode-hover' : 'bg-gray-200'} ${textColor}`}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={pullFromRemote}
+                disabled={isLoading}
+                className={`px-4 py-2 text-sm rounded ${isDark ? 'bg-vscode-accent' : 'bg-blue-500'} text-white disabled:opacity-50`}
+              >
+                {isLoading ? 'Pulling...' : 'Pull'}
+              </button>
+            </div>
+          </Modal>
+        )}
+      </AnimatePresence>
+
+      {/* Clone Modal */}
+      <AnimatePresence>
+        {showCloneModal && (
+          <Modal
+            title="Clone Repository"
+            isDark={isDark}
+            onClose={() => setShowCloneModal(false)}
+          >
+            <div className="space-y-3">
+              <div>
+                <label className={`text-xs ${textMuted}`}>Repository URL</label>
+                <input
+                  type="text"
+                  value={cloneUrl}
+                  onChange={(e) => setCloneUrl(e.target.value)}
+                  placeholder="https://github.com/user/repo.git"
+                  className={`w-full px-3 py-2 text-sm rounded border ${inputBg} ${inputBorder} ${textColor} focus:outline-none`}
+                  autoFocus
+                />
+              </div>
+            </div>
+            <div className="flex justify-end gap-2 mt-4">
+              <button
+                onClick={() => setShowCloneModal(false)}
+                className={`px-4 py-2 text-sm rounded ${isDark ? 'bg-vscode-hover' : 'bg-gray-200'} ${textColor}`}
+              >
+                Cancel
+              </button>
+              <button
+                onClick={cloneRepo}
+                disabled={isLoading}
+                className={`px-4 py-2 text-sm rounded ${isDark ? 'bg-vscode-accent' : 'bg-blue-500'} text-white disabled:opacity-50`}
+              >
+                {isLoading ? 'Cloning...' : 'Clone'}
+              </button>
+            </div>
+          </Modal>
+        )}
+      </AnimatePresence>
+
+      {/* Diff Viewer */}
+      <AnimatePresence>
+        {diffView && (
+          <Modal
+            title={`Diff: ${diffView.path}`}
+            isDark={isDark}
+            onClose={() => setDiffView(null)}
+          >
+            <pre
+              className={`text-[11px] font-mono whitespace-pre-wrap max-h-96 overflow-auto p-2 rounded ${
+                isDark ? 'bg-vscode-bg text-vscode-text' : 'bg-gray-50 text-gray-800'
+              }`}
+            >
+              {diffView.content}
+            </pre>
+            <div className="flex justify-end mt-4">
+              <button
+                onClick={() => setDiffView(null)}
+                className={`px-4 py-2 text-sm rounded ${isDark ? 'bg-vscode-hover' : 'bg-gray-200'} ${textColor}`}
+              >
+                Close
               </button>
             </div>
           </Modal>

@@ -9,6 +9,12 @@ const fs = new LightningFS('fs');
 export interface GitStatus {
   filepath: string;
   status: 'modified' | 'added' | 'deleted' | 'unmodified' | 'untracked';
+  staged?: boolean;
+}
+
+export interface GitRemote {
+  name: string;
+  url: string;
 }
 
 export interface GitCommit {
@@ -68,25 +74,109 @@ class GitService {
   async status(): Promise<GitStatus[]> {
     try {
       const matrix = await git.statusMatrix({ fs, dir: this.dir });
-      
+
       return matrix.map(([filepath, headStatus, workdirStatus, stageStatus]) => {
         let status: GitStatus['status'] = 'unmodified';
-        
+        let staged = false;
+
         if (headStatus === 0 && workdirStatus === 2 && stageStatus === 0) {
           status = 'untracked';
-        } else if (headStatus === 1 && workdirStatus === 2 && stageStatus === 1) {
-          status = 'modified';
         } else if (headStatus === 0 && workdirStatus === 2 && stageStatus === 2) {
           status = 'added';
-        } else if (headStatus === 1 && workdirStatus === 0) {
+          staged = true;
+        } else if (headStatus === 1 && workdirStatus === 2 && stageStatus === 1) {
+          status = 'modified';
+        } else if (headStatus === 1 && workdirStatus === 2 && stageStatus === 2) {
+          status = 'modified';
+          staged = true;
+        } else if (headStatus === 1 && workdirStatus === 0 && stageStatus === 1) {
           status = 'deleted';
+        } else if (headStatus === 1 && workdirStatus === 0 && stageStatus === 0) {
+          status = 'deleted';
+          staged = true;
         }
-        
-        return { filepath, status };
+
+        return { filepath, status, staged };
       }).filter(f => f.status !== 'unmodified');
     } catch (error) {
       console.error('Git status error:', error);
       return [];
+    }
+  }
+
+  async unstage(filepath: string): Promise<void> {
+    try {
+      // Reset the index entry to HEAD (or remove if untracked)
+      await git.resetIndex({ fs, dir: this.dir, filepath });
+    } catch (error) {
+      console.error('Git unstage error:', error);
+      throw error;
+    }
+  }
+
+  async discard(filepath: string): Promise<void> {
+    try {
+      // Restore file from HEAD
+      await git.checkout({
+        fs,
+        dir: this.dir,
+        force: true,
+        filepaths: [filepath],
+      });
+    } catch (error) {
+      console.error('Git discard error:', error);
+      throw error;
+    }
+  }
+
+  async deleteBranch(name: string): Promise<void> {
+    try {
+      await git.deleteBranch({ fs, dir: this.dir, ref: name });
+    } catch (error) {
+      console.error('Git delete branch error:', error);
+      throw error;
+    }
+  }
+
+  async listRemotes(): Promise<GitRemote[]> {
+    try {
+      return await git.listRemotes({ fs, dir: this.dir });
+    } catch (error) {
+      console.error('Git list remotes error:', error);
+      return [];
+    }
+  }
+
+  async addRemote(name: string, url: string): Promise<void> {
+    try {
+      await git.addRemote({ fs, dir: this.dir, remote: name, url, force: true });
+    } catch (error) {
+      console.error('Git add remote error:', error);
+      throw error;
+    }
+  }
+
+  async deleteRemote(name: string): Promise<void> {
+    try {
+      await git.deleteRemote({ fs, dir: this.dir, remote: name });
+    } catch (error) {
+      console.error('Git delete remote error:', error);
+      throw error;
+    }
+  }
+
+  async isInitialized(): Promise<boolean> {
+    try {
+      await git.resolveRef({ fs, dir: this.dir, ref: 'HEAD' });
+      return true;
+    } catch {
+      try {
+        // HEAD ref might not exist on freshly-init'd repo with no commits
+        await fs.promises.stat(`${this.dir}/.git`);
+        return true;
+      } catch {
+        return false;
+      }
     }
   }
 
