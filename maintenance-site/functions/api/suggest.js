@@ -40,10 +40,35 @@ export async function onRequestPost({ request, env }) {
     const id = `${ts}-${Math.random().toString(36).slice(2, 8)}`;
     await env.DATA.put(`suggestion:${id}`, JSON.stringify(record));
 
+    // Best-effort forward to support inbox (does not block response)
+    forwardToSupport({
+      _subject: `[One Last AI] New ${safeTopic} suggestion${email ? ` from ${email}` : ''}`,
+      type: 'suggestion',
+      topic: safeTopic,
+      email: email || '(not provided)',
+      message,
+      country,
+      ip,
+      ua,
+      timestamp: ts,
+    }).catch(() => {});
+
     return json({ success: true, message: 'Suggestion received' });
   } catch (err) {
     return json({ success: false, message: 'Server error' }, 500);
   }
+}
+
+async function forwardToSupport(payload) {
+  // FormSubmit AJAX endpoint — free, no signup. First submission triggers a
+  // one-time confirmation link delivered to support@onelastai.co; clicking it
+  // activates forwarding for all subsequent submissions.
+  const url = 'https://formsubmit.co/ajax/support@onelastai.co';
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(payload),
+  });
 }
 
 export const onRequest = ({ request }) => {

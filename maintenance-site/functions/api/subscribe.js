@@ -41,10 +41,34 @@ export async function onRequestPost({ request, env }) {
     // Also append to a chronological log
     await env.DATA.put(`log:sub:${ts}:${email}`, JSON.stringify(record));
 
+    // Best-effort forward to support inbox (does not block response)
+    forwardToSupport({
+      _subject: `[One Last AI] New subscriber: ${email}`,
+      type: 'subscriber',
+      email,
+      name: name || '(not provided)',
+      country,
+      ip,
+      ua,
+      timestamp: ts,
+    }).catch(() => {});
+
     return json({ success: true, message: 'Subscribed' });
   } catch (err) {
     return json({ success: false, message: 'Server error' }, 500);
   }
+}
+
+async function forwardToSupport(payload) {
+  // FormSubmit AJAX endpoint — free, no signup. First submission triggers a
+  // one-time confirmation link delivered to support@onelastai.co; clicking it
+  // activates forwarding for all subsequent submissions.
+  const url = 'https://formsubmit.co/ajax/support@onelastai.co';
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(payload),
+  });
 }
 
 export const onRequest = ({ request }) => {
