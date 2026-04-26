@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>One Last AI — We'll Be Right Back</title>
+<meta name="description" content="One Last AI is temporarily offline. Subscribe to be the first to know when we're back, and share your thoughts to shape what comes next." />
+<meta property="og:title" content="One Last AI — We'll Be Right Back" />
+<meta property="og:description" content="Subscribe for updates. Active subscribers will receive full refunds." />
+<meta property="og:type" content="website" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2240%22 fill=%22%230ea5e9%22/></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#0a0a0f;
+    --panel:rgba(17,19,26,.78);
+    --border:rgba(255,255,255,.08);
+    --border-strong:rgba(255,255,255,.14);
+    --text:#e8eaf2;
+    --muted:#94a3b8;
+    --muted-2:#64748b;
+    --brand:#0ea5e9;
+    --brand-2:#0c95f1;
+    --brand-deep:#0369a1;
+    --success:#10b981;
+    --error:#f43f5e;
+    --warn:#fbbf24;
+  }
+  html{scroll-behavior:smooth}
+  html,body{height:100%}
+  body{
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    min-height:100vh;
+  }
+  .bg-gradient{
+    position:fixed;inset:0;z-index:-2;
+    background:
+      radial-gradient(1100px 700px at 12% 8%, rgba(14,165,233,.18), transparent 55%),
+      radial-gradient(900px 600px at 88% 92%, rgba(12,149,241,.12), transparent 55%),
+      radial-gradient(700px 500px at 50% 50%, rgba(3,105,161,.08), transparent 70%),
+      linear-gradient(180deg,#0a0a0f 0%, #0d0f17 100%);
+  }
+  .bg-grid{
+    position:fixed;inset:0;z-index:-1;opacity:.35;pointer-events:none;
+    background-image:
+      linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+    background-size:56px 56px;
+    mask-image:radial-gradient(ellipse at center, #000 25%, transparent 75%);
+  }
+  .bg-orbs::before, .bg-orbs::after{
+    content:"";position:fixed;border-radius:50%;filter:blur(80px);z-index:-1;pointer-events:none;
+    animation:float 16s ease-in-out infinite;
+  }
+  .bg-orbs::before{width:380px;height:380px;background:rgba(14,165,233,.18);top:-100px;left:-80px}
+  .bg-orbs::after{width:480px;height:480px;background:rgba(12,149,241,.12);bottom:-150px;right:-120px;animation-delay:-8s}
+  @keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(40px,-30px)}}
+
+  .container{max-width:1100px;margin:0 auto;padding:0 24px}
+  header{
+    padding:28px 0;position:sticky;top:0;z-index:50;
+    background:rgba(10,10,15,.7);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    border-bottom:1px solid var(--border);
+  }
+  header .container{display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:-.02em;font-size:18px}
+  .brand-mark{
+    width:34px;height:34px;border-radius:9px;
+    background:linear-gradient(135deg,var(--brand) 0%, var(--brand-2) 50%, var(--brand-deep) 100%);
+    box-shadow:0 6px 20px rgba(14,165,233,.45), inset 0 1px 0 rgba(255,255,255,.2);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;
+  }
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;
+    background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.22);
+    color:var(--warn);font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+  }
+  .pill .dot{width:6px;height:6px;border-radius:50%;background:var(--warn);box-shadow:0 0 10px var(--warn);animation:pulse 1.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+  .hero{padding:80px 0 60px;text-align:center}
+  .hero h1{
+    font-size:clamp(36px,6vw,64px);font-weight:800;letter-spacing:-.035em;line-height:1.05;margin:24px 0 20px;
+    background:linear-gradient(135deg,#fff 0%, #cfd6e4 60%, #94a3b8 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero h1 .accent{
+    background:linear-gradient(135deg,var(--brand) 0%, var(--brand-2) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p.lead{font-size:clamp(16px,1.7vw,19px);color:var(--muted);max-width:640px;margin:0 auto 36px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+  .card{
+    background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:36px;
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    box-shadow:0 30px 80px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
+    transition:transform .3s ease, border-color .3s ease;
+  }
+  .card:hover{border-color:var(--border-strong)}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  @media (max-width:840px){.grid-2{grid-template-columns:1fr}}
+
+  .info-section{padding:40px 0 60px}
+  .info{display:grid;gap:14px;grid-template-columns:repeat(3,1fr);margin-bottom:60px}
+  @media (max-width:840px){.info{grid-template-columns:1fr}}
+  .info-item{
+    display:flex;gap:16px;align-items:flex-start;padding:22px;
+    border:1px solid var(--border);border-radius:14px;background:rgba(255,255,255,.025);
+    transition:transform .25s ease, border-color .25s ease, background .25s ease;
+  }
+  .info-item:hover{transform:translateY(-2px);border-color:rgba(14,165,233,.3);background:rgba(14,165,233,.04)}
+  .info-icon{
+    flex:0 0 42px;width:42px;height:42px;border-radius:11px;
+    display:flex;align-items:center;justify-content:center;font-size:20px;
+    background:linear-gradient(135deg, rgba(14,165,233,.18), rgba(12,149,241,.10));
+    border:1px solid rgba(14,165,233,.28);
+  }
+  .info-text strong{display:block;color:var(--text);font-size:15px;font-weight:600;margin-bottom:3px}
+  .info-text span{color:var(--muted);font-size:14px}
+
+  .forms-section{padding:0 0 80px}
+  .section-head{text-align:center;margin-bottom:36px}
+  .section-head h2{font-size:clamp(24px,3vw,32px);font-weight:700;letter-spacing:-.02em;margin-bottom:10px}
+  .section-head p{color:var(--muted);font-size:15px;max-width:520px;margin:0 auto}
+  .card h3{font-size:20px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+  .card h3 .ico{
+    width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg, rgba(14,165,233,.2), rgba(12,149,241,.12));
+    border:1px solid rgba(14,165,233,.3);font-size:16px;
+  }
+  .card .desc{color:var(--muted);font-size:14px;margin-bottom:22px}
+  .field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+  .field label{font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.02em}
+  input[type=email],input[type=text],textarea,select{
+    width:100%;background:rgba(255,255,255,.04);color:var(--text);
+    border:1px solid var(--border);border-radius:11px;padding:13px 15px;font-size:15px;font-family:inherit;
+    transition:border-color .2s ease, background .2s ease, box-shadow .2s ease;
+  }
+  input:focus,textarea:focus,select:focus{
+    outline:none;border-color:var(--brand);background:rgba(14,165,233,.06);
+    box-shadow:0 0 0 4px rgba(14,165,233,.15);
+  }
+  textarea{resize:vertical;min-height:110px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:13px 22px;border-radius:11px;font-weight:600;font-size:15px;font-family:inherit;
+    text-decoration:none;cursor:pointer;border:1px solid transparent;
+    transition:transform .15s ease, opacity .15s ease, background .2s ease, box-shadow .2s ease;
+  }
+  .btn:hover:not(:disabled){transform:translateY(-1px)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn-primary{
+    background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;
+    box-shadow:0 8px 24px rgba(14,165,233,.35);width:100%;
+  }
+  .btn-primary:hover:not(:disabled){box-shadow:0 12px 32px rgba(14,165,233,.5)}
+  .btn-ghost{background:transparent;border-color:var(--border-strong);color:var(--text)}
+  .btn-ghost:hover{background:rgba(255,255,255,.04)}
+  .form-status{margin-top:14px;padding:11px 14px;border-radius:10px;font-size:14px;display:none;align-items:center;gap:8px}
+  .form-status.show{display:flex}
+  .form-status.success{background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);color:var(--success)}
+  .form-status.error{background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.3);color:var(--error)}
+
+  footer{border-top:1px solid var(--border);padding:32px 0;text-align:center;color:var(--muted-2);font-size:13px}
+  footer a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted)}
+  footer a:hover{color:var(--brand)}
+
+  @media (max-width:520px){
+    .card{padding:26px 22px;border-radius:16px}
+    .hero{padding:50px 0 40px}
+    .info-section{padding:20px 0 40px}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-gradient" aria-hidden="true"></div>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-orbs" aria-hidden="true"></div>
+
+<header>
+  <div class="container">
+    <div class="brand">
+      <div class="brand-mark">✦</div>
+      <span>One Last AI</span>
+    </div>
+    <span class="pill"><span class="dot"></span> Service Offline</span>
+  </div>
+</header>
+
+<main>
+
+  <section class="hero">
+    <div class="container">
+      <h1>We're temporarily offline.<br/><span class="accent">But not gone.</span></h1>
+      <p class="lead">
+        Due to a critical issue, all One Last AI services have been taken down while we rebuild from the ground up.
+        Active subscribers will receive a full refund. Subscribe below to be the first to know when we're back.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#subscribe" style="width:auto">🔔 Get notified</a>
+        <a class="btn btn-ghost" href="#suggest">💡 Share a suggestion</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="info-section">
+    <div class="container">
+      <div class="info">
+        <div class="info-item">
+          <div class="info-icon">💸</div>
+          <div class="info-text">
+            <strong>Full refunds for subscribers</strong>
+            <span>All active subscriptions will be fully refunded automatically.</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon">🔒</div>
+          <div class="info-text">
+            <strong>Your data is safe</strong>
+            <span>All user data is securely backed up and unaffected by this downtime.</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-icon">🚀</div>
+          <div class="info-text">
+            <strong>Coming back stronger</strong>
+            <span>We're rebuilding with the lessons learned. Better, faster, more reliable.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="forms-section">
+    <div class="container">
+
+      <div class="section-head">
+        <h2>Stay in the loop</h2>
+        <p>Get notified the moment we're back online and help shape what comes next.</p>
+      </div>
+
+      <div class="grid-2">
+
+        <div class="card" id="subscribe">
+          <h3><span class="ico">🔔</span> Early access &amp; updates</h3>
+          <p class="desc">Be the first to know when service is restored. No spam, just one email when we're back.</p>
+          <form id="subscribe-form" novalidate>
+            <div class="field">
+              <label for="sub-email">Email address</label>
+              <input type="email" id="sub-email" name="email" placeholder="you@example.com" required autocomplete="email" />
+            </div>
+            <div class="field">
+              <label for="sub-name">Name <span style="color:var(--muted-2);font-weight:400">(optional)</span></label>
+              <input type="text" id="sub-name" name="name" placeholder="Your name" autocomplete="name" />
+            </div>
+            <button type="submit" class="btn btn-primary" id="sub-btn">Subscribe for updates</button>
+            <div class="form-status" id="sub-status" role="alert" aria-live="polite"></div>
+          </form>
+        </div>
+
+        <div class="card" id="suggest">
+          <h3><span class="ico">💡</span> Share your thoughts</h3>
+          <p class="desc">What did you love? What would you change? Your input shapes what we build next.</p>
+          <form id="suggest-form" novalidate>
+            <div class="field">
+              <label for="sug-email">Email <span style="color:var(--muted-2);font-weight:400">(optional, for follow-up)</span></label>
+              <input type="email" id="sug-email" name="email" placeholder="you@example.com" autocomplete="email" />
+            </div>
+            <div class="field">
+              <label for="sug-topic">Topic</label>
+              <select id="sug-topic" name="topic">
+                <option value="general">General feedback</option>
+                <option value="feature">Feature request</option>
+                <option value="bug">Bug report</option>
+                <option value="refund">Refund inquiry</option>
+                <option value="partnership">Partnership / business</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sug-message">Your message</label>
+              <textarea id="sug-message" name="message" placeholder="Tell us what's on your mind…" required minlength="5" maxlength="2000"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" id="sug-btn">Send suggestion</button>
+            <div class="form-status" id="sug-status" role="alert" aria-live="polite"></div>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">
+    © <span id="y"></span> One Last AI · Thank you for your patience and support
+    · <a href="mailto:miczugamark@gmail.com">miczugamark@gmail.com</a>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('y').textContent = new Date().getFullYear();
+  function setStatus(el, type, msg){ el.className = 'form-status show ' + type; el.textContent = msg; }
+  async function postJSON(url, data){
+    const res = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+    let body = {}; try { body = await res.json(); } catch(e){}
+    return { ok: res.ok, status: res.status, body };
+  }
+  document.getElementById('subscribe-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('sub-btn');
+    const status = document.getElementById('sub-status');
+    const email = document.getElementById('sub-email').value.trim();
+    const name = document.getElementById('sub-name').value.trim();
+    if(!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ setStatus(status,'error','Please enter a valid email address.'); return; }
+    btn.disabled = true; btn.textContent = 'Subscribing…'; status.className = 'form-status';
+    try{
+      const r = await postJSON('/api/subscribe', { email, name });
+      if(r.ok){ setStatus(status,'success','✓ Subscribed! We\'ll email you the moment we\'re back.'); e.target.reset(); }
+      else { setStatus(status,'error', (r.body && r.body.message) || 'Something went wrong. Please try again.'); }
+    } catch(err){ setStatus(status,'error','Network error. Please try again.'); }
+    finally { btn.disabled = false; btn.textContent = 'Subscribe for updates'; }
+  });
+  document.getElementById('suggest-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('sug-btn');
+    const status = document.getElementById('sug-status');
+    const email = document.getElementById('sug-email').value.trim();
+    const topic = document.getElementById('sug-topic').value;
+    const message = document.getElementById('sug-message').value.trim();
+    if(message.length < 5){ setStatus(status,'error','Please write a message of at least 5 characters.'); return; }
+    if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ setStatus(status,'error','Please enter a valid email or leave it blank.'); return; }
+    btn.disabled = true; btn.textContent = 'Sending…'; status.className = 'form-status';
+    try{
+      const r = await postJSON('/api/suggest', { email, topic, message });
+      if(r.ok){ setStatus(status,'success','✓ Thank you! Your suggestion has been received.'); e.target.reset(); }
+      else { setStatus(status,'error', (r.body && r.body.message) || 'Something went wrong. Please try again.'); }
+    } catch(err){ setStatus(status,'error','Network error. Please try again.'); }
+    finally { btn.disabled = false; btn.textContent = 'Send suggestion'; }
+  });
+</script>
+</body>
+</html>
