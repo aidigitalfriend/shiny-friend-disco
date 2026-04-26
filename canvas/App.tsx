@@ -547,7 +547,33 @@ const App: React.FC = () => {
     loadDeployedUrl();
   }, []);
 
-  // Auto-scroll sidebar animation AFTER overlay closes to show users all options
+  // Auto-scroll sidebar animation AFTER overlay closes to show users all options.
+  // ZERO localStorage / sessionStorage — flag is persisted in DB via /api/preferences/ui-flags.
+  // Loaded once into a ref to avoid extra renders; set to true after the animation finishes.
+  const sidebarIntroSeenRef = useRef<boolean | null>(null);
+
+  // Load flag from DB on mount
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetchWithCredentials('/api/preferences', { credentials: 'include' });
+        if (!res.ok) {
+          // Treat unauthenticated/guest as "already seen" to avoid showing animation to anonymous viewers
+          if (!cancelled) sidebarIntroSeenRef.current = true;
+          return;
+        }
+        const data = await res.json();
+        if (!cancelled) {
+          sidebarIntroSeenRef.current = !!data?.preferences?.uiFlags?.sidebarIntroSeen;
+        }
+      } catch {
+        if (!cancelled) sidebarIntroSeenRef.current = true; // fail-safe: don't replay
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
   useEffect(() => {
     // Only run when overlay closes
     if (isOverlayActive) return;
@@ -555,9 +581,9 @@ const App: React.FC = () => {
     const sidebar = sidebarRef.current;
     if (!sidebar) return;
 
-    // Check if user has seen the animation before
-    const hasSeenAnimation = sessionStorage.getItem('sidebar_intro_seen');
-    if (hasSeenAnimation) return;
+    // Wait until DB flag has loaded (ref === null means still loading)
+    if (sidebarIntroSeenRef.current === null) return;
+    if (sidebarIntroSeenRef.current === true) return;
 
     // Delay start after overlay animation completes
     const startDelay = setTimeout(() => {
@@ -566,6 +592,17 @@ const App: React.FC = () => {
       const scrollHeight = sidebar.scrollHeight;
       const clientHeight = sidebar.clientHeight;
       const maxScroll = scrollHeight - clientHeight;
+
+      const persistSeen = () => {
+        sidebarIntroSeenRef.current = true;
+        // Fire-and-forget DB write
+        fetchWithCredentials('/api/preferences/ui-flags', {
+          method: 'PATCH',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sidebarIntroSeen: true }),
+        }).catch(() => { /* offline — flag stays in-memory for this session */ });
+      };
 
       if (maxScroll > 0) {
         // Smooth scroll down with slower, more visible animation
@@ -584,7 +621,7 @@ const App: React.FC = () => {
                 if (scrollPos <= 0) {
                   clearInterval(scrollUp);
                   setSidebarHighlight(false);
-                  sessionStorage.setItem('sidebar_intro_seen', 'true');
+                  persistSeen();
                 }
               }, 20);
             }, 800);
@@ -592,6 +629,7 @@ const App: React.FC = () => {
         }, 20);
       } else {
         setSidebarHighlight(false);
+        persistSeen();
       }
     }, 1500); // Wait for overlay animation to complete
 
@@ -1305,20 +1343,28 @@ const App: React.FC = () => {
     });
   }, []);
 
-  // 📦 Archive conversation
-  const handleArchiveConversation = useCallback(() => {
+  // 📦 Archive conversation — persists to DB (ChatSession.isArchived)
+  const handleArchiveConversation = useCallback(async () => {
     if (conversationHistory.length === 0) return;
-    // Store in memory storage for later retrieval
-    const archived = {
-      id: Date.now().toString(),
-      title: conversationHistory[0]?.text.slice(0, 50) || 'Archived',
-      messages: [...conversationHistory],
-      timestamp: Date.now(),
-      archived: true,
-    };
-    const existing = JSON.parse(memoryStorage.getItem('canvas_archived_chats') || '[]');
-    existing.unshift(archived);
-    memoryStorage.setItem('canvas_archived_chats', JSON.stringify(existing.slice(0, 50)));
+    const title = conversationHistory[0]?.text.slice(0, 50) || 'Archived';
+    const messagesPayload = conversationHistory.map(m => ({
+      role: m.role,
+      content: m.text,
+    }));
+    try {
+      if (chatSessionIdRef.current) {
+        // Existing DB session — flip its isArchived flag
+        await chatSessionService.archive(chatSessionIdRef.current, true);
+      } else {
+        // No persisted session yet — create one with all messages then archive
+        await chatSessionService.archiveFromConversation({
+          name: title,
+          messages: messagesPayload,
+        });
+      }
+    } catch (err) {
+      console.warn('[Canvas] Archive failed:', err);
+    }
     setConversationHistory([]);
     // Reset session so next message creates a new DB session
     chatSessionIdRef.current = null;

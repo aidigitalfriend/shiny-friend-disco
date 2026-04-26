@@ -536,6 +536,34 @@ const App: React.FC = () => {
   const [billingSubTab, setBillingSubTab] = useState<BillingSubTab>('usage');
   const [invoices, setInvoices] = useState<Array<{id: string; date: string; amount: number; currency: string; status: 'paid' | 'pending' | 'failed' | 'refunded'; description: string; pdfUrl?: string; paymentMethod?: string}>>([]);
   const [usageMetrics, setUsageMetrics] = useState<Array<{label: string; used: number; limit: number; unit: string; icon: 'tokens' | 'generations' | 'storage' | 'compute'; resetDate?: string}>>([]);
+  const [invoiceDetails, setInvoiceDetails] = useState<null | {
+    id: string; agentName: string; plan: string; price: number; currency: string;
+    status: string; startDate: string; expiryDate: string; createdAt: string;
+    customerName?: string; customerEmail?: string; stripeSubscriptionId?: string | null;
+  }>(null);
+  const [invoiceDetailsLoading, setInvoiceDetailsLoading] = useState(false);
+
+  const handleInvoiceDownload = useCallback((id: string) => {
+    // Browser hits backend, which redirects to Stripe PDF (if any) or renders HTML invoice
+    window.open(`/api/agent/subscriptions/invoice/${encodeURIComponent(id)}/download`, '_blank', 'noopener');
+  }, []);
+
+  const handleInvoiceViewDetails = useCallback(async (id: string) => {
+    setInvoiceDetailsLoading(true);
+    try {
+      const res = await fetch(`/api/agent/subscriptions/invoice/${encodeURIComponent(id)}`, {
+        credentials: 'include',
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (!json.success || !json.invoice) throw new Error(json.error || 'Failed to load');
+      setInvoiceDetails(json.invoice);
+    } catch (e) {
+      toast.error(`Could not load invoice: ${e instanceof Error ? e.message : 'unknown error'}`);
+    } finally {
+      setInvoiceDetailsLoading(false);
+    }
+  }, []);
 
   // ── Deploy sub-panels ──
   const [deployVersions, setDeployVersions] = useState<Array<{id: string; version: string; commitHash?: string; commitMessage?: string; deployedAt: string; deployedBy: string; url?: string; isCurrent: boolean; status: 'active' | 'superseded' | 'failed'; size?: string}>>([]);
@@ -3032,8 +3060,8 @@ const App: React.FC = () => {
                     {billingSubTab === 'invoices' && (
                       <InvoiceHistory
                         invoices={invoices}
-                        onDownload={(id) => toast.info('Download invoice (coming soon)')}
-                        onViewDetails={(id) => toast.info('View invoice details (coming soon)')}
+                        onDownload={handleInvoiceDownload}
+                        onViewDetails={handleInvoiceViewDetails}
                       />
                     )}
                   </div>
@@ -3436,6 +3464,72 @@ const App: React.FC = () => {
             >
               Maybe later
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Invoice Details Modal */}
+      {(invoiceDetails || invoiceDetailsLoading) && (
+        <div
+          className="fixed inset-0 z-[150] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
+          onClick={() => { setInvoiceDetails(null); setInvoiceDetailsLoading(false); }}
+        >
+          <div
+            className="max-w-md w-full bg-white dark:bg-[#111] border border-slate-200 dark:border-white/[0.08] rounded-2xl p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {invoiceDetailsLoading && !invoiceDetails ? (
+              <div className="py-12 text-center text-sm text-slate-500">Loading invoice…</div>
+            ) : invoiceDetails ? (
+              <>
+                <div className="flex items-start justify-between mb-5">
+                  <div>
+                    <div className="text-[10px] uppercase tracking-wider text-slate-500 mb-1">Invoice</div>
+                    <div className="text-lg font-bold text-slate-900 dark:text-white font-mono">
+                      #{invoiceDetails.id.slice(-12).toUpperCase()}
+                    </div>
+                  </div>
+                  <span className={`px-2 py-1 rounded-md text-[10px] font-semibold uppercase ${
+                    invoiceDetails.status === 'active' ? 'bg-emerald-500/10 text-emerald-400' :
+                    invoiceDetails.status === 'expired' ? 'bg-slate-500/10 text-slate-400' :
+                    'bg-red-500/10 text-red-400'
+                  }`}>
+                    {invoiceDetails.status === 'active' ? 'Paid' : invoiceDetails.status}
+                  </span>
+                </div>
+                <div className="space-y-3 text-xs">
+                  <div className="flex justify-between"><span className="text-slate-500">Customer</span><span className="text-slate-900 dark:text-white">{invoiceDetails.customerName || '—'}</span></div>
+                  <div className="flex justify-between"><span className="text-slate-500">Email</span><span className="text-slate-900 dark:text-white">{invoiceDetails.customerEmail || '—'}</span></div>
+                  <div className="flex justify-between"><span className="text-slate-500">Product</span><span className="text-slate-900 dark:text-white">{invoiceDetails.agentName}</span></div>
+                  <div className="flex justify-between"><span className="text-slate-500">Plan</span><span className="text-slate-900 dark:text-white capitalize">{invoiceDetails.plan}</span></div>
+                  <div className="flex justify-between"><span className="text-slate-500">Period</span><span className="text-slate-900 dark:text-white">{new Date(invoiceDetails.startDate).toLocaleDateString()} → {new Date(invoiceDetails.expiryDate).toLocaleDateString()}</span></div>
+                  <div className="flex justify-between"><span className="text-slate-500">Issued</span><span className="text-slate-900 dark:text-white">{new Date(invoiceDetails.createdAt).toLocaleDateString()}</span></div>
+                  {invoiceDetails.stripeSubscriptionId && (
+                    <div className="flex justify-between"><span className="text-slate-500">Stripe Ref</span><span className="text-slate-700 dark:text-slate-300 font-mono text-[10px]">{invoiceDetails.stripeSubscriptionId.slice(-16)}</span></div>
+                  )}
+                  <div className="flex justify-between pt-3 border-t border-slate-200 dark:border-white/[0.08]">
+                    <span className="text-slate-900 dark:text-white font-semibold">Total</span>
+                    <span className="text-slate-900 dark:text-white font-bold">
+                      {new Intl.NumberFormat('en-US', { style: 'currency', currency: invoiceDetails.currency || 'USD' }).format(invoiceDetails.price)}
+                    </span>
+                  </div>
+                </div>
+                <div className="flex gap-2 mt-6">
+                  <button
+                    onClick={() => handleInvoiceDownload(invoiceDetails.id)}
+                    className="flex-1 py-2 rounded-lg bg-violet-500 hover:bg-violet-600 text-white text-xs font-semibold transition-colors"
+                  >
+                    Download
+                  </button>
+                  <button
+                    onClick={() => setInvoiceDetails(null)}
+                    className="flex-1 py-2 rounded-lg bg-slate-100 dark:bg-white/[0.04] hover:bg-slate-200 dark:hover:bg-white/[0.08] text-slate-700 dark:text-slate-300 text-xs font-semibold transition-colors"
+                  >
+                    Close
+                  </button>
+                </div>
+              </>
+            ) : null}
           </div>
         </div>
       )}

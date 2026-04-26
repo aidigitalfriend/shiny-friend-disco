@@ -769,4 +769,175 @@ router.post('/verify-session', async (req, res) => {
   }
 });
 
+// ============================================
+// INVOICE — Get details (JSON) + Download (HTML/PDF)
+// Source-of-truth: AgentSubscription record (DB).
+// If stripeSubscriptionId is present, also tries Stripe hosted invoice URL.
+// ============================================
+async function loadInvoiceData(invoiceId) {
+  const sub = await prisma.agentSubscription.findUnique({
+    where: { id: invoiceId },
+    include: {
+      user: { select: { email: true, fullName: true } },
+      agent: { select: { name: true, agentId: true } },
+    },
+  });
+  if (!sub) return null;
+
+  // Try to enrich with Stripe hosted invoice URL when available
+  let stripeInvoiceUrl = null;
+  let stripePdfUrl = null;
+  if (sub.stripeSubscriptionId && process.env.STRIPE_SECRET_KEY) {
+    try {
+      const s = getStripe();
+      const list = await s.invoices.list({
+        subscription: sub.stripeSubscriptionId,
+        limit: 1,
+      });
+      const inv = list.data?.[0];
+      if (inv) {
+        stripeInvoiceUrl = inv.hosted_invoice_url || null;
+        stripePdfUrl = inv.invoice_pdf || null;
+      }
+    } catch (e) {
+      console.warn('[invoices] Stripe lookup failed:', e.message);
+    }
+  }
+
+  return {
+    id: sub.id,
+    userId: sub.userId,
+    customerName: sub.user?.fullName || 'Customer',
+    customerEmail: sub.user?.email || '',
+    agentId: sub.agentId,
+    agentName: sub.agent?.name || sub.agentId,
+    plan: sub.plan,
+    price: sub.price,
+    currency: 'USD',
+    status: sub.status,
+    startDate: sub.startDate,
+    expiryDate: sub.expiryDate,
+    createdAt: sub.createdAt,
+    autoRenew: sub.autoRenew,
+    stripeSubscriptionId: sub.stripeSubscriptionId,
+    stripeInvoiceUrl,
+    stripePdfUrl,
+  };
+}
+
+// JSON details (used by InvoiceHistory "View Details" modal)
+router.get('/invoice/:invoiceId', async (req, res) => {
+  try {
+    const userId = req.user?.id || req.session?.userId;
+    const data = await loadInvoiceData(req.params.invoiceId);
+    if (!data) return res.status(404).json({ success: false, error: 'Invoice not found' });
+    if (userId && data.userId !== userId) {
+      return res.status(403).json({ success: false, error: 'Forbidden' });
+    }
+    res.json({ success: true, invoice: data });
+  } catch (error) {
+    console.error('[invoices] details error:', error);
+    res.status(500).json({ success: false, error: 'Failed to load invoice' });
+  }
+});
+
+// HTML/PDF download (browser auto-prompts to save / print to PDF)
+router.get('/invoice/:invoiceId/download', async (req, res) => {
+  try {
+    const userId = req.user?.id || req.session?.userId;
+    const data = await loadInvoiceData(req.params.invoiceId);
+    if (!data) return res.status(404).send('Invoice not found');
+    if (userId && data.userId !== userId) return res.status(403).send('Forbidden');
+
+    // Prefer Stripe-hosted PDF if available
+    if (data.stripePdfUrl) {
+      return res.redirect(data.stripePdfUrl);
+    }
+
+    const fmt = (n) => new Intl.NumberFormat('en-US', { style: 'currency', currency: data.currency || 'USD' }).format(n);
+    const fmtDate = (d) => new Date(d).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+    const html = `<!doctype html>
+<html><head><meta charset="utf-8"/><title>Invoice ${data.id}</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;color:#111;background:#fff;padding:48px;max-width:800px;margin:0 auto}
+  .head{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:24px;margin-bottom:32px}
+  .brand{font-size:28px;font-weight:800;letter-spacing:-0.02em}
+  .meta{text-align:right;font-size:13px;color:#555;line-height:1.6}
+  .badge{display:inline-block;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em}
+  .badge.paid{background:#dcfce7;color:#166534}
+  .badge.expired{background:#e5e7eb;color:#374151}
+  .badge.cancelled{background:#fee2e2;color:#991b1b}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-bottom:32px}
+  .label{font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:#888;margin-bottom:6px}
+  .value{font-size:14px;color:#111;line-height:1.5}
+  table{width:100%;border-collapse:collapse;margin:24px 0}
+  th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #e5e7eb;font-size:13px}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:#888;font-weight:600}
+  .total{display:flex;justify-content:flex-end;margin-top:24px}
+  .total table{width:auto;min-width:280px}
+  .total td{padding:6px 8px;border:none}
+  .total .grand{font-size:18px;font-weight:800;border-top:2px solid #111;padding-top:12px}
+  .footer{margin-top:48px;padding-top:24px;border-top:1px solid #e5e7eb;font-size:11px;color:#888;text-align:center}
+  @media print { body { padding: 24px } }
+</style></head>
+<body>
+  <div class="head">
+    <div>
+      <div class="brand">One Last AI</div>
+      <div style="font-size:12px;color:#555;margin-top:4px">Canvas Studio</div>
+    </div>
+    <div class="meta">
+      <div><strong>Invoice</strong> #${data.id.slice(-12).toUpperCase()}</div>
+      <div>Issued ${fmtDate(data.createdAt)}</div>
+      <div style="margin-top:8px"><span class="badge ${data.status}">${data.status === 'active' ? 'paid' : data.status}</span></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="label">Billed To</div>
+      <div class="value"><strong>${data.customerName}</strong><br/>${data.customerEmail}</div>
+    </div>
+    <div>
+      <div class="label">Subscription Period</div>
+      <div class="value">${fmtDate(data.startDate)} → ${fmtDate(data.expiryDate)}</div>
+    </div>
+  </div>
+
+  <table>
+    <thead><tr><th>Description</th><th style="text-align:right">Plan</th><th style="text-align:right">Amount</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>${data.agentName}</strong><br/><span style="color:#888;font-size:12px">Subscription · ${data.plan}</span></td>
+        <td style="text-align:right;text-transform:capitalize">${data.plan}</td>
+        <td style="text-align:right">${fmt(data.price)}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="total">
+    <table>
+      <tr><td>Subtotal</td><td style="text-align:right">${fmt(data.price)}</td></tr>
+      <tr><td>Tax</td><td style="text-align:right">${fmt(0)}</td></tr>
+      <tr class="grand"><td>Total</td><td style="text-align:right">${fmt(data.price)}</td></tr>
+    </table>
+  </div>
+
+  <div class="footer">
+    Thank you for your business. For questions about this invoice, contact support@onelastai.co
+    ${data.stripeSubscriptionId ? `<br/>Reference: ${data.stripeSubscriptionId}` : ''}
+  </div>
+  <script>window.onload=()=>setTimeout(()=>window.print(),250);</script>
+</body></html>`;
+
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Content-Disposition', `inline; filename="invoice-${data.id}.html"`);
+    res.send(html);
+  } catch (error) {
+    console.error('[invoices] download error:', error);
+    res.status(500).send('Failed to generate invoice');
+  }
+});
+
 export default router;

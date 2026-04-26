@@ -3118,6 +3118,9 @@ model UserPreferences {
   activePanel       String?   @default("assistant") @map("active_panel")
   previewMode       String    @default("browser") @map("preview_mode")
 
+  // Generic UI flags (e.g. { sidebarIntroSeen: true, ... }) — DB-backed replacement for sessionStorage
+  uiFlags           Json?     @map("ui_flags")
+
   // Timestamps
   createdAt         DateTime  @default(now()) @map("created_at")
   updatedAt         DateTime  @updatedAt @map("updated_at")

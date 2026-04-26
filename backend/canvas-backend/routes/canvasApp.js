@@ -263,6 +263,7 @@ router.get('/preferences', requireAuth, async (req, res) => {
                     deviceMode: 'desktop',
                     activePanel: 'assistant',
                     previewMode: 'browser',
+                    uiFlags: {},
                 },
             });
         }
@@ -281,6 +282,7 @@ router.get('/preferences', requireAuth, async (req, res) => {
                 deviceMode: prefs.deviceMode,
                 activePanel: prefs.activePanel,
                 previewMode: prefs.previewMode,
+                uiFlags: prefs.uiFlags || {},
             },
         });
     } catch (err) {
@@ -295,7 +297,7 @@ router.put('/preferences', requireAuth, async (req, res) => {
         const allowed = [
             'isDarkMode', 'temperature', 'maxTokens', 'chatFontSize',
             'focusMode', 'chatMode', 'selectedLanguage', 'viewMode',
-            'deviceMode', 'activePanel', 'previewMode',
+            'deviceMode', 'activePanel', 'previewMode', 'uiFlags',
         ];
         const data = {};
         for (const key of allowed) {
@@ -324,11 +326,37 @@ router.put('/preferences', requireAuth, async (req, res) => {
                 deviceMode: prefs.deviceMode,
                 activePanel: prefs.activePanel,
                 previewMode: prefs.previewMode,
+                uiFlags: prefs.uiFlags || {},
             },
         });
     } catch (err) {
         console.error('[Preferences] PUT error:', err.message);
         res.status(500).json({ success: false, error: 'Failed to save preferences' });
+    }
+});
+
+// Patch a single UI flag (e.g. { sidebarIntroSeen: true })
+// Merges into existing uiFlags JSON without clobbering other flags.
+router.patch('/preferences/ui-flags', requireAuth, async (req, res) => {
+    try {
+        if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
+            return res.status(400).json({ success: false, error: 'Body must be an object of flag updates' });
+        }
+        const existing = await prisma.userPreferences.findUnique({
+            where: { userId: req.user.id },
+            select: { uiFlags: true },
+        });
+        const merged = { ...(existing?.uiFlags || {}), ...req.body };
+        const prefs = await prisma.userPreferences.upsert({
+            where: { userId: req.user.id },
+            create: { userId: req.user.id, uiFlags: merged },
+            update: { uiFlags: merged },
+            select: { uiFlags: true },
+        });
+        res.json({ success: true, uiFlags: prefs.uiFlags || {} });
+    } catch (err) {
+        console.error('[Preferences] PATCH ui-flags error:', err.message);
+        res.status(500).json({ success: false, error: 'Failed to update UI flags' });
     }
 });
 
@@ -440,6 +468,67 @@ router.delete('/chat/sessions/:sessionId', requireAuth, async (req, res) => {
     } catch (err) {
         console.error('[ChatSessions] Delete error:', err.message);
         res.status(500).json({ success: false, error: 'Failed to delete session' });
+    }
+});
+
+// Archive / unarchive a chat session
+router.patch('/chat/sessions/:sessionId/archive', requireAuth, async (req, res) => {
+    try {
+        const session = await prisma.chatSession.findFirst({
+            where: { id: req.params.sessionId, userId: req.user.id },
+            select: { id: true },
+        });
+        if (!session) return res.status(404).json({ success: false, error: 'Session not found' });
+        const isArchived = req.body?.isArchived !== false; // default true
+        const updated = await prisma.chatSession.update({
+            where: { id: session.id },
+            data: { isArchived },
+        });
+        res.json({ success: true, session: updated });
+    } catch (err) {
+        console.error('[ChatSessions] Archive error:', err.message);
+        res.status(500).json({ success: false, error: 'Failed to archive session' });
+    }
+});
+
+// Bulk-archive: create a session from a transient client-side conversation, persist messages, and archive it.
+// Useful for the "Archive conversation" UI button when no sessionId exists yet.
+router.post('/chat/sessions/archive-from-conversation', requireAuth, async (req, res) => {
+    try {
+        const { name, chatMode, provider, model, messages } = req.body || {};
+        if (!Array.isArray(messages) || messages.length === 0) {
+            return res.status(400).json({ success: false, error: 'messages array required' });
+        }
+        const session = await prisma.chatSession.create({
+            data: {
+                userId: req.user.id,
+                name: (name || messages[0]?.content?.slice(0, 50) || 'Archived chat').toString(),
+                chatMode: chatMode || 'Agent',
+                provider: provider || 'gemini',
+                model: model || 'gemini-3-flash-preview',
+                sourceApp: APP_ID,
+                isArchived: true,
+                messageCount: messages.length,
+            },
+        });
+        // Persist messages in original order
+        const data = messages.map((m) => ({
+            sessionId: session.id,
+            role: m.role === 'user' ? 'USER' : m.role === 'system' ? 'SYSTEM' : 'ASSISTANT',
+            content: String(m.content ?? m.text ?? ''),
+            chatMode: m.chatMode || null,
+            provider: m.provider || null,
+            model: m.model || null,
+            tokensUsed: m.tokensUsed || null,
+            creditsCost: m.creditsCost || null,
+            latencyMs: m.latencyMs || null,
+            metadata: m.metadata || null,
+        }));
+        await prisma.chatMessage.createMany({ data });
+        res.json({ success: true, session });
+    } catch (err) {
+        console.error('[ChatSessions] ArchiveFromConversation error:', err.message);
+        res.status(500).json({ success: false, error: 'Failed to archive conversation' });
     }
 });
 

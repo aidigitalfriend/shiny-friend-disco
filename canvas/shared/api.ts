@@ -380,4 +380,38 @@ export const chatSessionService = {
       return false;
     }
   },
+
+  async archive(sessionId: string, isArchived = true): Promise<boolean> {
+    try {
+      const res = await fetchWithCredentials(`/api/chat/sessions/${sessionId}/archive`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ isArchived }),
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  },
+
+  async archiveFromConversation(params: {
+    name?: string;
+    chatMode?: string;
+    provider?: string;
+    model?: string;
+    messages: Array<{ role: string; content: string; [k: string]: unknown }>;
+  }): Promise<{ id: string } | null> {
+    try {
+      const res = await fetchWithCredentials('/api/chat/sessions/archive-from-conversation', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(params),
+      });
+      if (!res.ok) return null;
+      const data = await res.json();
+      return data.session || null;
+    } catch {
+      return null;
+    }
+  },
 };
