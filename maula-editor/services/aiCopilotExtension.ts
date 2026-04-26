@@ -58,6 +58,8 @@ export interface CopilotState {
   enabled: boolean;
   status: 'idle' | 'thinking' | 'suggesting' | 'error';
   currentSuggestion: CompletionSuggestion | null;
+  alternatives: CompletionSuggestion[];
+  currentIndex: number;
   lastRequestId: string | null;
   errorMessage: string | null;
 }
@@ -73,6 +75,8 @@ class AICopilotExtension {
     enabled: true,
     status: 'idle',
     currentSuggestion: null,
+    alternatives: [],
+    currentIndex: -1,
     lastRequestId: null,
     errorMessage: null,
   };
@@ -207,16 +211,43 @@ class AICopilotExtension {
     extensionEvents.emit('copilot:suggestionDismissed');
   }
 
-  /** Get next suggestion (cycle through alternatives) */
+  /** Get next suggestion (cycle through alternatives, fetch a new one if at end) */
   nextSuggestion() {
-    // TODO: Implement cycling through multiple suggestions
-    extensionEvents.emit('copilot:nextSuggestion');
+    if (this.state.alternatives.length === 0) {
+      void this.triggerCompletion();
+      return;
+    }
+    if (this.state.currentIndex < this.state.alternatives.length - 1) {
+      this.state.currentIndex += 1;
+      this.state.currentSuggestion = this.state.alternatives[this.state.currentIndex];
+      this.showGhostText(this.state.currentSuggestion);
+      this.notifyStatusChange();
+      extensionEvents.emit('copilot:nextSuggestion', this.state.currentSuggestion);
+    } else {
+      // At end of history - request a fresh alternative with higher temperature
+      const ctx = this.buildContext();
+      if (ctx) {
+        const prevTemp = this.aiConfig.temperature;
+        this.aiConfig.temperature = Math.min(1, (prevTemp || 0.2) + 0.3);
+        void this.requestCompletion(ctx).finally(() => {
+          this.aiConfig.temperature = prevTemp;
+        });
+      }
+      extensionEvents.emit('copilot:nextSuggestion');
+    }
   }
 
   /** Get previous suggestion */
   previousSuggestion() {
-    // TODO: Implement cycling through multiple suggestions
-    extensionEvents.emit('copilot:previousSuggestion');
+    if (this.state.alternatives.length === 0 || this.state.currentIndex <= 0) {
+      extensionEvents.emit('copilot:previousSuggestion');
+      return;
+    }
+    this.state.currentIndex -= 1;
+    this.state.currentSuggestion = this.state.alternatives[this.state.currentIndex];
+    this.showGhostText(this.state.currentSuggestion);
+    this.notifyStatusChange();
+    extensionEvents.emit('copilot:previousSuggestion', this.state.currentSuggestion);
   }
 
   // =========================================================================
@@ -427,6 +458,9 @@ class AICopilotExtension {
         // Validate cursor hasn't moved
         if (this.isCursorAtExpectedPosition(context)) {
           this.state.currentSuggestion = suggestion;
+          // Append to alternatives ring buffer (cap at 8)
+          this.state.alternatives = [...this.state.alternatives, suggestion].slice(-8);
+          this.state.currentIndex = this.state.alternatives.length - 1;
           this.state.status = 'suggesting';
           this.showGhostText(suggestion);
           extensionEvents.emit('copilot:suggestionReady', suggestion);
@@ -659,6 +693,8 @@ Complete the code starting from where the cursor is. Return ONLY the completion 
 
   private clearSuggestion() {
     this.state.currentSuggestion = null;
+    this.state.alternatives = [];
+    this.state.currentIndex = -1;
     this.state.status = 'idle';
     this.clearGhostText();
     this.notifyStatusChange();

@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { useStore } from '../store/useStore';
-import { vercelDeploy } from '../services/deploy';
+import { vercelDeploy, netlifyDeploy, zipDeploy } from '../services/deploy';
 import type { FileNode } from '../types';
 
 type DeployProvider = 'vercel' | 'railway' | 'netlify' | 'render' | 'fly' | 'heroku' | 'aws' | 'digitalocean' | null;
@@ -141,7 +141,9 @@ export const DeployPanel: React.FC = () => {
     if (!selectedProvider) return;
     
     const token = tokens[selectedProvider];
-    if (!token) {
+    // ZIP-fallback providers don't need a token
+    const tokenRequired = selectedProvider === 'vercel' || selectedProvider === 'netlify';
+    if (tokenRequired && !token) {
       alert('Please enter your API token first');
       return;
     }
@@ -161,13 +163,18 @@ export const DeployPanel: React.FC = () => {
 
       if (selectedProvider === 'vercel') {
         const result = await vercelDeploy.deploy(fileMap, { token, projectName });
-        // Poll for ready state
         const ready = await vercelDeploy.waitForReady(result.id, token, undefined, 90000);
         setDeployUrl(ready.readyUrl || `https://${ready.url}`);
         setDeployStatus('success');
+      } else if (selectedProvider === 'netlify') {
+        const result = await netlifyDeploy.deploy(fileMap, { token, projectName });
+        setDeployUrl(result.readyUrl || result.url);
+        setDeployStatus('success');
       } else {
-        // For other providers, show coming-soon message
-        throw new Error(`${providers.find(p => p.id === selectedProvider)?.name} deployment coming soon. Currently only Vercel is supported.`);
+        // ZIP + provider dashboard fallback for railway/render/fly/heroku/aws/digitalocean
+        const result = await zipDeploy.deploy(fileMap, { provider: selectedProvider, projectName });
+        setDeployUrl(result.readyUrl || result.url);
+        setDeployStatus('success');
       }
     } catch (err: any) {
       setDeployStatus('error');
@@ -287,6 +294,9 @@ export const DeployPanel: React.FC = () => {
         <div className="p-4 bg-vscode-bg border border-vscode-border rounded">
           <label className="block text-sm font-medium text-white mb-2">
             {provider?.tokenLabel}
+            {selectedProvider !== 'vercel' && selectedProvider !== 'netlify' && (
+              <span className="ml-2 text-xs text-vscode-textMuted font-normal">(optional — uses ZIP + dashboard flow)</span>
+            )}
           </label>
           <input
             type="password"
@@ -295,6 +305,11 @@ export const DeployPanel: React.FC = () => {
             placeholder={provider?.tokenPlaceholder}
             className="w-full px-4 py-3 bg-vscode-sidebar border border-vscode-border text-white focus:outline-none focus:border-vscode-accent rounded transition-all placeholder-vscode-textMuted"
           />
+          {selectedProvider !== 'vercel' && selectedProvider !== 'netlify' && (
+            <p className="text-xs text-vscode-textMuted mt-2">
+              We'll bundle your project into a .zip and open the {provider?.name} dashboard so you can drag-drop or wire CI.
+            </p>
+          )}
           <a
             href={provider?.docsUrl}
             target="_blank"

@@ -385,6 +385,23 @@ export const CodeEditor: React.FC<CodeEditorProps> = ({
     editorRef.current = editor;
     editor.focus();
 
+    // Listen for global goto-line events (from QuickOpen, etc.)
+    const gotoLineHandler = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      const lineNumber = Number(detail?.lineNumber);
+      const column = Number(detail?.column) || 1;
+      if (!lineNumber || !editorRef.current) return;
+      try {
+        editorRef.current.revealLineInCenter(lineNumber);
+        editorRef.current.setPosition({ lineNumber, column });
+        editorRef.current.focus();
+      } catch (err) {
+        console.warn('[CodeEditor] goto-line failed:', err);
+      }
+    };
+    window.addEventListener('editor:goto-line', gotoLineHandler);
+    editor.onDidDispose(() => window.removeEventListener('editor:goto-line', gotoLineHandler));
+
     // Track cursor position
     editor.onDidChangeCursorPosition((e) => {
       setCursorPosition({ line: e.position.lineNumber, column: e.position.column });

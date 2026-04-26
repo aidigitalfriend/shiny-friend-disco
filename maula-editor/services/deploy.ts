@@ -370,3 +370,164 @@ export const quickDeploy = async (
 
   return deployment;
 };
+
+// =============================================================================
+// Netlify deployment (real API via browser - file digest based)
+// =============================================================================
+
+async function sha1Hex(text: string): Promise<string> {
+  const enc = new TextEncoder();
+  const data = enc.encode(text);
+  const buf = await crypto.subtle.digest('SHA-1', data);
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+export const netlifyDeploy = {
+  deploy: async (
+    files: Record<string, string>,
+    config: { token: string; siteId?: string; projectName: string }
+  ): Promise<DeploymentResult> => {
+    const { token, projectName } = config;
+    let { siteId } = config;
+    const baseUrl = 'https://api.netlify.com/api/v1';
+    const headers = {
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json',
+    };
+
+    // Create site if siteId not provided
+    if (!siteId) {
+      const siteRes = await fetch(`${baseUrl}/sites`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ name: projectName }),
+      });
+      if (!siteRes.ok) {
+        const err = await siteRes.json().catch(() => ({}));
+        throw new Error(err.message || `Netlify site create failed (${siteRes.status})`);
+      }
+      const site = await siteRes.json();
+      siteId = site.id;
+    }
+
+    // Compute SHA-1 digest map for all files (Netlify uses /<path> keys)
+    const fileDigests: Record<string, string> = {};
+    const fileContents: Record<string, string> = {};
+    for (const [path, content] of Object.entries(files)) {
+      const key = '/' + (path.startsWith('/') ? path.slice(1) : path);
+      const sha = await sha1Hex(content);
+      fileDigests[key] = sha;
+      fileContents[key] = content;
+    }
+
+    // Create deploy
+    const deployRes = await fetch(`${baseUrl}/sites/${siteId}/deploys`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ files: fileDigests, async: false }),
+    });
+    if (!deployRes.ok) {
+      const err = await deployRes.json().catch(() => ({}));
+      throw new Error(err.message || `Netlify deploy create failed (${deployRes.status})`);
+    }
+    const deploy = await deployRes.json();
+
+    // Upload required files
+    const required: string[] = deploy.required || [];
+    for (const sha of required) {
+      const path = Object.keys(fileDigests).find(p => fileDigests[p] === sha);
+      if (!path) continue;
+      const uploadRes = await fetch(`${baseUrl}/deploys/${deploy.id}/files${path}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/octet-stream',
+        },
+        body: fileContents[path],
+      });
+      if (!uploadRes.ok) {
+        throw new Error(`Netlify upload failed for ${path} (${uploadRes.status})`);
+      }
+    }
+
+    return {
+      id: deploy.id,
+      url: deploy.deploy_ssl_url || deploy.ssl_url || deploy.url,
+      state: deploy.state === 'ready' ? 'READY' : 'BUILDING',
+      createdAt: Date.parse(deploy.created_at) || Date.now(),
+      readyUrl: deploy.deploy_ssl_url || deploy.ssl_url || deploy.url,
+    };
+  },
+
+  validateToken: async (token: string): Promise<{ valid: boolean; user?: string }> => {
+    try {
+      const res = await fetch('https://api.netlify.com/api/v1/user', {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (!res.ok) return { valid: false };
+      const user = await res.json();
+      return { valid: true, user: user.email || user.full_name || user.id };
+    } catch {
+      return { valid: false };
+    }
+  },
+};
+
+// =============================================================================
+// ZIP-based fallback for providers without browser-friendly REST APIs
+// (Railway, Render, Fly, Heroku, AWS, DigitalOcean, etc.)
+//
+// Generates a downloadable .zip and opens the provider's quickstart deploy URL
+// so the user can drag-drop or wire up CI from the same artifact.
+// =============================================================================
+
+const PROVIDER_DEPLOY_URLS: Record<string, string> = {
+  railway:      'https://railway.app/new',
+  render:       'https://dashboard.render.com/select-repo?type=web',
+  fly:          'https://fly.io/launch',
+  heroku:       'https://dashboard.heroku.com/new-app',
+  aws:          'https://console.aws.amazon.com/amplify/home#/deploy',
+  digitalocean: 'https://cloud.digitalocean.com/apps/new',
+};
+
+export const zipDeploy = {
+  deploy: async (
+    files: Record<string, string>,
+    config: { provider: string; projectName: string }
+  ): Promise<DeploymentResult> => {
+    const { provider, projectName } = config;
+    // Lazy-load jszip to keep main bundle slim
+    const JSZipMod = await import('jszip');
+    const JSZip = (JSZipMod as any).default || JSZipMod;
+    const zip = new JSZip();
+
+    for (const [path, content] of Object.entries(files)) {
+      const safePath = path.startsWith('/') ? path.slice(1) : path;
+      zip.file(safePath, content);
+    }
+
+    const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+    const url = URL.createObjectURL(blob);
+
+    // Trigger download
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${projectName || 'project'}-${provider}.zip`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+
+    // Open provider dashboard so user can drag-drop or wire CI
+    const providerUrl = PROVIDER_DEPLOY_URLS[provider] || `https://www.google.com/search?q=deploy+to+${provider}`;
+    window.open(providerUrl, '_blank', 'noopener,noreferrer');
+
+    return {
+      id: `zip-${Date.now()}`,
+      url: providerUrl,
+      state: 'READY',
+      createdAt: Date.now(),
+      readyUrl: providerUrl,
+    };
+  },
+};

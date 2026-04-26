@@ -475,14 +475,16 @@ export const QuickOpenAdvanced: React.FC<QuickOpenAdvancedProps> = ({
       case 'symbols': {
         const sym = item as SymbolItem;
         setActiveFile(sym.fileId);
-        // TODO: Go to line
+        if ((sym as any).line) {
+          window.dispatchEvent(new CustomEvent('editor:goto-line', { detail: { lineNumber: (sym as any).line } }));
+        }
         onClose();
         break;
       }
 
       case 'lines': {
         const lineNum = item as number;
-        // TODO: Go to line in active file
+        window.dispatchEvent(new CustomEvent('editor:goto-line', { detail: { lineNumber: lineNum } }));
         onClose();
         break;
       }
@@ -512,7 +514,7 @@ export const QuickOpenAdvanced: React.FC<QuickOpenAdvancedProps> = ({
           language: file.language || 'plaintext',
           isDirty: false,
         });
-        // TODO: Go to line
+        window.dispatchEvent(new CustomEvent('editor:goto-line', { detail: { lineNumber: line } }));
         onClose();
         break;
       }

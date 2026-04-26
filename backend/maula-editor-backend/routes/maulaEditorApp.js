@@ -14,6 +14,8 @@ import pg from 'pg';
 import { prisma } from '../lib/prisma.js';
 import { AIService } from '../services/aiService.js';
 import { ALL_TOOLS as ALL_TOOL_DEFINITIONS, executeTool } from '../services/toolsHeadquarters.js';
+import { resolveApproval } from '../services/agentSafetyTools.js';
+import { resolveQuestion, getPendingQuestions } from '../services/agentUITools.js';
 import AgentOrchestrator from '../services/agentOrchestrator.js';
 import { emailService } from '../services/emailService.js';
 import crypto from 'crypto';
@@ -1756,6 +1758,41 @@ router.get('/extensions/:extensionId', requireAuth, async (req, res) => {
     } catch (error) {
         console.error('[Extensions] Get error:', error);
         res.status(500).json({ success: false, error: 'Failed to get extension' });
+    }
+});
+
+// ============== AGENT APPROVAL / QUESTION RESOLUTION ==============
+router.post('/agent/approval/:approvalId', requireAuth, (req, res) => {
+    try {
+        const { approved } = req.body || {};
+        const result = resolveApproval(req.params.approvalId, !!approved, req.user.id);
+        if (!result.success) return res.status(400).json(result);
+        return res.json(result);
+    } catch (error) {
+        console.error('[Agent] Resolve approval error:', error);
+        res.status(500).json({ success: false, error: 'Failed to resolve approval' });
+    }
+});
+
+router.post('/agent/question/:questionId', requireAuth, (req, res) => {
+    try {
+        const { answer } = req.body || {};
+        const result = resolveQuestion(req.params.questionId, answer, req.user.id);
+        if (!result.success) return res.status(400).json(result);
+        return res.json(result);
+    } catch (error) {
+        console.error('[Agent] Resolve question error:', error);
+        res.status(500).json({ success: false, error: 'Failed to resolve question' });
+    }
+});
+
+router.get('/agent/questions/pending', requireAuth, (req, res) => {
+    try {
+        const questions = getPendingQuestions(req.user.id);
+        res.json({ success: true, questions });
+    } catch (error) {
+        console.error('[Agent] List pending questions error:', error);
+        res.status(500).json({ success: false, error: 'Failed to list pending questions' });
     }
 });
 

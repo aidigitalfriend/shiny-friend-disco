@@ -271,8 +271,7 @@ export const QuickOpen: React.FC<QuickOpenProps> = ({ isOpen, onClose, mode: ini
           description: 'Press Enter to go',
           icon: <span className="text-lg">↓</span>,
           action: () => {
-            // TODO: Implement go to line
-            console.log('Go to line', lineNum);
+            window.dispatchEvent(new CustomEvent('editor:goto-line', { detail: { lineNumber: lineNum } }));
           },
           type: 'line' as const,
           lineNumber: lineNum,

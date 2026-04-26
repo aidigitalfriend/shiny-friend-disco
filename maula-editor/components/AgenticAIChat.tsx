@@ -337,6 +337,10 @@ export const AgenticAIChat: React.FC<AgenticAIChatProps> = ({
   const [aiAgentStatus, setAiAgentStatus] = useState(aiAgentExtension.getStatus());
   const [extensionConfig, setExtensionConfig] = useState(aiAgentExtension.getConfig());
   const [liveToolEvents, setLiveToolEvents] = useState<ToolEvent[]>([]);
+  const [pendingApproval, setPendingApproval] = useState<{ id: string; operation: string; details: string; level: string } | null>(null);
+  const [pendingQuestion, setPendingQuestion] = useState<{ id: string; question: string; options?: string[] } | null>(null);
+  const [questionAnswer, setQuestionAnswer] = useState('');
+  const [resolvingAgentEvent, setResolvingAgentEvent] = useState(false);
 
   // Handle file operation from AI
   const handleFileOperation = useCallback((operation: FileOperation) => {
@@ -1113,6 +1117,7 @@ export const AgenticAIChat: React.FC<AgenticAIChatProps> = ({
 
                 // TODO: Implement approval modal
                 console.log(`[Approval Request] ${level}: ${operation} - ${details}`);
+                setPendingApproval({ id: approvalId, operation, details, level });
 
                 const te: ToolEvent = {
                   type: 'agent_approval',
@@ -1147,6 +1152,8 @@ export const AgenticAIChat: React.FC<AgenticAIChatProps> = ({
 
                 // TODO: Implement question input modal
                 console.log(`[Agent Question] ${questionId}: ${question}`);
+                setPendingQuestion({ id: questionId, question, options: (event as any).options });
+                setQuestionAnswer('');
 
                 const te: ToolEvent = {
                   type: 'agent_ui',
@@ -1988,6 +1995,158 @@ export const AgenticAIChat: React.FC<AgenticAIChatProps> = ({
         isOpen={showExtensionSettings}
         onClose={() => setShowExtensionSettings(false)}
       />
+
+      {/* Agent Approval Modal */}
+      {pendingApproval && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-[#1a1a2e] border border-[#3a3a5a] rounded-xl shadow-2xl max-w-md w-full p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center text-xl ${
+                pendingApproval.level === 'critical' ? 'bg-red-500/20 text-red-400' :
+                pendingApproval.level === 'high' ? 'bg-orange-500/20 text-orange-400' :
+                'bg-yellow-500/20 text-yellow-400'
+              }`}>!</div>
+              <div>
+                <h3 className="text-white font-semibold text-lg">Approval Required</h3>
+                <p className="text-xs text-gray-400 uppercase tracking-wide">{pendingApproval.level} risk</p>
+              </div>
+            </div>
+            <div className="mb-4">
+              <p className="text-sm text-gray-300 mb-2"><span className="text-gray-500">Operation:</span> <span className="text-white font-mono">{pendingApproval.operation}</span></p>
+              <p className="text-sm text-gray-300 whitespace-pre-wrap break-words bg-black/30 p-3 rounded border border-white/5 max-h-48 overflow-y-auto">{pendingApproval.details}</p>
+            </div>
+            <div className="flex gap-2 justify-end">
+              <button
+                disabled={resolvingAgentEvent}
+                onClick={async () => {
+                  setResolvingAgentEvent(true);
+                  try {
+                    await fetchWithCredentials(`/api/agent/approval/${pendingApproval.id}`, {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ approved: false })
+                    });
+                  } finally {
+                    setPendingApproval(null);
+                    setResolvingAgentEvent(false);
+                  }
+                }}
+                className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 transition disabled:opacity-50"
+              >
+                Deny
+              </button>
+              <button
+                disabled={resolvingAgentEvent}
+                onClick={async () => {
+                  setResolvingAgentEvent(true);
+                  try {
+                    await fetchWithCredentials(`/api/agent/approval/${pendingApproval.id}`, {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ approved: true })
+                    });
+                  } finally {
+                    setPendingApproval(null);
+                    setResolvingAgentEvent(false);
+                  }
+                }}
+                className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition disabled:opacity-50"
+              >
+                Approve
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Agent Question Modal */}
+      {pendingQuestion && (
+        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="bg-[#1a1a2e] border border-[#3a3a5a] rounded-xl shadow-2xl max-w-md w-full p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <div className="w-10 h-10 rounded-full bg-blue-500/20 text-blue-400 flex items-center justify-center text-xl">?</div>
+              <h3 className="text-white font-semibold text-lg">Agent needs input</h3>
+            </div>
+            <p className="text-sm text-gray-300 mb-4 whitespace-pre-wrap">{pendingQuestion.question}</p>
+            {pendingQuestion.options && pendingQuestion.options.length > 0 ? (
+              <div className="flex flex-col gap-2 mb-4">
+                {pendingQuestion.options.map((opt) => (
+                  <button
+                    key={opt}
+                    disabled={resolvingAgentEvent}
+                    onClick={async () => {
+                      setResolvingAgentEvent(true);
+                      try {
+                        await fetchWithCredentials(`/api/agent/question/${pendingQuestion.id}`, {
+                          method: 'POST',
+                          headers: { 'Content-Type': 'application/json' },
+                          body: JSON.stringify({ answer: opt })
+                        });
+                      } finally {
+                        setPendingQuestion(null);
+                        setResolvingAgentEvent(false);
+                      }
+                    }}
+                    className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-gray-200 hover:bg-blue-600 hover:border-blue-500 transition text-left disabled:opacity-50"
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <textarea
+                value={questionAnswer}
+                onChange={(e) => setQuestionAnswer(e.target.value)}
+                rows={3}
+                placeholder="Type your answer…"
+                className="w-full bg-black/30 border border-white/10 rounded-lg p-3 text-sm text-white placeholder-gray-500 mb-4 focus:outline-none focus:border-blue-500"
+              />
+            )}
+            <div className="flex gap-2 justify-end">
+              <button
+                disabled={resolvingAgentEvent}
+                onClick={async () => {
+                  setResolvingAgentEvent(true);
+                  try {
+                    await fetchWithCredentials(`/api/agent/question/${pendingQuestion.id}`, {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ answer: '' })
+                    });
+                  } finally {
+                    setPendingQuestion(null);
+                    setResolvingAgentEvent(false);
+                  }
+                }}
+                className="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-gray-300 hover:bg-white/10 transition disabled:opacity-50"
+              >
+                Skip
+              </button>
+              {(!pendingQuestion.options || pendingQuestion.options.length === 0) && (
+                <button
+                  disabled={resolvingAgentEvent || !questionAnswer.trim()}
+                  onClick={async () => {
+                    setResolvingAgentEvent(true);
+                    try {
+                      await fetchWithCredentials(`/api/agent/question/${pendingQuestion.id}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ answer: questionAnswer })
+                      });
+                    } finally {
+                      setPendingQuestion(null);
+                      setResolvingAgentEvent(false);
+                    }
+                  }}
+                  className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-500 transition disabled:opacity-50"
+                >
+                  Submit
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
