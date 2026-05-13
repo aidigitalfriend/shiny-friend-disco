@@ -75,7 +75,7 @@ function getAgentProducts() {
 }
 
 // Pricing
-const STANDARD_PRICES = { daily: 1, weekly: 5, monthly: 15, yearly: 150 };
+const STANDARD_PRICES = { daily: 5, weekly: 7, monthly: 30, yearly: 300 };
 const GENCRAFT_PRICES = { weekly: 7, monthly: 19, yearly: 120 };
 const CANVAS_BUILD_PRICES = { weekly: 10, monthly: 30, yearly: 300 };
 

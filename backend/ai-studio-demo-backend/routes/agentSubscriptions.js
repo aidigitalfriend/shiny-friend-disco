@@ -68,7 +68,7 @@ router.post('/subscribe', async (req, res) => {
     const isGencraft = agentId === 'gencraft-pro';
     const prices = isGencraft
       ? GENCRAFT_PRICES
-      : { daily: 1, weekly: 5, monthly: 15, yearly: 150 };
+      : { daily: 5, weekly: 7, monthly: 30, yearly: 300 };
 
     if (!prices[plan]) {
       return res.status(400).json({
@@ -322,7 +322,7 @@ router.put('/:subscriptionId', async (req, res) => {
       const isGencraft = subscription.agentId === 'gencraft-pro';
       const prices = isGencraft
         ? GENCRAFT_PRICES
-        : { daily: 1, weekly: 5, monthly: 15, yearly: 150 };
+        : { daily: 5, weekly: 7, monthly: 30, yearly: 300 };
       updateData.plan = plan;
       updateData.price = prices[plan] || 15;
       updateData.expiryDate = calculateExpiryDate(plan, subscription.startDate);

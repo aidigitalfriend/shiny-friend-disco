@@ -248,16 +248,16 @@ export default function PerAgentPricingPage() {
                       Feature
                     </th>
                     <th className="px-6 py-4 text-center text-sm font-semibold text-blue-600">
-                      Daily ($1)
+                      Daily ($5)
                     </th>
                     <th className="px-6 py-4 text-center text-sm font-semibold text-indigo-600 bg-indigo-50">
-                      Weekly (<span className="line-through text-gray-400">$10</span> $5)
+                      Weekly (<span className="line-through text-gray-400">$35</span> $7)
                     </th>
                     <th className="px-6 py-4 text-center text-sm font-semibold text-amber-600">
-                      Monthly (<span className="line-through text-gray-400">$30</span> $15)
+                      Monthly (<span className="line-through text-gray-400">$150</span> $30)
                     </th>
                     <th className="px-6 py-4 text-center text-sm font-semibold text-emerald-600">
-                      Yearly (<span className="line-through text-gray-400">$300</span> $150)
+                      Yearly (<span className="line-through text-gray-400">$1,825</span> $300)
                     </th>
                   </tr>
                 </thead>

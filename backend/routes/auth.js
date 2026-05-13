@@ -34,6 +34,10 @@ if (!JWT_SECRET) {
 
 const router = express.Router();
 
+// Feature flag: skip the email-OTP step on login and the verification email on signup.
+// Defaults to true; set SKIP_EMAIL_VERIFICATION=false to re-enable the OTP flow.
+const SKIP_EMAIL_VERIFICATION = (process.env.SKIP_EMAIL_VERIFICATION ?? 'true').toLowerCase() !== 'false';
+
 // Strict rate limiter for 2FA/OTP verification (brute-force protection)
 const otpLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -225,7 +229,47 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    // No 2FA — require email OTP verification
+    // No 2FA — email OTP step (gated by SKIP_EMAIL_VERIFICATION flag)
+    if (SKIP_EMAIL_VERIFICATION) {
+      // Bypass OTP: create session immediately
+      const sessionId = crypto.randomBytes(32).toString('hex');
+      const sessionExpiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          sessionId,
+          sessionExpiry,
+          lastLoginAt: new Date(),
+          tempToken: null,
+          tempTokenExpiry: null,
+          emailVerificationCode: null,
+          emailVerificationExpiry: null,
+        },
+      });
+
+      setSessionCookies(res, req, sessionId, { userId: user.id, email: user.email });
+      await recordSuccessfulAuth(email);
+
+      parseLoginDetailsAsync(req).then(loginDetails =>
+        sendLoginAlertEmail(user.email, user.name, loginDetails)
+      ).catch(err => console.error('[EMAIL] Login alert failed:', err.message));
+
+      return res.json({
+        success: true,
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          avatar: user.avatar,
+          role: user.role,
+          authMethod: user.authMethod,
+          createdAt: user.createdAt,
+          lastLoginAt: new Date(),
+        },
+      });
+    }
+
     const otpCode = crypto.randomInt(100000, 999999).toString();
     const tempToken = crypto.randomBytes(32).toString('hex');
     const tempTokenExpiry = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
@@ -370,10 +414,12 @@ router.post('/signup', async (req, res) => {
     // Successful signup — reset any lockout
     await recordSuccessfulAuth(email);
 
-    // Send verification code + welcome email
-    sendVerificationEmail(user.email, user.name || name, verificationCode).catch(err =>
-      console.error('[EMAIL] Verification email failed:', err.message)
-    );
+    // Send verification code + welcome email (verification skipped when flag is on)
+    if (!SKIP_EMAIL_VERIFICATION) {
+      sendVerificationEmail(user.email, user.name || name, verificationCode).catch(err =>
+        console.error('[EMAIL] Verification email failed:', err.message)
+      );
+    }
     sendWelcomeEmail(user.email, user.name || name).catch(err =>
       console.error('[EMAIL] Welcome email failed:', err.message)
     );
