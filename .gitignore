@@ -550,3 +550,8 @@ validate-db.js
 strip_ts.pyai-studio-demo/node_modules
 ai-studio-demo/.next
 ai-studio-demo/.env
+
+# EC2 deployment overrides (contains DB creds, never commit)
+backend/scripts/.env.ec2-overrides
+backend/scripts/.stripe-test-prices.json
+backend/scripts/.stripe-test-prices.env
