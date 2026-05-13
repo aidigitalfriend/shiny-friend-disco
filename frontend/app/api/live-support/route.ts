@@ -14,10 +14,10 @@ const KNOWLEDGE_BASE = `
 
 ## 💰 PRICING INFORMATION
 ### Agent Access Plans (Per Agent):
-- Daily Access: $1/day - Perfect for trying out an agent
-- Weekly Access: $5/week (regular price $10/week - 50% OFF Welcome Gift!)  
-- Monthly Access: $15/month (regular price $30/month - 50% OFF Welcome Gift!)
-- Yearly Access: $150/year (regular price $300/year - 50% OFF Welcome Gift!)
+- Daily Access: $5/day - Perfect for trying out an agent
+- Weekly Access: $7/week - Save 80% vs daily  
+- Monthly Access: $30/month - Save 80% vs daily
+- Yearly Access: $300/year - Save 84% vs daily
 - ALL purchases are ONE-TIME payments - NO auto-renewal, NO recurring charges
 - Each purchase gives UNLIMITED conversations with ONE agent for the selected period
 - After expiry, simply repurchase if you want to continue using the agent

@@ -117,13 +117,13 @@ export default function BillingPage() {
   const getPlanLabel = (plan: string) => {
     switch (plan) {
       case 'daily':
-        return '$1/day';
+        return '$5/day';
       case 'weekly':
         return '$7/week';
       case 'monthly':
-        return '$19/month';
+        return '$30/month';
       case 'yearly':
-        return '$120/year';
+        return '$300/year';
       default:
         return plan;
     }
@@ -313,11 +313,13 @@ export default function BillingPage() {
               <div>
                 <p className="font-semibold text-gray-900">Simple One-Time Pricing</p>
                 <p className="text-sm text-gray-600">
-                  <span className="text-blue-600 font-medium">$1/day</span>
+                  <span className="text-blue-600 font-medium">$5/day</span>
                   <span className="mx-2">•</span>
-                  <span className="text-purple-600 font-medium">$5/week</span>
+                  <span className="text-purple-600 font-medium">$7/week</span>
                   <span className="mx-2">•</span>
-                  <span className="text-green-600 font-medium">$15/month</span>
+                  <span className="text-green-600 font-medium">$30/month</span>
+                  <span className="mx-2">•</span>
+                  <span className="text-amber-600 font-medium">$300/year</span>
                   <span className="mx-2">—</span>
                   No auto-renewal. Cancel anytime or let it expire.
                 </p>

@@ -499,10 +499,9 @@ function SubscriptionContent() {
                 💳 Unified Pricing
               </h3>
               <p className="text-sm text-slate-500">
-                All agents use the same simple pricing: <span className="line-through text-slate-400">$10</span> $5/week,
-                <span className="line-through text-slate-400"> $30</span> $15/month,
-                or <span className="line-through text-slate-400">$300</span> $150/year.
-                🎁 50% OFF Welcome Gift! Each purchase is one-time with no recurring charges.
+                All agents use the same simple pricing: $5/day, $7/week,
+                $30/month, or $300/year. Each purchase is one-time with no
+                recurring charges.
               </p>
             </div>
             <div className="p-4 bg-white/40 backdrop-blur-sm rounded-xl border border-white/60">

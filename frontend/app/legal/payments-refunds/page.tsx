@@ -181,7 +181,7 @@ export default function PaymentsRefundsPage() {
                 </h3>
                 <p className="text-slate-600">
                   One Last AI does not offer a free tier. All agent access
-                  requires a one-time payment starting at $1/day. This low-cost
+                  requires a one-time payment starting at $5/day. This low-cost
                   model ensures:
                 </p>
                 <ul className="list-disc pl-6 text-slate-600 space-y-2 mt-2">
@@ -682,7 +682,7 @@ export default function PaymentsRefundsPage() {
                   <li>Go to /subscribe page</li>
                   <li>Choose the same or different agent</li>
                   <li>
-                    Select your preferred plan ($1/day, <span className="line-through text-slate-400">$10</span> $5/week, <span className="line-through text-slate-400">$30</span> $15/month, or <span className="line-through text-slate-400">$300</span> $150/year) 🎁 50% OFF
+                    Select your preferred plan ($5/day, $7/week, $30/month, or $300/year — one-time purchase, no auto-renewal)
                   </li>
                   <li>Complete payment - access starts immediately</li>
                   <li>
