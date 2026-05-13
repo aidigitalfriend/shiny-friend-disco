@@ -16,7 +16,7 @@ export default defineConfig({
   preview: {
     port: 3104,
     host: '0.0.0.0',
-    allowedHosts: ['editor.onelastai.co'],
+    allowedHosts: ["editor.onelastai.co", "maula.onelastai.co"],
   },
   plugins: [react()],
   resolve: {

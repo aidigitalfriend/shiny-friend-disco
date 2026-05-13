@@ -5,7 +5,8 @@
  * Serves: /api/lab/*, /api/analytics/*
  */
 
-import dotenv from 'dotenv';
+import "dotenv/config";
+import dotenv from "dotenv";
 dotenv.config();
 
 import express from 'express';

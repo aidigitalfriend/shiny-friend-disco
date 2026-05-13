@@ -3,7 +3,8 @@
  * Port 3009 · PostgreSQL/Prisma · Separate database
  */
 
-import dotenv from 'dotenv';
+import "dotenv/config";
+import dotenv from "dotenv";
 
 // Load environment variables FIRST before any other imports
 dotenv.config();

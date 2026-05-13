@@ -3,7 +3,8 @@
  * PostgreSQL/Prisma Backend
  */
 
-import dotenv from 'dotenv';
+import "dotenv/config";
+import dotenv from "dotenv";
 
 // Load environment variables FIRST before any other imports
 dotenv.config();

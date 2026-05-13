@@ -11,7 +11,7 @@ module.exports = {
       name: 'shiny-frontend',
       script: 'npm',
       args: 'start -- -p 3000',
-      cwd: '/home/ubuntu/shiny-friend-disco',
+      cwd: '/home/ubuntu/shiny-friend-disco/frontend',
       node_args: '--max-old-space-size=256',
       env: { NODE_ENV: 'production' },
       max_restarts: 20,
@@ -21,7 +21,7 @@ module.exports = {
     {
       name: 'canvas-studio',
       script: 'npm',
-      args: 'run preview -- --port 3001',
+      args: 'run preview -- --port 3001 --host 0.0.0.0',
       cwd: '/home/ubuntu/shiny-friend-disco/canvas-studio',
       env: { NODE_ENV: 'production' },
       max_restarts: 20,
@@ -31,7 +31,7 @@ module.exports = {
     {
       name: 'canvas',
       script: 'npm',
-      args: 'run preview -- --port 3002',
+      args: 'run preview -- --port 3101 --host 0.0.0.0',
       cwd: '/home/ubuntu/shiny-friend-disco/canvas',
       node_args: '--max-old-space-size=256',
       env: { NODE_ENV: 'production' },
@@ -53,7 +53,7 @@ module.exports = {
     {
       name: 'maula-editor',
       script: 'npm',
-      args: 'run preview -- --port 3104',
+      args: 'run preview -- --port 3104 --host 0.0.0.0',
       cwd: '/home/ubuntu/shiny-friend-disco/maula-editor',
       node_args: '--max-old-space-size=256',
       env: { NODE_ENV: 'production' },
