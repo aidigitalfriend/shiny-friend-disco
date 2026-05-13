@@ -49,8 +49,8 @@ export default function PaymentsRefundsPage() {
                     One-Time Purchases - No Auto-Renewal
                   </p>
                   <p className="text-slate-600">
-                    Choose from $1/day, <span className="line-through text-slate-400">$10</span> $5/week, <span className="line-through text-slate-400">$30</span> $15/month, or <span className="line-through text-slate-400">$300</span> $150/year access to any AI
-                    agent. 🎁 50% OFF Welcome Gift! Each purchase is one-time only with NO automatic
+                    Choose from $5/day, $7/week, $30/month, or $300/year access to any AI
+                    agent. Each purchase is one-time only with NO automatic
                     renewal. You only pay when you want access.
                   </p>
                 </div>
@@ -78,7 +78,7 @@ export default function PaymentsRefundsPage() {
                         One-Time Purchase
                       </p>
                       <p className="text-slate-500 text-sm">
-                        $1/day, <span className="line-through text-slate-400">$10</span> $5/week, <span className="line-through text-slate-400">$30</span> $15/month, or <span className="line-through text-slate-400">$300</span> $150/year - NO auto-renewal 🎁 50% OFF Welcome Gift
+                        $5/day, $7/week, $30/month, or $300/year — NO auto-renewal, one-time purchase
                       </p>
                     </div>
                   </div>

@@ -71,7 +71,7 @@ export default function AuthPage() {
                 <ArrowRightIcon className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
               </Link>
               <p className="text-sm text-slate-400 mt-4">
-                Paid per-agent access • Starting at $1/day
+                Paid per-agent access • Starting at $5/day
               </p>
             </div>
 

@@ -395,7 +395,7 @@ Many services allow users to opt out of arbitration within a specified period (t
               </div>
               <p className="text-slate-400 text-xs mt-3">
                 Note: GenCraft Pro also offers subscription-based access plans (🎁 50% OFF Welcome Gift: $7/week (was $14), $19/month (was $38), $120/year (was $240)).
-                AI Agent access uses per-agent pricing (🎁 50% OFF Welcome Gift: $1/day, $5/week (was $10), $15/month (was $30), $150/year (was $300) per agent).
+                AI Agent access uses per-agent pricing ($5/day, $7/week, $30/month, or $300/year per agent — one-time purchase, no auto-renewal).
                 The credit system is separate from these subscription/per-agent pricing models.
               </p>
             </div>
@@ -417,17 +417,17 @@ Many services allow users to opt out of arbitration within a specified period (t
           {/* Pricing & Trial */}
           <section className="bg-white/40 backdrop-blur-lg rounded-2xl p-8 border border-white/60 shadow-lg">
             <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-              3. Pricing and $1 Daily Trial
+              3. Pricing and Daily Access
             </h2>
 
             <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 mb-6 border border-blue-200 shadow-lg">
               <h3 className="text-2xl font-bold text-slate-800 mb-3">
-                💵 $1 Daily Trial
+                💵 $5 Daily Access
               </h3>
               <p className="text-slate-600 mb-4">
                 New users can access our platform for just{' '}
-                <strong className="text-blue-600">$1.00 USD per day</strong>.
-                This low-cost trial gives you full access to:
+                <strong className="text-blue-600">$5.00 USD per day</strong>.
+                This low-cost access gives you full use of:
               </p>
               <ul className="list-disc pl-6 text-slate-600 space-y-2">
                 <li>All AI agents and personalities</li>
@@ -450,7 +450,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                     you're charged only once per purchase
                   </li>
                   <li>You may cancel access at any time (no refund)</li>
-                  <li>Choose from $1/day, <span className="line-through text-slate-400">$10</span> $5/week, <span className="line-through text-slate-400">$30</span> $15/month, or <span className="line-through text-slate-400">$300</span> $150/year per agent — 🎁 50% OFF Welcome Gift</li>
+                  <li>Choose from $5/day, $7/week, $30/month, or $300/year per agent — one-time purchase, no auto-renewal</li>
                   <li>
                     Access expires automatically at the end of your chosen
                     period
@@ -482,7 +482,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                   <strong className="text-slate-800">
                     All payments are final and non-refundable.
                   </strong>{' '}
-                  Given the low-cost nature of our service ($1 per day) and
+                  Given the low-cost nature of our service (starting at $5 per day) and
                   immediate access to platform features, we do not offer refunds
                   for any reason.
                 </p>

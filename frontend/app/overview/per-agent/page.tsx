@@ -8,8 +8,9 @@ export default function PerAgentPricingPage() {
     {
       name: 'Daily Access',
       description: 'Perfect for short-term projects or trying out agents',
-      price: '$1',
+      price: '$5',
       originalPrice: null,
+      discountLabel: null,
       period: 'per day',
       features: [
         'Access to any single agent',
@@ -27,8 +28,9 @@ export default function PerAgentPricingPage() {
     {
       name: 'Weekly Access',
       description: 'Great value for regular use and projects',
-      price: '$5',
-      originalPrice: '$10',
+      price: '$7',
+      originalPrice: '$35',
+      discountLabel: '🎁 SAVE 80%',
       period: 'per week',
       features: [
         'Access to any single agent',
@@ -38,7 +40,7 @@ export default function PerAgentPricingPage() {
         'Agent memory',
         'Analytics dashboard',
         'No auto-renewal',
-        'Save 29% vs daily',
+        'Save 80% vs daily',
       ],
       color: 'from-indigo-500 to-purple-600',
       iconBg: 'bg-indigo-100',
@@ -48,8 +50,9 @@ export default function PerAgentPricingPage() {
     {
       name: 'Monthly Access',
       description: 'Best value for ongoing work and long-term projects',
-      price: '$15',
-      originalPrice: '$30',
+      price: '$30',
+      originalPrice: '$150',
+      discountLabel: '🎁 SAVE 80%',
       period: 'per month',
       features: [
         'Access to any single agent',
@@ -59,7 +62,7 @@ export default function PerAgentPricingPage() {
         'Agent memory',
         'Analytics dashboard',
         'No auto-renewal',
-        'Save 39% vs daily',
+        'Save 80% vs daily',
       ],
       color: 'from-amber-500 to-orange-600',
       iconBg: 'bg-amber-100',
@@ -68,8 +71,9 @@ export default function PerAgentPricingPage() {
     {
       name: 'Yearly Access',
       description: 'Best long-term value — full year of access',
-      price: '$150',
-      originalPrice: '$300',
+      price: '$300',
+      originalPrice: '$1,825',
+      discountLabel: '🎁 SAVE 84%',
       period: 'per year',
       features: [
         'Access to any single agent',
@@ -79,7 +83,7 @@ export default function PerAgentPricingPage() {
         'Agent memory',
         'Analytics dashboard',
         'No auto-renewal',
-        'Save 17% vs monthly',
+        'Save 84% vs daily',
       ],
       color: 'from-emerald-500 to-green-600',
       iconBg: 'bg-emerald-100',
@@ -155,11 +159,11 @@ export default function PerAgentPricingPage() {
                 </div>
 
                 <div className="p-8">
-                  {/* 50% OFF Badge */}
-                  {tier.originalPrice && (
+                  {/* Savings Badge */}
+                  {tier.discountLabel && (
                     <div className="mb-3">
                       <span className="inline-block bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full animate-pulse">
-                        🎁 50% OFF
+                        {tier.discountLabel}
                       </span>
                     </div>
                   )}
@@ -387,7 +391,7 @@ export default function PerAgentPricingPage() {
                 },
                 {
                   q: 'Is there a free trial?',
-                  a: "No, we don't offer free trials. All agent access requires payment starting at $1/day. With no auto-renewal, you only pay once per purchase.",
+                  a: "No, we don't offer free trials. All agent access requires payment starting at $5/day. With no auto-renewal, you only pay once per purchase.",
                 },
                 {
                   q: 'Will I be charged automatically?',

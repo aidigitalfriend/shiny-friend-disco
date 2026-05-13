@@ -210,9 +210,7 @@ export default function AgentSidebar({ currentAgentSlug }: AgentSidebarProps) {
           <div className="mb-6 bg-blue-500/10 border border-blue-500/20 rounded-lg p-4">
             <p className="text-blue-200 text-sm">
               💡 Click &quot;Unlock&quot; to purchase access to any agent. Each agent is a
-              separate one-time purchase. 🎁 <strong className="text-emerald-400">50% OFF Welcome Gift!</strong>{' '}
-              <span className="line-through text-blue-300/50">$10/week, $30/month, $300/year</span>{' '}
-              → $1/day, $5/week, $15/month, or $150/year.
+              separate one-time purchase. Choose $5/day, $7/week, $30/month, or $300/year — no auto-renewal.
             </p>
           </div>
 

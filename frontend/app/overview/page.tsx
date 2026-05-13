@@ -28,9 +28,9 @@ const overviewCards = [
     iconBg: 'bg-blue-100',
     iconColor: 'text-blue-600',
     stats: [
-      { label: 'Starting at', value: '$1/day' },
+      { label: 'Starting at', value: '$5/day' },
       { label: 'Agents', value: '18+' },
-      { label: 'Discount', value: '50% OFF' },
+      { label: 'Discount', value: 'Save up to 84%' },
     ],
     features: [
       'Access any single AI agent',
@@ -131,7 +131,7 @@ const faqs = [
   },
   {
     q: 'What is the refund policy?',
-    a: 'Given the low-cost, no-commitment nature of our pricing (starting at $1/day with 🎁 50% OFF Welcome Gift on all plans), all purchases are final and non-refundable. See our Payments & Refunds policy for details.',
+    a: 'Given the low-cost, no-commitment nature of our pricing (starting at $5/day for any AI agent), all purchases are final and non-refundable. See our Payments & Refunds policy for details.',
   },
   {
     q: 'How does the credit system work on Spaces?',
@@ -331,7 +331,7 @@ export default function OverviewPage() {
                   },
                   {
                     feature: 'Starting Price',
-                    agent: '$1/day',
+                    agent: '$5/day',
                     gencraft: '$7/week (50% OFF)',
                     canvas: '$10/week (50% OFF)',
                     spaces: '$5 pack',

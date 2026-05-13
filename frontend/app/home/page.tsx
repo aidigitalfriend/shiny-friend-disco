@@ -570,7 +570,7 @@ export default function HomePage() {
                   { q: 'How do I get started?', a: 'Sign up, choose your AI agents, and start chatting within minutes.' },
                   { q: 'What AI agents are available?', a: '20+ specialized personalities including Einstein, Tech Wizard, and more.' },
                   { q: 'Is my data secure?', a: 'Bank-level encryption, SOC 2 compliance, and privacy-first architecture.' },
-                  { q: 'What pricing plans exist?', a: 'Simple per-agent pricing with 🎁 50% OFF Welcome Gift: $1/day trial, $5/week (was $10), $15/month (was $30), or $150/year (was $300).' },
+                  { q: 'What pricing plans exist?', a: 'Simple per-agent pricing: $5/day, $7/week, $30/month, or $300/year per agent — one-time purchase, no auto-renewal.' },
                 ].map((item, idx) => (
                   <div key={idx} className="border-l-4 border-purple-400 pl-6 hover:border-purple-600 transition-colors">
                     <h3 className="text-lg font-bold mb-2 text-slate-800">{item.q}</h3>
@@ -949,10 +949,10 @@ export default function HomePage() {
               </p>
               <div className="space-y-4 mb-8">
                 {[
-                  { name: 'Daily', price: '$1/day', desc: 'Perfect for trying out' },
-                  { name: 'Weekly', price: '$5/week', originalPrice: '$10/week', desc: '🎁 50% OFF Welcome Gift', highlight: true },
-                  { name: 'Monthly', price: '$15/month', originalPrice: '$30/month', desc: '🎁 50% OFF Welcome Gift' },
-                  { name: 'Yearly', price: '$150/year', originalPrice: '$300/year', desc: '🎁 50% OFF Welcome Gift' },
+                  { name: 'Daily', price: '$5/day', desc: 'Perfect for trying out' },
+                  { name: 'Weekly', price: '$7/week', desc: 'Save 80% vs daily', highlight: true },
+                  { name: 'Monthly', price: '$30/month', desc: 'Save 80% vs daily' },
+                  { name: 'Yearly', price: '$300/year', desc: 'Save 84% vs daily' },
                 ].map((plan, idx) => (
                   <div key={idx} className={`flex items-center justify-between p-4 rounded-xl border transition-colors ${plan.highlight ? 'bg-purple-500/20 border-purple-500/50' : 'bg-white/30 backdrop-blur-xl border-white/50 hover:border-purple-400/60'}`}>
                     <div>

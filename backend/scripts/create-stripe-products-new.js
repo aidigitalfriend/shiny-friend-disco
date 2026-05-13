@@ -46,9 +46,10 @@ const AGENTS = {
 
 // Pricing for each plan type (in cents) - ONE-TIME PAYMENTS
 const PRICING = {
-  daily: { amount: 100, label: 'Daily' },   // $1.00
-  weekly: { amount: 500, label: 'Weekly' },  // $5.00
-  monthly: { amount: 1500, label: 'Monthly' }, // $15.00
+  daily: { amount: 500, label: 'Daily' },     // $5.00
+  weekly: { amount: 700, label: 'Weekly' },    // $7.00
+  monthly: { amount: 3000, label: 'Monthly' }, // $30.00
+  yearly: { amount: 30000, label: 'Yearly' },  // $300.00
 };
 
 async function createAgentProducts() {
