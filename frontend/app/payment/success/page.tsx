@@ -3,6 +3,7 @@
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { getAgentChatUrl } from '@/lib/agentUrl';
 
 function SuccessContent() {
   const searchParams = useSearchParams();
@@ -81,7 +82,7 @@ function SuccessContent() {
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
-              href={`https://chat.onelastai.co/agents/${agentName.toLowerCase().replace(/\s+/g, '-')}`}
+              href={getAgentChatUrl(agentName.toLowerCase().replace(/\s+/g, '-'))}
               className="px-8 py-4 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition-all shadow-lg hover:shadow-xl"
             >
               Start Chatting with {agentName}

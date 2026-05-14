@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState, useRef, useEffect } from 'react'
 import { BookOpen, ArrowRight, Sparkles, Target, Lightbulb, MessageSquare, Layout, Code, Database } from 'lucide-react'
+import { getAgentChatUrl } from '@/lib/agentUrl'
 
 export default function TutorialsPage() {
   const [selectedAgent, setSelectedAgent] = useState('einstein')
@@ -425,7 +426,7 @@ export default function TutorialsPage() {
             {/* CTA */}
             <div className="pt-6 border-t border-white/80">
               <Link
-                href={`https://chat.onelastai.co/agents/${selectedAgentData.id}`}
+                href={getAgentChatUrl(selectedAgentData.id)}
                 className={`inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r ${selectedAgentData.color} text-white rounded-xl font-semibold hover:opacity-90 transition shadow-lg`}
               >
                 Start Using {selectedAgentData.name}

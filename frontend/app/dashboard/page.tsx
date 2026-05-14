@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { useAuth } from '@/contexts/AuthContext';
 import NeuralLinkCard from '@/components/NeuralLinkCard';
+import { getAgentChatUrl } from '@/lib/agentUrl';
 import type { AnalyticsData } from '@/models/analytics';
 import {
   TrendingUp,
@@ -440,7 +441,7 @@ function DashboardContent() {
                       <strong>{subscriptionSuccess.plan}</strong> plan.
                     </p>
                     <Link
-                      href={subscriptionSuccess.slug === 'gencraft-pro' ? 'https://studio.onelastai.co/' : `https://chat.onelastai.co/agents/${subscriptionSuccess.slug}`}
+                      href={getAgentChatUrl(subscriptionSuccess.slug)}
                       className="inline-flex items-center bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"
                     >
                       Start Chatting <ArrowRight className="w-4 h-4 ml-2" />

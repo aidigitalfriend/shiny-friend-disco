@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { getAgentChatUrl } from '@/lib/agentUrl'
 
 export default function Healthcare() {
   return (
@@ -24,7 +25,7 @@ export default function Healthcare() {
               for healthcare providers, improving outcomes while reducing costs.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="https://chat.onelastai.co/agents/emma-emotional" className="inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300">
+              <Link href={getAgentChatUrl('emma-emotional')} className="inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] transition-all duration-300">
                 Try Patient Support Agent
               </Link>
               <Link href="/support/book-consultation" className="inline-flex items-center gap-2 px-8 py-3 bg-white/40 backdrop-blur-sm text-slate-700 rounded-xl font-semibold border border-white/60 hover:bg-white/50 transition-all duration-300">

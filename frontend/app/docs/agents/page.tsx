@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { motion } from 'framer-motion'
 import { BookOpen, Cog, Users, Code, Lightbulb, Wrench, Bot, ArrowRight, ArrowLeft } from 'lucide-react'
+import { getAgentChatUrl } from '@/lib/agentUrl'
 
 export default function DocsAgents() {
   const agentDocs = [
@@ -155,7 +156,7 @@ export default function DocsAgents() {
           <h2 className="text-3xl font-bold text-slate-800 mb-8 text-center">Available Agents</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {availableAgents.map((agent, index) => (
-              <Link key={index} href={`https://chat.onelastai.co/agents/${agent.slug}`} className="group glass-card p-6 hover:-translate-y-1 transition-all duration-300">
+              <Link key={index} href={getAgentChatUrl(agent.slug)} className="group glass-card p-6 hover:-translate-y-1 transition-all duration-300">
                 <div className="text-3xl mb-3">{agent.emoji}</div>
                 <h3 className="text-lg font-bold text-slate-800 mb-2 group-hover:text-blue-600 transition-colors">
                   {agent.name}
@@ -177,8 +178,8 @@ export default function DocsAgents() {
               View All Agents
               <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link href="https://chat.onelastai.co/agents/random" className="inline-flex items-center justify-center gap-2 bg-indigo-500 text-white px-6 py-3 rounded-xl font-medium hover:bg-indigo-600 transition-colors">
-              Try Random Agent
+            <Link href="/agents" className="inline-flex items-center justify-center gap-2 bg-indigo-500 text-white px-6 py-3 rounded-xl font-medium hover:bg-indigo-600 transition-colors">
+              Browse All Agents
             </Link>
             <Link href="/support" className="inline-flex items-center justify-center gap-2 bg-gray-100 text-slate-600 px-6 py-3 rounded-xl font-medium hover:bg-gray-200 transition-colors">
               Get Support

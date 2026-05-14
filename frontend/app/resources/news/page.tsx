@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { Newspaper, Zap, TrendingUp, Award, Calendar, ArrowRight, MessageSquare, Info } from 'lucide-react'
 import { useState } from 'react'
 import { allAgents } from '@/app/agents/agent-registry'
+import { getAgentChatUrl } from '@/lib/agentUrl'
 
 export default function NewsPage() {
   const [selectedCategory, setSelectedCategory] = useState('all')
@@ -43,7 +44,7 @@ export default function NewsPage() {
       name: a.name,
       emoji: a?.details?.icon || '🤖',
       description: a.description,
-      path: `https://chat.onelastai.co/agents/${a.id}`,
+      path: getAgentChatUrl(a.id),
       specialties: a?.personality?.specialties || [],
       details: a?.details?.sections || []
     }))

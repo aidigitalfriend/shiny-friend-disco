@@ -10,6 +10,7 @@ import AgentDetailsModal from './AgentDetailsModal';
 import type { AgentConfig } from '@/app/agents/agent-registry';
 import { useSubscriptions } from '@/contexts/SubscriptionContext';
 import Image from 'next/image';
+import { getAgentChatUrl } from '@/lib/agentUrl';
 
 interface AgentCardProps {
   agent: AgentConfig;
@@ -35,7 +36,7 @@ export default function AgentCard({ agent, index = 0 }: AgentCardProps) {
 
   // Determine link and text based on subscription status
   const linkHref = isSubscribed
-    ? `https://chat.onelastai.co/agents/${agent.id}`
+    ? getAgentChatUrl(agent.id)
     : `/subscribe?agent=${encodeURIComponent(agent.name)}&slug=${agent.id}`;
 
   const actionText = loading

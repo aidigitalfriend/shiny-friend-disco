@@ -4,6 +4,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Suspense, useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { getAgentChatUrl } from '@/lib/agentUrl';
 
 function SubscriptionContent() {
   const searchParams = useSearchParams();
@@ -374,7 +375,7 @@ function SubscriptionContent() {
 
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link
-                  href={agentSlug === 'gencraft-pro' ? 'https://studio.onelastai.co/' : `https://chat.onelastai.co/agents/${agentSlug}`}
+                  href={getAgentChatUrl(agentSlug)}
                   className="flex-1 text-center py-3 px-6 bg-gradient-to-r from-violet-500 to-purple-500 hover:shadow-[0_0_25px_rgba(139,92,246,0.35)] text-white font-bold rounded-xl shadow-sm transition-all duration-300 hover:scale-105"
                 >
                   🚀 Start Chatting

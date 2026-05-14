@@ -26,6 +26,7 @@ import {
 } from '@heroicons/react/24/solid';
 import Image from 'next/image';
 import { FormattedDate } from '@/components/FormattedDateTime';
+import { getAgentChatUrl } from '@/lib/agentUrl';
 
 interface ChatSession {
   id: string;
@@ -163,7 +164,7 @@ export default function ChatSessionSidebar({
       onShareSession(sessionId);
     } else {
       // Fallback: copy session link to clipboard
-      const url = `https://chat.onelastai.co/agents/${agentId}?session=${sessionId}`;
+      const url = getAgentChatUrl(agentId, { session: sessionId });
       navigator.clipboard.writeText(url).then(() => {
         // brief feedback
       }).catch(() => {});

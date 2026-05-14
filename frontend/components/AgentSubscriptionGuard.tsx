@@ -6,6 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useSubscriptions } from '@/contexts/SubscriptionContext';
 import { Lock, Crown, Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { getAgentChatUrl } from '@/lib/agentUrl';
 
 interface AgentSubscriptionGuardProps {
   children: React.ReactNode;
@@ -98,7 +99,7 @@ function AgentSubscriptionGuardInner({
 
           <div className="flex flex-col gap-3">
             <Link
-              href={`/auth/login?redirect=https://chat.onelastai.co/agents/${agentId}`}
+              href={`/auth/login?redirect=${encodeURIComponent(getAgentChatUrl(agentId))}`}
               className="w-full px-6 py-3 glass-card rounded-xl font-semibold text-slate-800 hover:shadow-lg hover:shadow-blue-500/50 transition-all transform hover:scale-105"
             >
               Log In

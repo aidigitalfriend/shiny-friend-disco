@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useState, useRef, useEffect } from 'react'
+import { getAgentChatUrl } from '@/lib/agentUrl'
 
 export default function DocumentationPage() {
   const [activeSection, setActiveSection] = useState('getting-started')
@@ -601,7 +602,7 @@ export default function DocumentationPage() {
             </ul>
           </div>
 
-          <Link href={`https://chat.onelastai.co/agents/${agentId}`} className="inline-flex items-center gap-2 mt-4 px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition shadow-lg shadow-purple-500/25">
+          <Link href={getAgentChatUrl(agentId)} className="inline-flex items-center gap-2 mt-4 px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white rounded-xl font-semibold transition shadow-lg shadow-purple-500/25">
             Try {agent.name} Now
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />

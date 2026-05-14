@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/AuthContext';
 import { CreditCard, CheckCircle, XCircle, Clock, ArrowRight, RefreshCw, AlertTriangle } from 'lucide-react';
+import { getAgentChatUrl } from '@/lib/agentUrl';
 
 export const dynamic = 'force-dynamic';
 
@@ -148,11 +149,7 @@ export default function BillingPage() {
     return `/subscribe?agent=${encodeURIComponent(agentName || agentId)}&slug=${agentId}`;
   };
 
-  const getChatUrl = (agentId: string) => {
-    if (agentId === 'canvas') return 'https://build.onelastai.co/';
-    if (agentId === 'gencraft-pro') return 'https://studio.onelastai.co/';
-    return `https://chat.onelastai.co/agents/${agentId}`;
-  };
+  const getChatUrl = (agentId: string) => getAgentChatUrl(agentId);
 
   const getDisplayName = (sub: AgentSubscription) => {
     if (sub.agentId === 'gencraft-pro') return 'GenCraft Pro';

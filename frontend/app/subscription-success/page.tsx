@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useEffect, useState, Suspense } from 'react';
+import { getAgentChatUrl } from '@/lib/agentUrl';
 import {
   CheckCircle,
   ArrowRight,
@@ -130,13 +131,7 @@ function SubscriptionSuccessContent() {
 
   const handleAgentRedirect = () => {
     if (agentSlug) {
-      if (agentSlug === 'gencraft-pro') {
-        window.location.href = 'https://studio.onelastai.co/';
-      } else if (agentSlug === 'canvas') {
-        window.location.href = 'https://build.onelastai.co/';
-      } else {
-        window.location.href = `https://chat.onelastai.co/agents/${agentSlug}?fresh=1`;
-      }
+      window.location.href = getAgentChatUrl(agentSlug);
     }
   };
 
