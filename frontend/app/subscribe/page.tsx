@@ -162,8 +162,9 @@ function SubscriptionContent() {
   const subscriptionPlans = [
     {
       type: 'Daily',
-      price: '$1',
-      originalPrice: null,
+      price: '$5',
+      originalPrice: null as string | null,
+      discountLabel: null as string | null,
       period: 'per day',
       features: [
         'Full access to ' + agentName,
@@ -176,30 +177,32 @@ function SubscriptionContent() {
     },
     {
       type: 'Weekly',
-      price: '$5',
-      originalPrice: '$10',
+      price: '$7',
+      originalPrice: '$35' as string | null,
+      discountLabel: '🎁 SAVE 80%' as string | null,
       period: 'per week',
       features: [
         'Full access to ' + agentName,
         'Unlimited conversations',
         'Real-time responses',
         'No auto-renewal',
-        'Save 29% vs daily',
+        'Save 80% vs daily',
       ],
       recommended: true,
       billingCycle: 'weekly',
     },
     {
       type: 'Monthly',
-      price: '$15',
-      originalPrice: '$30',
+      price: '$30',
+      originalPrice: '$150' as string | null,
+      discountLabel: '🎁 SAVE 80%' as string | null,
       period: 'per month',
       features: [
         'Full access to ' + agentName,
         'Unlimited conversations',
         'Real-time responses',
         'No auto-renewal',
-        'Save 39% vs daily',
+        'Save 80% vs daily',
         'Best value',
       ],
       recommended: false,
@@ -207,15 +210,16 @@ function SubscriptionContent() {
     },
     {
       type: 'Yearly',
-      price: '$150',
-      originalPrice: '$300',
+      price: '$300',
+      originalPrice: '$1,825' as string | null,
+      discountLabel: '🎁 SAVE 84%' as string | null,
       period: 'per year',
       features: [
         'Full access to ' + agentName,
         'Unlimited conversations',
         'Real-time responses',
         'No auto-renewal',
-        'Save 17% vs monthly',
+        'Save 84% vs daily',
         'Best long-term value',
       ],
       recommended: false,
@@ -405,10 +409,10 @@ function SubscriptionContent() {
                     : 'border-white/60 hover:border-purple-300 hover:shadow-lg'
                 }`}
               >
-                {plan.originalPrice && (
+                {plan.originalPrice && plan.discountLabel && (
                   <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
                     <span className="bg-gradient-to-r from-emerald-500 to-green-600 text-white px-4 py-1 rounded-full text-sm font-bold shadow-sm animate-pulse">
-                      🎁 50% OFF
+                      {plan.discountLabel}
                     </span>
                   </div>
                 )}
@@ -435,9 +439,9 @@ function SubscriptionContent() {
                     </span>
                     <span className="text-slate-400 ml-2">{plan.period}</span>
                   </div>
-                  {plan.originalPrice && (
+                  {plan.originalPrice && plan.discountLabel && (
                     <span className="inline-block bg-emerald-100 text-emerald-700 text-xs font-bold px-3 py-1 rounded-full">
-                      50% OFF — Limited Time
+                      {plan.discountLabel.replace(/^🎁\s*/, '')} — Limited Time
                     </span>
                   )}
                 </div>
