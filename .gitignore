@@ -557,3 +557,5 @@ backend/scripts/.stripe-test-prices.json
 backend/scripts/.stripe-test-prices.env
 backend/scripts/.stripe-test-prices-recurring.json
 backend/scripts/.stripe-test-prices-recurring.env
+backend/scripts/.stripe-test-prices-recurring-apps.json
+backend/scripts/.stripe-test-prices-recurring-apps.env
