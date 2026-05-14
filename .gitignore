@@ -555,3 +555,5 @@ ai-studio-demo/.env
 backend/scripts/.env.ec2-overrides
 backend/scripts/.stripe-test-prices.json
 backend/scripts/.stripe-test-prices.env
+backend/scripts/.stripe-test-prices-recurring.json
+backend/scripts/.stripe-test-prices-recurring.env

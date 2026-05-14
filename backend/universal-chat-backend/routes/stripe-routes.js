@@ -254,7 +254,8 @@ router.post('/checkout', async (req, res) => {
         client_reference_id: userId,
         line_items: [{ price: planDetails.priceId, quantity: 1 }],
         subscription_data: {
-          metadata: { userId, agentId, agentName, plan, cancelAtPeriodEnd: 'true' },
+          // Auto-renew enabled by default; user can cancel from the dashboard
+          metadata: { userId, agentId, agentName, plan, autoRenew: 'true' },
         },
         success_url: successUrl,
         cancel_url: cancelUrl,
@@ -494,15 +495,7 @@ async function handleCheckoutSessionCompleted(session) {
 
   if (mode === 'subscription' && subscriptionId) {
     subscription = await getStripe().subscriptions.retrieve(subscriptionId);
-
-    // Set cancel_at_period_end for one-time purchase model
-    if (!subscription.cancel_at_period_end) {
-      try {
-        await getStripe().subscriptions.update(subscription.id, { cancel_at_period_end: true });
-      } catch (error) {
-        console.error('❌ Failed to set cancel_at_period_end:', error);
-      }
-    }
+    // Auto-renew is the default; we no longer force cancel_at_period_end
     stripeSubscriptionId = subscription.id;
   } else if (mode === 'payment') {
     stripeSubscriptionId = session.id;
@@ -536,7 +529,7 @@ async function handleCheckoutSessionCompleted(session) {
         price: subscription.items.data[0]?.price?.unit_amount ? subscription.items.data[0].price.unit_amount / 100 : 0,
         status: subscription.status === 'active' ? 'active' : 'expired',
         startDate, expiryDate,
-        autoRenew: false,
+        autoRenew: !subscription.cancel_at_period_end,
         stripeSubscriptionId: subscription.id,
       },
     });
@@ -592,14 +585,7 @@ async function handleCheckoutSessionCompleted(session) {
 
 async function handleSubscriptionCreated(subscription) {
   console.log('🆕 Subscription created:', subscription.id);
-
-  if (subscription.metadata?.cancelAtPeriodEnd === 'true' && !subscription.cancel_at_period_end) {
-    try {
-      await getStripe().subscriptions.update(subscription.id, { cancel_at_period_end: true });
-    } catch (error) {
-      console.error('❌ Failed to set cancel_at_period_end:', error);
-    }
-  }
+  // Auto-renew is enabled by default — no forced cancellation.
 
   const existingByStripeId = await prisma.agentSubscription.findFirst({
     where: { stripeSubscriptionId: subscription.id },
@@ -627,7 +613,8 @@ async function handleSubscriptionCreated(subscription) {
         plan: planType,
         price: subscription.items.data[0]?.price?.unit_amount ? subscription.items.data[0].price.unit_amount / 100 : 0,
         status: subscription.status === 'active' ? 'active' : 'expired',
-        startDate, expiryDate, autoRenew: false,
+        startDate, expiryDate,
+        autoRenew: !subscription.cancel_at_period_end,
         stripeSubscriptionId: subscription.id,
       },
     });
@@ -659,7 +646,8 @@ async function handleSubscriptionUpdated(subscription) {
         plan: planType,
         price: subscription.items.data[0]?.price?.unit_amount ? subscription.items.data[0].price.unit_amount / 100 : 0,
         status: subscription.status === 'active' ? 'active' : 'expired',
-        startDate, expiryDate, autoRenew: false,
+        startDate, expiryDate,
+        autoRenew: !subscription.cancel_at_period_end,
         stripeSubscriptionId: subscription.id,
       },
     });
@@ -669,7 +657,7 @@ async function handleSubscriptionUpdated(subscription) {
       data: {
         status: subscription.status === 'active' ? 'active' : 'expired',
         expiryDate: safeDateFromUnix(subscription.current_period_end, planType),
-        autoRenew: false,
+        autoRenew: !subscription.cancel_at_period_end,
       },
     });
   }
@@ -693,17 +681,58 @@ async function handleSubscriptionDeleted(subscription) {
 async function handleInvoicePaid(invoice) {
   console.log('💰 Invoice paid:', invoice.id);
 
-  if (invoice.subscription) {
-    const subscription = await getStripe().subscriptions.retrieve(invoice.subscription);
-    const existing = await prisma.agentSubscription.findFirst({
+  if (!invoice.subscription) return;
+
+  const subscription = await getStripe().subscriptions.retrieve(invoice.subscription);
+  const interval = subscription.items.data[0]?.price?.recurring?.interval;
+  let planType = 'monthly';
+  if (interval === 'day') planType = 'daily';
+  else if (interval === 'week') planType = 'weekly';
+  else if (interval === 'year') planType = 'yearly';
+
+  // Extend the local expiryDate from Stripe's new current_period_end
+  const newExpiry = safeDateFromUnix(subscription.current_period_end, planType);
+
+  // Prefer lookup by stripeSubscriptionId so renewals find the right row
+  let existing = await prisma.agentSubscription.findFirst({
+    where: { stripeSubscriptionId: subscription.id },
+  });
+  if (!existing) {
+    existing = await prisma.agentSubscription.findFirst({
       where: { userId: subscription.metadata?.userId, agentId: subscription.metadata?.agentId },
     });
+  }
 
-    if (existing && existing.status !== 'active') {
-      await prisma.agentSubscription.update({
-        where: { id: existing.id },
-        data: { status: 'active' },
+  if (existing) {
+    await prisma.agentSubscription.update({
+      where: { id: existing.id },
+      data: {
+        status: 'active',
+        expiryDate: newExpiry,
+        autoRenew: !subscription.cancel_at_period_end,
+        stripeSubscriptionId: subscription.id,
+      },
+    });
+    console.log(`  ↻ Extended ${existing.id} to ${newExpiry.toISOString()}`);
+  }
+
+  // Record the renewal payment as a transaction (skip the very first invoice — covered by checkout)
+  if (invoice.billing_reason && invoice.billing_reason !== 'subscription_create') {
+    try {
+      await prisma.transaction.create({
+        data: {
+          transactionId: `txn_${Date.now()}_${invoice.id}`,
+          userId: subscription.metadata?.userId,
+          type: 'subscription_renewal',
+          item: { agentId: subscription.metadata?.agentId, plan: planType, invoiceId: invoice.id },
+          amount: (invoice.amount_paid || 0) / 100,
+          currency: (invoice.currency || 'usd').toUpperCase(),
+          status: 'completed',
+          stripeSubscriptionId: subscription.id,
+        },
       });
+    } catch (e) {
+      console.error('  Failed to record renewal txn:', e.message);
     }
   }
 }
