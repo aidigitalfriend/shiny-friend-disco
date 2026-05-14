@@ -111,14 +111,17 @@ router.post('/subscribe', async (req, res) => {
           || null;
 
         if (priceId) {
-          // Create Stripe Checkout Session with existing price ID
+          // Create Stripe Checkout Session in SUBSCRIPTION mode (auto-renew)
           const session = await stripeInstance.checkout.sessions.create({
-            mode: 'payment',
+            mode: 'subscription',
             payment_method_types: ['card'],
             line_items: [{ price: priceId, quantity: 1 }],
             customer_email: email || userEmail,
             client_reference_id: userId,
             metadata: { userId, agentId: normalizedAgentId, agentName: isGencraft ? 'GenCraft Pro' : normalizedAgentId, plan },
+            subscription_data: {
+              metadata: { userId, agentId: normalizedAgentId, agentName: isGencraft ? 'GenCraft Pro' : normalizedAgentId, plan },
+            },
             success_url: successUrl,
             cancel_url: cancelUrl,
             allow_promotion_codes: true,
@@ -131,16 +134,17 @@ router.post('/subscribe', async (req, res) => {
           });
         }
 
-        // No price ID configured — create a dynamic price in Stripe
+        // No price ID configured — create a dynamic recurring price in Stripe
+        const intervalMap = { daily: 'day', weekly: 'week', monthly: 'month', yearly: 'year' };
         const session = await stripeInstance.checkout.sessions.create({
-          mode: 'payment',
+          mode: 'subscription',
           payment_method_types: ['card'],
           line_items: [{
             price_data: {
               currency: 'usd',
+              recurring: { interval: intervalMap[plan] },
               product_data: {
-                name: `GenCraft Pro — ${plan.charAt(0).toUpperCase() + plan.slice(1)} Plan`,
-                description: `${plan === 'weekly' ? '7 days' : plan === 'monthly' ? '30 days' : '1 year'} of AI app building access`,
+                name: `${isGencraft ? 'GenCraft Pro' : normalizedAgentId} — ${plan.charAt(0).toUpperCase() + plan.slice(1)} Plan`,
               },
               unit_amount: prices[plan] * 100, // cents
             },
@@ -149,6 +153,9 @@ router.post('/subscribe', async (req, res) => {
           customer_email: email || userEmail,
           client_reference_id: userId,
           metadata: { userId, agentId: normalizedAgentId, agentName: isGencraft ? 'GenCraft Pro' : normalizedAgentId, plan },
+          subscription_data: {
+            metadata: { userId, agentId: normalizedAgentId, agentName: isGencraft ? 'GenCraft Pro' : normalizedAgentId, plan },
+          },
           success_url: successUrl,
           cancel_url: cancelUrl,
           allow_promotion_codes: true,
@@ -469,6 +476,17 @@ router.delete('/:subscriptionId', async (req, res) => {
       return res.status(404).json({ error: 'Subscription not found' });
     }
 
+    // Cancel the underlying Stripe subscription so it stops auto-billing.
+    if (subscription.stripeSubscriptionId && subscription.stripeSubscriptionId.startsWith('sub_') && process.env.STRIPE_SECRET_KEY) {
+      try {
+        await getStripe().subscriptions.cancel(subscription.stripeSubscriptionId, { invoice_now: false, prorate: false });
+      } catch (e) {
+        if (e?.code !== 'resource_missing') {
+          console.error('[cancel] Stripe cancel failed:', e.message);
+        }
+      }
+    }
+
     const updated = await prisma.agentSubscription.update({
       where: { id: subscriptionId },
       data: {
@@ -596,10 +614,21 @@ router.post('/cancel', async (req, res) => {
       });
     }
 
+    // Cancel the underlying Stripe subscription so it stops auto-billing.
+    if (subscription.stripeSubscriptionId && subscription.stripeSubscriptionId.startsWith('sub_') && process.env.STRIPE_SECRET_KEY) {
+      try {
+        await getStripe().subscriptions.cancel(subscription.stripeSubscriptionId, { invoice_now: false, prorate: false });
+      } catch (e) {
+        if (e?.code !== 'resource_missing') {
+          console.error('[cancel] Stripe cancel failed:', e.message);
+        }
+      }
+    }
+
     // Mark as cancelled
     const updated = await prisma.agentSubscription.update({
       where: { id: subscription.id },
-      data: { status: 'cancelled' },
+      data: { status: 'cancelled', autoRenew: false },
     });
 
     res.json({
