@@ -48,6 +48,10 @@ function planToInterval(plan) {
     return plan === 'daily' ? 'day' : plan === 'weekly' ? 'week' : plan === 'yearly' ? 'year' : 'month';
 }
 
+function planToSeconds(plan) {
+    return plan === 'daily' ? 86400 : plan === 'weekly' ? 604800 : plan === 'yearly' ? 31536000 : 2592000;
+}
+
 async function getUser() {
     const email = process.env.REUSE_USER_EMAIL;
     if (!email) throw new Error('Set REUSE_USER_EMAIL');
@@ -125,9 +129,12 @@ async function subscribeWithAutoRenew(user, customerId, agentId, plan) {
         throw new Error('Auto-renew is OFF (cancel_at_period_end=true)');
     }
 
-    const startDate = new Date(sub.current_period_start * 1000);
-    const expiryDate = new Date(sub.current_period_end * 1000);
-    const price = sub.items.data[0].price.unit_amount / 100;
+    const item = sub.items.data[0];
+    const startUnix = sub.current_period_start ?? item.current_period_start ?? sub.start_date ?? Math.floor(Date.now() / 1000);
+    const endUnix = sub.current_period_end ?? item.current_period_end ?? (startUnix + planToSeconds(plan));
+    const startDate = new Date(startUnix * 1000);
+    const expiryDate = new Date(endUnix * 1000);
+    const price = item.price.unit_amount / 100;
 
     await ensureAgent(agentId);
 
@@ -171,7 +178,7 @@ async function main() {
             const tag = `${agentId.padEnd(22)} ${plan.padEnd(8)}`;
             try {
                 const { sub, price } = await subscribeWithAutoRenew(user, customerId, agentId, plan);
-                console.log(`✓ ${tag} ${sub.id}  $${price}/${planToInterval(plan)}  next=${new Date(sub.current_period_end * 1000).toISOString().slice(0,10)}`);
+                console.log(`✓ ${tag} ${sub.id}  $${price}/${planToInterval(plan)}  next=${(sub.current_period_end ?? sub.items.data[0].current_period_end) ? new Date((sub.current_period_end ?? sub.items.data[0].current_period_end) * 1000).toISOString().slice(0,10) : 'n/a'}`);
                 results.push({ agentId, plan, status: 'ok', subId: sub.id, price });
                 charged += price;
             } catch (e) {
