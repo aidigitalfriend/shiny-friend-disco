@@ -61,13 +61,13 @@ function getAgentProducts() {
     };
   }
 
-  // Canvas Build
+  // Canvas Build (now 4 plans incl. daily — recurring)
   products['canvas-build'] = {};
-  for (const plan of ['weekly', 'monthly', 'yearly']) {
+  for (const plan of ['daily', 'weekly', 'monthly', 'yearly']) {
     const planKey = plan.toUpperCase();
     products['canvas-build'][plan] = {
-      productId: process.env[`STRIPE_PRODUCT_CANVAS-BUILD_${planKey}`] || null,
-      priceId: process.env[`STRIPE_PRICE_CANVAS-BUILD_${planKey}`] || null,
+      productId: process.env['STRIPE_PRODUCT_CANVAS_BUILD'] || process.env['STRIPE_PRODUCT_CANVAS-BUILD'] || process.env[`STRIPE_PRODUCT_CANVAS-BUILD_${planKey}`] || null,
+      priceId: process.env[`STRIPE_PRICE_CANVAS_BUILD_${planKey}`] || process.env[`STRIPE_PRICE_CANVAS-BUILD_${planKey}`] || null,
     };
   }
 
@@ -77,7 +77,7 @@ function getAgentProducts() {
 // Pricing
 const STANDARD_PRICES = { daily: 5, weekly: 7, monthly: 30, yearly: 300 };
 const GENCRAFT_PRICES = { daily: 10, weekly: 15, monthly: 30, yearly: 300 };
-const CANVAS_BUILD_PRICES = { weekly: 10, monthly: 30, yearly: 300 };
+const CANVAS_BUILD_PRICES = { daily: 10, weekly: 20, monthly: 50, yearly: 500 };
 
 function getAgentSubscriptionPlan(agentId, plan) {
   const agentProducts = getAgentProducts();
@@ -190,12 +190,12 @@ router.post('/checkout', async (req, res) => {
 
       const successUrl = `${baseUrl}/subscription-success?session_id={CHECKOUT_SESSION_ID}&agent=${encodeURIComponent(agentName)}&slug=${agentId}`;
       const cancelUrl  = `${baseUrl}/overview/canvas-pricing?cancelled=true`;
-      const metadata   = { userId, agentId, agentName, plan, priceType: 'one_time' };
+      const metadata   = { userId, agentId, agentName, plan, priceType: 'recurring' };
 
       if (storedPriceId) {
-        console.log('[Stripe] Canvas Build checkout with stored priceId:', { agentId, plan, storedPriceId });
+        console.log('[Stripe] Canvas Build subscription checkout with stored priceId:', { agentId, plan, storedPriceId });
         const session = await stripeInstance.checkout.sessions.create({
-          mode: 'payment',
+          mode: 'subscription',
           payment_method_types: ['card'],
           customer_email: userEmail,
           client_reference_id: userId,
@@ -203,6 +203,7 @@ router.post('/checkout', async (req, res) => {
           success_url: successUrl,
           cancel_url: cancelUrl,
           metadata,
+          subscription_data: { metadata },
           allow_promotion_codes: true,
         });
         return res.json({ success: true, url: session.url, sessionId: session.id });

@@ -7,7 +7,7 @@ import React from 'react';
 import { Crown, Clock, Infinity, AlertTriangle } from 'lucide-react';
 
 export interface PlanInfo {
-  type: 'weekly' | 'monthly' | 'lifetime';
+  type: 'daily' | 'weekly' | 'monthly' | 'yearly' | 'lifetime';
   price: number;
   startDate: string;
   expiryDate: string | null;

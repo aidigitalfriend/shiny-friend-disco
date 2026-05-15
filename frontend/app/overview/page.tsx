@@ -70,7 +70,7 @@ const overviewCards = [
     iconBg: 'bg-orange-100',
     iconColor: 'text-orange-600',
     stats: [
-      { label: 'Starting at', value: '$10/wk' },
+      { label: 'Starting at', value: '$10/day' },
       { label: 'AI Agents', value: 'Multi' },
       { label: 'Discount', value: '50% OFF' },
     ],
@@ -78,7 +78,7 @@ const overviewCards = [
       'AI-powered code generation',
       'Live preview & deploy',
       'Build pipeline & validation',
-      'No auto-renewal',
+      'Cancel anytime',
     ],
   },
   {
@@ -333,7 +333,7 @@ export default function OverviewPage() {
                     feature: 'Starting Price',
                     agent: '$5/day',
                     gencraft: '$10/day (50% OFF)',
-                    canvas: '$10/week (50% OFF)',
+                    canvas: '$10/day (50% OFF)',
                     spaces: '$5 pack',
                   },
                   {

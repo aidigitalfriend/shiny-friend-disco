@@ -51,6 +51,14 @@ const GENCRAFT_PRICES = {
   yearly: 300,
 };
 
+// Canvas Build pricing — recurring, 4 tiers
+const CANVAS_BUILD_PRICES = {
+  daily: 10,
+  weekly: 20,
+  monthly: 50,
+  yearly: 500,
+};
+
 // ============================================
 // 1. Create/Subscribe to Agent
 // ============================================
@@ -65,14 +73,22 @@ router.post('/subscribe', async (req, res) => {
       });
     }
 
-    // Normalize canvas-studio → gencraft-pro (same product, canonical ID)
-    const normalizedAgentId = (agentId === 'canvas-studio') ? 'gencraft-pro' : agentId;
+    // Normalize legacy agentIds to canonical product IDs.
+    // `canvas-studio` & `canvas` now route to the dedicated Canvas Build product
+    // (previously aliased to gencraft-pro).
+    let normalizedAgentId = agentId;
+    if (agentId === 'canvas-studio' || agentId === 'canvas') {
+      normalizedAgentId = 'canvas-build';
+    }
 
     // Determine prices based on agent
     const isGencraft = normalizedAgentId === 'gencraft-pro';
+    const isCanvasBuild = normalizedAgentId === 'canvas-build';
     const prices = isGencraft
       ? GENCRAFT_PRICES
-      : { daily: 5, weekly: 7, monthly: 30, yearly: 300 };
+      : isCanvasBuild
+        ? CANVAS_BUILD_PRICES
+        : { daily: 5, weekly: 7, monthly: 30, yearly: 300 };
 
     if (!prices[plan]) {
       return res.status(400).json({
@@ -107,23 +123,37 @@ router.post('/subscribe', async (req, res) => {
 
         // Look up Stripe price ID from env vars
         const envPrefix = normalizedAgentId.toUpperCase().replace(/-/g, '_');
+        const envPrefixHyphen = normalizedAgentId.toUpperCase();
         const priceId = process.env[`STRIPE_PRICE_${envPrefix}_${plan.toUpperCase()}`]
+          || process.env[`STRIPE_PRICE_${envPrefixHyphen}_${plan.toUpperCase()}`]
           || process.env[`STRIPE_PRICE_${plan.toUpperCase()}`]
           || null;
 
         if (priceId) {
-          // Create Stripe Checkout Session with existing price ID
-          const session = await stripeInstance.checkout.sessions.create({
-            mode: 'payment',
+          // Recurring subscription mode for gencraft-pro & canvas-build; one-time for per-agent
+          const checkoutMode = (isGencraft || isCanvasBuild) ? 'subscription' : 'payment';
+          const sessionMetadata = {
+            userId,
+            agentId: normalizedAgentId,
+            agentName: isGencraft ? 'GenCraft Pro' : isCanvasBuild ? 'Canvas Build' : normalizedAgentId,
+            plan,
+          };
+          const sessionConfig = {
+            mode: checkoutMode,
             payment_method_types: ['card'],
             line_items: [{ price: priceId, quantity: 1 }],
             customer_email: email || userEmail,
             client_reference_id: userId,
-            metadata: { userId, agentId: normalizedAgentId, agentName: isGencraft ? 'GenCraft Pro' : normalizedAgentId, plan },
+            metadata: sessionMetadata,
             success_url: successUrl,
             cancel_url: cancelUrl,
             allow_promotion_codes: true,
-          });
+          };
+          if (checkoutMode === 'subscription') {
+            sessionConfig.subscription_data = { metadata: sessionMetadata };
+          }
+          // Create Stripe Checkout Session with existing price ID
+          const session = await stripeInstance.checkout.sessions.create(sessionConfig);
 
           return res.json({
             success: true,
@@ -165,7 +195,7 @@ router.post('/subscribe', async (req, res) => {
     if (userRecord?.email) {
       sendPlanPurchaseEmail(userRecord.email, userRecord.name, {
         planName: plan.charAt(0).toUpperCase() + plan.slice(1),
-        agentName: isGencraft ? 'GenCraft Pro' : normalizedAgentId,
+        agentName: isGencraft ? 'GenCraft Pro' : isCanvasBuild ? 'Canvas Build' : normalizedAgentId,
         price: prices[plan],
         currency: 'USD',
         expiryDate,
@@ -232,8 +262,11 @@ router.get('/check/:userId/:agentId', async (req, res) => {
   try {
     const { userId, agentId } = req.params;
 
-    // Normalize canvas-studio → gencraft-pro (canonical ID)
-    const normalizedId = (agentId === 'canvas-studio') ? 'gencraft-pro' : agentId;
+    // Normalize legacy aliases (canvas-studio / canvas) → canvas-build
+    let normalizedId = agentId;
+    if (agentId === 'canvas-studio' || agentId === 'canvas') {
+      normalizedId = 'canvas-build';
+    }
 
     const subscription = await prisma.agentSubscription.findFirst({
       where: {

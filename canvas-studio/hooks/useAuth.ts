@@ -33,7 +33,7 @@ interface UseAuthReturn {
   clearUser: () => void;
   checkAuth: () => Promise<void>;
   checkPlan: () => Promise<void>;
-  startCheckout: (planType: 'weekly' | 'monthly' | 'yearly') => Promise<void>;
+  startCheckout: (planType: 'daily' | 'weekly' | 'monthly' | 'yearly') => Promise<void>;
   verifyPurchase: (sessionId: string) => Promise<boolean>;
 }
 
@@ -142,7 +142,7 @@ export function useAuth(): UseAuthReturn {
     }
   }, []);
 
-  const startCheckout = useCallback(async (planType: 'weekly' | 'monthly' | 'yearly') => {
+  const startCheckout = useCallback(async (planType: 'daily' | 'weekly' | 'monthly' | 'yearly') => {
     if (!user) { setError('Please sign in first'); return; }
     try {
       const res = await fetch('/api/agent/subscriptions/subscribe', {
@@ -150,7 +150,7 @@ export function useAuth(): UseAuthReturn {
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          agentId: 'gencraft-pro',
+          agentId: 'canvas-build',
           plan: planType,
           userId: user.id,
           email: user.email,

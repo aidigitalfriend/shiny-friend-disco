@@ -4,7 +4,7 @@
  *
  * Two apps × 3 plans each (no daily plan for these apps):
  *   gencraft-pro:  daily $10 / weekly $15 / monthly $30 / yearly $300
- *   canvas-build:  weekly $10 / monthly $30 / yearly $300
+ *   canvas-build:  daily $10 / weekly $20 / monthly $50 / yearly $500
  *
  * Per app:
  *   for plan in [weekly, monthly, yearly]:
@@ -43,8 +43,8 @@ const prisma = new PrismaClient();
 const PRICES = JSON.parse(fs.readFileSync(path.join(__dirname, '.stripe-test-prices.json'), 'utf8'));
 
 const APPS = [
-  { agentId: 'gencraft-pro', label: 'GenCraft Pro',  plans: ['weekly', 'monthly', 'yearly'] },
-  { agentId: 'canvas-build', label: 'Canvas Studio', plans: ['weekly', 'monthly', 'yearly'] },
+  { agentId: 'gencraft-pro', label: 'GenCraft Pro',  plans: ['daily', 'weekly', 'monthly', 'yearly'] },
+  { agentId: 'canvas-build', label: 'Canvas Build',  plans: ['daily', 'weekly', 'monthly', 'yearly'] },
 ];
 
 const REUSE_EMAIL    = process.env.REUSE_USER_EMAIL || null;

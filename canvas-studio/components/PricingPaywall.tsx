@@ -1,15 +1,15 @@
 /**
  * Canvas Studio Pricing Paywall
- * Shows 3 plans: Weekly ($7), Monthly ($19), Yearly ($120)
+ * Shows 4 plans: Daily ($10), Weekly ($20), Monthly ($50), Yearly ($500)
  * Display prices doubled with 50% OFF Welcome Gift badge.
- * No auto-renewal — one-time purchase only.
+ * Recurring subscription — cancel anytime.
  */
 
 import React, { useState } from 'react';
 import { Zap, Crown, Infinity, Check, Loader2, ArrowRight, X, Shield, Clock, Sparkles } from 'lucide-react';
 
 interface PricingPlan {
-  id: 'weekly' | 'monthly' | 'yearly';
+  id: 'daily' | 'weekly' | 'monthly' | 'yearly';
   name: string;
   price: number;
   originalPrice: number;
@@ -25,12 +25,12 @@ interface PricingPlan {
 
 const PLANS: PricingPlan[] = [
   {
-    id: 'weekly',
-    name: 'Weekly',
-    price: 7,
-    originalPrice: 14,
-    period: '7 days',
-    description: 'Try it out for a week',
+    id: 'daily',
+    name: 'Daily',
+    price: 10,
+    originalPrice: 20,
+    period: 'day',
+    description: 'Try it out for a day',
     icon: <Zap className="w-6 h-6" />,
     features: [
       'Unlimited AI generations',
@@ -38,6 +38,27 @@ const PLANS: PricingPlan[] = [
       'Multi-page site builder',
       'One-click deploy to onelastai.co',
       'Export & download code',
+      'Auto-renews daily',
+    ],
+    badge: '50% OFF',
+    color: '#0EA5E9',
+    gradient: 'from-sky-500 to-cyan-500',
+  },
+  {
+    id: 'weekly',
+    name: 'Weekly',
+    price: 20,
+    originalPrice: 40,
+    period: 'week',
+    description: 'Short-term flexibility',
+    icon: <Zap className="w-6 h-6" />,
+    features: [
+      'Unlimited AI generations',
+      'All AI models access',
+      'Multi-page site builder',
+      'One-click deploy to onelastai.co',
+      'Export & download code',
+      'Auto-renews weekly',
     ],
     badge: '50% OFF',
     color: '#3B82F6',
@@ -46,9 +67,9 @@ const PLANS: PricingPlan[] = [
   {
     id: 'monthly',
     name: 'Monthly',
-    price: 19,
-    originalPrice: 38,
-    period: '30 days',
+    price: 50,
+    originalPrice: 100,
+    period: 'month',
     description: 'Best value for regular use',
     icon: <Crown className="w-6 h-6" />,
     features: [
@@ -58,6 +79,7 @@ const PLANS: PricingPlan[] = [
       'Priority AI model access',
       'Image-to-code conversion',
       'Voice input support',
+      'Auto-renews monthly',
     ],
     badge: '50% OFF · Most Popular',
     popular: true,
@@ -67,9 +89,9 @@ const PLANS: PricingPlan[] = [
   {
     id: 'yearly',
     name: 'Yearly',
-    price: 120,
-    originalPrice: 240,
-    period: '1 year',
+    price: 500,
+    originalPrice: 1000,
+    period: 'year',
     description: 'Best value — full year access',
     icon: <Infinity className="w-6 h-6" />,
     features: [
@@ -78,7 +100,8 @@ const PLANS: PricingPlan[] = [
       'All updates during the year',
       'Priority support',
       'Early access to new features',
-      'Save 53% vs weekly',
+      'Save 17% vs monthly',
+      'Auto-renews yearly',
     ],
     badge: '50% OFF · Best Deal',
     color: '#F59E0B',
@@ -115,7 +138,7 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({
-          agentId: 'gencraft-pro',
+          agentId: 'canvas-build',
           plan: planId,
           userId,
           email: userEmail,
@@ -168,8 +191,8 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
           Build Websites with AI
         </h2>
         <p className="text-slate-900 dark:text-white/60 text-lg max-w-xl mx-auto">
-          Choose your plan. No auto-renewal — buy once, use for the full duration.
-          Cancel anytime, purchase again when ready.
+          Pick your cadence. Recurring subscription — auto-renews daily, weekly, monthly,
+          or yearly. Cancel anytime from your account.
         </p>
       </div>
 
@@ -181,7 +204,7 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
         </div>
         <div className="flex items-center gap-1.5 text-slate-900 dark:text-white/40 text-xs">
           <Clock className="w-3.5 h-3.5" />
-          <span>No Auto-Renewal</span>
+          <span>Cancel Anytime</span>
         </div>
         <div className="flex items-center gap-1.5 text-slate-900 dark:text-white/40 text-xs">
           <Check className="w-3.5 h-3.5" />
@@ -190,7 +213,7 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
       </div>
 
       {/* Plans Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
         {PLANS.map((plan) => (
           <div
             key={plan.id}
@@ -239,10 +262,10 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
                   </div>
                 )}
                 {plan.id !== 'yearly' && (
-                  <p className="text-slate-900 dark:text-white/30 text-xs mt-1">One-time payment • No auto-renew</p>
+                  <p className="text-slate-900 dark:text-white/30 text-xs mt-1">Recurring • Cancel anytime</p>
                 )}
                 {plan.id === 'yearly' && (
-                  <p className="text-amber-400/70 text-xs mt-1">One-time payment • 365 days access</p>
+                  <p className="text-amber-400/70 text-xs mt-1">Recurring yearly • Cancel anytime</p>
                 )}
               </div>
 
@@ -293,7 +316,7 @@ const PricingPaywall: React.FC<PricingPaywallProps> = ({ userId, userEmail, onCl
       {/* Footer */}
       <div className="text-center">
         <p className="text-slate-900 dark:text-white/30 text-xs">
-          Powered by Stripe • SSL encrypted • No auto-renewal • One Last AI Canvas Studio
+          Powered by Stripe • SSL encrypted • Cancel anytime • One Last AI Canvas Studio
         </p>
       </div>
     </div>

@@ -31,10 +31,34 @@ import {
 
 const CANVAS_BUILD_PLANS = [
   {
-    id: 'weekly',
-    name: 'Weekly',
+    id: 'daily',
+    name: 'Daily',
     price: 10,
     originalPrice: 20,
+    period: '/day',
+    description: '24-hour access — try Canvas Build for a day',
+    savings: null,
+    features: [
+      'AI-powered code generation',
+      'Canvas-based visual builder',
+      'Real-time collaboration',
+      'Live preview & sandbox',
+      'Code & no-code modes',
+      'Build pipeline automation',
+      'Deploy to production',
+      'Export & download projects',
+      'Unlimited builds',
+      'Auto-renews daily',
+    ],
+    highlight: false,
+    badge: '50% OFF',
+    color: 'from-sky-500 to-cyan-500',
+  },
+  {
+    id: 'weekly',
+    name: 'Weekly',
+    price: 20,
+    originalPrice: 40,
     period: '/week',
     description: '7-day access to Canvas Build',
     savings: null,
@@ -48,7 +72,7 @@ const CANVAS_BUILD_PLANS = [
       'Deploy to production',
       'Export & download projects',
       'Unlimited builds',
-      'One-time purchase',
+      'Auto-renews weekly',
     ],
     highlight: false,
     badge: '50% OFF',
@@ -57,11 +81,11 @@ const CANVAS_BUILD_PLANS = [
   {
     id: 'monthly',
     name: 'Monthly',
-    price: 30,
-    originalPrice: 60,
+    price: 50,
+    originalPrice: 100,
     period: '/month',
     description: '30-day access to Canvas Build',
-    savings: 'Save 25% vs weekly',
+    savings: 'Save 38% vs weekly',
     features: [
       'AI-powered code generation',
       'Canvas-based visual builder',
@@ -72,7 +96,7 @@ const CANVAS_BUILD_PLANS = [
       'Deploy to production',
       'Export & download projects',
       'Unlimited builds',
-      'One-time purchase',
+      'Auto-renews monthly',
     ],
     highlight: true,
     badge: '50% OFF · Most Popular',
@@ -81,11 +105,11 @@ const CANVAS_BUILD_PLANS = [
   {
     id: 'yearly',
     name: 'Yearly',
-    price: 300,
-    originalPrice: 600,
+    price: 500,
+    originalPrice: 1000,
     period: '/year',
-    description: '365-day access — just $25/month',
-    savings: 'Save 42% vs weekly',
+    description: '365-day access — just $41.67/month',
+    savings: 'Save 17% vs monthly',
     features: [
       'AI-powered code generation',
       'Canvas-based visual builder',
@@ -96,7 +120,7 @@ const CANVAS_BUILD_PLANS = [
       'Deploy to production',
       'Export & download projects',
       'Unlimited builds',
-      'One-time purchase',
+      'Auto-renews yearly',
     ],
     highlight: false,
     badge: '50% OFF · Best Value',
@@ -175,7 +199,7 @@ const BUILD_CAPABILITIES = [
     icon: Shield,
     title: 'Secure & Private',
     description:
-      'All data encrypted in transit. One-time purchase — no renewal, no upgrade, no downgrade. Your code and projects stay yours.',
+      'All data encrypted in transit. Recurring subscription — cancel anytime. Your code and projects stay yours.',
   },
 ];
 
@@ -282,12 +306,12 @@ function CanvasPricingContent() {
           <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div className="text-center p-4 bg-orange-50 rounded-lg">
-                <div className="text-2xl font-bold text-orange-600">3</div>
+                <div className="text-2xl font-bold text-orange-600">4</div>
                 <div className="text-xs text-slate-500">Flexible Plans</div>
               </div>
               <div className="text-center p-4 bg-amber-50 rounded-lg">
                 <div className="text-2xl font-bold text-amber-600">
-                  <span className="text-sm line-through text-slate-400">$20/wk</span>{' '}$10/wk
+                  <span className="text-sm line-through text-slate-400">$20/day</span>{' '}$10/day
                 </div>
                 <div className="text-xs text-slate-500">Starting From</div>
               </div>
@@ -311,7 +335,7 @@ function CanvasPricingContent() {
         )}
 
         {/* Pricing Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-5xl mx-auto mb-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-6 max-w-7xl mx-auto mb-16">
           {CANVAS_BUILD_PLANS.map((plan) => (
             <div
               key={plan.id}
@@ -392,7 +416,7 @@ function CanvasPricingContent() {
                     'Build pipeline',
                     'Production deployment',
                     'Unlimited builds',
-                    'One-time purchase · No renewal',
+                    'Recurring · cancel anytime',
                   ].map((feature, i) => (
                     <div key={i} className="flex items-center gap-2.5">
                       <div
@@ -463,10 +487,10 @@ function CanvasPricingContent() {
         <div className="max-w-5xl mx-auto mb-16">
           <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 text-center border border-white/60 shadow-lg">
             <p className="text-orange-700 font-semibold text-lg mb-1">
-              All plans are one-time purchases — no renewal, no upgrade, no downgrade
+              All plans are recurring subscriptions — cancel anytime from your account
             </p>
             <p className="text-slate-500 text-sm">
-              Choose your duration. When it expires, purchase a new plan. Cancel anytime to switch to a different duration.
+              Pick the cadence that fits your workflow. Your card is charged every {`{daily / weekly / monthly / yearly}`} until you cancel. No hidden fees.
             </p>
           </div>
         </div>
@@ -514,7 +538,7 @@ function CanvasPricingContent() {
                 Plan Comparison
               </h2>
               <p className="text-slate-500 mt-1">
-                Every plan includes all features — you only choose your duration. One-time purchase, no renewal.
+                Every plan includes all features — you only choose your cadence. Recurring, cancel anytime.
               </p>
             </div>
             <div className="overflow-x-auto">
@@ -524,36 +548,39 @@ function CanvasPricingContent() {
                     <th className="px-6 py-4 text-left font-semibold text-slate-700">
                       Feature
                     </th>
+                    <th className="px-6 py-4 text-center font-semibold text-sky-600">
+                      Daily (<span className="line-through text-slate-400">$20</span> $10)
+                    </th>
                     <th className="px-6 py-4 text-center font-semibold text-orange-600">
-                      Weekly (<span className="line-through text-slate-400">$20</span> $10)
+                      Weekly (<span className="line-through text-slate-400">$40</span> $20)
                     </th>
                     <th className="px-6 py-4 text-center font-semibold text-orange-700 bg-orange-50/50">
-                      Monthly (<span className="line-through text-slate-400">$60</span> $30)
+                      Monthly (<span className="line-through text-slate-400">$100</span> $50)
                     </th>
                     <th className="px-6 py-4 text-center font-semibold text-emerald-600">
-                      Yearly (<span className="line-through text-slate-400">$600</span> $300)
+                      Yearly (<span className="line-through text-slate-400">$1000</span> $500)
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   {[
-                    { feature: 'AI Canvas Builder', w: true, m: true, y: true },
-                    { feature: 'Canvas Visual Builder', w: true, m: true, y: true },
-                    { feature: 'Live Preview & Sandbox', w: true, m: true, y: true },
-                    { feature: 'Code & No-Code Modes', w: true, m: true, y: true },
-                    { feature: 'Build Pipeline', w: true, m: true, y: true },
-                    { feature: 'Production Deployment', w: true, m: true, y: true },
-                    { feature: 'Multi-File Projects', w: true, m: true, y: true },
-                    { feature: 'Terminal & Console', w: true, m: true, y: true },
-                    { feature: 'Template Gallery', w: true, m: true, y: true },
-                    { feature: 'Cloud Storage', w: true, m: true, y: true },
-                    { feature: 'Responsive Preview', w: true, m: true, y: true },
-                    { feature: 'Export & Download', w: true, m: true, y: true },
-                    { feature: 'Builds', w: 'Unlimited', m: 'Unlimited', y: 'Unlimited' },
-                    { feature: 'Purchase Type', w: 'One-time', m: 'One-time', y: 'One-time' },
-                    { feature: 'Upgrade/Downgrade', w: 'No', m: 'No', y: 'No' },
-                    { feature: 'Access Duration', w: '7 days', m: '30 days', y: '365 days' },
-                    { feature: 'Effective Price', w: '$1.43/day', m: '$1/day', y: '~$0.82/day' },
+                    { feature: 'AI Canvas Builder', d: true, w: true, m: true, y: true },
+                    { feature: 'Canvas Visual Builder', d: true, w: true, m: true, y: true },
+                    { feature: 'Live Preview & Sandbox', d: true, w: true, m: true, y: true },
+                    { feature: 'Code & No-Code Modes', d: true, w: true, m: true, y: true },
+                    { feature: 'Build Pipeline', d: true, w: true, m: true, y: true },
+                    { feature: 'Production Deployment', d: true, w: true, m: true, y: true },
+                    { feature: 'Multi-File Projects', d: true, w: true, m: true, y: true },
+                    { feature: 'Terminal & Console', d: true, w: true, m: true, y: true },
+                    { feature: 'Template Gallery', d: true, w: true, m: true, y: true },
+                    { feature: 'Cloud Storage', d: true, w: true, m: true, y: true },
+                    { feature: 'Responsive Preview', d: true, w: true, m: true, y: true },
+                    { feature: 'Export & Download', d: true, w: true, m: true, y: true },
+                    { feature: 'Builds', d: 'Unlimited', w: 'Unlimited', m: 'Unlimited', y: 'Unlimited' },
+                    { feature: 'Billing', d: 'Daily', w: 'Weekly', m: 'Monthly', y: 'Yearly' },
+                    { feature: 'Cancel Anytime', d: 'Yes', w: 'Yes', m: 'Yes', y: 'Yes' },
+                    { feature: 'Renewal Period', d: 'Every day', w: 'Every 7 days', m: 'Every 30 days', y: 'Every 365 days' },
+                    { feature: 'Effective Price', d: '$10/day', w: '~$2.86/day', m: '~$1.67/day', y: '~$1.37/day' },
                   ].map((row, i) => (
                     <tr
                       key={i}
@@ -564,7 +591,7 @@ function CanvasPricingContent() {
                       <td className="px-6 py-3.5 font-medium text-slate-700">
                         {row.feature}
                       </td>
-                      {(['w', 'm', 'y'] as const).map((key) => (
+                      {(['d', 'w', 'm', 'y'] as const).map((key) => (
                         <td
                           key={key}
                           className={`px-6 py-3.5 text-center ${
@@ -620,7 +647,7 @@ function CanvasPricingContent() {
                 <div className="w-8 h-8 rounded-lg bg-white/40 flex items-center justify-center">
                   <Shield className="w-4 h-4 text-slate-500" />
                 </div>
-                One-time purchase
+                Cancel anytime
               </span>
               <span className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-white/40 flex items-center justify-center">
@@ -630,9 +657,9 @@ function CanvasPricingContent() {
               </span>
             </div>
             <p className="text-center text-sm text-slate-400 mt-4">
-              All plans are one-time purchases. No recurring charges, no upgrade, no downgrade.
-              Access expires at the end of your plan period — then purchase a new plan.
-              Cancel anytime to switch to a different duration.
+              All plans are recurring subscriptions. Your card is auto-renewed at the cadence you choose —
+              daily, weekly, monthly, or yearly. Cancel anytime from your account; access continues until
+              the end of the current billing period.
             </p>
           </div>
         </div>
@@ -660,19 +687,19 @@ function CanvasPricingContent() {
               },
               {
                 q: 'Are all features the same on every plan?',
-                a: 'Yes. Weekly, Monthly, and Yearly plans all include identical features — AI canvas builder, canvas builder, deployment, and unlimited builds. The only difference is the access duration and price.',
+                a: 'Yes. Daily, Weekly, Monthly, and Yearly plans all include identical features — AI canvas builder, canvas builder, deployment, and unlimited builds. The only difference is the billing cadence and price.',
               },
               {
                 q: 'Is this a subscription or one-time purchase?',
-                a: 'One-time purchase only. There is no auto-renewal, no recurring billing. You pay once and get access for the chosen duration (7 days, 30 days, or 365 days). When your plan expires, you can purchase a new one.',
+                a: 'Recurring subscription. Pick a cadence (daily $10 / weekly $20 / monthly $50 / yearly $500) and your card is auto-charged at that interval. Cancel anytime from your account; access continues until the end of the current billing period.',
               },
               {
-                q: 'Can I upgrade or downgrade my plan?',
-                a: 'No. There are no upgrades or downgrades. If you want to switch to a different duration, cancel your current plan first, then purchase the new duration you prefer.',
+                q: 'Can I switch between plans?',
+                a: 'Yes. Cancel your current plan from your account, then subscribe to the cadence you prefer. Switching is instant and you can do it at any time.',
               },
               {
-                q: 'What happens when my plan expires?',
-                a: 'Your access ends when the plan period is over. You can then purchase any plan again — weekly, monthly, or yearly. Your projects and data are retained so you can pick up where you left off.',
+                q: 'What happens when I cancel?',
+                a: 'Your access continues until the end of the current billing period. After that you stop being charged. Projects and data are retained so you can resume by subscribing again.',
               },
               {
                 q: 'Can I deploy apps I build?',
