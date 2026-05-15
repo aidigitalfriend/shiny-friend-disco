@@ -1493,6 +1493,15 @@ router.get('/analytics', async (req, res) => {
       return res.status(404).json({ success: false, error: 'User not found' });
     }
 
+    // Total active agents available on the platform (used as the "agents" usage limit)
+    let totalAvailableAgents = 18;
+    try {
+      const count = await prisma.agent.count({ where: { status: 'active' } });
+      if (count > 0) totalAvailableAgents = count;
+    } catch (e) {
+      console.log('Agent count query error:', e.message);
+    }
+
     // Get user's agent subscriptions (exclude GenCraft/canvas-app plans)
     let activeAgents = 0;
     let subscriptions = [];
@@ -1721,7 +1730,7 @@ router.get('/analytics', async (req, res) => {
     // Sort by conversations for top agents
     // Calculate total conversations for percentage calculation
     const totalAgentConversations = agentPerformance.reduce((sum, a) => sum + a.conversations, 0) || 1;
-    const topAgents = [...agentPerformance]
+    let topAgents = [...agentPerformance]
       .sort((a, b) => b.conversations - a.conversations)
       .slice(0, 5)
       .map((agent, index) => ({
@@ -1731,6 +1740,18 @@ router.get('/analytics', async (req, res) => {
         conversations: agent.conversations,
         messages: agent.messages,
       }));
+
+    // Fallback: if user has no chat-based usage yet but DOES have active subscriptions,
+    // surface those subscribed agents so the dashboard isn't empty.
+    if (topAgents.length === 0 && subscriptions.length > 0) {
+      topAgents = subscriptions.slice(0, 5).map((sub, index) => ({
+        rank: index + 1,
+        name: sub.agent?.name || sub.agentId || 'Agent',
+        usage: 0,
+        conversations: 0,
+        messages: 0,
+      }));
+    }
 
     // Get recent activity (last 24 hours for audit trail)
     const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
@@ -1826,8 +1847,8 @@ router.get('/analytics', async (req, res) => {
         },
         agents: {
           current: activeAgents,
-          limit: 10,
-          percentage: Math.min(100, (activeAgents / 10) * 100),
+          limit: totalAvailableAgents,
+          percentage: Math.min(100, (activeAgents / Math.max(totalAvailableAgents, 1)) * 100),
           unit: 'agents',
         },
         apiCalls: {
