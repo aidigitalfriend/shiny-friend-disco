@@ -2028,25 +2028,25 @@ div.dark-theme {
 }
 
 .dark-theme .bg-white\/30 {
-  background-color: rgba(255, 255, 255, 0.04) !important;
+  background-color: rgba(255, 255, 255, 0.16) !important;
 }
 .dark-theme .bg-white\/40 {
-  background-color: rgba(255, 255, 255, 0.05) !important;
+  background-color: rgba(255, 255, 255, 0.22) !important;
 }
 .dark-theme .bg-white\/50 {
-  background-color: rgba(255, 255, 255, 0.06) !important;
+  background-color: rgba(255, 255, 255, 0.26) !important;
 }
 .dark-theme .bg-white\/60 {
-  background-color: rgba(255, 255, 255, 0.07) !important;
+  background-color: rgba(255, 255, 255, 0.3) !important;
 }
 .dark-theme .bg-white\/70 {
-  background-color: rgba(255, 255, 255, 0.08) !important;
+  background-color: rgba(255, 255, 255, 0.34) !important;
 }
 
 .dark-theme .hover\:bg-white\/60:hover,
 .dark-theme .hover\:bg-white\/70:hover,
 .dark-theme .hover\:bg-white\/80:hover {
-  background-color: rgba(255, 255, 255, 0.12) !important;
+  background-color: rgba(255, 255, 255, 0.4) !important;
 }
 
 .dark-theme .border-white\/40,
@@ -2054,7 +2054,7 @@ div.dark-theme {
 .dark-theme .border-white\/60,
 .dark-theme .border-white\/70,
 .dark-theme .border-white\/80 {
-  border-color: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
 }
 
 .dark-theme .hover\:border-white\/80:hover {
