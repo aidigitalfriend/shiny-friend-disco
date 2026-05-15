@@ -2103,6 +2103,42 @@ div.dark-theme {
   color: #a78bfa !important;
 }
 
+/* ==========================================
+   GLOBAL INLINE LAVENDER GRADIENT KILL-SWITCH
+   Many legacy pages hard-code light-mode lavender via
+   inline `style={{ background: 'linear-gradient(135deg, #e8e0f0 ...)' }}`.
+   Inline styles beat normal CSS, but attribute-selector
+   rules with !important win. This single block flips
+   every such surface to a deep violet/cyan dark gradient
+   in dark mode without touching 70+ component files.
+   ========================================== */
+
+/* Hero/section lavender gradient (#e8e0f0 → #d5d0e8 → #c8bfdd …) */
+.dark-theme [style*="#e8e0f0"],
+.dark-theme [style*="#E8E0F0"] {
+  background:
+    radial-gradient(ellipse at 18% 22%, rgba(139, 92, 246, 0.22) 0%, transparent 55%),
+    radial-gradient(ellipse at 82% 78%, rgba(6, 182, 212, 0.18) 0%, transparent 55%),
+    linear-gradient(135deg, #0a0a0a 0%, #120f24 25%, #1a1330 50%, #120f24 75%, #0a0a0a 100%)
+    !important;
+}
+
+/* Slight-variant lavender used on /subscribe and /webinars */
+.dark-theme [style*="#ede5f3"],
+.dark-theme [style*="#EDE5F3"] {
+  background:
+    radial-gradient(ellipse at 18% 22%, rgba(139, 92, 246, 0.22) 0%, transparent 55%),
+    radial-gradient(ellipse at 82% 78%, rgba(6, 182, 212, 0.18) 0%, transparent 55%),
+    linear-gradient(135deg, #0a0a0a 0%, #120f24 25%, #1a1330 50%, #120f24 75%, #0a0a0a 100%)
+    !important;
+}
+
+/* Page-wrapper light lavender background (#f8f6fb …) */
+.dark-theme [style*="#f8f6fb"],
+.dark-theme [style*="#F8F6FB"] {
+  background: #0a0a0a !important;
+}
+
 /* Footer CTA banner — replace the hard-coded purple
    inline gradient with a deeper night-violet so it
    stops glowing bright in dark mode. */
