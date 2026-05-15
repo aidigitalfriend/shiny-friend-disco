@@ -31,12 +31,12 @@ import {
 
 const GENCRAFT_PLANS = [
   {
-    id: 'weekly',
-    name: 'Weekly',
-    price: 7,
-    originalPrice: 14,
-    period: '/week',
-    description: '7-day access to GenCraft Pro',
+    id: 'daily',
+    name: 'Daily',
+    price: 10,
+    originalPrice: 20,
+    period: '/day',
+    description: '24-hour access — try GenCraft Pro for a day',
     savings: null,
     features: [
       'Full AI-powered app generation',
@@ -50,7 +50,33 @@ const GENCRAFT_PLANS = [
       'Deploy to 5 platforms',
       'Export & download projects',
       'Unlimited generations',
-      'No auto-renewal',
+      'Auto-renews daily — cancel anytime',
+    ],
+    highlight: false,
+    badge: '50% OFF',
+    color: 'from-amber-500 to-orange-500',
+  },
+  {
+    id: 'weekly',
+    name: 'Weekly',
+    price: 15,
+    originalPrice: 30,
+    period: '/week',
+    description: '7-day access to GenCraft Pro',
+    savings: 'Save 79% vs daily',
+    features: [
+      'Full AI-powered app generation',
+      'Multiple AI models optimized for every task',
+      'Live preview & Sandpack runtime',
+      'Monaco & CodeMirror editors',
+      '40+ programming languages',
+      'Multi-file project support',
+      'Image-to-code conversion',
+      'AI video generation',
+      'Deploy to 5 platforms',
+      'Export & download projects',
+      'Unlimited generations',
+      'Auto-renews weekly — cancel anytime',
     ],
     highlight: false,
     badge: '50% OFF',
@@ -59,11 +85,11 @@ const GENCRAFT_PLANS = [
   {
     id: 'monthly',
     name: 'Monthly',
-    price: 19,
-    originalPrice: 38,
+    price: 30,
+    originalPrice: 60,
     period: '/month',
     description: '30-day access to GenCraft Pro',
-    savings: 'Save 32% vs weekly',
+    savings: 'Save 50% vs weekly',
     features: [
       'Full AI-powered app generation',
       'Multiple AI models optimized for every task',
@@ -76,7 +102,7 @@ const GENCRAFT_PLANS = [
       'Deploy to 5 platforms',
       'Export & download projects',
       'Unlimited generations',
-      'No auto-renewal',
+      'Auto-renews monthly — cancel anytime',
     ],
     highlight: true,
     badge: '50% OFF · Most Popular',
@@ -85,11 +111,11 @@ const GENCRAFT_PLANS = [
   {
     id: 'yearly',
     name: 'Yearly',
-    price: 120,
-    originalPrice: 240,
+    price: 300,
+    originalPrice: 600,
     period: '/year',
-    description: '365-day access — just $10/month',
-    savings: 'Save 53% vs weekly',
+    description: '365-day access — just $25/month',
+    savings: 'Save 17% vs monthly',
     features: [
       'Full AI-powered app generation',
       'Multiple AI models optimized for every task',
@@ -102,7 +128,7 @@ const GENCRAFT_PLANS = [
       'Deploy to 5 platforms',
       'Export & download projects',
       'Unlimited generations',
-      'No auto-renewal',
+      'Auto-renews yearly — cancel anytime',
     ],
     highlight: false,
     badge: '50% OFF · Best Value',
@@ -181,7 +207,7 @@ const APP_CAPABILITIES = [
     icon: Shield,
     title: 'Secure & Private',
     description:
-      'All data encrypted in transit (TLS 1.2/1.3). No auto-renewal — one-time purchase. Your code stays yours.',
+      'All data encrypted in transit (TLS 1.2/1.3). Subscriptions auto-renew — cancel anytime from your account. Your code stays yours.',
   },
 ];
 
@@ -288,12 +314,12 @@ function PricingContent() {
           <div className="bg-white/40 backdrop-blur-lg rounded-2xl p-6 border border-white/60 shadow-lg">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div className="text-center p-4 bg-blue-50 rounded-lg">
-                <div className="text-2xl font-bold text-blue-600">3</div>
+                <div className="text-2xl font-bold text-blue-600">4</div>
                 <div className="text-xs text-slate-500">Flexible Plans</div>
               </div>
               <div className="text-center p-4 bg-indigo-50 rounded-lg">
                 <div className="text-2xl font-bold text-indigo-600">
-                  <span className="text-sm line-through text-slate-400">$20/mo</span>{' '}$10/mo
+                  <span className="text-sm line-through text-slate-400">$20/day</span>{' '}$10/day
                 </div>
                 <div className="text-xs text-slate-500">Starting From</div>
               </div>
@@ -317,7 +343,7 @@ function PricingContent() {
         )}
 
         {/* Pricing Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-5xl mx-auto mb-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-6 max-w-7xl mx-auto mb-16">
           {GENCRAFT_PLANS.map((plan) => (
             <div
               key={plan.id}
@@ -398,7 +424,7 @@ function PricingContent() {
                     '40+ languages',
                     'Deploy to 5 platforms',
                     'Unlimited generations',
-                    'No auto-renewal',
+                  'Auto-renews — cancel anytime',
                   ].map((feature, i) => (
                     <div key={i} className="flex items-center gap-2.5">
                       <div
@@ -472,7 +498,7 @@ function PricingContent() {
               All plans include identical features
             </p>
             <p className="text-slate-500 text-sm">
-              The only difference is billing cycle and savings. Every plan gives full access to all GenCraft Pro capabilities below.
+              The only difference is billing cycle and savings. Every plan gives full access to all GenCraft Pro capabilities below. All subscriptions auto-renew and can be cancelled anytime from your account dashboard.
             </p>
           </div>
         </div>
@@ -530,36 +556,40 @@ function PricingContent() {
                     <th className="px-6 py-4 text-left font-semibold text-slate-700">
                       Feature
                     </th>
+                    <th className="px-6 py-4 text-center font-semibold text-amber-600">
+                      Daily (<span className="line-through text-slate-400">$20</span> $10)
+                    </th>
                     <th className="px-6 py-4 text-center font-semibold text-blue-600">
-                      Weekly (<span className="line-through text-slate-400">$14</span> $7)
+                      Weekly (<span className="line-through text-slate-400">$30</span> $15)
                     </th>
                     <th className="px-6 py-4 text-center font-semibold text-blue-600 bg-blue-50/50">
-                      Monthly (<span className="line-through text-slate-400">$38</span> $19)
+                      Monthly (<span className="line-through text-slate-400">$60</span> $30)
                     </th>
                     <th className="px-6 py-4 text-center font-semibold text-emerald-600">
-                      Yearly (<span className="line-through text-slate-400">$240</span> $120)
+                      Yearly (<span className="line-through text-slate-400">$600</span> $300)
                     </th>
                   </tr>
                 </thead>
                 <tbody>
                   {[
-                    { feature: 'AI App Generation', w: true, m: true, y: true },
-                    { feature: 'AI Providers', w: '9+', m: '9+', y: '9+' },
-                    { feature: 'Programming Languages', w: '40+', m: '40+', y: '40+' },
-                    { feature: 'Live Preview (Sandpack)', w: true, m: true, y: true },
-                    { feature: 'Monaco & CodeMirror Editors', w: true, m: true, y: true },
-                    { feature: 'Multi-File Projects', w: true, m: true, y: true },
-                    { feature: 'AI Tools (per request)', w: '35', m: '35', y: '35' },
-                    { feature: 'Image-to-Code', w: true, m: true, y: true },
-                    { feature: 'AI Video Generation', w: true, m: true, y: true },
-                    { feature: 'Voice Input', w: true, m: true, y: true },
-                    { feature: 'Deploy (Vercel, Netlify, GitHub, AWS)', w: true, m: true, y: true },
-                    { feature: 'Export & Download', w: true, m: true, y: true },
-                    { feature: 'Starter Templates', w: '10', m: '10', y: '10' },
-                    { feature: 'Generations', w: 'Unlimited', m: 'Unlimited', y: 'Unlimited' },
-                    { feature: 'Auto-Renewal', w: 'No', m: 'No', y: 'No' },
-                    { feature: 'Access Duration', w: '7 days', m: '30 days', y: '365 days' },
-                    { feature: 'Effective Price', w: '$1/day', m: '~$0.63/day', y: '~$0.33/day' },
+                    { feature: 'AI App Generation', d: true, w: true, m: true, y: true },
+                    { feature: 'AI Providers', d: '9+', w: '9+', m: '9+', y: '9+' },
+                    { feature: 'Programming Languages', d: '40+', w: '40+', m: '40+', y: '40+' },
+                    { feature: 'Live Preview (Sandpack)', d: true, w: true, m: true, y: true },
+                    { feature: 'Monaco & CodeMirror Editors', d: true, w: true, m: true, y: true },
+                    { feature: 'Multi-File Projects', d: true, w: true, m: true, y: true },
+                    { feature: 'AI Tools (per request)', d: '35', w: '35', m: '35', y: '35' },
+                    { feature: 'Image-to-Code', d: true, w: true, m: true, y: true },
+                    { feature: 'AI Video Generation', d: true, w: true, m: true, y: true },
+                    { feature: 'Voice Input', d: true, w: true, m: true, y: true },
+                    { feature: 'Deploy (Vercel, Netlify, GitHub, AWS)', d: true, w: true, m: true, y: true },
+                    { feature: 'Export & Download', d: true, w: true, m: true, y: true },
+                    { feature: 'Starter Templates', d: '10', w: '10', m: '10', y: '10' },
+                    { feature: 'Generations', d: 'Unlimited', w: 'Unlimited', m: 'Unlimited', y: 'Unlimited' },
+                    { feature: 'Auto-Renewal', d: 'Daily', w: 'Weekly', m: 'Monthly', y: 'Yearly' },
+                    { feature: 'Cancel Anytime', d: true, w: true, m: true, y: true },
+                    { feature: 'Access Duration', d: '1 day', w: '7 days', m: '30 days', y: '365 days' },
+                    { feature: 'Effective Price', d: '$10/day', w: '~$2.14/day', m: '$1/day', y: '~$0.82/day' },
                   ].map((row, i) => (
                     <tr
                       key={i}
@@ -570,8 +600,7 @@ function PricingContent() {
                       <td className="px-6 py-3.5 font-medium text-slate-700">
                         {row.feature}
                       </td>
-                      {(['w', 'm', 'y'] as const).map((key) => (
-                        <td
+                      {(['d', 'w', 'm', 'y'] as const).map((key) => (                        <td
                           key={key}
                           className={`px-6 py-3.5 text-center ${
                             key === 'm' ? 'bg-blue-50/30' : ''
@@ -626,7 +655,7 @@ function PricingContent() {
                 <div className="w-8 h-8 rounded-lg bg-white/40 flex items-center justify-center">
                   <Shield className="w-4 h-4 text-slate-500" />
                 </div>
-                No auto-renewal
+                Cancel anytime
               </span>
               <span className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-white/40 flex items-center justify-center">
@@ -636,8 +665,7 @@ function PricingContent() {
               </span>
             </div>
             <p className="text-center text-sm text-slate-400 mt-4">
-              All plans are one-time purchases. No recurring charges. Access
-              expires at the end of your plan period.
+              Subscriptions auto-renew at the chosen cadence (daily, weekly, monthly, or yearly). Cancel anytime from your account dashboard — no questions asked.
             </p>
           </div>
         </div>
@@ -661,7 +689,7 @@ function PricingContent() {
               },
               {
                 q: 'Are all features the same on every plan?',
-                a: 'Yes. Weekly, Monthly, and Yearly plans all include identical features — full AI app generation, advanced AI models, 40+ languages, deployment, video generation, and unlimited generations. The only difference is billing cycle and savings.',
+                a: 'Yes. Daily, Weekly, Monthly, and Yearly plans all include identical features — full AI app generation, advanced AI models, 40+ languages, deployment, video generation, and unlimited generations. The only difference is billing cycle and savings.',
               },
               {
                 q: 'Which AI models can I use?',
@@ -669,7 +697,11 @@ function PricingContent() {
               },
               {
                 q: 'Is there auto-renewal?',
-                a: 'No. All purchases are one-time. Your access expires at the end of your chosen period and you manually repurchase when you want to continue. No surprise charges ever.',
+                a: 'Yes. Subscriptions auto-renew at the cadence you choose (daily, weekly, monthly, or yearly) so your access never lapses. You can cancel anytime from your account dashboard — cancellation takes effect at the end of the current billing period and you keep access until then. No hidden fees, no surprise charges.',
+              },
+              {
+                q: 'How do I cancel my subscription?',
+                a: 'Open your account dashboard, click Manage Subscription, and select Cancel. You will keep full access until the end of your current billing period. You can also resubscribe anytime.',
               },
               {
                 q: 'Can I deploy apps I build?',

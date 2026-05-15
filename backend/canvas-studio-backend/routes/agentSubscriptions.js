@@ -43,11 +43,12 @@ const calculateExpiryDate = (plan, startDate) => {
   return date;
 };
 
-// GenCraft Pro pricing (canvas-studio)
+// GenCraft Pro pricing (canvas-studio) — recurring, 4 tiers
 const GENCRAFT_PRICES = {
-  weekly: 7,
-  monthly: 19,
-  yearly: 120,
+  daily: 10,
+  weekly: 15,
+  monthly: 30,
+  yearly: 300,
 };
 
 // ============================================

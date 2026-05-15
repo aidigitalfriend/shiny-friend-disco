@@ -394,7 +394,7 @@ Many services allow users to opt out of arbitration within a specified period (t
                 </table>
               </div>
               <p className="text-slate-400 text-xs mt-3">
-                Note: GenCraft Pro also offers subscription-based access plans (🎁 50% OFF Welcome Gift: $7/week (was $14), $19/month (was $38), $120/year (was $240)).
+                Note: GenCraft Pro also offers recurring subscription plans (🎁 50% OFF Welcome Gift: $10/day (was $20), $15/week (was $30), $30/month (was $60), $300/year (was $600)). Subscriptions auto-renew at the chosen cadence and can be cancelled anytime from your account dashboard.
                 AI Agent access uses per-agent pricing ($5/day, $7/week, $30/month, or $300/year per agent — one-time purchase, no auto-renewal).
                 The credit system is separate from these subscription/per-agent pricing models.
               </p>

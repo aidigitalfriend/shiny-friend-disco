@@ -332,7 +332,7 @@ export default function OverviewPage() {
                   {
                     feature: 'Starting Price',
                     agent: '$5/day',
-                    gencraft: '$7/week (50% OFF)',
+                    gencraft: '$10/day (50% OFF)',
                     canvas: '$10/week (50% OFF)',
                     spaces: '$5 pack',
                   },

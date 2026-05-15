@@ -4,7 +4,7 @@
  *
  * Idempotently creates all products + prices in Stripe TEST mode for:
  *   - 18 standard per-agent plans (daily/weekly/monthly/yearly = $5/$7/$30/$300)
- *   - GenCraft Pro (weekly/monthly/yearly = $7/$19/$120)
+ *   - GenCraft Pro (daily/weekly/monthly/yearly = $10/$15/$30/$300)
  *   - Canvas Build (weekly/monthly/yearly = $10/$30/$300)
  *
  * All prices are ONE-TIME (no recurring) per the platform model.
@@ -69,7 +69,7 @@ const STANDARD_PRICING = {
 const SPECIAL = {
   'gencraft-pro': {
     name: 'GenCraft Pro',
-    prices: { weekly: 700, monthly: 1900, yearly: 12000 },
+    prices: { daily: 1000, weekly: 1500, monthly: 3000, yearly: 30000 },
   },
   'canvas-build': {
     name: 'Canvas Build',

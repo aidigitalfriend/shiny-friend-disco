@@ -51,9 +51,9 @@ function getAgentProducts() {
     }
   }
 
-  // GenCraft Pro — uses different env key pattern
+  // GenCraft Pro — uses different env key pattern (now 4 plans incl. daily)
   products['gencraft-pro'] = {};
-  for (const plan of ['weekly', 'monthly', 'yearly']) {
+  for (const plan of ['daily', 'weekly', 'monthly', 'yearly']) {
     const planKey = plan.toUpperCase();
     products['gencraft-pro'][plan] = {
       productId: process.env['STRIPE_PRODUCT_GENCRAFT_PRO'] || process.env[`STRIPE_PRODUCT_GENCRAFT-PRO_${planKey}`] || null,
@@ -76,7 +76,7 @@ function getAgentProducts() {
 
 // Pricing
 const STANDARD_PRICES = { daily: 5, weekly: 7, monthly: 30, yearly: 300 };
-const GENCRAFT_PRICES = { weekly: 7, monthly: 19, yearly: 120 };
+const GENCRAFT_PRICES = { daily: 10, weekly: 15, monthly: 30, yearly: 300 };
 const CANVAS_BUILD_PRICES = { weekly: 10, monthly: 30, yearly: 300 };
 
 function getAgentSubscriptionPlan(agentId, plan) {

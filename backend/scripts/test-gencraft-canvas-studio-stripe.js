@@ -3,7 +3,7 @@
  * GENCRAFT PRO + CANVAS STUDIO — Stripe TEST card subscribe/cancel cycles.
  *
  * Two apps × 3 plans each (no daily plan for these apps):
- *   gencraft-pro:  weekly $7  / monthly $19 / yearly $120
+ *   gencraft-pro:  daily $10 / weekly $15 / monthly $30 / yearly $300
  *   canvas-build:  weekly $10 / monthly $30 / yearly $300
  *
  * Per app:
