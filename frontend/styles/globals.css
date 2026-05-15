@@ -2013,3 +2013,88 @@ div.dark-theme {
 .dark-theme .text-slate-100 {
   color: #f3f4f6 !important;
 }
+
+/* ==========================================
+   HEADER MOBILE MENU & FOOTER DARK COVERAGE
+   The mobile slide-in menu (Header.tsx) and the
+   <footer> brand area use frosted white-glass
+   surfaces (bg-white/30 → bg-white/70) plus
+   text-slate-600 for nav labels. Without these
+   overrides, the labels turn dark-on-dark and the
+   glass cards stay almost transparent.
+   ========================================== */
+.dark-theme .text-slate-600 {
+  color: #c9d1d9 !important;
+}
+
+.dark-theme .bg-white\/30 {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+}
+.dark-theme .bg-white\/40 {
+  background-color: rgba(255, 255, 255, 0.05) !important;
+}
+.dark-theme .bg-white\/50 {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+.dark-theme .bg-white\/60 {
+  background-color: rgba(255, 255, 255, 0.07) !important;
+}
+.dark-theme .bg-white\/70 {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.dark-theme .hover\:bg-white\/60:hover,
+.dark-theme .hover\:bg-white\/70:hover,
+.dark-theme .hover\:bg-white\/80:hover {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.dark-theme .border-white\/40,
+.dark-theme .border-white\/50,
+.dark-theme .border-white\/60,
+.dark-theme .border-white\/70,
+.dark-theme .border-white\/80 {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.dark-theme .hover\:border-white\/80:hover {
+  border-color: rgba(139, 92, 246, 0.35) !important;
+}
+
+/* Footer Quick Links external links — light green is unreadable
+   on the dark glass card; use violet/cyan instead. */
+.dark-theme footer .text-green-600 {
+  color: #67e8f9 !important;
+}
+.dark-theme footer .hover\:text-emerald-500:hover {
+  color: #a78bfa !important;
+}
+
+/* Footer CTA banner — replace the hard-coded purple
+   inline gradient with a deeper night-violet so it
+   stops glowing bright in dark mode. */
+.dark-theme .footer-cta-banner {
+  background: linear-gradient(
+    135deg,
+    #1a0f2e 0%,
+    #1f1340 30%,
+    #2a1a52 50%,
+    #1f1340 75%,
+    #1a0f2e 100%
+  ) !important;
+}
+.dark-theme .footer-cta-banner button.bg-white {
+  background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%) !important;
+  color: #ffffff !important;
+}
+.dark-theme .footer-cta-banner .text-purple-700 {
+  color: #ffffff !important;
+}
+.dark-theme .footer-cta-banner input[type='email'] {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #f3f4f6 !important;
+}
+.dark-theme .footer-cta-banner input[type='email']::placeholder {
+  color: rgba(243, 244, 246, 0.55) !important;
+}

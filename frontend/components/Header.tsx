@@ -151,7 +151,7 @@ export default function Header() {
         }`}
       >
         {/* Crystal Flow background */}
-        <div className="absolute inset-0 backdrop-blur-[28px] backdrop-saturate-150 border-r-2 border-white/80 shadow-[8px_0_40px_rgba(0,0,0,0.08)]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }} />
+        <div className="themed-section-bg absolute inset-0 backdrop-blur-[28px] backdrop-saturate-150 border-r-2 border-white/80 shadow-[8px_0_40px_rgba(0,0,0,0.08)]" />
 
         {/* Glass Ribbons */}
         <div className="absolute -top-16 -left-8 w-[120px] h-[360px] rotate-[25deg] rounded-[60px] bg-gradient-to-b from-white/60 via-purple-300/30 to-transparent backdrop-blur-sm border border-white/40 pointer-events-none" />

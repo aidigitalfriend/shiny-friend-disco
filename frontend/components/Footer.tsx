@@ -153,7 +153,7 @@ export default function Footer() {
   ]
 
   return (
-    <footer ref={footerRef} className="relative border-t border-white/40 w-full overflow-hidden" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+    <footer ref={footerRef} className="themed-section-bg relative border-t border-white/40 w-full overflow-hidden">
       {/* Glass Ribbons */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-20 -left-10 w-[200px] h-[600px] rotate-[25deg] rounded-[100px] bg-gradient-to-b from-white/60 via-purple-300/30 to-transparent backdrop-blur-sm border border-white/40" />
@@ -226,7 +226,7 @@ export default function Footer() {
       </div>
 
       {/* CTA Banner - Crystal Flow purple with 2-column layout: Email left, App badges right */}
-      <div ref={ctaRef} className="relative z-10 overflow-hidden" style={{ background: 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 30%, #5b21b6 50%, #7c3aed 75%, #8b5cf6 100%)' }}>
+      <div ref={ctaRef} className="footer-cta-banner relative z-10 overflow-hidden" style={{ background: 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 30%, #5b21b6 50%, #7c3aed 75%, #8b5cf6 100%)' }}>
         <div className="relative container-custom py-5 px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 items-center gap-6">
             {/* Left: Email Subscription */}
