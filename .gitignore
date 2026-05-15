@@ -488,6 +488,9 @@ deploy-production.sh
 deploy.local.sh
 **/deploy-secrets.*
 
+# Local-only deployment reference (contains EC2 IPs, paths, credentials hints)
+DEPLOY-LOCAL.md
+
 # Test accounts and data
 test-accounts.json
 test-users.json
