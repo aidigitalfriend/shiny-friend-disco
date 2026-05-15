@@ -613,6 +613,107 @@
 }
 
 /* ==========================================
+   THEMED SECTION BACKGROUND
+   Reusable lavender-glass section shell with a
+   dark charcoal/violet/cyan variant under .dark-theme.
+   Use on any <section>/<div> in place of the inline
+   `linear-gradient(135deg, #e8e0f0 ...)` style so the
+   background adapts to the active theme.
+   The matching `.themed-section-ribbon` utility tints
+   the inner glass ribbons for each theme.
+   ========================================== */
+.themed-section-bg {
+  background: linear-gradient(
+    135deg,
+    #e8e0f0 0%,
+    #d5d0e8 25%,
+    #c8bfdd 50%,
+    #ddd8ec 75%,
+    #eae5f3 100%
+  );
+}
+
+.themed-section-sweep {
+  background: linear-gradient(
+    to bottom right,
+    rgba(255, 255, 255, 0.1),
+    transparent 50%,
+    rgba(255, 255, 255, 0.05)
+  );
+}
+
+.dark-theme .themed-section-bg {
+  background:
+    radial-gradient(
+      ellipse at 18% 20%,
+      rgba(139, 92, 246, 0.22) 0%,
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 82% 78%,
+      rgba(6, 182, 212, 0.18) 0%,
+      transparent 55%
+    ),
+    linear-gradient(
+      135deg,
+      #0a0a0a 0%,
+      #120f24 25%,
+      #1a1330 50%,
+      #120f24 75%,
+      #0a0a0a 100%
+    ) !important;
+}
+
+.dark-theme .themed-section-sweep {
+  background: linear-gradient(
+    to bottom right,
+    rgba(139, 92, 246, 0.12),
+    transparent 45%,
+    rgba(6, 182, 212, 0.08)
+  ) !important;
+}
+
+/* Glass ribbon tints: keep the white-frost look in light mode,
+   shift to soft violet/cyan glows in dark mode so the ribbons
+   stay visible without washing out the dark surface. */
+.dark-theme .themed-section-bg .bg-white\/10,
+.dark-theme .themed-section-bg .bg-white\/15,
+.dark-theme .themed-section-bg .bg-white\/20 {
+  background-color: rgba(167, 139, 250, 0.1) !important;
+  border-color: rgba(167, 139, 250, 0.18) !important;
+}
+
+.dark-theme .themed-section-bg .border-white\/20,
+.dark-theme .themed-section-bg .border-white\/25,
+.dark-theme .themed-section-bg .border-white\/30,
+.dark-theme .themed-section-bg .border-white\/35,
+.dark-theme .themed-section-bg .border-white\/40 {
+  border-color: rgba(34, 211, 238, 0.18) !important;
+}
+
+/* Frosted content cards inside themed sections (bg-white/30, /40, /50)
+   become deep violet-tinted glass in dark mode so foreground text
+   stays readable against the new dark gradient. */
+.dark-theme .themed-section-bg .bg-white\/30,
+.dark-theme .themed-section-bg .bg-white\/40,
+.dark-theme .themed-section-bg .bg-white\/50 {
+  background-color: rgba(17, 17, 17, 0.55) !important;
+  backdrop-filter: blur(20px) !important;
+  border-color: rgba(139, 92, 246, 0.25) !important;
+}
+
+.dark-theme .themed-section-bg .border-white\/50,
+.dark-theme .themed-section-bg .border-white\/60 {
+  border-color: rgba(139, 92, 246, 0.3) !important;
+}
+
+/* slate-600 has no global dark override; ensure body copy inside
+   themed sections remains legible on the dark gradient. */
+.dark-theme .themed-section-bg .text-slate-600 {
+  color: #b6bdc8 !important;
+}
+
+/* ==========================================
    PREMIUM DARK THEME — Canvas-Studio Style
    Activated via .dark-theme class on <html> (global)
    or on a scoped container <div> (studio/chat only)
