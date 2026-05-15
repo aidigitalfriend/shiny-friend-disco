@@ -1899,3 +1899,117 @@ div.dark-theme {
 .message-content a {
   text-decoration-skip-ink: auto;
 }
+
+/* ==========================================
+   HOME PAGE DARK-MODE COVERAGE
+   Standalone home components (HeroSectionGSAP,
+   AgentCardsMarquee, AIShowcaseSection,
+   CommunityStats, NewsletterSection,
+   TestimonialSection) bypass SectionShell, so
+   they rely on these overrides to flip from
+   light → dark when .dark-theme is active.
+   ========================================== */
+
+/* Neumorphic surfaces — dark variants */
+.dark-theme .neu-cta {
+  background: #111111 !important;
+  box-shadow:
+    8px 8px 24px rgba(0, 0, 0, 0.55),
+    -8px -8px 24px rgba(255, 255, 255, 0.02),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04) !important;
+}
+.dark-theme .neu-cta::before {
+  background: linear-gradient(
+    135deg,
+    rgba(139, 92, 246, 0.18) 0%,
+    rgba(6, 182, 212, 0.10) 50%,
+    rgba(16, 185, 129, 0.05) 100%
+  ) !important;
+}
+.dark-theme .neu-cta h2,
+.dark-theme .neu-cta h3 { color: #f3f4f6 !important; }
+.dark-theme .neu-cta p { color: #b6bdc8 !important; }
+
+.dark-theme .neu-page-bg {
+  background:
+    radial-gradient(ellipse at 18% 20%, rgba(139, 92, 246, 0.18) 0%, transparent 55%),
+    radial-gradient(ellipse at 82% 78%, rgba(6, 182, 212, 0.14) 0%, transparent 55%),
+    #0a0a0a !important;
+}
+
+.dark-theme .neu-info {
+  background: #111111 !important;
+  border-color: rgba(139, 92, 246, 0.18) !important;
+  box-shadow:
+    4px 4px 16px rgba(0, 0, 0, 0.5),
+    -4px -4px 16px rgba(255, 255, 255, 0.015) !important;
+}
+
+.dark-theme .neu-icon {
+  background: #111111 !important;
+  box-shadow:
+    4px 4px 12px rgba(0, 0, 0, 0.55),
+    -4px -4px 12px rgba(255, 255, 255, 0.02),
+    inset 0 1px 0 rgba(139, 92, 246, 0.15) !important;
+}
+.dark-theme .neu-icon svg { color: #a78bfa !important; }
+
+/* Slate / neutral surface utilities missed by the
+   existing dark-mode block. Used by AgentCardsMarquee,
+   AIShowcaseSection, NewsletterSection. */
+.dark-theme .bg-slate-100 {
+  background-color: rgba(255, 255, 255, 0.04) !important;
+}
+.dark-theme .bg-slate-200 {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+.dark-theme .bg-slate-300 {
+  background-color: rgba(139, 92, 246, 0.18) !important;
+}
+.dark-theme .bg-neutral-100 {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+}
+.dark-theme .bg-blue-100 {
+  background-color: rgba(139, 92, 246, 0.15) !important;
+}
+.dark-theme .border-slate-300 {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+.dark-theme .border-blue-200 {
+  border-color: rgba(139, 92, 246, 0.3) !important;
+}
+
+/* Hover variants used in those components */
+.dark-theme .hover\:bg-slate-200:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+.dark-theme .hover\:bg-slate-400:hover {
+  background-color: rgba(167, 139, 250, 0.35) !important;
+}
+.dark-theme .hover\:bg-neutral-100:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* NewsletterSection’s “bg-white” submit button —
+   the global rule turns it into a dark card which
+   hides the blue-600 label. Re-tint to keep CTA
+   visible in dark mode. */
+.dark-theme .neu-cta button.bg-white,
+.dark-theme .neu-cta .bg-white {
+  background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 4px 20px -4px rgba(139, 92, 246, 0.4) !important;
+}
+.dark-theme .neu-cta button.bg-white.text-blue-600,
+.dark-theme .neu-cta .text-blue-600 {
+  color: #ffffff !important;
+}
+
+/* TestimonialSection — text-slate-100 used for author
+   name on a transparent card; keep it bright in dark
+   (already light) but ensure body slate-600 / 700
+   stays readable (already covered by global rules). */
+.dark-theme .text-slate-100 {
+  color: #f3f4f6 !important;
+}

@@ -160,8 +160,7 @@ export default function HeroSectionGSAP() {
   return (
     <section 
       ref={heroRef}
-      className="relative min-h-screen overflow-hidden"
-      style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}
+      className="relative min-h-screen overflow-hidden themed-section-bg"
     >
       {/* Glass ribbons */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
