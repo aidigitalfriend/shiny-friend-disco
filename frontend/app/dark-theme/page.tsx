@@ -44,7 +44,7 @@ export default function DarkThemeShowcase() {
   return (
     <div className="min-h-screen">
       {/* Hero Section with Dark Gradient */}
-      <section className="hero-container section-padding-lg">
+      <section className="hero-container section-padding-lg themed-section-bg">
         <div className="container-custom text-center">
           <div className="max-w-4xl mx-auto">
             <h1 className="mb-6">

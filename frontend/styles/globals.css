@@ -2061,6 +2061,39 @@ div.dark-theme {
   border-color: rgba(139, 92, 246, 0.35) !important;
 }
 
+/* Bare element typography — :where() keeps specificity at 0
+   so explicit utility classes (text-white, text-purple-600,
+   etc.) still beat these defaults. */
+:where(.dark-theme) h1,
+:where(.dark-theme) h2,
+:where(.dark-theme) h3 {
+  color: #f3f4f6;
+}
+:where(.dark-theme) h4 {
+  color: #e5e7eb;
+}
+:where(.dark-theme) p {
+  color: #c9d1d9;
+}
+
+/* neutral-* utilities used by stats blocks and showcase
+   pages — keep dark-mode readable. */
+.dark-theme .text-neutral-900 {
+  color: #f3f4f6 !important;
+}
+.dark-theme .text-neutral-800 {
+  color: #e5e7eb !important;
+}
+.dark-theme .text-neutral-700 {
+  color: #d1d5db !important;
+}
+.dark-theme .text-neutral-600 {
+  color: #c9d1d9 !important;
+}
+.dark-theme .text-neutral-500 {
+  color: #9ca3af !important;
+}
+
 /* Footer Quick Links external links — light green is unreadable
    on the dark glass card; use violet/cyan instead. */
 .dark-theme footer .text-green-600 {
