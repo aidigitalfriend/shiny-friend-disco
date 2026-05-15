@@ -281,7 +281,7 @@ export default function HeroSectionGSAP() {
       </div>
 
       {/* Bottom gradient fade */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-[#e8e0f0] to-transparent pointer-events-none z-20" />
+      <div className="hero-bottom-fade absolute bottom-0 left-0 right-0 h-32 pointer-events-none z-20" />
 
       {/* Scroll indicator */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20">
