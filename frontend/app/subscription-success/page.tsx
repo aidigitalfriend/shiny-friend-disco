@@ -165,7 +165,7 @@ function SubscriptionSuccessContent() {
   if (verificationStatus === 'error') {
     return (
       <div className="min-h-screen">
-        <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+        <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem] themed-section-bg">
           <div className="absolute -top-20 -right-10 w-[200px] h-[600px] rotate-[-25deg] rounded-[100px] bg-gradient-to-b from-white/60 via-violet-300/30 to-transparent backdrop-blur-sm border border-white/40" />
           <div className="absolute -top-32 left-[12%] w-[180px] h-[700px] rotate-[22deg] rounded-[100px] bg-gradient-to-b from-transparent via-purple-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
           <div className="absolute -bottom-40 right-[28%] w-[160px] h-[500px] rotate-[-32deg] rounded-[100px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30" />
@@ -214,7 +214,7 @@ function SubscriptionSuccessContent() {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem] themed-section-bg">
         <div className="absolute -top-20 -right-10 w-[200px] h-[600px] rotate-[-25deg] rounded-[100px] bg-gradient-to-b from-white/60 via-violet-300/30 to-transparent backdrop-blur-sm border border-white/40" />
         <div className="absolute -top-32 left-[12%] w-[180px] h-[700px] rotate-[22deg] rounded-[100px] bg-gradient-to-b from-transparent via-purple-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
         <div className="absolute -bottom-40 right-[28%] w-[160px] h-[500px] rotate-[-32deg] rounded-[100px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30" />
@@ -376,7 +376,7 @@ function SubscriptionSuccessContent() {
 
         {/* Action Buttons */}
         <div className="max-w-2xl mx-auto">
-          <div className="relative py-14 overflow-hidden rounded-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+          <div className="relative py-14 overflow-hidden rounded-[2rem] themed-section-bg">
             <div className="absolute -top-16 -right-8 w-[140px] h-[400px] rotate-[-25deg] rounded-[80px] bg-gradient-to-b from-white/60 via-violet-300/30 to-transparent backdrop-blur-sm border border-white/40" />
             <div className="absolute -top-20 left-[15%] w-[120px] h-[450px] rotate-[22deg] rounded-[80px] bg-gradient-to-b from-transparent via-purple-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
             <div className="absolute -bottom-24 right-[30%] w-[100px] h-[350px] rotate-[-32deg] rounded-[80px] bg-gradient-to-t from-white/50 via-fuchsia-300/20 to-transparent backdrop-blur-sm border border-white/30" />

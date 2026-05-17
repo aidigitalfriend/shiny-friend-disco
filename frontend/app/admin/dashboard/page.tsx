@@ -393,7 +393,7 @@ export default function AdminDashboardOverview() {
   }, [autoRefresh, fetchOverview]);
 
   return (
-    <div className="min-h-full" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+    <div className="min-h-full themed-section-bg">
       {/* Hero Header - Glass Pillar Glassmorphism */}
       <section className="relative py-10 overflow-hidden rounded-b-[2rem]">
         <div className="absolute -top-20 -left-10 w-[200px] h-[600px] rotate-[25deg] rounded-[100px] bg-gradient-to-b from-white/60 via-purple-300/30 to-transparent backdrop-blur-sm border border-white/40" />

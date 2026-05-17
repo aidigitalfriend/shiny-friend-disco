@@ -7,7 +7,7 @@ export default function TechnologyPage() {
   return (
     <div className="min-h-screen">
       {/* Hero */}
-      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem] themed-section-bg">
         {/* Glass Pillars */}
         <div className="absolute top-0 left-[8%] w-24 h-full bg-gradient-to-b from-white/30 via-purple-200/20 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
         <div className="absolute top-0 left-[25%] w-16 h-full bg-gradient-to-b from-white/25 via-indigo-200/15 to-transparent rounded-full blur-sm transform skew-x-2 pointer-events-none" />
@@ -75,7 +75,7 @@ export default function TechnologyPage() {
       {/* CTA */}
       <section className="py-16 px-4">
         <div className="container-custom">
-          <div className="relative overflow-hidden rounded-2xl p-8 md:p-12 text-center" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+          <div className="relative overflow-hidden rounded-2xl p-8 md:p-12 text-center themed-section-bg">
             {/* Glass Pillars */}
             <div className="absolute top-0 left-[15%] w-16 h-full bg-gradient-to-b from-white/25 via-purple-200/15 to-transparent rounded-full blur-sm transform -skew-x-3 pointer-events-none" />
             <div className="absolute top-0 right-[15%] w-14 h-full bg-gradient-to-b from-white/20 via-indigo-100/15 to-transparent rounded-full blur-sm transform skew-x-3 pointer-events-none" />

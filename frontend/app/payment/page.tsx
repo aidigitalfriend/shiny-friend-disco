@@ -169,7 +169,7 @@ function PaymentContent() {
   return (
     <div className="min-h-screen">
       {/* Hero Header */}
-      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem] themed-section-bg">
         {/* Glass Pillars */}
         <div className="absolute top-0 left-[10%] w-40 h-full bg-white/10 -skew-x-12 blur-2xl pointer-events-none" />
         <div className="absolute top-0 left-[30%] w-24 h-full bg-white/15 -skew-x-12 blur-2xl pointer-events-none" />

@@ -287,7 +287,7 @@ export default function TrackingAdminPage() {
   const activeCount = devices.filter(d => d.isActive && d.lastSeenAt && (Date.now() - new Date(d.lastSeenAt).getTime()) < 600000).length;
 
   return (
-    <div className="h-screen flex flex-col text-slate-700 overflow-hidden" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+    <div className="h-screen flex flex-col text-slate-700 overflow-hidden themed-section-bg">
       {/* Header */}
       <div className="flex-shrink-0 relative px-6 py-4 border-b border-white/40 bg-white/30 backdrop-blur-2xl shadow-[0_4px_20px_rgba(139,92,246,0.08)] flex items-center justify-between overflow-hidden">
         <div className="absolute -top-10 -right-5 w-[100px] h-[300px] rotate-[-25deg] rounded-[60px] bg-gradient-to-b from-white/40 via-indigo-300/20 to-transparent border border-white/30 pointer-events-none" />

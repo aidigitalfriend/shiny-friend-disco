@@ -453,7 +453,7 @@ export default function LiveSupportPage() {
   // LOGIN PROMPT
   if (!auth.state.isAuthenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
+      <div className="min-h-screen flex items-center justify-center p-4 themed-section-bg">
         <div className="max-w-sm w-full">
           <div className="bg-white/40 backdrop-blur-lg rounded-2xl border border-white/60 shadow-lg p-8 text-center">
             <div className="flex justify-center mb-5">
@@ -481,7 +481,7 @@ export default function LiveSupportPage() {
 
   // MAIN CHAT UI
   return (
-    <div className="h-[100dvh] flex overflow-hidden relative" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
+    <div className="h-[100dvh] flex overflow-hidden relative themed-section-bg">
       <style jsx>{`
         @keyframes fade-in {
           from { opacity: 0; transform: translateY(8px); }

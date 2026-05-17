@@ -270,7 +270,7 @@ export default function AdminSupportPage() {
   };
 
   return (
-    <div className="min-h-screen text-slate-900" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+    <div className="min-h-screen text-slate-900 themed-section-bg">
       {/* Header */}
       <div className="border-b border-white/40 bg-white/30 backdrop-blur-2xl sticky top-0 z-40 shadow-[0_4px_20px_rgba(139,92,246,0.08)] relative overflow-hidden">
         <div className="absolute -top-10 -right-5 w-[100px] h-[300px] rotate-[-25deg] rounded-[60px] bg-gradient-to-b from-white/40 via-indigo-300/20 to-transparent border border-white/30 pointer-events-none" />

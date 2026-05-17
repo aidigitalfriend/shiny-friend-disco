@@ -10,7 +10,7 @@ export default function SubscriptionSuccessError({
   reset: () => void;
 }) {
   return (
-    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+    <div className="min-h-screen themed-section-bg">
       <div className="container-custom section-padding-lg flex flex-col items-center text-center">
         <div className="w-20 h-20 rounded-full bg-red-100/80 backdrop-blur-sm flex items-center justify-center text-4xl mb-6">
           ⚠️

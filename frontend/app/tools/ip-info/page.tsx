@@ -511,7 +511,7 @@ export default function IPInfoPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
+      <div className="min-h-screen themed-section-bg">
         <div className="container mx-auto px-4 py-8">
           <div className="max-w-4xl mx-auto">
             <div className="text-center py-12">
@@ -536,7 +536,7 @@ export default function IPInfoPage() {
         />
       )}
       
-      <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #f8f6fb 0%, #f0ecf5 50%, #f8f6fb 100%)' }}>
+      <div className="min-h-screen themed-section-bg">
       <div className="container mx-auto px-4 py-8">
         <div className="max-w-4xl mx-auto">
           {/* Header */}

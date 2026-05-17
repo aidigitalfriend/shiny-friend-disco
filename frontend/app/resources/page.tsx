@@ -49,7 +49,7 @@ export default function Resources() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem] themed-section-bg">
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute -top-20 -left-20 w-72 h-72 bg-white/20 rounded-full blur-3xl" />
           <div className="absolute top-1/2 left-1/4 w-96 h-96 bg-purple-200/20 rounded-full blur-3xl" />
@@ -90,7 +90,7 @@ export default function Resources() {
           ))}
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl p-8 text-center" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+        <div className="relative overflow-hidden rounded-2xl p-8 text-center themed-section-bg">
           <div className="absolute inset-0 overflow-hidden">
             <div className="absolute -top-10 -right-10 w-48 h-48 bg-white/20 rounded-full blur-2xl" />
             <div className="absolute -bottom-10 -left-10 w-48 h-48 bg-purple-200/20 rounded-full blur-2xl" />

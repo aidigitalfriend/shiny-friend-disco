@@ -297,7 +297,7 @@ function ApplyJobPageContent() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
-      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem] themed-section-bg">
         <div className="absolute top-[-40%] left-[-10%] w-[50%] h-[80%] rounded-full bg-white/20 blur-3xl" />
         <div className="absolute bottom-[-30%] right-[-5%] w-[40%] h-[70%] rounded-full bg-purple-200/20 blur-3xl" />
         <div className="absolute top-[20%] right-[15%] w-[30%] h-[50%] rounded-full bg-indigo-200/15 blur-3xl" />

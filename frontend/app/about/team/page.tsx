@@ -23,7 +23,7 @@ export default function TeamPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section - Glass Pillar Glassmorphism */}
-      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem]" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+      <section className="relative py-14 md:py-20 overflow-hidden rounded-b-[2rem] themed-section-bg">
         {/* Glass pillar/ribbon decorations */}
         <div className="absolute -top-20 -right-10 w-[200px] h-[600px] rotate-[-25deg] rounded-[100px] bg-gradient-to-b from-white/60 via-violet-300/30 to-transparent backdrop-blur-sm border border-white/40" />
         <div className="absolute -top-32 left-[12%] w-[180px] h-[700px] rotate-[22deg] rounded-[100px] bg-gradient-to-b from-transparent via-purple-400/25 to-white/50 backdrop-blur-sm border border-white/30" />
@@ -132,7 +132,7 @@ export default function TeamPage() {
       </section>
 
       {/* CTA - Glass Pillar Glassmorphism */}
-      <section className="relative py-14 overflow-hidden rounded-[2rem] mx-4 mb-8" style={{ background: 'linear-gradient(135deg, #ede5f3 0%, #ddd5eb 25%, #d0c5e0 50%, #e0d9ed 75%, #ede8f5 100%)' }}>
+      <section className="relative py-14 overflow-hidden rounded-[2rem] mx-4 mb-8 themed-section-bg">
         {/* Glass pillar/ribbon decorations */}
         <div className="absolute -top-24 -left-8 w-[160px] h-[500px] rotate-[28deg] rounded-[80px] bg-gradient-to-b from-white/50 via-violet-300/20 to-transparent backdrop-blur-sm border border-white/35" />
         <div className="absolute -top-16 right-[8%] w-[140px] h-[450px] rotate-[-22deg] rounded-[80px] bg-gradient-to-b from-transparent via-purple-300/20 to-white/40 backdrop-blur-sm border border-white/30" />

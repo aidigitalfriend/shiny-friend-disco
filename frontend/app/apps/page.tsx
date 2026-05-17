@@ -214,9 +214,9 @@ function AppCard({ app, index }: { app: AppInfo; index: number }) {
 
 export default function AppsPage() {
   return (
-    <div className="min-h-screen" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+    <div className="min-h-screen themed-section-bg">
       {/* Hero */}
-      <section className="relative overflow-hidden py-16 md:py-24" style={{ background: 'linear-gradient(135deg, #e8e0f0 0%, #d5d0e8 25%, #c8bfdd 50%, #ddd8ec 75%, #eae5f3 100%)' }}>
+      <section className="relative overflow-hidden py-16 md:py-24 themed-section-bg">
         {/* Glass ribbons */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute -top-20 -left-20 w-96 h-24 bg-white/20 rounded-3xl rotate-12 backdrop-blur-sm border border-white/40" />
