@@ -137,7 +137,7 @@
     "tree-sitter-typescript": "^0.21.2",
     "twilio": "^5.11.1",
     "unleash-client": "^6.9.0",
-    "unzipper": "^0.12.3",
+    "unzipper": "^0.12.5",
     "uuid": "^13.0.0",
     "vm2": "^3.10.0",
     "web-push": "^3.6.7",
