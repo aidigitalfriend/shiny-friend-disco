@@ -17,7 +17,7 @@
     "postinstall": "prisma generate --schema=../packages/database/prisma/schema.prisma"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.71.2",
+    "@anthropic-ai/sdk": "^1.22.0",
     "@aws-sdk/client-ecs": "^3.995.0",
     "@aws-sdk/client-s3": "^3.995.0",
     "@aws-sdk/client-secrets-manager": "^3.995.0",
@@ -67,7 +67,7 @@
     "bullmq": "^5.66.4",
     "canvas-confetti": "^1.9.4",
     "chart.js": "^4.5.1",
-    "cohere-ai": "^7.20.0",
+    "cohere-ai": "^8.3.1",
     "compression": "^1.8.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
@@ -113,7 +113,7 @@
     "node-cron": "^4.2.1",
     "node-fetch": "^3.3.2",
     "nodemailer": "^8.0.1",
-    "openai": "^6.15.0",
+    "openai": "^7.77.0",
     "otplib": "^13.2.1",
     "papaparse": "^5.5.3",
     "pdf-parse": "^2.4.5",
