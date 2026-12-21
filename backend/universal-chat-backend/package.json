@@ -59,7 +59,7 @@
     "adm-zip": "^0.5.16",
     "ai": "^6.0.5",
     "bcryptjs": "^2.4.3",
-    "body-parser": "^2.2.1",
+    "body-parser": "^2.4.0",
     "bullmq": "^5.66.4",
     "canvas-confetti": "^1.9.4",
     "chart.js": "^4.5.1",

@@ -62,7 +62,7 @@
     "archiver": "^7.0.1",
     "axios": "^1.13.2",
     "bcryptjs": "^2.4.3",
-    "body-parser": "^2.2.1",
+    "body-parser": "^2.4.0",
     "bullmq": "^5.66.4",
     "canvas-confetti": "^1.9.4",
     "chart.js": "^4.5.1",
