@@ -99,7 +99,7 @@
     "jimp": "^1.6.0",
     "jsdom": "^26.1.0",
     "jsonwebtoken": "^9.0.2",
-    "jspdf": "^4.1.0",
+    "jspdf": "^4.2.1",
     "lru-cache": "^11.2.4",
     "mammoth": "^1.11.0",
     "markdown-it": "^14.1.1",
