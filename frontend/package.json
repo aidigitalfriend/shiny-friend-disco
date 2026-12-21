@@ -103,7 +103,7 @@
     "lru-cache": "^11.2.4",
     "lucide-react": "^0.575.0",
     "mammoth": "^1.11.0",
-    "markdown-it": "^14.1.0",
+    "markdown-it": "^15.1.0",
     "mathjs": "^15.1.0",
     "memfs": "^4.51.1",
     "natural": "^8.1.0",
